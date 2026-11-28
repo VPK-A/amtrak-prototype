@@ -3233,7 +3233,8 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 /* The web verification pages float the banner on a soft shadow (Figma VF.3–VF.7) */
 .ds-next .b2c .ads-alert { box-shadow: var(--ads-shadow-elevation-sm); }
 /* Traveler limit (Figma TR.4, TR.16): the warning sits at the top of the Travelers screen */
-.ds-next .trav-limit { margin-bottom: var(--ads-space-8); }
+.ds-next .trav-limit { margin-bottom: 0; }
+.ds-next #prr-limit.trav-limit { margin-bottom: var(--ads-space-12); }
 
 /* Apply code, coupons couldn't load (Figma AP.7): three solid blocks stand in for the coupons */
 .apc-skels { display: flex; flex-direction: column; gap: var(--ads-space-12); }
@@ -3259,6 +3260,49 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next button.ads-link { appearance: none; background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
 .ds-next .ss-place { align-items: center; }
 .ds-next .ss-place__change { flex: none; min-height: var(--ads-size-interactive-sm, 32px); padding-inline: var(--ads-space-4); font-size: var(--ads-type-body-small-size); }
+/* ---- Second pass (2026-11-28) ---- */
+/* Dialogs (Figma Modal: FF.20, FF.26, ST.8, AS.9, AS.13, ED.2, ED.9): 350px wide with 20px side margins, radius 12.
+   Header padding 8/8/0/24 with a 44px close and the title centred on it; body text secondary, 8px above and below;
+   footer padding 12/24/16/24 with a 12px gap. On the phone the dialog is centred on the sheet (58px from the top). */
+.ds-next .dialog-layer { padding: var(--ads-space-20); }
+body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { padding-top: calc(58px + var(--ads-space-20)); }
+.ds-next .pdialog { width: min(350px, 100%); gap: 0; padding: 0 0 var(--ads-space-16); border-radius: var(--ads-radius-12); }
+.ds-next .pdialog__text { padding: var(--ads-space-8) var(--ads-space-24) var(--ads-space-8); }
+.ds-next .pdialog__head { align-items: center; min-height: 44px; }
+.ds-next .pdialog__head h2 { position: relative; top: -1px; margin: 0; text-wrap: balance; }
+.ds-next .pdialog__close { width: 44px; height: 44px; min-width: 44px; }
+.ds-next .pdialog p { margin-top: var(--ads-space-8); line-height: 26px; }
+.ds-next .pdialog__actions { padding: var(--ads-space-12) var(--ads-space-24) 0; gap: var(--ads-space-12); }
+
+/* Pushed screens (Figma TR, AS, PF, ED, AP, DT): the back button sits 1px and the title 2.5px higher in the 77px bar */
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > * { position: relative; top: -1px; }
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > .ads-navbar__title { top: -2.5px; }
+
+/* Select rows (Figma List Button): the Figma container is 48px (55px with a supporting line) with its 1px stroke
+   outside, so the bordered row measures 50px (57px) */
+.ds-next .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+
+/* A focused field in the error state keeps its 1px error border and gains the 2px focus ring outside it */
+.ds-next .ads-control--error:focus-within { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus); outline-offset: 1px; }
+/* Station halves in the error state: the 1px error line stays (as an inset line) and keyboard focus draws the 2px ring */
+.ds-next .ads-stationgroup.ads-fieldgroup--error > .ads-fieldgroup__field[aria-invalid="true"]:focus-visible { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus) !important; outline-offset: -3px !important; box-shadow: inset 0 0 0 1px var(--ads-border-status-error); z-index: 1; }
+/* Info sheet header: same optical position as the pushed-screen bar (Figma AP.6, ST.21, TR.15) */
+.ds-next .info-head > * { position: relative; top: -1px; }
+.ds-next .info-head > .info-title { top: -2.5px; }
+/* Text-only info sheets (Figma AP.6, TR.15): first line 12px under the rule, 26px lines, a blank line between paragraphs */
+.ds-next .info-body:has(> p:first-child) { padding-top: var(--ads-space-4); }
+.ds-next .info-body > p { line-height: 26px; }
+.ds-next .info-body > p + p { margin-top: 14px; }
+/* Alerts, measured again on FF.12, ST.14, TR.16: text on 26px lines; text, icon and close X start 2px higher, the banner is 4px shorter,
+   and the close X sits 8px further right (24px glyph ending 16px from the edge) */
+.ds-next.device .ads-alert, .ds-next .ads-bookingsheet__form > .ads-alert, .ds-next .pane__body > .ads-alert { padding-right: 0; }
+.ds-next.device .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ads-alert .ads-alert__content { padding-block: 9px; }
+.ds-next.device .ads-alert .ads-alert__title, .ds-next.device .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next.device .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next.device .ads-alert:not(:has(> .ads-icon-btn)) .ads-alert__content { padding-right: var(--ads-space-16); }
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ads-alert .linkbtn { margin-top: -2px; }
 /* SHARED-end */
 
 /* . */
