@@ -675,6 +675,31 @@
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__select::after, .ds-next .ads-stationrow[aria-current="true"]::after, .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__check { display: none; content: none; }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__name { font-weight: inherit; }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__code { color: inherit; }
+/* Second pass (2026-11-28): header divider at y134, From / To group 203–348 (72px fields), active outline over the group border */
+.ds-next .ss-upd .ss-head--c { min-height: 77px; }
+.ds-next .ss-upd:not(.ss-upd--map) .ss-views { margin-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top { padding-bottom: var(--ads-space-24); margin-bottom: -1px; }
+.ds-next .ss-upd.is-kb .ss-top { padding-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top .ss-group { margin-bottom: 0; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { min-height: 72px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field[aria-current="true"] { outline-offset: -1px; }
+.ds-next .ss-upd .ss-head--c .ss-head__back { top: -1px; }
+.ds-next .ss-upd .ss-views .ads-tab { padding-bottom: 2px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { padding-top: 9px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__placeholder { top: 3px; }
+/* Location alert (ST.14): 119px, tighter title / link rhythm, Close 8px further right */
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ss-localert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ss-localert .ads-alert__content { padding-top: 11px; padding-bottom: 11px; }
+.ds-next.device .ss-localert .ads-alert__title { line-height: 24px; }
+.ds-next.device .ss-localert .linkbtn { margin-top: -1px; line-height: 18px; }
+.ds-next.device .ss-localert > .ads-icon-btn { margin-top: 0; }
+/* Dialogs over station search (ST.8): 350px wide, centred in the sheet (below its 58px top edge), 2-line body */
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-inline: var(--ads-space-20); }
+.ds-next.device:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: 58px; padding-bottom: 0; }
+.ds-next .ss-sameerr { gap: 6px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__head h2 { margin-top: var(--ads-space-12); margin-bottom: 23px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__text { padding-bottom: var(--ads-space-4); }
 /* ST-end */
 
 /* . */
