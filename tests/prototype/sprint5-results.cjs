@@ -280,7 +280,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const allIds = await shown();
   await p.locator(D_ + '[data-a="s5-sf-open"]').click(); await w(400);
   t = await txt();
-  ok(/Sort and filter/.test(t) && ['Most direct', 'Departure time', 'Shortest trip', 'Lowest fare', 'Time of day', 'Route', 'Class of service', 'Add-ons', '12a–6a', '6p–12a', 'Acela', 'Bike', 'Golf'].every(x => t.includes(x)) && await ev(() => document.querySelector('#device #s5s-direct').checked), 'the sheet has the four sorts (Most direct by default) and the four filter groups, from the trips returned');
+  ok(/Sort and filter/.test(t) && ['Most direct', 'Departure time', 'Shortest trip', 'Lowest fare', 'Time of day', 'Route', 'Class of service', 'Add-ons', '12am – 6am', '6pm – 12am', 'Acela', 'Bike', 'Golf'].every(x => t.includes(x)) && await ev(() => document.querySelector('#device #s5s-direct').checked), 'the sheet has the four sorts (Most direct by default) and the four filter groups, from the trips returned');
   await p.locator(D_ + 'label[for="s5sf-route-Acela"]').click(); await w(200);
   ok(/Show 2 trains/.test(await txt()), 'the button counts the trains that match');
   await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);
