@@ -143,7 +143,9 @@ const pwdApplies = b => asks(b, holderKey(b)) && b.assistDone && b.assist.cat ==
 function payV1(b) {
   ref('624');
   const member = D().signedIn;
-  return pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  // A guest's description runs to two lines; the modifier lets the footer keep the Figma spacing (FF.22)
+  return member ? row : row.replace('class="ads-pointsrow"', 'class="ads-pointsrow ads-pointsrow--long"');
 }
 A['pay-points'] = t => { const b = D().booking; b.pay = t.checked ? 'points' : 'cash'; pendingFocus = '#ff-points'; render(); };
 // NMA-624: Cash or Points for guests and members, cash by default. Members see their balance. Choosing points

@@ -613,6 +613,27 @@
 .ds-next .pane--nb .ads-pointsrow__sub { line-height: 20px; }
 /* Note under Travelers when points, discounts and codes aren't used */
 .ds-next .pane--nb .ss-note.v1modes__none { margin-top: -6px; line-height: 20px; }
+/* Second pass (2026-11-28) */
+/* Rows with a supporting line (FF.17, FF.18, FF.23): 57px, the supporting line 4px under the value */
+.ds-next .pane--nb .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+.ds-next .pane--nb .ads-selectrow__sub { margin-top: 2px; }
+/* Both stations missing (FF.5): the divider between From and To is red too */
+.ds-next .pane--nb .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"])::before { background: var(--ads-border-status-error); }
+/* A code that can't be used (FF.19, FF.20): 2px error border on a 52px row, message 7px under it */
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] { min-height: 52px; border-width: 2px; }
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] + .ads-helper--error { margin-top: 2px; }
+/* Notice above the stations (FF.9, FF.12): text 10px under the top bar on a 26px line and running to the close
+   button, so it wraps as in Figma; icon and close button level with line 1 */
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert > .ads-icon-btn { margin-top: 0; }
+/* Swap button (FF.1, FF.3): 1px further right, with the small elevation shadow in both states */
+.ds-next .pane--nb .ads-stationgroup .ads-swap-btn { right: 11px; box-shadow: var(--ads-shadow-elevation-sm); }
+/* Guest "Pay with points" with a two-line description (FF.22): footer starts at 684, lines at 703 / 727 / 747 */
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long { margin-top: -6px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-pointsrow__text { gap: 1px; margin-bottom: 2px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-switch { margin-top: 5px; }
 /* FF-end */
 
 /* . */
