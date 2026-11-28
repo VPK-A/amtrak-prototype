@@ -834,6 +834,16 @@
 .ds-next .assist-opt.is-selected:has(> .ads-choice input[name="pa-cat"][value="disability"]) > .assist-branch { margin: 0 -1px; padding-top: var(--ads-space-8); padding-bottom: 14px; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-interactive-secondary); }
 /* Profile (Figma PA.1): the first type sits 3px closer to "Assistance type" */
 .ds-next .assistform > .ads-fieldset:has(input[name="pa-cat"]) > .ads-field-label { margin-bottom: 1px; }
+/* Pass 2. Notes in Assistance (Figma AS.6, AS.8): 9px above and below the text, the icon level with the first line,
+   the close X 22px from the right edge. In booking the note sits above the traveler heading, 13px under the navbar. */
+.ds-next.device .assist-live .ads-alert, .ds-next.device .assistform .assist-conflict { padding-right: 0; }
+.ds-next.device .assist-live .ads-alert .ads-alert__content, .ds-next.device .assistform .assist-conflict .ads-alert__content { padding-top: 9px; padding-bottom: 9px; }
+.ds-next.device .assistform .assist-conflict .ads-alert__content { padding-bottom: var(--ads-space-12); }
+.ds-next.device .assist-live .ads-alert .ads-alert__icon, .ds-next.device .assistform .assist-conflict .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .assist-live .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next .pane__body > .assist-live { margin: 5px 0 calc(-1 * var(--ads-space-8)); }
+/* Conflict note (Figma AS.6): 20px from the card's right edge, like its left */
+.ds-next .assistform .assist-conflict { margin-right: var(--ads-space-4); }
 /* AS-end */
 
 /* . */
