@@ -241,11 +241,11 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => { const c = document.querySelector('#device [data-trip="t1"]'); const amt = c.querySelector('.s5-from__amt'), tm = c.querySelector('.s5-trip__times'); const lo = Math.min(...[...c.querySelectorAll('.s5-class__price')].map(e => +e.textContent.replace(/[^0-9.]/g, '')).filter(Boolean)); return +amt.textContent.replace(/[^0-9.]/g, '') === lo && parseFloat(getComputedStyle(amt).fontSize) > parseFloat(getComputedStyle(tm).fontSize); }), 'the card leads with its lowest price, larger than the times');
   ok(await ev(() => /Canceled/.test(document.querySelector('#device [data-trip="t5"] .s5-from').textContent) && /Sold out/.test(document.querySelector('#device [data-trip="t6"] .s5-from').textContent)), 'canceled and sold-out trips say so where the price would be');
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
-  ok(/Sprint 6 · Out of scope for Sprint 5/.test(await txt()) && await ev(() => !!document.querySelector('#device .pane:last-child .s5-s6 .ads-alert--warning')), 'Choose a fare carries a Sprint 6, out of scope for Sprint 5, tag');
+  ok(!/Out of scope for Sprint 5/.test(await txt()) && await ev(() => !document.querySelector('#device .pane:last-child .s5-s6')), 'Choose a fare no longer carries the out-of-scope banner (Sprint 6 is in scope)');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   ok(/Sprint 6 · Out of scope for Sprint 5/.test(await txt()), 'and so does the trip summary');
   await open(); await find(); await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
-  ok(/Sprint 6 · Out of scope for Sprint 5/.test(await txt()), 'and the class combinations');
+  ok(!/Out of scope for Sprint 5/.test(await txt()), 'nor do the class combinations');
   // ---- Concept Update 3: rails by type of trip ----
   await open('returning', "TB.s5c = 'c3'"); await find();
   const rails = await ev(() => [...document.querySelectorAll('#device .s5-rail')].map(r => [r.querySelector('.s5-rail__h').firstChild.textContent.trim(), [...r.querySelectorAll('.s5-trip')].map(t => t.dataset.trip).join()]));
