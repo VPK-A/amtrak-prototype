@@ -4332,6 +4332,50 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__sub { overflow: hidden; text-overflow: ellipsis; }
 .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__lead, .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__trail { position: static; flex: none; }
 
+/* ===== Card QA against Figma (colours sampled from 271:15789, 245:11345, 245:11344) ===== */
+/* Text: dates, stations, duration and layovers are text-tertiary; the arrow is the disabled-border grey */
+.s5f__date, .s5f__stn, .s5f__dur, .s5f__lay { color: var(--ads-content-text-tertiary); }
+.s5f__arrow::before, .s5f__arrow::after { border-color: var(--ads-border-disabled); }
+.s5f__was { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5f__ind { color: var(--ads-content-text-info); }
+/* Borders: card and fare buttons use border-default; Concept 2 cards and all inner boxes use border-subtle */
+.s5f.s5-trip, .s5f--f1.s5-trip, .s5f--f3.s5-trip { border-color: var(--ads-border-default); }
+.s5f--f2.s5-trip { border-color: var(--ads-border-subtle); }
+.s5f__attrs { border-color: var(--ads-border-subtle); }
+.s5f--f3 .s5f__head, .s5f--f3.is-acela .s5f__head { border-bottom: 1px solid var(--ads-border-default); }
+.s5f .s5-class, .ds-next .s5f .s5-class { border-color: var(--ads-border-default); border-radius: var(--ads-radius-4); box-shadow: var(--ads-shadow-elevation-xs); }
+.s5f .s5-class:disabled, .ds-next .s5f .s5-class:disabled { border-color: var(--ads-border-disabled); box-shadow: none; background: var(--ads-background-surface-page); }
+.s5f--f2 .s5-classes { border-top-color: var(--ads-border-subtle); }
+.s5f--f2 .s5-class, .ds-next .s5f--f2 .s5-class { box-shadow: none; border-radius: 0; }
+.s5f--f2 .s5-class + .s5-class { border-inline-start-color: var(--ads-border-subtle); }
+/* Status bar (Concept 1): 28px, 4px radius, the label in the status colour */
+.s5f__bar { display: flex; align-items: center; justify-content: center; height: 28px; padding: 0 var(--ads-space-8); border-radius: var(--ads-radius-4); line-height: 1; }
+.s5f__bar--warn { background: var(--ads-background-status-warning-subtle); border-color: var(--ads-color-amber-700, #bc4d00); color: var(--ads-content-text-warning, #bc4d00); }
+.s5f__bar--error { background: var(--ads-background-status-error-subtle); border-color: var(--ads-border-status-error); color: var(--ads-content-text-error); }
+/* Discount line: the Figma "Discount applicable" treatment (info blue, Body Small), keeping the discount's name */
+.s5f .s5-disc, .s5f .s5-disc > span { color: var(--ads-content-text-info); font-size: var(--ads-type-body-small-size); line-height: 16px; }
+.s5f .s5-disc > .ads-icon { color: var(--ads-content-icon-info); width: 16px; height: 16px; margin: 0; }
+.s5f--f2 .s5-disc, .s5f--f3 .s5-disc, .s5f--f2 .s5-disc > span, .s5f--f3 .s5-disc > span { color: var(--ads-content-text-secondary); }
+.s5f--f2 .s5-disc > .ads-icon, .s5f--f3 .s5-disc > .ads-icon { color: var(--ads-content-text-secondary); }
+/* Compact canceled card (Concepts 2 and 3) */
+.s5f__cx { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ads-space-12); margin: 0; }
+.s5f__cxt { font-size: 17px; font-weight: 400; line-height: 1.2; color: var(--ads-content-text-tertiary); }
+.s5f__cxm { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-tertiary); white-space: nowrap; }
+.s5f.is-canceled .s5f__body { padding-block: var(--ads-space-12); }
+.s5f--f2.is-canceled .s5f__head { height: 40px; padding-top: var(--ads-space-12); }
+.s5f--f3.is-canceled .s5f__head { border-bottom-color: transparent; }
+.s5f__canceled { font-size: var(--ads-type-body-small-size); }
+
+/* Card QA, second pass */
+.s5f--f1.s5-trip { border-radius: var(--ads-radius-8); }
+.s5f .s5-class:disabled .s5-class__name { font-size: var(--ads-type-caption-size); font-weight: 400; color: var(--ads-content-text-tertiary); }
+.s5f .s5-class:disabled .s5-class__price { font-size: var(--ads-type-body-small-size); font-weight: 600; color: var(--ads-content-text-tertiary); line-height: 21px; }
+.s5f .s5-disc { min-height: 16px; height: 16px; }
+.s5f .s5-disc__i, .ds-next .s5f .s5-disc__i { width: 16px; height: 16px; }
+.s5f__attrd { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--ads-space-4); margin: 0; padding: 0; }
+.s5f__attrd > span { flex: 0 1 auto; }
+.s5f.s5-trip, .s5f--f2.s5-trip, .s5f--f3.s5-trip { border-radius: var(--ads-radius-8); }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -10182,8 +10226,8 @@ function s5FigCard(t, r, b, ctx) {
   const status = x.canceled ? '<span class="s5f__canceled">Canceled</span>' : '';
   const head = v === 'f1'
     ? `<button class="s5f__head s5f__head--btn" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}">${ic(svc[0])}<span class="s5f__name">${label}${sr}</span>${ic(open ? 'chevron-up' : 'chevron-down', 'ads-icon--sm s5f__chev')}</button>`
-    : `<div class="s5f__head">${ic(v === 'f2' && /Northeast Regional/.test(nm0) ? 'route-northeast-regional' : svc[0], 'ads-icon--sm')}<span class="s5f__name">${label}${sr}</span>${info}${status}</div>`;
-  const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${svc[1] === 'Train' ? 'Train service' : svc[1] === 'Bus' ? 'Bus service' : svc[1]}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span></p>`;
+    : `<div class="s5f__head">${v === 'f2' ? ic(/Northeast Regional/.test(nm0) ? 'route-northeast-regional' : svc[0], 'ads-icon--sm') : ''}<span class="s5f__name">${label}${sr}</span>${info}${status}</div>`;
+  const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${t.svc === 'bus' ? 'Bus service' : t.svc === 'mixed' ? 'Train &amp; bus service' : 'Train service'}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span>${x.disc ? x.disc.replace(/^<p class="[^"]*">/, '<span class="s5-disc s5f__attrd">').replace(/<\/p>$/, '</span>') : ''}</p>`;
   const tcol = (m, st, side) => `<span class="s5f__col s5f__col--${side}"><span class="s5f__date">${fmtShort(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5f__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5t(m + t.delay)}</b>${delayed ? `<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5t(m)}</s>` : ''}<span class="s5f__stn">${esc(st.name.length > 22 ? st.city + ', ' + st.st : st.name)}</span></span>`;
   const inds = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale'), tags = '';
   const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
@@ -10191,6 +10235,8 @@ function s5FigCard(t, r, b, ctx) {
   const flags = x.flags.replace(/<span class="s5-flag"><span class="ads-icon[^>]*overnight[^>]*><\/span>Overnight<\/span>/, ''); // the moon on the arrow says overnight (Figma)
   const mid = `<span class="s5f__mid"><span class="s5f__arrow" aria-hidden="true">${t.days ? `<span class="s5f__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5f__dur">${s5dur(t.dur)}</span><span class="s5f__lay">${multi ? `${lay} layover${lay === 1 ? '' : 's'}` : 'Direct'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>${inds.map(l => `<span class="s5f__ind">${l}</span>`).join('')}</span>`;
   const times = `<div class="s5f__times">${tcol(t.dep, ST[r.from], 'a')}${mid}${tcol(t.arr, ST[r.to], 'z')}</div>`;
+  // Concepts 2 and 3: a canceled trip is a compact card (name, Canceled, one line of times), as in Figma card options
+  const cx = x.canceled && v !== 'f1' ? `<p class="s5f__cx"><span class="s5f__cxt"><span class="ads-sr-only">Scheduled </span>${s5t(t.dep)} – ${s5t(t.arr)}</span><span class="s5f__cxm">${s5dur(t.dur)} · ${multi ? `${t.segs} segments` : 'Direct'}</span></p>` : '';
   const bar = x.canceled ? (v === 'f1' ? '<p class="s5f__bar s5f__bar--error">Canceled</p>' : '') : delayed ? (v === 'f1' ? `<p class="s5f__bar s5f__bar--warn">Delayed ${t.delay} min</p>` : `<p class="s5f__delay">Delayed by ${t.delay} min</p>`) : '';
   // Concept 1 opened: the service summary, then amenities and route details in tabs, with the fares last (Figma 271:15789)
   let more = '';
@@ -10226,7 +10272,7 @@ function s5FigCard(t, r, b, ctx) {
   }
   const cap = (v === 'f2' || open) && !x.canceled ? `<p class="s5f__cap">Starting fares, per traveler</p>` : '';
   return `<li class="ads-card s5-trip s5f s5f--${v}${x.canceled ? ' is-canceled' : ''}${/Acela/.test(t.name) ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">
-    ${head}<div class="s5f__body">${tags}${attrs}${times}${flags ? `<span class="s5-trip__flags">${flags}</span>` : ''}${bar}${x.disc}</div>${more}${x.canceled ? '' : `${cap}${classes}`}</li>`;
+    ${head}<div class="s5f__body">${tags}${cx ? cx : `${attrs}${times}`}${flags ? `<span class="s5-trip__flags">${flags}</span>` : ''}${bar}${v === 'f1' ? x.disc : ''}</div>${more}${x.canceled ? '' : `${cap}${classes}`}</li>`;
 }
 // Trip card. Hierarchy: the price leads (top right, largest), then the times, then trip facts, then the classes.
 function s5Card(t, r, b, ctx) {

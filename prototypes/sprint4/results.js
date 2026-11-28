@@ -301,8 +301,8 @@ function s5FigCard(t, r, b, ctx) {
   const status = x.canceled ? '<span class="s5f__canceled">Canceled</span>' : '';
   const head = v === 'f1'
     ? `<button class="s5f__head s5f__head--btn" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}">${ic(svc[0])}<span class="s5f__name">${label}${sr}</span>${ic(open ? 'chevron-up' : 'chevron-down', 'ads-icon--sm s5f__chev')}</button>`
-    : `<div class="s5f__head">${ic(v === 'f2' && /Northeast Regional/.test(nm0) ? 'route-northeast-regional' : svc[0], 'ads-icon--sm')}<span class="s5f__name">${label}${sr}</span>${info}${status}</div>`;
-  const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${svc[1] === 'Train' ? 'Train service' : svc[1] === 'Bus' ? 'Bus service' : svc[1]}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span></p>`;
+    : `<div class="s5f__head">${v === 'f2' ? ic(/Northeast Regional/.test(nm0) ? 'route-northeast-regional' : svc[0], 'ads-icon--sm') : ''}<span class="s5f__name">${label}${sr}</span>${info}${status}</div>`;
+  const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${t.svc === 'bus' ? 'Bus service' : t.svc === 'mixed' ? 'Train &amp; bus service' : 'Train service'}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span>${x.disc ? x.disc.replace(/^<p class="[^"]*">/, '<span class="s5-disc s5f__attrd">').replace(/<\/p>$/, '</span>') : ''}</p>`;
   const tcol = (m, st, side) => `<span class="s5f__col s5f__col--${side}"><span class="s5f__date">${fmtShort(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5f__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5t(m + t.delay)}</b>${delayed ? `<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5t(m)}</s>` : ''}<span class="s5f__stn">${esc(st.name.length > 22 ? st.city + ', ' + st.st : st.name)}</span></span>`;
   const inds = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale'), tags = '';
   const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
@@ -310,6 +310,8 @@ function s5FigCard(t, r, b, ctx) {
   const flags = x.flags.replace(/<span class="s5-flag"><span class="ads-icon[^>]*overnight[^>]*><\/span>Overnight<\/span>/, ''); // the moon on the arrow says overnight (Figma)
   const mid = `<span class="s5f__mid"><span class="s5f__arrow" aria-hidden="true">${t.days ? `<span class="s5f__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5f__dur">${s5dur(t.dur)}</span><span class="s5f__lay">${multi ? `${lay} layover${lay === 1 ? '' : 's'}` : 'Direct'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>${inds.map(l => `<span class="s5f__ind">${l}</span>`).join('')}</span>`;
   const times = `<div class="s5f__times">${tcol(t.dep, ST[r.from], 'a')}${mid}${tcol(t.arr, ST[r.to], 'z')}</div>`;
+  // Concepts 2 and 3: a canceled trip is a compact card (name, Canceled, one line of times), as in Figma card options
+  const cx = x.canceled && v !== 'f1' ? `<p class="s5f__cx"><span class="s5f__cxt"><span class="ads-sr-only">Scheduled </span>${s5t(t.dep)} – ${s5t(t.arr)}</span><span class="s5f__cxm">${s5dur(t.dur)} · ${multi ? `${t.segs} segments` : 'Direct'}</span></p>` : '';
   const bar = x.canceled ? (v === 'f1' ? '<p class="s5f__bar s5f__bar--error">Canceled</p>' : '') : delayed ? (v === 'f1' ? `<p class="s5f__bar s5f__bar--warn">Delayed ${t.delay} min</p>` : `<p class="s5f__delay">Delayed by ${t.delay} min</p>`) : '';
   // Concept 1 opened: the service summary, then amenities and route details in tabs, with the fares last (Figma 271:15789)
   let more = '';
@@ -345,7 +347,7 @@ function s5FigCard(t, r, b, ctx) {
   }
   const cap = (v === 'f2' || open) && !x.canceled ? `<p class="s5f__cap">Starting fares, per traveler</p>` : '';
   return `<li class="ads-card s5-trip s5f s5f--${v}${x.canceled ? ' is-canceled' : ''}${/Acela/.test(t.name) ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">
-    ${head}<div class="s5f__body">${tags}${attrs}${times}${flags ? `<span class="s5-trip__flags">${flags}</span>` : ''}${bar}${x.disc}</div>${more}${x.canceled ? '' : `${cap}${classes}`}</li>`;
+    ${head}<div class="s5f__body">${tags}${cx ? cx : `${attrs}${times}`}${flags ? `<span class="s5-trip__flags">${flags}</span>` : ''}${bar}${v === 'f1' ? x.disc : ''}</div>${more}${x.canceled ? '' : `${cap}${classes}`}</li>`;
 }
 // Trip card. Hierarchy: the price leads (top right, largest), then the times, then trip facts, then the classes.
 function s5Card(t, r, b, ctx) {

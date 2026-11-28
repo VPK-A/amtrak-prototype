@@ -421,3 +421,47 @@
 .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__title { position: static; transform: none; flex: 1 1 auto; min-width: 0; max-width: none; margin: 0; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__sub { overflow: hidden; text-overflow: ellipsis; }
 .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__lead, .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__trail { position: static; flex: none; }
+
+/* ===== Card QA against Figma (colours sampled from 271:15789, 245:11345, 245:11344) ===== */
+/* Text: dates, stations, duration and layovers are text-tertiary; the arrow is the disabled-border grey */
+.s5f__date, .s5f__stn, .s5f__dur, .s5f__lay { color: var(--ads-content-text-tertiary); }
+.s5f__arrow::before, .s5f__arrow::after { border-color: var(--ads-border-disabled); }
+.s5f__was { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5f__ind { color: var(--ads-content-text-info); }
+/* Borders: card and fare buttons use border-default; Concept 2 cards and all inner boxes use border-subtle */
+.s5f.s5-trip, .s5f--f1.s5-trip, .s5f--f3.s5-trip { border-color: var(--ads-border-default); }
+.s5f--f2.s5-trip { border-color: var(--ads-border-subtle); }
+.s5f__attrs { border-color: var(--ads-border-subtle); }
+.s5f--f3 .s5f__head, .s5f--f3.is-acela .s5f__head { border-bottom: 1px solid var(--ads-border-default); }
+.s5f .s5-class, .ds-next .s5f .s5-class { border-color: var(--ads-border-default); border-radius: var(--ads-radius-4); box-shadow: var(--ads-shadow-elevation-xs); }
+.s5f .s5-class:disabled, .ds-next .s5f .s5-class:disabled { border-color: var(--ads-border-disabled); box-shadow: none; background: var(--ads-background-surface-page); }
+.s5f--f2 .s5-classes { border-top-color: var(--ads-border-subtle); }
+.s5f--f2 .s5-class, .ds-next .s5f--f2 .s5-class { box-shadow: none; border-radius: 0; }
+.s5f--f2 .s5-class + .s5-class { border-inline-start-color: var(--ads-border-subtle); }
+/* Status bar (Concept 1): 28px, 4px radius, the label in the status colour */
+.s5f__bar { display: flex; align-items: center; justify-content: center; height: 28px; padding: 0 var(--ads-space-8); border-radius: var(--ads-radius-4); line-height: 1; }
+.s5f__bar--warn { background: var(--ads-background-status-warning-subtle); border-color: var(--ads-color-amber-700, #bc4d00); color: var(--ads-content-text-warning, #bc4d00); }
+.s5f__bar--error { background: var(--ads-background-status-error-subtle); border-color: var(--ads-border-status-error); color: var(--ads-content-text-error); }
+/* Discount line: the Figma "Discount applicable" treatment (info blue, Body Small), keeping the discount's name */
+.s5f .s5-disc, .s5f .s5-disc > span { color: var(--ads-content-text-info); font-size: var(--ads-type-body-small-size); line-height: 16px; }
+.s5f .s5-disc > .ads-icon { color: var(--ads-content-icon-info); width: 16px; height: 16px; margin: 0; }
+.s5f--f2 .s5-disc, .s5f--f3 .s5-disc, .s5f--f2 .s5-disc > span, .s5f--f3 .s5-disc > span { color: var(--ads-content-text-secondary); }
+.s5f--f2 .s5-disc > .ads-icon, .s5f--f3 .s5-disc > .ads-icon { color: var(--ads-content-text-secondary); }
+/* Compact canceled card (Concepts 2 and 3) */
+.s5f__cx { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ads-space-12); margin: 0; }
+.s5f__cxt { font-size: 17px; font-weight: 400; line-height: 1.2; color: var(--ads-content-text-tertiary); }
+.s5f__cxm { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-tertiary); white-space: nowrap; }
+.s5f.is-canceled .s5f__body { padding-block: var(--ads-space-12); }
+.s5f--f2.is-canceled .s5f__head { height: 40px; padding-top: var(--ads-space-12); }
+.s5f--f3.is-canceled .s5f__head { border-bottom-color: transparent; }
+.s5f__canceled { font-size: var(--ads-type-body-small-size); }
+
+/* Card QA, second pass */
+.s5f--f1.s5-trip { border-radius: var(--ads-radius-8); }
+.s5f .s5-class:disabled .s5-class__name { font-size: var(--ads-type-caption-size); font-weight: 400; color: var(--ads-content-text-tertiary); }
+.s5f .s5-class:disabled .s5-class__price { font-size: var(--ads-type-body-small-size); font-weight: 600; color: var(--ads-content-text-tertiary); line-height: 21px; }
+.s5f .s5-disc { min-height: 16px; height: 16px; }
+.s5f .s5-disc__i, .ds-next .s5f .s5-disc__i { width: 16px; height: 16px; }
+.s5f__attrd { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--ads-space-4); margin: 0; padding: 0; }
+.s5f__attrd > span { flex: 0 1 auto; }
+.s5f.s5-trip, .s5f--f2.s5-trip, .s5f--f3.s5-trip { border-radius: var(--ads-radius-8); }
