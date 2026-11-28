@@ -155,11 +155,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
   ok(await ev(() => document.querySelectorAll('#emails [data-mail-kind]').length === 3), 'every email design is inspectable from the controller');
   // customer UI stays clean
   for (const v of [1]) for (const sc of ['returning', 'passrider', 'triplink', 'guest']) { await go(v, sc); const h = await ev(() => document.querySelector('#device').innerText); ok(!/NMA-\d/.test(h) && await p.locator('#device .pq:visible').count() === 0, `C${v} ${sc}: no Jira IDs or question markers in the app`); }
-  console.log('errors:', errs.length ? errs.join('\n') : 'none');
-  console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
-  require('fs').writeFileSync('final-results.json', JSON.stringify(res));
     // Full screen view (no mockup frame)
-  await p.evaluate(() => { document.querySelector('#chromeToggle').click(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { setChrome(true, false); }); await p.waitForTimeout(300); // open the controls whatever state earlier checks left them in
   await p.locator('#tbView button[data-v="full"]').click(); await p.waitForTimeout(400);
   ok(await p.evaluate(() => { const d = document.querySelector('#device').getBoundingClientRect(); return TB.full && document.body.classList.contains('view-full') && Math.round(d.top) === 0 && Math.round(d.height) === window.innerHeight && getComputedStyle(document.querySelector('.dev-status')).display === 'none' && getComputedStyle(document.querySelector('#device')).borderRadius === '0px'; }), 'Full screen view: the app fills the window with no frame or fake status bar');
   await p.evaluate(() => { goLoc('tab:book'); A['open-booking'](); render(); }); await p.waitForTimeout(500);
@@ -168,5 +165,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
   await p.evaluate(() => { nav().sheet = null; render(); }); await p.waitForTimeout(300);
   await p.locator('#fullExit').click(); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !TB.full && !document.body.classList.contains('view-full') && getComputedStyle(document.querySelector('.dev-status')).display !== 'none'), 'Full screen view: Exit returns to the framed view');
+  console.log('errors:', errs.length ? errs.join('\n') : 'none');
+  console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
+  require('fs').writeFileSync('final-results.json', JSON.stringify(res));
 await br.close();
 })();
