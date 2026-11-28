@@ -340,3 +340,21 @@
 .native--prefs .native__sheet { background: rgb(250 250 252 / 0.8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .native--prefs button { font-weight: 600; }
 [data-theme="dark"] .native--prefs .native__sheet { background: rgb(44 44 46 / 0.8); }
+/* Second pass (2026-11-28) */
+/* ST.21 / ST.22 station details: values start at x195, header 76px with the title 2px higher */
+.ds-next .stinfo-dl { grid-template-columns: 167px minmax(0, 1fr); margin-top: -1px; }
+.ds-next.device .info-sheet:has(.stinfo-dl) .info-head { min-height: 76px; }
+.ds-next .info-sheet:has(.stinfo-dl) .info-title { position: relative; top: -1px; }
+/* ST.18 group card: 65px header, 18px text inset */
+.ds-next .ss-upd .map-card .map-card__head { padding: 11px var(--ads-space-16) 10px 18px; }
+.ds-next .ss-upd .map-card .map-card__name { margin-top: 2px; }
+.ds-next .ss-upd .map-card__list .ads-stationrow__select { padding-left: 18px; }
+/* ST.20: the bookmark of a station that can't be chosen is dimmed like its Details icon */
+.ds-next .ss-upd .ads-stationrow:has(> .ads-stationrow__select:disabled) .ads-stationrow__star[aria-pressed="false"] { color: var(--ads-color-neutral-500); }
+/* ST.16 zoom control: one box, hairline between + and − (no per-button shadow) */
+.ds-next .ss-map-wrap--upd .map-ctl { top: 19px; right: 19px; gap: 15px; }
+.ds-next .ss-map-wrap--upd .map-ctl .map-ctl__zoom .map-ctl__btn { border-radius: 0; box-shadow: none; }
+.ds-next .ss-map-wrap--upd .map-ctl .map-ctl__locate.map-ctl__btn { width: 34px; height: 34px; align-self: flex-end; }
+.ds-next .ss-map-wrap--upd .map-ctl .map-ctl__zoom .map-ctl__btn + .map-ctl__btn { box-shadow: inset 0 1px 0 var(--ads-border-subtle); }
+/* ST.11 / ST.15 preferences sheet: 56px title row */
+.native--prefs .native__title { padding: 21px 16px 13px; }
