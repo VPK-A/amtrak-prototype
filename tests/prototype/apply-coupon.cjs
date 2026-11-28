@@ -32,7 +32,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => { const f = document.querySelector('#device .apc-field'), y = document.querySelector('#device .apc-yours'); return [...document.querySelector('#device .pane--apc .pane__body').children].find(e => e.offsetHeight) === f && (f.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'the field is first, then Your coupons');
   ok(/Your coupons/.test(await txt()) && await ev(() => document.querySelectorAll('#device .apc-list > li').length) === 3, 'Your coupons: one list of the three saved codes');
   const row = await ev(() => document.querySelector('#device .apc-row').innerText.replace(/\s+/g, ' '));
-  ok(/Fall Northeast sale Code: 60310045672211 Expires: 11\/30\/2026 20% off Northeast Regional Coach/.test(row) && await p.locator(D_ + '.apc-row [data-a="apc-details"]').count() === 3, `row: name, code, expiry, benefit (Figma AP.1 order) and an info button (${row})`);
+  ok(/Fall Northeast sale Code: 60310045672211 Expires: 11\/30\/2026 20% off Northeast Regional Coach\./.test(row) && await p.locator(D_ + '.apc-row [data-a="apc-details"]').count() === 3, `row: name, code, expiry, benefit (Figma AP.1 order) and an info button (${row})`);
   ok(await p.locator(D_ + '[data-a="apc-save"]').count() === 1 && await ev(() => document.querySelector('#device .pane__foot [data-a="apc-save"]').textContent.trim()) === 'Apply', 'Apply in the footer');
   const t = await txt();
   ok(!/deal|Used and expired|upgrade|notification channel|Only one coupon/i.test(t) && await p.locator('#tbCmpCoupon').count() === 0, 'no deals, used/expired, upgrade coupons, internal notes or switcher');
