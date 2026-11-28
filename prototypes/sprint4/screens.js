@@ -1196,7 +1196,7 @@ function b2cPage(c, step) {
       ${busyBtn(c, 'Send code', 'Sending', 'data-a="vf-newemail"')}</div>`;
   }
   const st = c.status, wrong = st === 'invalid' || st === 'expired';
-  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(maskEmail(x.newEmail))}. Earlier codes no longer work.`) : '';
+  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(x.newEmail.replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'))}. Earlier codes no longer work.`) : '';
   const verify = st === 'verifying' ? `<button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Verifying</button>` : `<button class="ads-btn ads-btn--block" type="button" data-a="vf-verify">Verify</button>`;
   const resend = c.cooldown && c.sends > 1 ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : `<button class="ads-link b2c__resend" type="button" data-a="vf-resend">Send new code</button>`;
   const acts = st === 'expired' || fail ? `<button class="ads-btn ads-btn--block" type="button" data-a="vf-resend" ${c.cooldown ? 'disabled' : ''}>Send new code</button>${c.cooldown ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : ''}` : `${verify}${resend}`;

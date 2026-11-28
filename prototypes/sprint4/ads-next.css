@@ -898,6 +898,25 @@
 .ds-next .b2c__resend { margin-top: calc(-1 * var(--ads-space-4)); }
 .ds-next .b2c__wait { margin-top: calc(-1 * var(--ads-space-20)); }
 .ds-next .b2c .ads-alert__title:empty { display: none; }
+/* Second pass: editor label/helper line boxes on whole pixels (Figma field pitch 88px, 112px with a helper) */
+.ds-next .pane--ed .ads-field__label, .ds-next .pane--ed .ads-fieldset > .ads-field-label { line-height: 22px; }
+.ds-next .pane--ed .ads-helper { line-height: 16px; }
+/* Second pass, Profile: row chevron is the 24px icon (8 x 12px glyph in Figma) */
+.ds-next .pane--profile .ads-group__row > .ads-icon--chevron-right { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+.ds-next .pane--ed .emp-status { border-radius: var(--ads-radius-8); }
+.ds-next .pane--ed .ed-card { padding-bottom: var(--ads-space-16); }
+.ds-next .pane--ed .ed-card .ads-fieldset { margin-bottom: 2px; }
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { margin-top: -4px; }
+.ds-next .pane--ed .ph-ccfield { margin-bottom: 10px; }
+/* Second pass, Change email: alert 71px for two lines, field pitch and error line as in Figma */
+.ds-next.device .b2c .ads-alert .ads-alert__content { padding-block: 9px 10px; }
+.ds-next.device .b2c .ads-alert .ads-alert__icon { margin-top: 9px; }
+.ds-next .b2c > .ads-alert { margin-bottom: -6px; }
+.ds-next .b2c .ads-field + .ads-field { margin-top: -5px; }
+.ds-next .b2c .ads-field:not(:has(.b2c__ro)) > .ads-field__label { margin-bottom: -4px; }
+.ds-next .b2c .ads-helper { line-height: 16px; }
+.ds-next .b2c__resend { margin-top: -6px; }
+.ds-next .b2c__wait { margin-top: -22px; }
 /* PF-end */
 
 /* . */
