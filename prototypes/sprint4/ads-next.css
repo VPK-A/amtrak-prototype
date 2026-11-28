@@ -708,11 +708,11 @@
 /* DT-begin */
 /* --- Dates (DT.1–DT.8): date card, weekday row, months, footer helper --- */
 /* Date card: 79px tall; the active field carries its 2px outline inside the layout (83px when it also has a weekday line) */
-.ds-next .calx-group .ads-fieldgroup__field { min-height: 77px; padding: 8px var(--ads-space-12) 9px; gap: 5px; }
+.ds-next .calx-group .ads-fieldgroup__field { min-height: 79px; padding: 8px var(--ads-space-12) 9px; gap: 5px; justify-content: flex-start; }
 .ds-next .calx-group .ads-fieldgroup__field[aria-current="true"],
-.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 11px; }
+.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 12px; }
 .ds-next .calx-group .ads-dategroup__sub { margin-top: 1px; }
-.ds-next .pane--calx .calx-head { gap: 13px; }
+.ds-next .pane--calx .calx-head { gap: 12px; }
 /* Day columns are 4px wider on each side than the 350px card; the weekday rule keeps the card's width */
 .ds-next .pane--calx .calx-head .ads-calendar__weekdays { margin-inline: -4px; border-bottom: 0; background: linear-gradient(var(--ads-border-subtle), var(--ads-border-subtle)) no-repeat 4px 100% / calc(100% - 8px) 1px, var(--ads-background-surface-page); }
 .ds-next .pane--calx .calx .ads-calendar__grid { margin-inline: -4px; }
@@ -743,11 +743,21 @@
 .ds-next .pane--apc .pane__body:has(.apc-empty) > .apc-yours { flex: 1 0 auto; }
 .ds-next .apc-empty { flex: 1 0 auto; min-height: 160px; justify-content: center; align-items: center; gap: var(--ads-space-2, 2px); border-style: solid; border-color: var(--ads-border-subtle); background: transparent; text-align: center; }
 .ds-next .apc-empty .ads-summary__title { margin: 0; color: var(--ads-content-text-primary); font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.3; }
-.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-secondary); }
+.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-tertiary); }
 /* AP.4 / CP.4 coupon details: tighter rows, footnote in the primary text colour */
-.ds-next .cpn-dl--end { row-gap: 6px; }
-.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 3px; }
-.ds-next .cpn-dl ~ .info-draft { color: var(--ads-content-text-primary); }
+.ds-next .cpn-dl--end { gap: 5px var(--ads-space-16); }
+.ds-next .cpn-dl--end :is(dt, dd) { line-height: 20px; }
+.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 2px; }
+.ds-next .cpn-dl ~ .info-draft { margin-top: 1px; line-height: 20px; color: var(--ads-content-text-primary); }
+.ds-next .info-sheet .info-body:has(> .cpn-dl--end) { padding-top: var(--ads-space-8); padding-bottom: max(27px, env(safe-area-inset-bottom)); }
+/* AP.6 codes information: 26px lines with a blank line between paragraphs, starting close under the header rule */
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] { padding-top: 6px; padding-bottom: max(25px, env(safe-area-inset-bottom)); gap: 26px; line-height: 26px; }
+/* AP.7 saved codes failed to load: alert 3px below the header rule, tighter rows, title on two lines as in Figma */
+.ds-next .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) { margin: 3px 0 2px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__title { max-width: 13em; margin-bottom: -1px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__actions { margin-top: -4px; }
 
 /* --- My coupons (CP.1, CP.5) --- */
 .ds-next .pane--cpn .cpn-h { margin-bottom: -5px; }
