@@ -41,7 +41,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(dg.y === sg.b + 24 && near(dg.h, 79, 4) && await ev(() => document.querySelectorAll('#device .ads-dategroup .ads-fieldgroup__field').length) === 2, `date group: two columns, ~79px (${JSON.stringify(dg)})`);
   ok(await cs('.ads-fieldgroup', 'borderTopColor') === await tok('--ads-border-default') && await cs('.ads-fieldgroup', 'borderTopLeftRadius') === '4px' && await cs('.ads-fieldgroup', 'backgroundColor') === await tok('--ads-background-surface-default', 'backgroundColor'), 'field groups: 1px border/default, radius/4, surface-default');
   const trl = await box('.ffc-travfield .ads-selectrow__label'), trb = await box('#ff-trav'), crb = await box('#ff-coderow');
-  ok(trl.y >= dg.b + 20 && trb.h === 50 && crb.h === 50 && trb.x === 20 && trb.w === 350, `selector rows: 50px (Figma List Button container), full width (${trb.h}, ${crb.h})`);
+  ok(trl.y >= dg.b + 20 && trb.h === 50 && crb.h === 50 && trb.x === 20 && trb.w === 350, `selector rows: 50px (Figma List Button container 48px + 1px stroke outside), full width (${trb.h}, ${crb.h})`);
   ok(await ev(() => !!document.querySelector('#device #ff-trav .ads-icon--person') && !!document.querySelector('#device #ff-trav .ads-icon--chevron-right') && !document.querySelector('#device #ff-coderow .ads-icon--person')), 'Travelers row: person icon and chevron; code row: chevron only');
   ok(/Travelers\s*1 adult/.test(await txt()) && /Coupon or promotional code\s*Apply code/.test(await txt()), 'row labels and values as designed');
   const ft = await box('.ads-actionfooter'), pr = await box('.ads-pointsrow'), fb = await box('.ads-actionfooter [data-a="find-trains"]');
