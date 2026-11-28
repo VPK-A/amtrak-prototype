@@ -18,7 +18,7 @@ const INFO = {
   },
   'youth-alone': {
     title: 'Traveling alone?',
-    body: () => `<p>A youth needs an adult or senior on the same booking in the app.</p><div class="info-pending"><b>Youths traveling without an adult</b><span>Content pending</span></div>${snote('Unaccompanied minor rules will come from AEM.')}${q(10)}`
+    body: () => `<p>A youth needs an adult or senior on the same booking in the app.</p>${snote('Unaccompanied minor rules will come from AEM.')}${q(10)}`
   },
   // Accessible travel information (NMA-621) has no defined content: placeholders only, no invented copy
   'accessible-seats': { title: 'Accessible seats', body: () => `<div class="info-pending"><b>About accessible seats</b><span>Content pending</span></div>${snote('Content will come from AEM (NMA-621).')}<p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>` },
