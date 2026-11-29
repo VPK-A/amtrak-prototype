@@ -342,7 +342,7 @@
 [data-theme="dark"] .native--prefs .native__sheet { background: rgb(44 44 46 / 0.8); }
 /* Second pass (2026-11-28) */
 /* ST.21 / ST.22 station details: values start at x195, header 76px with the title 2px higher */
-.ds-next .stinfo-dl { grid-template-columns: 167px minmax(0, 1fr); margin-top: -1px; }
+.ds-next .stinfo-dl { grid-template-columns: 167px minmax(0, 1fr); margin-top: -2px; }
 .ds-next.device .info-sheet:has(.stinfo-dl) .info-head { min-height: 76px; }
 .ds-next .info-sheet:has(.stinfo-dl) .info-title { position: relative; top: -1px; }
 /* ST.18 group card: 65px header, 18px text inset */
@@ -357,4 +357,4 @@
 .ds-next .ss-map-wrap--upd .map-ctl .map-ctl__locate.map-ctl__btn { width: 34px; height: 34px; align-self: flex-end; }
 .ds-next .ss-map-wrap--upd .map-ctl .map-ctl__zoom .map-ctl__btn + .map-ctl__btn { box-shadow: inset 0 1px 0 var(--ads-border-subtle); }
 /* ST.11 / ST.15 preferences sheet: 56px title row */
-.native--prefs .native__title { padding: 21px 16px 13px; }
+.native--prefs .native__title { padding: 17px 16px; } /* Figma ST.11, ST.15: title centred in its 56px row */

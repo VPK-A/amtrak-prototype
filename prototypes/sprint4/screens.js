@@ -25,7 +25,7 @@ const lockChip = '<span class="ads-lock">Can’t be changed</span>';
 const sectionTitle = (t, extra = '') => `<h3 class="ptitle">${t}${extra}</h3>`;
 const fmtPhone = p => p.region === 'us' ? (p.mobile ? `Mobile (${p.mobile.slice(0, 3)}) ${p.mobile.slice(3, 6)}-${p.mobile.slice(6)}` : 'Not added') : `${(DIAL.find(x => x[0] === p.cc) || DIAL[0])[2]} ${p.intl}`;
 const fmtAddress = a => a.street ? `${esc(a.street)}${a.apt ? ', ' + esc(a.apt) : ''}<br>${esc(a.city)}${a.state ? ', ' + esc(a.state) : ''} ${esc(a.zip)}<br>${esc((COUNTRIES.find(c => c[0] === a.country) || ['', a.country])[1])}` : 'Not added';
-const maskEmail = e => e.replace(/^(.)[^@]*/, '$1•••');
+const maskEmail = e => String(e || '').replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'); // Figma VF.6: first letter, five dots, last letter (n•••••l@gmail.com)
 const stLabel = c => c ? `${ST[c].city}, ${ST[c].st} (${c})` : '';
 
 // ---------- Tabs (App Shell destinations; only Book has Sprint 4 content) ----------
@@ -213,7 +213,10 @@ SCR.ff = (r, ri) => {
   // Figma Sprint 4 node 3295:51258: trip tabs, stations, dates, Travelers, then the code; Pay with points and
   // Find trains in the action footer. Booking modes (TripLink, Pass Rider) sit above the tabs for eligible members.
   q(7);
-  const body = `<div class="ads-bookingsheet__form">${tripSeg()}${modesV1(r, b)}${ffNotice(b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}${netAlert(r)}</div>`;
+  // Figma FF.10, FF.11, FF.30, FF.32 draw the station-name and Travelers supporting lines at body-small size on a Pass
+  // Rider booking with stations or several travelers (FF.27, one traveler and no stations, keeps the caption size)
+  const prLg = intentOf(b) === 'pr' && (b.from || b.to || travelerList(b).length > 1);
+  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${tripSeg()}${modesV1(r, b)}${ffNotice(b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}${netAlert(r)}</div>`;
   return { title: 'New booking', header: 'brand', cls: 'pane--nb', kind: 'root', body, foot: (std ? payV1(b) : '') + findBtn(r), footCls: 'ads-actionfooter', offlineText: 'You can fill in your trip. Finding trains needs a connection.' };
 };
 // Fare Finder actions
@@ -850,7 +853,8 @@ A['assist-clear-draft'] = (t, ri) => { const r = routeAt(ri), later = r.u.d && r
 // ---- Booking assistance screen ----
 // Figma AS.10 heads the screen "Traveler 1": the passenger type is dropped, but a named traveler (Pass Rider,
 // corporate "You") keeps the name so the screen still says who it is for.
-const assistHeading = w => w.type && w.type !== 'pr' && w.short === PAX_LABEL[w.type] ? `Traveler ${w.n}` : w.label;
+// Figma AS.7 / AS.14 separate the two with a bullet ("Traveler 2 • Jordan Rivera"); only this heading does.
+const assistHeading = w => w.type && w.type !== 'pr' && w.short === PAX_LABEL[w.type] ? `Traveler ${w.n}` : w.label.replace(' · ', ' • ');
 SCR.assist = (r, ri) => {
   const who = assistWho(r).label;
   if (v2()) return wizard(r, ri, 'booking', `Assistance · ${who}`);
@@ -1199,7 +1203,7 @@ function b2cPage(c, step) {
       ${busyBtn(c, 'Send code', 'Sending', 'data-a="vf-newemail"')}</div>`;
   }
   const st = c.status, wrong = st === 'invalid' || st === 'expired';
-  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(x.newEmail.replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'))}. Earlier codes no longer work.`) : '';
+  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(maskEmail(x.newEmail))}. Earlier codes no longer work.`) : '';
   const verify = st === 'verifying' ? `<button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Verifying</button>` : `<button class="ads-btn ads-btn--block" type="button" data-a="vf-verify">Verify</button>`;
   const resend = c.cooldown && c.sends > 1 ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : `<button class="ads-link b2c__resend" type="button" data-a="vf-resend">Send new code</button>`;
   const acts = st === 'expired' || fail ? `<button class="ads-btn ads-btn--block" type="button" data-a="vf-resend" ${c.cooldown ? 'disabled' : ''}>Send new code</button>${c.cooldown ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : ''}` : `${verify}${resend}`;
