@@ -3570,9 +3570,7 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 
 /* ===== Gallery QA TR: Travelers (Sprint 4 gallery, 2026-11) ===== */
 /* TR-begin */
-/* TR.22: a counter's plain reason ("No companion passes left this year.") stays in its row, under the sub-line
-   (only a row error is laid out across the row: see the TR.14 rule above) */
-.ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { display: block; font-size: var(--ads-type-caption-size); line-height: 1.5; text-box: trim-both cap alphabetic; }
+
 /* TR.16 / TR.22: a counter that can't change is disabled as a whole (border/disabled, disabled fill, grey value) */
 .ds-next .travsel .ffc-count.is-disabled .ads-counter { border-color: var(--ads-border-disabled); background: var(--ads-background-interactive-secondary-disabled); }
 .ds-next .travsel .ffc-count.is-disabled .ads-counter__value { color: var(--ads-content-text-disabled); }
@@ -3624,6 +3622,11 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .travsel .ffc-problems { margin-top: calc(-1 * var(--ads-space-8)); margin-bottom: calc(-1 * var(--ads-space-4)); }
 .ds-next .travsel .ffc-problems > .ads-helper--error { min-height: var(--ads-size-icon-md); }
 .ds-next .travsel .ffc-problems > .ads-helper--error > .ads-icon { margin-block: 0; }
+/* Third pass. TR.22: Figma shows no "No companion passes left this year." line (the sub-line already says "0 of 16
+   passes left this year."); it is kept for screen readers only */
+.ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { position: absolute; left: auto; right: auto; bottom: auto; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* TR.1: the Leisure help breaks after "enough" as in Figma */
+.ds-next .travsel .pr-tabs__nb { white-space: nowrap; }
 /* TR-end */
 
 /* . */
@@ -3682,6 +3685,20 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .pane__body > .assist-live { margin: 5px 0 calc(-1 * var(--ads-space-8)); }
 /* Conflict note (Figma AS.6): 20px from the card's right edge, like its left */
 .ds-next .assistform .assist-conflict { margin-right: var(--ads-space-4); }
+/* Third pass. Other-needs hints (Figma AS.3, AS.7, AS.12): the Accessible seat and Station assistance hints wrap in a
+   narrow text box ("…near an / accessible restroom.", "…like boarding / and luggage.") */
+.ds-next .assistform .ads-choice:has(input[data-f="needs"]:is([value="seat"], [value="station"])) .ads-choice__supporting { max-width: 210px; }
+/* Types (Figma AS.1, PA.1): 26px label lines and 20px hint lines; in booking "Type of assistance" sits 2px higher */
+.ds-next .assistform .assist-opt > .ads-choice .ads-choice__label > span:first-child { line-height: 26px; }
+.ds-next .assistform .assist-opt > .ads-choice .ads-choice__supporting { line-height: 20px; }
+.ds-next .pane--assist .assistform > .ads-fieldset > .ads-field-label { position: relative; top: -2px; }
+/* Profile (Figma PA.2, PA.3): groups sit 12px further apart than in booking, the wheelchair answers 16px further under their question */
+.ds-next .assistform:has(input[name="pa-cat"]) .assist-opt > .assist-branch { gap: 26px; }
+.ds-next .assistform:has(input[name="pa-cat"]) .assist-opt:not(:has(> .ads-choice input[value="disability"])) > .assist-branch { margin-top: 18px; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq > .ads-field-label { margin-bottom: 19px; }
+.ds-next .assistform .ads-choice:has(input[data-f="needs"]) .ads-choice__supporting { position: relative; top: 1px; }
+/* Companion (Figma AS.12, AS.14): its question starts 25px under the three-line hint */
+.ds-next .pane--assist .assist-opt:has(> .ads-choice input[value="companion"]) > .assist-branch { margin-top: var(--ads-space-16); }
 /* AS-end */
 
 /* . */
@@ -3744,6 +3761,18 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .b2c .ads-helper { line-height: 16px; }
 .ds-next .b2c__resend { margin-top: -6px; }
 .ds-next .b2c__wait { margin-top: -22px; }
+/* Third pass, Profile rows (Figma PF.1): the value sits 22px under its label, on whole pixels (20px value lines) */
+.ds-next .pane--profile .ads-group__row .ads-group__label { line-height: 17px; }
+.ds-next .pane--profile .ads-group__row .ads-group__value { line-height: 20px; }
+.ds-next .pane--profile .ads-group__row { padding-block: 8px 6px; }
+.ds-next .pane--profile .ads-group__row + .ads-group__row { padding-block: 8px 7px; }
+.ds-next .pane--profile .ads-group__title { margin-bottom: -1px; }
+.ds-next .pane--profile .pane__body > .ads-group:first-child { margin-top: -1px; }
+.ds-next .pane--profile .ads-group__foot { line-height: 20px; }
+/* Phone (Figma ED.5–ED.7): the two-line note under Number type has 18px lines */
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { line-height: 18px; margin-top: -5px; margin-bottom: -3px; }
+/* Change email alerts (Figma VF.3–VF.7): web type scale, 24px lines (71px for two lines, 119px with a title and three) */
+.ds-next.device .b2c .ads-alert :is(.ads-alert__title, .ads-alert__description) { line-height: 24px; }
 /* PF-end */
 
 /* . */
@@ -6350,7 +6379,7 @@ const lockChip = '<span class="ads-lock">Can’t be changed</span>';
 const sectionTitle = (t, extra = '') => `<h3 class="ptitle">${t}${extra}</h3>`;
 const fmtPhone = p => p.region === 'us' ? (p.mobile ? `Mobile (${p.mobile.slice(0, 3)}) ${p.mobile.slice(3, 6)}-${p.mobile.slice(6)}` : 'Not added') : `${(DIAL.find(x => x[0] === p.cc) || DIAL[0])[2]} ${p.intl}`;
 const fmtAddress = a => a.street ? `${esc(a.street)}${a.apt ? ', ' + esc(a.apt) : ''}<br>${esc(a.city)}${a.state ? ', ' + esc(a.state) : ''} ${esc(a.zip)}<br>${esc((COUNTRIES.find(c => c[0] === a.country) || ['', a.country])[1])}` : 'Not added';
-const maskEmail = e => e.replace(/^(.)[^@]*/, '$1•••');
+const maskEmail = e => String(e || '').replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'); // Figma VF.6: first letter, five dots, last letter (n•••••l@gmail.com)
 const stLabel = c => c ? `${ST[c].city}, ${ST[c].st} (${c})` : '';
 
 // ---------- Tabs (App Shell destinations; only Book has Sprint 4 content) ----------
@@ -7178,7 +7207,8 @@ A['assist-clear-draft'] = (t, ri) => { const r = routeAt(ri), later = r.u.d && r
 // ---- Booking assistance screen ----
 // Figma AS.10 heads the screen "Traveler 1": the passenger type is dropped, but a named traveler (Pass Rider,
 // corporate "You") keeps the name so the screen still says who it is for.
-const assistHeading = w => w.type && w.type !== 'pr' && w.short === PAX_LABEL[w.type] ? `Traveler ${w.n}` : w.label;
+// Figma AS.7 / AS.14 separate the two with a bullet ("Traveler 2 • Jordan Rivera"); only this heading does.
+const assistHeading = w => w.type && w.type !== 'pr' && w.short === PAX_LABEL[w.type] ? `Traveler ${w.n}` : w.label.replace(' · ', ' • ');
 SCR.assist = (r, ri) => {
   const who = assistWho(r).label;
   if (v2()) return wizard(r, ri, 'booking', `Assistance · ${who}`);
@@ -7527,7 +7557,7 @@ function b2cPage(c, step) {
       ${busyBtn(c, 'Send code', 'Sending', 'data-a="vf-newemail"')}</div>`;
   }
   const st = c.status, wrong = st === 'invalid' || st === 'expired';
-  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(x.newEmail.replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'))}. Earlier codes no longer work.`) : '';
+  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(maskEmail(x.newEmail))}. Earlier codes no longer work.`) : '';
   const verify = st === 'verifying' ? `<button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Verifying</button>` : `<button class="ads-btn ads-btn--block" type="button" data-a="vf-verify">Verify</button>`;
   const resend = c.cooldown && c.sends > 1 ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : `<button class="ads-link b2c__resend" type="button" data-a="vf-resend">Send new code</button>`;
   const acts = st === 'expired' || fail ? `<button class="ads-btn ads-btn--block" type="button" data-a="vf-resend" ${c.cooldown ? 'disabled' : ''}>Send new code</button>${c.cooldown ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : ''}` : `${verify}${resend}`;
@@ -7705,7 +7735,7 @@ const fmtExp = s => parse(s).toLocaleDateString('en-US', { month: 'short', day: 
 // Shared Fare Finder rules
 // Reviewer flags for unresolved rules that affect the Fare Finder (shown in Screen notes, never in the app)
 function ffFlags(b) { const d = D(); if (b.trip === 'rt') q(25); if (intentOf(b) === 'pr') q(13); }
-const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : b.prType === 'leisure' ? 'You can bring family and, if you have enough passes, companions.' : 'Business travel is for you alone. Leisure lets you bring family and companions.';
+const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : b.prType === 'leisure' ? 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>' : 'Business travel is for you alone. Leisure lets you bring family and companions.';
 const prLeisureWhy = d => d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Business travel is for employees with a Business Pass.';
 function travErr(r, b) {
   const tp = travelerProblems(b), ap = assistProblems(b), am = assistMissing(b);
