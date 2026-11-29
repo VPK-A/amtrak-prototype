@@ -460,6 +460,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { nav().info = null; render(); }); await p.locator(D_ + '[data-a="s5f-open"][data-trip="t1"]').click(); await w(400);
   ok(/Quiet car/.test(await txt()) && !/Add-ons\s*$/m.test(await ev(() => [...document.querySelectorAll('#device .s5fa__item summary')].map(e => e.textContent.trim()).join('\n'))) && await ev(() => document.querySelector('#device [data-trip="t1"]').closest('li') && true), 'Concept 1: amenities list has no Add-ons row');
   await ev(() => { s5().fopen = null; render(); }); ok(await ev(() => Math.round(document.querySelector('#device [data-trip="t1"]').getBoundingClientRect().height)) === 208, 'Concept 1: a collapsed card is 208px tall, as in Figma');
+  await ev(() => { nav().info = null; s5().fopen = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
+  ok(await p.locator(D_ + '.s5f__head--btn .s5f__chev').count() === 11 && !/Proposed · Concept Update 1/.test(await tags()), 'Concept 1: every card header has its chevron; the Proposed tag is hidden on the Figma concepts');
   await ev(() => { delete TB.s5vNext; TB.s5v = 'legacy'; });
   ok(!errs.length, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
