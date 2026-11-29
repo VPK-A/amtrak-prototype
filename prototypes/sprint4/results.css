@@ -465,3 +465,63 @@
 .s5f__attrd { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--ads-space-4); margin: 0; padding: 0; }
 .s5f__attrd > span { flex: 0 1 auto; }
 .s5f.s5-trip, .s5f--f2.s5-trip, .s5f--f3.s5-trip { border-radius: var(--ads-radius-8); }
+
+/* ===== Gallery QA pass against the Figma exports (V1, Filter options Option 1, Card options 1 and 5) ===== */
+/* Results header: white bar, 36px outlined back button, 36px grey-outlined action, 20px side margins */
+.device .psheet.psheet--full:has(.pane--s5) { background-image: linear-gradient(var(--ads-background-surface-default), var(--ads-background-surface-default)); background-repeat: no-repeat; background-size: 100% 64px; }
+.ds-next .psheet .pane--s5 .ads-navbar, .pane--s5 .ads-navbar { min-height: 61px; padding: var(--ads-space-12) var(--ads-space-20) 13px; background: var(--ads-background-surface-default); }
+.ds-next .psheet .pane--s5 .ads-navbar__lead, .pane--s5 .ads-navbar__lead { width: 36px; height: 36px; }
+.ds-next .psheet .pane--s5 .ads-navbar__iconback, .pane--s5 .ads-navbar__iconback { position: relative; width: 36px; height: 36px; min-width: 0; min-height: 0; margin: 0; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-default); box-shadow: none; }
+.ds-next .psheet .pane--s5 .ads-navbar__iconback::before, .pane--s5 .ads-navbar__iconback::before { content: none; }
+.pane--s5 .ads-navbar__iconback::after { content: ''; position: absolute; inset: -4px; } /* keeps a 44px touch target */
+.s5-hbtn, .ds-next .s5-hbtn { border-radius: var(--ads-radius-4); border-color: var(--ads-border-default); color: var(--ads-content-text-secondary); background: var(--ads-background-surface-default); }
+.s5-hbtn--menu, .ds-next .s5-hbtn--menu { border-color: var(--ads-border-default); color: var(--ads-content-text-secondary); }
+/* Pay with points footer: 56px bar, Body Small title over a Caption line */
+.pane--s5 .pane__foot:has(> .s5-drawer:only-child) { padding: var(--ads-space-12) var(--ads-space-20); }
+.s5-drawer .ads-pointsrow { min-height: 32px; }
+.s5-drawer .ads-pointsrow__text { gap: 0; }
+.s5-drawer .ads-pointsrow__title { font-size: var(--ads-type-body-small-size); line-height: 16px; }
+.s5-drawer .ads-pointsrow__sub { font-size: var(--ads-type-caption-size); line-height: 16px; }
+.s5-drawer .ads-pointsrow .ads-switch { margin-block: -6px; }
+/* Card: the overnight moon sits in an outlined circle on the arrow; the sale and urgency lines clear the price */
+.s5f__moon { box-sizing: border-box; border: 1px solid var(--ads-border-subtle); border-radius: 50%; }
+.s5f .s5-class, .ds-next .s5f .s5-class { padding-top: var(--ads-space-8); }
+.s5f .s5-class__price + .s5-class__sale, .s5f .s5-class__price + .s5-class__left { margin-top: 3px; }
+.s5f__attrs { border-radius: var(--ads-radius-8); }
+/* Concept 1 opened: inner boxes use border-subtle and an 8px radius; secondary and tertiary text as in Figma */
+.s5f__sum { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); }
+.s5f__sumr { color: var(--ads-content-text-tertiary); }
+.s5fa { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
+.s5fa__h { color: var(--ads-content-text-secondary); }
+.s5fa__sel select, .ds-next .s5fa__sel select { color: var(--ads-content-text-tertiary); padding-inline: var(--ads-space-12) var(--ads-space-32); }
+.s5fa__item { border-top-color: var(--ads-border-subtle); }
+.s5fa__item .ads-accordion__panel p { line-height: 1.5; color: var(--ads-content-text-tertiary); }
+.s5f__more { padding-bottom: var(--ads-space-12); border-bottom-color: var(--ads-border-subtle); }
+.s5f__cap { color: var(--ads-content-text-tertiary); }
+.s5f.is-open .s5f__cap { padding: 14px var(--ads-space-12); }
+/* Route Details: grey service titles, tertiary labels, a dotted run of line across the stops, a lighter-blue layover */
+.s5fr__svc { color: var(--ads-content-text-secondary); }
+.s5fr__lab, .s5fr__gap, .s5fr__tot, .s5fr__self { color: var(--ads-content-text-tertiary); }
+.s5fr__t { padding-inline-end: var(--ads-space-8); }
+.s5fr__tl::before { border-left-color: var(--ads-border-default); }
+.s5fr__gap { position: relative; }
+.s5fr__gap::before { content: ''; position: absolute; left: -17px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(to bottom, var(--ads-background-surface-default) 0 2px, transparent 2px 4px); }
+.s5fr__lay::before { background: var(--ads-color-blue-400); }
+.s5fr__lay::after { border-left-color: var(--ads-color-blue-400); }
+/* Sort and filter sheet, after the Figma "Filters" and "Sort by" sheets: collapsible groups with a chevron,
+   44px radio and checkbox rows, full-width dividers, and the primary button in a white footer */
+.s5-sf { margin: calc(-1 * var(--ads-space-16)) calc(-1 * var(--ads-space-20)) 0; }
+.s5-sfg { border-bottom: 1px solid var(--ads-border-subtle); }
+.s5-sfg__h { margin: 0; font-size: var(--ads-type-h4-headline-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.2; }
+.s5-sfg__btn { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-16); width: 100%; min-height: 60px; padding: 0 var(--ads-space-24) 0 var(--ads-space-20); border: 0; background: none; color: var(--ads-content-text-primary); font: inherit; text-align: start; cursor: pointer; }
+.s5-sfg__btn:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: -2px; }
+.s5-sfg__btn .ads-icon { flex: none; color: var(--ads-content-icon-primary); }
+.s5-sfg__n { font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
+.s5-sfg__p { padding: 0 var(--ads-space-20) var(--ads-space-20); }
+.s5-sfg__p[hidden] { display: none; }
+.s5-sf__actions { display: flex; gap: var(--ads-space-8); margin-top: 0; padding: var(--ads-space-20); border-top-color: var(--ads-border-subtle); }
+.s5-sf__actions .s5-sf__save { flex: 1 1 auto; }
+.s5-sf__actions .s5-sf__clear { flex: none; }
+/* Options menu: the same subtle box as the other inner lists */
+.s5-menu { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
+.s5-menu li + li { border-top-color: var(--ads-border-subtle); }

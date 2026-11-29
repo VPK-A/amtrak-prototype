@@ -36,12 +36,12 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const sg = await box('.ads-stationgroup'), sw = await box('.ads-swap-btn'), dg = await box('.ads-dategroup');
   ok(sg.y === tb.b + 24 && near(sg.h, 145, 4), `station group: 24px below the tabs, ~145px (${JSON.stringify(sg)})`);
   ok(sw.w === 44 && sw.h === 44 && near(sw.x + sw.w, sg.x + sg.w - 12, 1) && near(sw.y + 22, sg.y + sg.h / 2, 1) && await cs('.ads-swap-btn', 'borderTopLeftRadius') === '4px', `swap: 44px secondary icon button (radius/4), 12px from the edge, on the divider (${JSON.stringify(sw)})`);
-  ok(await cs('.ads-swap-btn', 'borderTopWidth') === '1px' && await cs('.ads-swap-btn', 'boxShadow') === 'none', 'swap: Button · Secondary · Icon only (1px border, no elevation; Figma FF.1)');
+  ok(await cs('.ads-swap-btn', 'borderTopWidth') === '1px' && await cs('.ads-swap-btn', 'boxShadow') !== 'none', 'swap: Button · Secondary · Icon only (1px border, small elevation as drawn in the Figma FF.1 / FF.3 exports)');
   ok(await cs('.ads-stationgroup__code', 'fontSize') === '20px' && await cs('.ads-stationgroup__city', 'fontSize') === '13px' && await cs('.ads-stationgroup__facility', 'fontSize') === '11px', 'station field: code H3 20, city 13, facility 11');
   ok(dg.y === sg.b + 24 && near(dg.h, 79, 4) && await ev(() => document.querySelectorAll('#device .ads-dategroup .ads-fieldgroup__field').length) === 2, `date group: two columns, ~79px (${JSON.stringify(dg)})`);
   ok(await cs('.ads-fieldgroup', 'borderTopColor') === await tok('--ads-border-default') && await cs('.ads-fieldgroup', 'borderTopLeftRadius') === '4px' && await cs('.ads-fieldgroup', 'backgroundColor') === await tok('--ads-background-surface-default', 'backgroundColor'), 'field groups: 1px border/default, radius/4, surface-default');
   const trl = await box('.ffc-travfield .ads-selectrow__label'), trb = await box('#ff-trav'), crb = await box('#ff-coderow');
-  ok(trl.y >= dg.b + 20 && trb.h === 50 && crb.h === 50 && trb.x === 20 && trb.w === 350, `selector rows: 50px (Figma List Button container), full width (${trb.h}, ${crb.h})`);
+  ok(trl.y >= dg.b + 20 && trb.h === 50 && crb.h === 50 && trb.x === 20 && trb.w === 350, `selector rows: 50px (Figma List Button container 48px + 1px stroke outside), full width (${trb.h}, ${crb.h})`);
   ok(await ev(() => !!document.querySelector('#device #ff-trav .ads-icon--person') && !!document.querySelector('#device #ff-trav .ads-icon--chevron-right') && !document.querySelector('#device #ff-coderow .ads-icon--person')), 'Travelers row: person icon and chevron; code row: chevron only');
   ok(/Travelers\s*1 adult/.test(await txt()) && /Coupon or promotional code\s*Apply code/.test(await txt()), 'row labels and values as designed');
   const ft = await box('.ads-actionfooter'), pr = await box('.ads-pointsrow'), fb = await box('.ads-actionfooter [data-a="find-trains"]');

@@ -552,7 +552,8 @@
 /* The web verification pages float the banner on a soft shadow (Figma VF.3–VF.7) */
 .ds-next .b2c .ads-alert { box-shadow: var(--ads-shadow-elevation-sm); }
 /* Traveler limit (Figma TR.4, TR.16): the warning sits at the top of the Travelers screen */
-.ds-next .trav-limit { margin-bottom: var(--ads-space-8); }
+.ds-next .trav-limit { margin-bottom: 0; }
+.ds-next #prr-limit.trav-limit { margin-bottom: var(--ads-space-12); }
 
 /* Apply code, coupons couldn't load (Figma AP.7): three solid blocks stand in for the coupons */
 .apc-skels { display: flex; flex-direction: column; gap: var(--ads-space-12); }
@@ -578,6 +579,49 @@
 .ds-next button.ads-link { appearance: none; background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
 .ds-next .ss-place { align-items: center; }
 .ds-next .ss-place__change { flex: none; min-height: var(--ads-size-interactive-sm, 32px); padding-inline: var(--ads-space-4); font-size: var(--ads-type-body-small-size); }
+/* ---- Second pass (2026-11-28) ---- */
+/* Dialogs (Figma Modal: FF.20, FF.26, ST.8, AS.9, AS.13, ED.2, ED.9): 350px wide with 20px side margins, radius 12.
+   Header padding 8/8/0/24 with a 44px close and the title centred on it; body text secondary, 8px above and below;
+   footer padding 12/24/16/24 with a 12px gap. On the phone the dialog is centred on the sheet (58px from the top). */
+.ds-next .dialog-layer { padding: var(--ads-space-20); }
+body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { padding-top: calc(58px + var(--ads-space-20)); }
+.ds-next .pdialog { width: min(350px, 100%); gap: 0; padding: 0 0 var(--ads-space-16); border-radius: var(--ads-radius-12); }
+.ds-next .pdialog__text { padding: var(--ads-space-8) var(--ads-space-24) var(--ads-space-8); }
+.ds-next .pdialog__head { align-items: center; min-height: 44px; }
+.ds-next .pdialog__head h2 { position: relative; top: -1px; margin: 0; text-wrap: balance; }
+.ds-next .pdialog__close { width: 44px; height: 44px; min-width: 44px; }
+.ds-next .pdialog p { margin-top: var(--ads-space-8); line-height: 26px; }
+.ds-next .pdialog__actions { padding: var(--ads-space-12) var(--ads-space-24) 0; gap: var(--ads-space-12); }
+
+/* Pushed screens (Figma TR, AS, PF, ED, AP, DT): the back button sits 1px and the title 2.5px higher in the 77px bar */
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > * { position: relative; top: -1px; }
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > .ads-navbar__title { top: -2.5px; }
+
+/* Select rows (Figma List Button): the Figma container is 48px (55px with a supporting line) with its 1px stroke
+   outside, so the bordered row measures 50px (57px) */
+.ds-next .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+
+/* A focused field in the error state keeps its 1px error border and gains the 2px focus ring outside it */
+.ds-next .ads-control--error:focus-within { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus); outline-offset: 1px; }
+/* Station halves in the error state: the 1px error line stays (as an inset line) and keyboard focus draws the 2px ring */
+.ds-next .ads-stationgroup.ads-fieldgroup--error > .ads-fieldgroup__field[aria-invalid="true"]:focus-visible { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus) !important; outline-offset: -3px !important; box-shadow: inset 0 0 0 1px var(--ads-border-status-error); z-index: 1; }
+/* Info sheet header: same optical position as the pushed-screen bar (Figma AP.6, ST.21, TR.15) */
+.ds-next .info-head > * { position: relative; top: -1px; }
+.ds-next .info-head > .info-title { top: -2.5px; }
+/* Text-only info sheets (Figma AP.6, TR.15): first line 12px under the rule, 26px lines, a blank line between paragraphs */
+.ds-next .info-body:has(> p:first-child) { padding-top: var(--ads-space-4); }
+.ds-next .info-body > p { line-height: 26px; }
+.ds-next .info-body > p + p { margin-top: 14px; }
+/* Alerts, measured again on FF.12, ST.14, TR.16: text on 26px lines; text, icon and close X start 2px higher, the banner is 4px shorter,
+   and the close X sits 8px further right (24px glyph ending 16px from the edge) */
+.ds-next.device .ads-alert, .ds-next .ads-bookingsheet__form > .ads-alert, .ds-next .pane__body > .ads-alert { padding-right: 0; }
+.ds-next.device .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ads-alert .ads-alert__content { padding-block: 9px; }
+.ds-next.device .ads-alert .ads-alert__title, .ds-next.device .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next.device .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next.device .ads-alert:not(:has(> .ads-icon-btn)) .ads-alert__content { padding-right: var(--ads-space-16); }
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ads-alert .linkbtn { margin-top: -2px; }
 /* SHARED-end */
 
 /* . */
@@ -613,6 +657,27 @@
 .ds-next .pane--nb .ads-pointsrow__sub { line-height: 20px; }
 /* Note under Travelers when points, discounts and codes aren't used */
 .ds-next .pane--nb .ss-note.v1modes__none { margin-top: -6px; line-height: 20px; }
+/* Second pass (2026-11-28) */
+/* Rows with a supporting line (FF.17, FF.18, FF.23): 57px, the supporting line 4px under the value */
+.ds-next .pane--nb .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+.ds-next .pane--nb .ads-selectrow__sub { margin-top: 2px; }
+/* Both stations missing (FF.5): the divider between From and To is red too */
+.ds-next .pane--nb .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"])::before { background: var(--ads-border-status-error); }
+/* A code that can't be used (FF.19, FF.20): 2px error border on a 52px row, message 7px under it */
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] { min-height: 52px; border-width: 2px; }
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] + .ads-helper--error { margin-top: 2px; }
+/* Notice above the stations (FF.9, FF.12): text 10px under the top bar on a 26px line and running to the close
+   button, so it wraps as in Figma; icon and close button level with line 1 */
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert > .ads-icon-btn { margin-top: 0; }
+/* Swap button (FF.1, FF.3): 1px further right, with the small elevation shadow in both states */
+.ds-next .pane--nb .ads-stationgroup .ads-swap-btn { right: 11px; box-shadow: var(--ads-shadow-elevation-sm); }
+/* Guest "Pay with points" with a two-line description (FF.22): footer starts at 684, lines at 703 / 727 / 747 */
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long { margin-top: -6px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-pointsrow__text { gap: 1px; margin-bottom: 2px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-switch { margin-top: 5px; }
 /* FF-end */
 
 /* . */
@@ -675,6 +740,31 @@
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__select::after, .ds-next .ads-stationrow[aria-current="true"]::after, .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__check { display: none; content: none; }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__name { font-weight: inherit; }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__code { color: inherit; }
+/* Second pass (2026-11-28): header divider at y134, From / To group 203–348 (72px fields), active outline over the group border */
+.ds-next .ss-upd .ss-head--c { min-height: 77px; }
+.ds-next .ss-upd:not(.ss-upd--map) .ss-views { margin-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top { padding-bottom: var(--ads-space-24); margin-bottom: -1px; }
+.ds-next .ss-upd.is-kb .ss-top { padding-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top .ss-group { margin-bottom: 0; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { min-height: 72px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field[aria-current="true"] { outline-offset: -1px; }
+.ds-next .ss-upd .ss-head--c .ss-head__back { top: -1px; }
+.ds-next .ss-upd .ss-views .ads-tab { padding-bottom: 2px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { padding-top: 9px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__placeholder { top: 3px; }
+/* Location alert (ST.14): 119px, tighter title / link rhythm, Close 8px further right */
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ss-localert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ss-localert .ads-alert__content { padding-top: 11px; padding-bottom: 11px; }
+.ds-next.device .ss-localert .ads-alert__title { line-height: 24px; }
+.ds-next.device .ss-localert .linkbtn { margin-top: -1px; line-height: 18px; }
+.ds-next.device .ss-localert > .ads-icon-btn { margin-top: 0; }
+/* Dialogs over station search (ST.8): 350px wide, centred in the sheet (below its 58px top edge), 2-line body */
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-inline: var(--ads-space-20); }
+.ds-next.device:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: 58px; padding-bottom: 0; }
+.ds-next .ss-sameerr { gap: 6px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__head h2 { margin-top: var(--ads-space-12); margin-bottom: 23px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__text { padding-bottom: var(--ads-space-4); }
 /* ST-end */
 
 /* . */
@@ -687,11 +777,11 @@
 /* DT-begin */
 /* --- Dates (DT.1–DT.8): date card, weekday row, months, footer helper --- */
 /* Date card: 79px tall; the active field carries its 2px outline inside the layout (83px when it also has a weekday line) */
-.ds-next .calx-group .ads-fieldgroup__field { min-height: 77px; padding: 8px var(--ads-space-12) 9px; gap: 5px; }
+.ds-next .calx-group .ads-fieldgroup__field { min-height: 79px; padding: 8px var(--ads-space-12) 9px; gap: 5px; justify-content: flex-start; }
 .ds-next .calx-group .ads-fieldgroup__field[aria-current="true"],
-.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 11px; }
+.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 12px; }
 .ds-next .calx-group .ads-dategroup__sub { margin-top: 1px; }
-.ds-next .pane--calx .calx-head { gap: 13px; }
+.ds-next .pane--calx .calx-head { gap: 12px; }
 /* Day columns are 4px wider on each side than the 350px card; the weekday rule keeps the card's width */
 .ds-next .pane--calx .calx-head .ads-calendar__weekdays { margin-inline: -4px; border-bottom: 0; background: linear-gradient(var(--ads-border-subtle), var(--ads-border-subtle)) no-repeat 4px 100% / calc(100% - 8px) 1px, var(--ads-background-surface-page); }
 .ds-next .pane--calx .calx .ads-calendar__grid { margin-inline: -4px; }
@@ -722,11 +812,21 @@
 .ds-next .pane--apc .pane__body:has(.apc-empty) > .apc-yours { flex: 1 0 auto; }
 .ds-next .apc-empty { flex: 1 0 auto; min-height: 160px; justify-content: center; align-items: center; gap: var(--ads-space-2, 2px); border-style: solid; border-color: var(--ads-border-subtle); background: transparent; text-align: center; }
 .ds-next .apc-empty .ads-summary__title { margin: 0; color: var(--ads-content-text-primary); font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.3; }
-.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-secondary); }
+.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-tertiary); }
 /* AP.4 / CP.4 coupon details: tighter rows, footnote in the primary text colour */
-.ds-next .cpn-dl--end { row-gap: 6px; }
-.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 3px; }
-.ds-next .cpn-dl ~ .info-draft { color: var(--ads-content-text-primary); }
+.ds-next .cpn-dl--end { gap: 5px var(--ads-space-16); }
+.ds-next .cpn-dl--end :is(dt, dd) { line-height: 20px; }
+.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 2px; }
+.ds-next .cpn-dl ~ .info-draft { margin-top: 1px; line-height: 20px; color: var(--ads-content-text-primary); }
+.ds-next .info-sheet .info-body:has(> .cpn-dl--end) { padding-top: var(--ads-space-8); padding-bottom: max(27px, env(safe-area-inset-bottom)); }
+/* AP.6 codes information: 26px lines with a blank line between paragraphs, starting close under the header rule */
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] { padding-top: 6px; padding-bottom: max(25px, env(safe-area-inset-bottom)); gap: 26px; line-height: 26px; }
+/* AP.7 saved codes failed to load: alert 3px below the header rule, tighter rows, title on two lines as in Figma */
+.ds-next .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) { margin: 3px 0 2px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__title { max-width: 13em; margin-bottom: -1px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__actions { margin-top: -4px; }
 
 /* --- My coupons (CP.1, CP.5) --- */
 .ds-next .pane--cpn .cpn-h { margin-bottom: -5px; }
@@ -786,6 +886,29 @@
 .ds-next .travsel .fam-row > .ads-helper:not(.ads-helper--error) { min-height: 0; }
 /* TR.10: policy text starts 20px under the header */
 .ds-next .pane__body > .prpolicy { padding-top: var(--ads-space-4); }
+/* Second pass. Counter is the 110 x 38 Figma stepper */
+.ds-next .travsel .ffc-count .ads-counter { width: 110px; height: 38px; }
+.ds-next .travsel .ffc-counts .ffc-count { padding-top: 15px; }
+.ds-next .travsel .ffc-counts .ffc-count:not(:has(.fam-counterr)) { padding-bottom: 15px; }
+/* sub-line sits 2px closer to the label; open Children & infants rows are 69px like the others */
+.ds-next .travsel .ffc-count__label + .ffc-count__sub { margin-top: -2px; margin-bottom: 2px; }
+.ds-next .travsel .ffc-count__label + .ffc-count__sub:has(.ffc-inlinelink) { margin-top: -1px; margin-bottom: 1px; }
+.ds-next .travsel .ffc-counts .ffc-kids[aria-expanded="true"]:not(:has(.fam-counterr)) { padding-bottom: 14px; }
+/* TR.14: the row error sits 10px above the outline */
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) { padding-bottom: calc(var(--ads-space-12) + 41px); }
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) .ffc-count__why { bottom: 10px; }
+/* the policy link sits 23px under the list card */
+.ds-next .travsel .info-entry { margin-top: -2px; }
+.ds-next .travsel .ffc-kids__rows > .ffc-count + .ffc-count { padding-top: var(--ads-space-16); }
+/* TR.4 / TR.16: the limit alert is 152px tall (26px lines, 10 above and 8 below the text) and sits 24px above the heading */
+.ds-next.device .travsel .trav-limit { margin-bottom: 0; }
+.ds-next.device .travsel #prr-limit { margin-bottom: var(--ads-space-12); }
+.ds-next.device .travsel .trav-limit .ads-alert__content { padding-top: 10px; padding-bottom: var(--ads-space-8); }
+.ds-next.device .travsel .trav-limit .ads-alert__description { line-height: 26px; }
+/* TR.5 / TR.6: the list error is a 24px-high line (icon size) starting space/4 under the card; the link follows 20px below */
+.ds-next .travsel .ffc-problems { margin-top: calc(-1 * var(--ads-space-8)); margin-bottom: calc(-1 * var(--ads-space-4)); }
+.ds-next .travsel .ffc-problems > .ads-helper--error { min-height: var(--ads-size-icon-md); }
+.ds-next .travsel .ffc-problems > .ads-helper--error > .ads-icon { margin-block: 0; }
 /* TR-end */
 
 /* . */
@@ -834,6 +957,16 @@
 .ds-next .assist-opt.is-selected:has(> .ads-choice input[name="pa-cat"][value="disability"]) > .assist-branch { margin: 0 -1px; padding-top: var(--ads-space-8); padding-bottom: 14px; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-interactive-secondary); }
 /* Profile (Figma PA.1): the first type sits 3px closer to "Assistance type" */
 .ds-next .assistform > .ads-fieldset:has(input[name="pa-cat"]) > .ads-field-label { margin-bottom: 1px; }
+/* Pass 2. Notes in Assistance (Figma AS.6, AS.8): 9px above and below the text, the icon level with the first line,
+   the close X 22px from the right edge. In booking the note sits above the traveler heading, 13px under the navbar. */
+.ds-next.device .assist-live .ads-alert, .ds-next.device .assistform .assist-conflict { padding-right: 0; }
+.ds-next.device .assist-live .ads-alert .ads-alert__content, .ds-next.device .assistform .assist-conflict .ads-alert__content { padding-top: 9px; padding-bottom: 9px; }
+.ds-next.device .assistform .assist-conflict .ads-alert__content { padding-bottom: var(--ads-space-12); }
+.ds-next.device .assist-live .ads-alert .ads-alert__icon, .ds-next.device .assistform .assist-conflict .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .assist-live .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next .pane__body > .assist-live { margin: 5px 0 calc(-1 * var(--ads-space-8)); }
+/* Conflict note (Figma AS.6): 20px from the card's right edge, like its left */
+.ds-next .assistform .assist-conflict { margin-right: var(--ads-space-4); }
 /* AS-end */
 
 /* . */
@@ -877,6 +1010,25 @@
 .ds-next .b2c__resend { margin-top: calc(-1 * var(--ads-space-4)); }
 .ds-next .b2c__wait { margin-top: calc(-1 * var(--ads-space-20)); }
 .ds-next .b2c .ads-alert__title:empty { display: none; }
+/* Second pass: editor label/helper line boxes on whole pixels (Figma field pitch 88px, 112px with a helper) */
+.ds-next .pane--ed .ads-field__label, .ds-next .pane--ed .ads-fieldset > .ads-field-label { line-height: 22px; }
+.ds-next .pane--ed .ads-helper { line-height: 16px; }
+/* Second pass, Profile: row chevron is the 24px icon (8 x 12px glyph in Figma) */
+.ds-next .pane--profile .ads-group__row > .ads-icon--chevron-right { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+.ds-next .pane--ed .emp-status { border-radius: var(--ads-radius-8); }
+.ds-next .pane--ed .ed-card { padding-bottom: var(--ads-space-16); }
+.ds-next .pane--ed .ed-card .ads-fieldset { margin-bottom: 2px; }
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { margin-top: -4px; }
+.ds-next .pane--ed .ph-ccfield { margin-bottom: 10px; }
+/* Second pass, Change email: alert 71px for two lines, field pitch and error line as in Figma */
+.ds-next.device .b2c .ads-alert .ads-alert__content { padding-block: 9px 10px; }
+.ds-next.device .b2c .ads-alert .ads-alert__icon { margin-top: 9px; }
+.ds-next .b2c > .ads-alert { margin-bottom: -6px; }
+.ds-next .b2c .ads-field + .ads-field { margin-top: -5px; }
+.ds-next .b2c .ads-field:not(:has(.b2c__ro)) > .ads-field__label { margin-bottom: -4px; }
+.ds-next .b2c .ads-helper { line-height: 16px; }
+.ds-next .b2c__resend { margin-top: -6px; }
+.ds-next .b2c__wait { margin-top: -22px; }
 /* PF-end */
 
 /* . */

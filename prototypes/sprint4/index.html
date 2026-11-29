@@ -3235,7 +3235,8 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 /* The web verification pages float the banner on a soft shadow (Figma VF.3–VF.7) */
 .ds-next .b2c .ads-alert { box-shadow: var(--ads-shadow-elevation-sm); }
 /* Traveler limit (Figma TR.4, TR.16): the warning sits at the top of the Travelers screen */
-.ds-next .trav-limit { margin-bottom: var(--ads-space-8); }
+.ds-next .trav-limit { margin-bottom: 0; }
+.ds-next #prr-limit.trav-limit { margin-bottom: var(--ads-space-12); }
 
 /* Apply code, coupons couldn't load (Figma AP.7): three solid blocks stand in for the coupons */
 .apc-skels { display: flex; flex-direction: column; gap: var(--ads-space-12); }
@@ -3261,6 +3262,49 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next button.ads-link { appearance: none; background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
 .ds-next .ss-place { align-items: center; }
 .ds-next .ss-place__change { flex: none; min-height: var(--ads-size-interactive-sm, 32px); padding-inline: var(--ads-space-4); font-size: var(--ads-type-body-small-size); }
+/* ---- Second pass (2026-11-28) ---- */
+/* Dialogs (Figma Modal: FF.20, FF.26, ST.8, AS.9, AS.13, ED.2, ED.9): 350px wide with 20px side margins, radius 12.
+   Header padding 8/8/0/24 with a 44px close and the title centred on it; body text secondary, 8px above and below;
+   footer padding 12/24/16/24 with a 12px gap. On the phone the dialog is centred on the sheet (58px from the top). */
+.ds-next .dialog-layer { padding: var(--ads-space-20); }
+body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { padding-top: calc(58px + var(--ads-space-20)); }
+.ds-next .pdialog { width: min(350px, 100%); gap: 0; padding: 0 0 var(--ads-space-16); border-radius: var(--ads-radius-12); }
+.ds-next .pdialog__text { padding: var(--ads-space-8) var(--ads-space-24) var(--ads-space-8); }
+.ds-next .pdialog__head { align-items: center; min-height: 44px; }
+.ds-next .pdialog__head h2 { position: relative; top: -1px; margin: 0; text-wrap: balance; }
+.ds-next .pdialog__close { width: 44px; height: 44px; min-width: 44px; }
+.ds-next .pdialog p { margin-top: var(--ads-space-8); line-height: 26px; }
+.ds-next .pdialog__actions { padding: var(--ads-space-12) var(--ads-space-24) 0; gap: var(--ads-space-12); }
+
+/* Pushed screens (Figma TR, AS, PF, ED, AP, DT): the back button sits 1px and the title 2.5px higher in the 77px bar */
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > * { position: relative; top: -1px; }
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > .ads-navbar__title { top: -2.5px; }
+
+/* Select rows (Figma List Button): the Figma container is 48px (55px with a supporting line) with its 1px stroke
+   outside, so the bordered row measures 50px (57px) */
+.ds-next .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+
+/* A focused field in the error state keeps its 1px error border and gains the 2px focus ring outside it */
+.ds-next .ads-control--error:focus-within { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus); outline-offset: 1px; }
+/* Station halves in the error state: the 1px error line stays (as an inset line) and keyboard focus draws the 2px ring */
+.ds-next .ads-stationgroup.ads-fieldgroup--error > .ads-fieldgroup__field[aria-invalid="true"]:focus-visible { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus) !important; outline-offset: -3px !important; box-shadow: inset 0 0 0 1px var(--ads-border-status-error); z-index: 1; }
+/* Info sheet header: same optical position as the pushed-screen bar (Figma AP.6, ST.21, TR.15) */
+.ds-next .info-head > * { position: relative; top: -1px; }
+.ds-next .info-head > .info-title { top: -2.5px; }
+/* Text-only info sheets (Figma AP.6, TR.15): first line 12px under the rule, 26px lines, a blank line between paragraphs */
+.ds-next .info-body:has(> p:first-child) { padding-top: var(--ads-space-4); }
+.ds-next .info-body > p { line-height: 26px; }
+.ds-next .info-body > p + p { margin-top: 14px; }
+/* Alerts, measured again on FF.12, ST.14, TR.16: text on 26px lines; text, icon and close X start 2px higher, the banner is 4px shorter,
+   and the close X sits 8px further right (24px glyph ending 16px from the edge) */
+.ds-next.device .ads-alert, .ds-next .ads-bookingsheet__form > .ads-alert, .ds-next .pane__body > .ads-alert { padding-right: 0; }
+.ds-next.device .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ads-alert .ads-alert__content { padding-block: 9px; }
+.ds-next.device .ads-alert .ads-alert__title, .ds-next.device .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next.device .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next.device .ads-alert:not(:has(> .ads-icon-btn)) .ads-alert__content { padding-right: var(--ads-space-16); }
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ads-alert .linkbtn { margin-top: -2px; }
 /* SHARED-end */
 
 /* . */
@@ -3296,6 +3340,27 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next .pane--nb .ads-pointsrow__sub { line-height: 20px; }
 /* Note under Travelers when points, discounts and codes aren't used */
 .ds-next .pane--nb .ss-note.v1modes__none { margin-top: -6px; line-height: 20px; }
+/* Second pass (2026-11-28) */
+/* Rows with a supporting line (FF.17, FF.18, FF.23): 57px, the supporting line 4px under the value */
+.ds-next .pane--nb .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+.ds-next .pane--nb .ads-selectrow__sub { margin-top: 2px; }
+/* Both stations missing (FF.5): the divider between From and To is red too */
+.ds-next .pane--nb .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"])::before { background: var(--ads-border-status-error); }
+/* A code that can't be used (FF.19, FF.20): 2px error border on a 52px row, message 7px under it */
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] { min-height: 52px; border-width: 2px; }
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] + .ads-helper--error { margin-top: 2px; }
+/* Notice above the stations (FF.9, FF.12): text 10px under the top bar on a 26px line and running to the close
+   button, so it wraps as in Figma; icon and close button level with line 1 */
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert > .ads-icon-btn { margin-top: 0; }
+/* Swap button (FF.1, FF.3): 1px further right, with the small elevation shadow in both states */
+.ds-next .pane--nb .ads-stationgroup .ads-swap-btn { right: 11px; box-shadow: var(--ads-shadow-elevation-sm); }
+/* Guest "Pay with points" with a two-line description (FF.22): footer starts at 684, lines at 703 / 727 / 747 */
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long { margin-top: -6px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-pointsrow__text { gap: 1px; margin-bottom: 2px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-switch { margin-top: 5px; }
 /* FF-end */
 
 /* . */
@@ -3358,6 +3423,31 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__select::after, .ds-next .ads-stationrow[aria-current="true"]::after, .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__check { display: none; content: none; }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__name { font-weight: inherit; }
 .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__code { color: inherit; }
+/* Second pass (2026-11-28): header divider at y134, From / To group 203–348 (72px fields), active outline over the group border */
+.ds-next .ss-upd .ss-head--c { min-height: 77px; }
+.ds-next .ss-upd:not(.ss-upd--map) .ss-views { margin-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top { padding-bottom: var(--ads-space-24); margin-bottom: -1px; }
+.ds-next .ss-upd.is-kb .ss-top { padding-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top .ss-group { margin-bottom: 0; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { min-height: 72px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field[aria-current="true"] { outline-offset: -1px; }
+.ds-next .ss-upd .ss-head--c .ss-head__back { top: -1px; }
+.ds-next .ss-upd .ss-views .ads-tab { padding-bottom: 2px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { padding-top: 9px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__placeholder { top: 3px; }
+/* Location alert (ST.14): 119px, tighter title / link rhythm, Close 8px further right */
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ss-localert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ss-localert .ads-alert__content { padding-top: 11px; padding-bottom: 11px; }
+.ds-next.device .ss-localert .ads-alert__title { line-height: 24px; }
+.ds-next.device .ss-localert .linkbtn { margin-top: -1px; line-height: 18px; }
+.ds-next.device .ss-localert > .ads-icon-btn { margin-top: 0; }
+/* Dialogs over station search (ST.8): 350px wide, centred in the sheet (below its 58px top edge), 2-line body */
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-inline: var(--ads-space-20); }
+.ds-next.device:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: 58px; padding-bottom: 0; }
+.ds-next .ss-sameerr { gap: 6px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__head h2 { margin-top: var(--ads-space-12); margin-bottom: 23px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__text { padding-bottom: var(--ads-space-4); }
 /* ST-end */
 
 /* . */
@@ -3370,11 +3460,11 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 /* DT-begin */
 /* --- Dates (DT.1–DT.8): date card, weekday row, months, footer helper --- */
 /* Date card: 79px tall; the active field carries its 2px outline inside the layout (83px when it also has a weekday line) */
-.ds-next .calx-group .ads-fieldgroup__field { min-height: 77px; padding: 8px var(--ads-space-12) 9px; gap: 5px; }
+.ds-next .calx-group .ads-fieldgroup__field { min-height: 79px; padding: 8px var(--ads-space-12) 9px; gap: 5px; justify-content: flex-start; }
 .ds-next .calx-group .ads-fieldgroup__field[aria-current="true"],
-.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 11px; }
+.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 12px; }
 .ds-next .calx-group .ads-dategroup__sub { margin-top: 1px; }
-.ds-next .pane--calx .calx-head { gap: 13px; }
+.ds-next .pane--calx .calx-head { gap: 12px; }
 /* Day columns are 4px wider on each side than the 350px card; the weekday rule keeps the card's width */
 .ds-next .pane--calx .calx-head .ads-calendar__weekdays { margin-inline: -4px; border-bottom: 0; background: linear-gradient(var(--ads-border-subtle), var(--ads-border-subtle)) no-repeat 4px 100% / calc(100% - 8px) 1px, var(--ads-background-surface-page); }
 .ds-next .pane--calx .calx .ads-calendar__grid { margin-inline: -4px; }
@@ -3405,11 +3495,21 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next .pane--apc .pane__body:has(.apc-empty) > .apc-yours { flex: 1 0 auto; }
 .ds-next .apc-empty { flex: 1 0 auto; min-height: 160px; justify-content: center; align-items: center; gap: var(--ads-space-2, 2px); border-style: solid; border-color: var(--ads-border-subtle); background: transparent; text-align: center; }
 .ds-next .apc-empty .ads-summary__title { margin: 0; color: var(--ads-content-text-primary); font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.3; }
-.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-secondary); }
+.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-tertiary); }
 /* AP.4 / CP.4 coupon details: tighter rows, footnote in the primary text colour */
-.ds-next .cpn-dl--end { row-gap: 6px; }
-.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 3px; }
-.ds-next .cpn-dl ~ .info-draft { color: var(--ads-content-text-primary); }
+.ds-next .cpn-dl--end { gap: 5px var(--ads-space-16); }
+.ds-next .cpn-dl--end :is(dt, dd) { line-height: 20px; }
+.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 2px; }
+.ds-next .cpn-dl ~ .info-draft { margin-top: 1px; line-height: 20px; color: var(--ads-content-text-primary); }
+.ds-next .info-sheet .info-body:has(> .cpn-dl--end) { padding-top: var(--ads-space-8); padding-bottom: max(27px, env(safe-area-inset-bottom)); }
+/* AP.6 codes information: 26px lines with a blank line between paragraphs, starting close under the header rule */
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] { padding-top: 6px; padding-bottom: max(25px, env(safe-area-inset-bottom)); gap: 26px; line-height: 26px; }
+/* AP.7 saved codes failed to load: alert 3px below the header rule, tighter rows, title on two lines as in Figma */
+.ds-next .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) { margin: 3px 0 2px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__title { max-width: 13em; margin-bottom: -1px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__actions { margin-top: -4px; }
 
 /* --- My coupons (CP.1, CP.5) --- */
 .ds-next .pane--cpn .cpn-h { margin-bottom: -5px; }
@@ -3469,6 +3569,29 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next .travsel .fam-row > .ads-helper:not(.ads-helper--error) { min-height: 0; }
 /* TR.10: policy text starts 20px under the header */
 .ds-next .pane__body > .prpolicy { padding-top: var(--ads-space-4); }
+/* Second pass. Counter is the 110 x 38 Figma stepper */
+.ds-next .travsel .ffc-count .ads-counter { width: 110px; height: 38px; }
+.ds-next .travsel .ffc-counts .ffc-count { padding-top: 15px; }
+.ds-next .travsel .ffc-counts .ffc-count:not(:has(.fam-counterr)) { padding-bottom: 15px; }
+/* sub-line sits 2px closer to the label; open Children & infants rows are 69px like the others */
+.ds-next .travsel .ffc-count__label + .ffc-count__sub { margin-top: -2px; margin-bottom: 2px; }
+.ds-next .travsel .ffc-count__label + .ffc-count__sub:has(.ffc-inlinelink) { margin-top: -1px; margin-bottom: 1px; }
+.ds-next .travsel .ffc-counts .ffc-kids[aria-expanded="true"]:not(:has(.fam-counterr)) { padding-bottom: 14px; }
+/* TR.14: the row error sits 10px above the outline */
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) { padding-bottom: calc(var(--ads-space-12) + 41px); }
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) .ffc-count__why { bottom: 10px; }
+/* the policy link sits 23px under the list card */
+.ds-next .travsel .info-entry { margin-top: -2px; }
+.ds-next .travsel .ffc-kids__rows > .ffc-count + .ffc-count { padding-top: var(--ads-space-16); }
+/* TR.4 / TR.16: the limit alert is 152px tall (26px lines, 10 above and 8 below the text) and sits 24px above the heading */
+.ds-next.device .travsel .trav-limit { margin-bottom: 0; }
+.ds-next.device .travsel #prr-limit { margin-bottom: var(--ads-space-12); }
+.ds-next.device .travsel .trav-limit .ads-alert__content { padding-top: 10px; padding-bottom: var(--ads-space-8); }
+.ds-next.device .travsel .trav-limit .ads-alert__description { line-height: 26px; }
+/* TR.5 / TR.6: the list error is a 24px-high line (icon size) starting space/4 under the card; the link follows 20px below */
+.ds-next .travsel .ffc-problems { margin-top: calc(-1 * var(--ads-space-8)); margin-bottom: calc(-1 * var(--ads-space-4)); }
+.ds-next .travsel .ffc-problems > .ads-helper--error { min-height: var(--ads-size-icon-md); }
+.ds-next .travsel .ffc-problems > .ads-helper--error > .ads-icon { margin-block: 0; }
 /* TR-end */
 
 /* . */
@@ -3517,6 +3640,16 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next .assist-opt.is-selected:has(> .ads-choice input[name="pa-cat"][value="disability"]) > .assist-branch { margin: 0 -1px; padding-top: var(--ads-space-8); padding-bottom: 14px; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-interactive-secondary); }
 /* Profile (Figma PA.1): the first type sits 3px closer to "Assistance type" */
 .ds-next .assistform > .ads-fieldset:has(input[name="pa-cat"]) > .ads-field-label { margin-bottom: 1px; }
+/* Pass 2. Notes in Assistance (Figma AS.6, AS.8): 9px above and below the text, the icon level with the first line,
+   the close X 22px from the right edge. In booking the note sits above the traveler heading, 13px under the navbar. */
+.ds-next.device .assist-live .ads-alert, .ds-next.device .assistform .assist-conflict { padding-right: 0; }
+.ds-next.device .assist-live .ads-alert .ads-alert__content, .ds-next.device .assistform .assist-conflict .ads-alert__content { padding-top: 9px; padding-bottom: 9px; }
+.ds-next.device .assistform .assist-conflict .ads-alert__content { padding-bottom: var(--ads-space-12); }
+.ds-next.device .assist-live .ads-alert .ads-alert__icon, .ds-next.device .assistform .assist-conflict .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .assist-live .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next .pane__body > .assist-live { margin: 5px 0 calc(-1 * var(--ads-space-8)); }
+/* Conflict note (Figma AS.6): 20px from the card's right edge, like its left */
+.ds-next .assistform .assist-conflict { margin-right: var(--ads-space-4); }
 /* AS-end */
 
 /* . */
@@ -3560,6 +3693,25 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ds-next .b2c__resend { margin-top: calc(-1 * var(--ads-space-4)); }
 .ds-next .b2c__wait { margin-top: calc(-1 * var(--ads-space-20)); }
 .ds-next .b2c .ads-alert__title:empty { display: none; }
+/* Second pass: editor label/helper line boxes on whole pixels (Figma field pitch 88px, 112px with a helper) */
+.ds-next .pane--ed .ads-field__label, .ds-next .pane--ed .ads-fieldset > .ads-field-label { line-height: 22px; }
+.ds-next .pane--ed .ads-helper { line-height: 16px; }
+/* Second pass, Profile: row chevron is the 24px icon (8 x 12px glyph in Figma) */
+.ds-next .pane--profile .ads-group__row > .ads-icon--chevron-right { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+.ds-next .pane--ed .emp-status { border-radius: var(--ads-radius-8); }
+.ds-next .pane--ed .ed-card { padding-bottom: var(--ads-space-16); }
+.ds-next .pane--ed .ed-card .ads-fieldset { margin-bottom: 2px; }
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { margin-top: -4px; }
+.ds-next .pane--ed .ph-ccfield { margin-bottom: 10px; }
+/* Second pass, Change email: alert 71px for two lines, field pitch and error line as in Figma */
+.ds-next.device .b2c .ads-alert .ads-alert__content { padding-block: 9px 10px; }
+.ds-next.device .b2c .ads-alert .ads-alert__icon { margin-top: 9px; }
+.ds-next .b2c > .ads-alert { margin-bottom: -6px; }
+.ds-next .b2c .ads-field + .ads-field { margin-top: -5px; }
+.ds-next .b2c .ads-field:not(:has(.b2c__ro)) > .ads-field__label { margin-bottom: -4px; }
+.ds-next .b2c .ads-helper { line-height: 16px; }
+.ds-next .b2c__resend { margin-top: -6px; }
+.ds-next .b2c__wait { margin-top: -22px; }
 /* PF-end */
 
 /* . */
@@ -3909,6 +4061,24 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .native--prefs .native__sheet { background: rgb(250 250 252 / 0.8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .native--prefs button { font-weight: 600; }
 [data-theme="dark"] .native--prefs .native__sheet { background: rgb(44 44 46 / 0.8); }
+/* Second pass (2026-11-28) */
+/* ST.21 / ST.22 station details: values start at x195, header 76px with the title 2px higher */
+.ds-next .stinfo-dl { grid-template-columns: 167px minmax(0, 1fr); margin-top: -1px; }
+.ds-next.device .info-sheet:has(.stinfo-dl) .info-head { min-height: 76px; }
+.ds-next .info-sheet:has(.stinfo-dl) .info-title { position: relative; top: -1px; }
+/* ST.18 group card: 65px header, 18px text inset */
+.ds-next .ss-upd .map-card .map-card__head { padding: 11px var(--ads-space-16) 10px 18px; }
+.ds-next .ss-upd .map-card .map-card__name { margin-top: 2px; }
+.ds-next .ss-upd .map-card__list .ads-stationrow__select { padding-left: 18px; }
+/* ST.20: the bookmark of a station that can't be chosen is dimmed like its Details icon */
+.ds-next .ss-upd .ads-stationrow:has(> .ads-stationrow__select:disabled) .ads-stationrow__star[aria-pressed="false"] { color: var(--ads-color-neutral-500); }
+/* ST.16 zoom control: one box, hairline between + and − (no per-button shadow) */
+.ds-next .ss-map-wrap--upd .map-ctl { top: 19px; right: 19px; gap: 15px; }
+.ds-next .ss-map-wrap--upd .map-ctl .map-ctl__zoom .map-ctl__btn { border-radius: 0; box-shadow: none; }
+.ds-next .ss-map-wrap--upd .map-ctl .map-ctl__locate.map-ctl__btn { width: 34px; height: 34px; align-self: flex-end; }
+.ds-next .ss-map-wrap--upd .map-ctl .map-ctl__zoom .map-ctl__btn + .map-ctl__btn { box-shadow: inset 0 1px 0 var(--ads-border-subtle); }
+/* ST.11 / ST.15 preferences sheet: 56px title row */
+.native--prefs .native__title { padding: 21px 16px 13px; }
 
 /* Sprint 5 · Fare search results. Layout only: every surface, colour, radius and type size is an ADS token,
    and every control is an existing component (Card, Badge, Alert, Button, Link, Accordion, Radio). */
@@ -4377,6 +4547,66 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .s5f__attrd { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--ads-space-4); margin: 0; padding: 0; }
 .s5f__attrd > span { flex: 0 1 auto; }
 .s5f.s5-trip, .s5f--f2.s5-trip, .s5f--f3.s5-trip { border-radius: var(--ads-radius-8); }
+
+/* ===== Gallery QA pass against the Figma exports (V1, Filter options Option 1, Card options 1 and 5) ===== */
+/* Results header: white bar, 36px outlined back button, 36px grey-outlined action, 20px side margins */
+.device .psheet.psheet--full:has(.pane--s5) { background-image: linear-gradient(var(--ads-background-surface-default), var(--ads-background-surface-default)); background-repeat: no-repeat; background-size: 100% 64px; }
+.ds-next .psheet .pane--s5 .ads-navbar, .pane--s5 .ads-navbar { min-height: 61px; padding: var(--ads-space-12) var(--ads-space-20) 13px; background: var(--ads-background-surface-default); }
+.ds-next .psheet .pane--s5 .ads-navbar__lead, .pane--s5 .ads-navbar__lead { width: 36px; height: 36px; }
+.ds-next .psheet .pane--s5 .ads-navbar__iconback, .pane--s5 .ads-navbar__iconback { position: relative; width: 36px; height: 36px; min-width: 0; min-height: 0; margin: 0; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-default); box-shadow: none; }
+.ds-next .psheet .pane--s5 .ads-navbar__iconback::before, .pane--s5 .ads-navbar__iconback::before { content: none; }
+.pane--s5 .ads-navbar__iconback::after { content: ''; position: absolute; inset: -4px; } /* keeps a 44px touch target */
+.s5-hbtn, .ds-next .s5-hbtn { border-radius: var(--ads-radius-4); border-color: var(--ads-border-default); color: var(--ads-content-text-secondary); background: var(--ads-background-surface-default); }
+.s5-hbtn--menu, .ds-next .s5-hbtn--menu { border-color: var(--ads-border-default); color: var(--ads-content-text-secondary); }
+/* Pay with points footer: 56px bar, Body Small title over a Caption line */
+.pane--s5 .pane__foot:has(> .s5-drawer:only-child) { padding: var(--ads-space-12) var(--ads-space-20); }
+.s5-drawer .ads-pointsrow { min-height: 32px; }
+.s5-drawer .ads-pointsrow__text { gap: 0; }
+.s5-drawer .ads-pointsrow__title { font-size: var(--ads-type-body-small-size); line-height: 16px; }
+.s5-drawer .ads-pointsrow__sub { font-size: var(--ads-type-caption-size); line-height: 16px; }
+.s5-drawer .ads-pointsrow .ads-switch { margin-block: -6px; }
+/* Card: the overnight moon sits in an outlined circle on the arrow; the sale and urgency lines clear the price */
+.s5f__moon { box-sizing: border-box; border: 1px solid var(--ads-border-subtle); border-radius: 50%; }
+.s5f .s5-class, .ds-next .s5f .s5-class { padding-top: var(--ads-space-8); }
+.s5f .s5-class__price + .s5-class__sale, .s5f .s5-class__price + .s5-class__left { margin-top: 3px; }
+.s5f__attrs { border-radius: var(--ads-radius-8); }
+/* Concept 1 opened: inner boxes use border-subtle and an 8px radius; secondary and tertiary text as in Figma */
+.s5f__sum { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); }
+.s5f__sumr { color: var(--ads-content-text-tertiary); }
+.s5fa { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
+.s5fa__h { color: var(--ads-content-text-secondary); }
+.s5fa__sel select, .ds-next .s5fa__sel select { color: var(--ads-content-text-tertiary); padding-inline: var(--ads-space-12) var(--ads-space-32); }
+.s5fa__item { border-top-color: var(--ads-border-subtle); }
+.s5fa__item .ads-accordion__panel p { line-height: 1.5; color: var(--ads-content-text-tertiary); }
+.s5f__more { padding-bottom: var(--ads-space-12); border-bottom-color: var(--ads-border-subtle); }
+.s5f__cap { color: var(--ads-content-text-tertiary); }
+.s5f.is-open .s5f__cap { padding: 14px var(--ads-space-12); }
+/* Route Details: grey service titles, tertiary labels, a dotted run of line across the stops, a lighter-blue layover */
+.s5fr__svc { color: var(--ads-content-text-secondary); }
+.s5fr__lab, .s5fr__gap, .s5fr__tot, .s5fr__self { color: var(--ads-content-text-tertiary); }
+.s5fr__t { padding-inline-end: var(--ads-space-8); }
+.s5fr__tl::before { border-left-color: var(--ads-border-default); }
+.s5fr__gap { position: relative; }
+.s5fr__gap::before { content: ''; position: absolute; left: -17px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(to bottom, var(--ads-background-surface-default) 0 2px, transparent 2px 4px); }
+.s5fr__lay::before { background: var(--ads-color-blue-400); }
+.s5fr__lay::after { border-left-color: var(--ads-color-blue-400); }
+/* Sort and filter sheet, after the Figma "Filters" and "Sort by" sheets: collapsible groups with a chevron,
+   44px radio and checkbox rows, full-width dividers, and the primary button in a white footer */
+.s5-sf { margin: calc(-1 * var(--ads-space-16)) calc(-1 * var(--ads-space-20)) 0; }
+.s5-sfg { border-bottom: 1px solid var(--ads-border-subtle); }
+.s5-sfg__h { margin: 0; font-size: var(--ads-type-h4-headline-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.2; }
+.s5-sfg__btn { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-16); width: 100%; min-height: 60px; padding: 0 var(--ads-space-24) 0 var(--ads-space-20); border: 0; background: none; color: var(--ads-content-text-primary); font: inherit; text-align: start; cursor: pointer; }
+.s5-sfg__btn:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: -2px; }
+.s5-sfg__btn .ads-icon { flex: none; color: var(--ads-content-icon-primary); }
+.s5-sfg__n { font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
+.s5-sfg__p { padding: 0 var(--ads-space-20) var(--ads-space-20); }
+.s5-sfg__p[hidden] { display: none; }
+.s5-sf__actions { display: flex; gap: var(--ads-space-8); margin-top: 0; padding: var(--ads-space-20); border-top-color: var(--ads-border-subtle); }
+.s5-sf__actions .s5-sf__save { flex: 1 1 auto; }
+.s5-sf__actions .s5-sf__clear { flex: none; }
+/* Options menu: the same subtle box as the other inner lists */
+.s5-menu { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
+.s5-menu li + li { border-top-color: var(--ads-border-subtle); }
 
 /* =====================================================================
    Wireframe skin (branch figma-make/sprint5-wireframe)
@@ -6310,7 +6540,9 @@ const pwdApplies = b => asks(b, holderKey(b)) && b.assistDone && b.assist.cat ==
 function payV1(b) {
   ref('624');
   const member = D().signedIn;
-  return pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  // A guest's description runs to two lines; the modifier lets the footer keep the Figma spacing (FF.22)
+  return member ? row : row.replace('class="ads-pointsrow"', 'class="ads-pointsrow ads-pointsrow--long"');
 }
 A['pay-points'] = t => { const b = D().booking; b.pay = t.checked ? 'points' : 'cash'; pendingFocus = '#ff-points'; render(); };
 // NMA-624: Cash or Points for guests and members, cash by default. Members see their balance. Choosing points
@@ -6858,7 +7090,7 @@ function needsBlock(r, x, idp, explain, e = {}) {
     return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>`;
   }).join('');
   const help = locked ? AC.needsLocked : st ? AC.stationIncluded : x.cat === 'disability' && wcYes ? AC.wcRule : '';
-  const fix = conflict ? `<div class="ads-alert ads-alert--warning assist-conflict" role="alert" id="${idp}-needs-err">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${AC.conflictTitle}</p><p class="ads-alert__description ads-body-small">${AC.conflictBody}</p><div class="ads-row" style="--ads-row-gap:8px"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="seat">${AC.keepSeat}</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="animal">${AC.keepAnimal}</button></div></div></div>` : '';
+  const fix = conflict ? `<div class="ads-alert ads-alert--error assist-conflict" role="alert" id="${idp}-needs-err">${ic('alert-diamond', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${AC.conflictTitle}</p><p class="ads-alert__description ads-body-small">${AC.conflictBody}</p><div class="ads-row" style="--ads-row-gap:8px"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="seat">${AC.keepSeat}</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="animal">${AC.keepAnimal}</button></div></div></div>` : '';
   return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? AC.compLegend : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
 }
 // Figma 4734:249198: an About link under each other need (content: NMA-621). Figma AS.7: the station note is plain text at the bottom of the card.
@@ -6934,9 +7166,12 @@ function assistForm(r, ri, o) {
   // Conditional changes are announced from one live region at the top of the form
   const nErr = Object.keys(r.u.err || {}).length;
   const errTop = nErr ? `<div class="ads-alert ads-alert--error assist-errsum" role="alert">${ic('alert-diamond', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${nErr === 1 ? '1 answer is missing' : `${nErr} answers are missing`}</p><p class="ads-alert__description ads-body-small">Answer the ${nErr === 1 ? 'question' : 'questions'} marked below to save.</p></div></div>` : '';
-  const note = r.u.assistNote ? `<div class="ads-alert ads-alert--info">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${esc(r.u.assistNote)}</p></div></div>` : '';
-  return `<div class="assistform"><div class="assist-live" role="status" aria-live="polite">${note}</div>${catBlock(r, x, idp, o.mode, e, branch)}</div>`;
+  // Figma AS.8: in booking the note sits above the traveler heading (o.liveOut) and has a close X that only hides it
+  const live = `<div class="assist-live" role="status" aria-live="polite">${assistNoteHtml(r, o.liveOut)}</div>`;
+  return `${o.liveOut ? live : ''}${o.head || ''}<div class="assistform">${o.liveOut ? '' : live}${catBlock(r, x, idp, o.mode, e, branch)}</div>`;
 }
+const assistNoteHtml = (r, close) => r.u.assistNote ? `<div class="ads-alert ads-alert--info">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${esc(r.u.assistNote)}</p></div>${close ? `<button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="assist-note-close" aria-label="Dismiss">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>` : '';
+A['assist-note-close'] = (t, ri) => { const r = routeAt(ri); r.u.assistNote = null; pendingFocus = r.u.d && r.u.d.cat ? '[data-f="cat"]:checked' : '[data-f="cat"]'; render(); };
 function assistSummaryItems(m) {
   if (!m.cat || m.cat === 'none') return [AC.noneSummary];
   const out = [CATS[m.cat]];
@@ -7017,7 +7252,7 @@ SCR.assist = (r, ri) => {
   const who = assistWho(r).label;
   if (v2()) return wizard(r, ri, 'booking', `Assistance · ${who}`);
   // Figma 3486:197156: chevron Back and title (no close); the traveler, Type of assistance, Save and Clear
-  return { title: 'Assistance', kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--assist', body: `<h3 class="assist-who">${esc(assistHeading(assistWho(r)))}</h3>${assistForm(r, ri, { mode: 'booking', idp: 'ba' })}`, foot: `<button class="ads-btn ads-btn--block" type="button" data-a="assist-confirm" aria-label="Save assistance for ${esc(who)}">Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft" aria-label="Clear assistance answers for ${esc(who)}">Clear</button>`, footCls: 'ads-actionfooter', banner: false };
+  return { title: 'Assistance', kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--assist', body: assistForm(r, ri, { mode: 'booking', idp: 'ba', liveOut: true, head: `<h3 class="assist-who">${esc(assistHeading(assistWho(r)))}</h3>` }), foot: `<button class="ads-btn ads-btn--block" type="button" data-a="assist-confirm" aria-label="Save assistance for ${esc(who)}">Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft" aria-label="Clear assistance answers for ${esc(who)}">Clear</button>`, footCls: 'ads-actionfooter', banner: false };
 };
 
 // =====================================================================
@@ -7361,7 +7596,7 @@ function b2cPage(c, step) {
       ${busyBtn(c, 'Send code', 'Sending', 'data-a="vf-newemail"')}</div>`;
   }
   const st = c.status, wrong = st === 'invalid' || st === 'expired';
-  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(maskEmail(x.newEmail))}. Earlier codes no longer work.`) : '';
+  const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(x.newEmail.replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'))}. Earlier codes no longer work.`) : '';
   const verify = st === 'verifying' ? `<button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Verifying</button>` : `<button class="ads-btn ads-btn--block" type="button" data-a="vf-verify">Verify</button>`;
   const resend = c.cooldown && c.sends > 1 ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : `<button class="ads-link b2c__resend" type="button" data-a="vf-resend">Send new code</button>`;
   const acts = st === 'expired' || fail ? `<button class="ads-btn ads-btn--block" type="button" data-a="vf-resend" ${c.cooldown ? 'disabled' : ''}>Send new code</button>${c.cooldown ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : ''}` : `${verify}${resend}`;
@@ -8636,7 +8871,7 @@ const INFO = {
   },
   'youth-alone': {
     title: 'Traveling alone?',
-    body: () => `<p>A youth needs an adult or senior on the same booking in the app.</p><div class="info-pending"><b>Youths traveling without an adult</b><span>Content pending</span></div>${snote('Unaccompanied minor rules will come from AEM.')}${q(10)}`
+    body: () => `<p>A youth needs an adult or senior on the same booking in the app.</p>${snote('Unaccompanied minor rules will come from AEM.')}${q(10)}`
   },
   // Accessible travel information (NMA-621) has no defined content: placeholders only, no invented copy
   'accessible-seats': { title: 'Accessible seats', body: () => `<div class="info-pending"><b>About accessible seats</b><span>Content pending</span></div>${snote('Content will come from AEM (NMA-621).')}<p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>` },
@@ -8942,7 +9177,7 @@ A['coupon-apply'] = t => {
 function couponInfo(code) {
   const d = D(), c = [...d.coupons, ...(d.couponsPast || [])].find(x => x.code === code); if (!c) return { title: 'Coupon', body: () => '<p>This coupon isn’t in your account any more.</p>' };
   const st = couponState(c);
-  return { title: 'Details', body: () => `<h3 class="cpn-dl__name">${esc(c.name || c.kind)}</h3><dl class="cpn-dl cpn-dl--end"><dt>Benefit</dt><dd>${esc(c.benefit)}</dd><dt>Type</dt><dd>${esc(c.kind)}</dd><dt>Code</dt><dd>${c.code}</dd><dt>Issued</dt><dd>${fmtDate(c.issued)}</dd><dt>${st === 'expired' ? 'Expired' : 'Expires'}</dt><dd>${fmtDate(c.exp)}</dd><dt>Status</dt><dd>${st === 'used' ? 'Used' : st === 'expired' ? 'Expired' : 'Available'}</dd></dl>${st === 'used' ? `<h3 class="ads-h5">Uses</h3><ul class="cpn-uses">${[...c.uses].sort((x, y) => y.date.localeCompare(x.date)).map(u => `<li>Reservation ${u.pnr} · ${fmtDate(u.date)}</li>`).join('')}</ul>` : ''}<p class="info-draft">Eligibility and restrictions come with each coupon and are checked when you find trains. ${c.companion ? 'A companion coupon needs at least two travelers.' : ''}</p>` };
+  return { title: 'Details', body: () => `<h3 class="cpn-dl__name">${esc(c.name || c.kind)}</h3><dl class="cpn-dl cpn-dl--end"><dt>Benefit</dt><dd>${esc(c.benefit)}</dd><dt>Type</dt><dd>${esc(c.kind)}</dd><dt>Code</dt><dd>${c.code}</dd><dt>Issued</dt><dd>${fmtNum(c.issued)}</dd><dt>${st === 'expired' ? 'Expired' : 'Expires'}</dt><dd>${fmtNum(c.exp)}</dd><dt>Status</dt><dd>${st === 'used' ? 'Used' : st === 'expired' ? 'Expired' : 'Available'}</dd></dl>${st === 'used' ? `<h3 class="ads-h5">Uses</h3><ul class="cpn-uses">${[...c.uses].sort((x, y) => y.date.localeCompare(x.date)).map(u => `<li>Reservation ${u.pnr} · ${fmtDate(u.date)}</li>`).join('')}</ul>` : ''}<p class="info-draft">Eligibility and restrictions come with each coupon and are checked when you find trains. ${c.companion ? 'A companion coupon needs at least two travelers.' : ''}</p>` };
 }
 
 /* Sprint 4 prototype: mock email artifacts (reviewer-only, never sent).
@@ -9043,7 +9278,7 @@ const bookingCodes = () => savedCodes().filter(c => couponState(c) === 'availabl
 const codeLabel = c => c.name || c.kind;
 function apcRow(c, cur) {
   const sel = cur === c.code;
-  return `<li class="apc-row${sel ? ' is-selected' : ''}"><button class="apc-pick" type="button" data-a="apc-pick" data-code="${c.code}" aria-pressed="${sel}"><span class="apc-name">${esc(codeLabel(c))}</span><span class="apc-code">Code: ${c.code}</span><span class="apc-line">Expires: ${fmtNumDate(c.exp)}</span><span class="apc-benefit">${esc(c.benefit)}</span></button>
+  return `<li class="apc-row${sel ? ' is-selected' : ''}"><button class="apc-pick" type="button" data-a="apc-pick" data-code="${c.code}" aria-pressed="${sel}"><span class="apc-name">${esc(codeLabel(c))}</span><span class="apc-code">Code: ${c.code}</span><span class="apc-line">Expires: ${fmtNumDate(c.exp)}</span><span class="apc-benefit">${esc(c.benefit)}.</span></button>
     <button class="ads-icon-btn ads-icon-btn--sm apc-info" type="button" data-a="apc-details" data-code="${c.code}" aria-label="Details for ${esc(codeLabel(c))}">${ic('info-circle')}</button></li>`;
 }
 SCR.dcode = (r, ri) => {
@@ -10211,7 +10446,7 @@ INFO['s5-border'] = { title: 'Crossing the U.S.–Canada border', body: () => `<
 // NMA-758 (Ready for Design): Sort (one option, Most direct by default) and Filters (time of day, route, class of
 // service, add-ons; any number, OR within a group). Routes, classes and add-ons come from the trips returned.
 // Exit discards changes; Show trains saves them; Clear all resets to the default. Works offline.
-const S5_TOD = [['night', '12a–6a', 0, 360], ['morning', '6a–12p', 360, 720], ['afternoon', '12p–6p', 720, 1080], ['evening', '6p–12a', 1080, 1440]];
+const S5_TOD = [['night', '12am – 6am', 0, 360], ['morning', '6am – 12pm', 360, 720], ['afternoon', '12pm – 6pm', 720, 1080], ['evening', '6pm – 12am', 1080, 1440]];
 const S5_ADDONS = ['Bike', 'Pet', 'Golf'];
 const s5FiltCount = f => f.tod.length + f.route.length + f.cls.length + f.add.length;
 const s5Filtered = (list, f) => list.filter(t => (!f.tod.length || f.tod.some(k => { const x = S5_TOD.find(y => y[0] === k), m = t.dep % 1440; return m >= x[2] && m < x[3]; }))
@@ -10222,17 +10457,19 @@ INFO['s5-sort'] = { title: 'Sort and filter', body: () => {
   const all = s5Trips(D().booking, s5Leg()).list, n = s5Filtered(all, d.f).length;
   const routes = [...new Set(all.flatMap(t => t.routes))], clss = S5_CLASS_ORDER.filter(k => all.some(t => k in t.cls)), adds = S5_ADDONS.filter(a => all.some(t => t.add.includes(a)));
   const box = (g, v, l) => { const id = `s5sf-${g}-${v.replace(/\W+/g, '')}`; return `<label class="ads-choice ads-checkbox" for="${id}"><input type="checkbox" id="${id}" data-a="s5-sf" data-g="${g}" data-v="${esc(v)}" ${d.f[g].includes(v) ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${esc(l)}</span></span></label>`; };
-  const set = (g, legend, items) => items.length ? `<fieldset class="ads-fieldset s5-sortset"><legend class="ads-group__title">${legend}</legend>${items.join('')}</fieldset>` : '';
-  return `<fieldset class="ads-fieldset s5-sortset"><legend class="ads-group__title">Sort by</legend>${Object.entries(S5_SORTS).map(([k, [l]]) => `<label class="ads-choice ads-radio" for="s5s-${k}"><input type="radio" name="s5sort" id="s5s-${k}" data-a="s5-sf" data-g="sort" data-v="${k}" ${d.sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${l}</span></span></label>`).join('')}</fieldset>
-    <h3 class="s5-sf__h">Filter by</h3>
-    ${set('tod', 'Time of day', S5_TOD.map(([k, l]) => box('tod', k, l)))}${set('route', 'Route', routes.map(r => box('route', r, r)))}${set('cls', 'Class of service', clss.map(k => box('cls', k, s5ClsName(k))))}${set('add', 'Add-ons', adds.map(a => box('add', a, a)))}
-
-    <p class="info-draft">Time of day uses the scheduled departure. Routes, classes and add-ons list what these trips offer, as returned by the back end. Closing without “Show” keeps your current results.</p><div class="s5-sf__actions"><button class="ads-btn ads-btn--block" type="button" data-a="s5-sf-save">${n ? `Show ${n} train${n === 1 ? '' : 's'}` : 'Show results'}</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="s5-sf-clear">Clear all</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and filter” on results. Sort and filter is hidden when there’s only one trip. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
+  // Figma "Filters" and "Sort by" sheets (Filter options, Option 1): each group is a heading with a chevron that
+  // collapses it, then radio or checkbox rows, with full-width dividers between groups and one primary button.
+  const openG = d.open = d.open || {};
+  const set = (g, legend, items, radio) => { if (!items.length) return ''; const o = openG[g] !== false, n = radio ? 0 : d.f[g].length;
+    return `<section class="s5-sfg${o ? ' is-open' : ''}"><h3 class="s5-sfg__h"><button class="s5-sfg__btn" type="button" id="s5sfg-${g}" data-a="s5-sf-grp" data-g="${g}" aria-expanded="${o}" aria-controls="s5sfp-${g}"><span>${legend}${!o && n ? `<span class="s5-sfg__n"> (${n}<span class="ads-sr-only"> selected</span>)</span>` : ''}</span>${ic(o ? 'chevron-up' : 'chevron-down', 'ads-icon--sm')}</button></h3><div class="s5-sfg__p s5-sortset" id="s5sfp-${g}" role="${radio ? 'radiogroup' : 'group'}" aria-labelledby="s5sfg-${g}"${o ? '' : ' hidden'}>${items.join('')}</div></section>`; };
+  return `<div class="s5-sf">${set('sort', 'Sort by', Object.entries(S5_SORTS).map(([k, [l]]) => `<label class="ads-choice ads-radio" for="s5s-${k}"><input type="radio" name="s5sort" id="s5s-${k}" data-a="s5-sf" data-g="sort" data-v="${k}" ${d.sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${l}</span></span></label>`), true)}${set('tod', 'Time of day', S5_TOD.map(([k, l]) => box('tod', k, l)))}${set('route', 'Route', routes.map(r => box('route', r, r)))}${set('cls', 'Class of service', clss.map(k => box('cls', k, s5ClsName(k))))}${set('add', 'Add-ons', adds.map(a => box('add', a, a)))}</div>
+    <p class="info-draft">Time of day uses the scheduled departure. Routes, classes and add-ons list what these trips offer, as returned by the back end. Closing without “Show” keeps your current results.</p><div class="s5-sf__actions"><button class="ads-btn ads-btn--secondary s5-sf__clear" type="button" data-a="s5-sf-clear">Clear all</button><button class="ads-btn s5-sf__save" type="button" data-a="s5-sf-save">${n ? `Show ${n} train${n === 1 ? '' : 's'}` : 'Show results'}</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and filter” on results. Sort and filter is hidden when there’s only one trip. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
 } };
 A['s5-sf-open'] = () => { s5().draft = null; openInfo('s5-sort', '[data-a="s5-sf-open"]'); };
 A['s5-sf'] = t => { const d = s5().draft, g = t.dataset.g, v = t.dataset.v; if (g === 'sort') d.sort = v; else d.f[g] = d.f[g].includes(v) ? d.f[g].filter(x => x !== v) : [...d.f[g], v]; pendingFocus = `#${t.id}`; render(); };
 A['s5-sf-save'] = () => { const st = s5(), d = st.draft; st.sort = d.sort; st.filt = d.f; st.draft = null; nav().info = null; pendingFocus = '[data-a="s5-sf-open"]'; render(); };
-A['s5-sf-clear'] = () => { s5().draft = { sort: 'direct', f: s5NoFilt() }; pendingFocus = '#s5s-direct'; render(); };
+A['s5-sf-grp'] = t => { const d = s5().draft, g = t.dataset.g; d.open = d.open || {}; d.open[g] = d.open[g] === false; pendingFocus = `#s5sfg-${g}`; render(); };
+A['s5-sf-clear'] = () => { s5().draft = { sort: 'direct', f: s5NoFilt(), open: Object.assign({}, (s5().draft || {}).open, { sort: true }) }; pendingFocus = '#s5s-direct'; render(); };
 A['s5-sf-reset'] = () => { s5().filt = s5NoFilt(); pendingFocus = '[data-a="s5-sf-open"]'; render(); };
 
 // Trip details: Route (NMA-1093, Ready for Design) and Services (NMA-1092, Sprint 6), as in the current app
@@ -10334,7 +10571,7 @@ function s5FigCard(t, r, b, ctx) {
   const info = `<button class="ads-icon-btn ads-icon-btn--sm s5-details s5f__info" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="Details for ${esc(t.name)} ${t.num}">${ic('info-circle', 'ads-icon--sm')}</button>`;
   const status = x.canceled ? '<span class="s5f__canceled">Canceled</span>' : '';
   const head = v === 'f1'
-    ? `<button class="s5f__head s5f__head--btn" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}">${ic(svc[0])}<span class="s5f__name">${label}${sr}</span>${ic(open ? 'chevron-up' : 'chevron-down', 'ads-icon--sm s5f__chev')}</button>`
+    ? `<button class="s5f__head s5f__head--btn" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}">${ic(svc[0])}<span class="s5f__name">${label}${sr}</span></button>`
     : `<div class="s5f__head">${v === 'f2' ? ic(/Northeast Regional/.test(nm0) ? 'route-northeast-regional' : svc[0], 'ads-icon--sm') : ''}<span class="s5f__name">${label}${sr}</span>${info}${status}</div>`;
   const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${t.svc === 'bus' ? 'Bus service' : t.svc === 'mixed' ? 'Train &amp; bus service' : 'Train service'}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span>${x.disc ? x.disc.replace(/^<p class="[^"]*">/, '<span class="s5-disc s5f__attrd">').replace(/<\/p>$/, '</span>') : ''}</p>`;
   const tcol = (m, st, side) => `<span class="s5f__col s5f__col--${side}"><span class="s5f__date">${fmtShort(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5f__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5t(m + t.delay)}</b>${delayed ? `<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5t(m)}</s>` : ''}<span class="s5f__stn">${esc(st.name.length > 22 ? st.city + ', ' + st.st : st.name)}</span></span>`;
@@ -10664,7 +10901,7 @@ SCR.s5combo = (r, ri) => {
       <details class="ads-accordion ads-accordion--sm s5-combo__amen"><summary>Amenities by segment${ic('chevron-down')}</summary><div class="ads-accordion__panel">${c.segs.map(s => `<p><b>${s.from.code} → ${s.to.code}, ${s5ClsName(s.cls)}:</b> ${S5_EXP[s.cls].short}</p>`).join('')}</div></details>
       ${group('', [grow({ a: 's5-combo', data: `data-v="${c.id}" aria-label="Select a fare type for ${c.title}"`, label: 'Select a fare type' })])}</li>`;
   return { title: 'Choose your classes', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these combinations. Choosing a fare needs a connection.',
-    body: `${s5S6()}<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Class combinations')}</p>
+    body: `<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Class combinations')}</p>
       <h3 class="ads-group__title s5-dsec">Your trip segments</h3><ol class="s5-segs">${segs.map(segCard).join('')}</ol>
       <h3 class="ads-group__title s5-dsec">Choose a ${room ? 'room' : s5ClsName(r.p.cls)} combination</h3>
       ${combos.length ? `<ul class="s5-combos">${combos.map(comboCard).join('')}</ul>` : alertBox('info', 'No combinations available', 'Go back to choose another class.')}` };
@@ -10693,7 +10930,7 @@ SCR.s5fare = (r, ri) => {
   const tot = b.trip === 'rt' && leg === 'ret' ? s5Drawer(b, 'ret', { cost: total }) : '';
   const foot = `${tot}<div class="calfoot s5-ffoot"><span><span class="s5-ffoot__label">${b.trip === 'rt' ? (leg === 'ret' ? 'Return' : 'Departure') : 'Price'}</span><b class="s5-ffoot__amt">${amount}</b><span class="s5-ffoot__sub">${s5PartyLine(b, fs.rooms)}${total != null && !room ? (disc && np0(fares, cls) ? `, with ${esc(disc.label)}` : ', before discounts') : ''}</span></span><button class="ads-btn" type="button" data-a="cart-add" data-label="${esc(label)}" data-trip="${tr.id}" data-cls="${cls}" data-fare="${pick}"${combo ? ` data-combo="${combo.id}"` : ''}${rtype ? ` data-rtype="${rtype}"` : ''}>Continue</button></div>`;
   return { title: 'Choose a fare', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these fares. Choosing one needs a connection.', foot, footCls: 'ads-actionfooter',
-    body: `${s5S6()}<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Fare selection')}</p>${sum}${combo ? `<h3 class="ads-group__title s5-dsec">Classes</h3><div class="ads-summary s5-fsum"><p class="ads-summary__title">${combo.title}</p>${combo.segs.map(s => `<p class="s5-fsum__route">${s.from.code} → ${s.to.code}: ${s5SegQty(b, s.cls, rtype)}</p>`).join('')}</div>` : `<h3 class="ads-group__title s5-dsec">Class</h3>${tabs}`}<div id="s5c-panel" role="tabpanel" aria-labelledby="s5c-${cls}" class="s5-cpanel">${hasRooms ? s5RoomPicker(b, tr, res, cls, r.p.combo, rtypes, rtype, pr) : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`}
+    body: `<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Fare selection')}</p>${sum}${combo ? `<h3 class="ads-group__title s5-dsec">Classes</h3><div class="ads-summary s5-fsum"><p class="ads-summary__title">${combo.title}</p>${combo.segs.map(s => `<p class="s5-fsum__route">${s.from.code} → ${s.to.code}: ${s5SegQty(b, s.cls, rtype)}</p>`).join('')}</div>` : `<h3 class="ads-group__title s5-dsec">Class</h3>${tabs}`}<div id="s5c-panel" role="tabpanel" aria-labelledby="s5c-${cls}" class="s5-cpanel">${hasRooms ? s5RoomPicker(b, tr, res, cls, r.p.combo, rtypes, rtype, pr) : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`}
       <fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${infoLink('s5-fares', 'Understand fare types')}</div>` };
 };
 
