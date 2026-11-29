@@ -525,3 +525,6 @@
 /* Options menu: the same subtle box as the other inner lists */
 .s5-menu { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
 .s5-menu li + li { border-top-color: var(--ads-border-subtle); }
+/* Concept 1: the header keeps a chevron so the card reads as openable (owner decision; Figma shows none) */
+.s5f__head--btn .s5f__chev { flex: none; margin-inline-start: auto; color: var(--ads-content-icon-secondary, currentColor); }
+.s5-proposed:empty { display: none; }
