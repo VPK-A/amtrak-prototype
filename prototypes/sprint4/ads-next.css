@@ -526,6 +526,9 @@
 .ds-next .toast-wrap, .ds-next .sheet-layer ~ .toast-wrap, .ds-next .cover-layer ~ .toast-wrap, .ds-next.device--ipad .toast-wrap, .ds-next.device--iphone.device--landscape .toast-wrap { bottom: 24px; }
 .ds-next .ads-toast { min-height: 40px; gap: var(--ads-space-8); padding: var(--ads-space-8) var(--ads-space-16); border-radius: var(--ads-radius-4); background: var(--ads-color-blue-700); color: var(--ads-content-text-on-brand); box-shadow: var(--ads-shadow-elevation-md); font-size: var(--ads-type-body-small-size); line-height: 20px; }
 .ds-next .ads-toast .ads-icon, .ds-next .ads-toast--success .ads-icon { width: 20px; height: 20px; color: var(--ads-content-icon-on-brand); }
+/* Third pass (2026-11-29), measured on FF.8, ST.9, ST.10, ST.12: 20px side padding and a 24px icon (the toast is 12px wider) */
+.ds-next .ads-toast { padding-inline: var(--ads-space-20); }
+.ds-next .ads-toast .ads-icon, .ds-next .ads-toast--success .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); margin-block: -2px; }
 .ds-next .ads-toast--busy .ads-icon { animation: ads-toast-spin 0.9s linear infinite; }
 @keyframes ads-toast-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .ds-next .ads-toast--busy .ads-icon { animation: none; } }
@@ -678,6 +681,12 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .pane--nb .pane__foot .ads-pointsrow--long { margin-top: -6px; }
 .ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-pointsrow__text { gap: 1px; margin-bottom: 2px; }
 .ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-switch { margin-top: 5px; }
+/* Third pass (2026-11-29) */
+/* Both stations missing (FF.5): Figma draws the swap button in its active look; it stays disabled (nothing to swap) */
+.ds-next .pane--nb .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"]) .ads-swap-btn:disabled { background: var(--ads-background-interactive-secondary); border-color: var(--ads-border-brand); color: var(--ads-content-icon-brand); }
+/* Pass Rider with stations or several travelers (FF.10, FF.11, FF.30, FF.32): station-name and Travelers supporting lines at body-small size */
+.ds-next .pane--nb .nb-form--prlg .ads-stationgroup__facility { font-size: var(--ads-type-body-small-size); margin-top: -1px; margin-right: calc(-1 * var(--ads-space-8)); }
+.ds-next .pane--nb .nb-form--prlg .ads-selectrow__sub { font-size: var(--ads-type-body-small-size); line-height: 1.1; margin-top: 1px; }
 /* FF-end */
 
 /* . */
@@ -763,8 +772,17 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-inline: var(--ads-space-20); }
 .ds-next.device:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: 58px; padding-bottom: 0; }
 .ds-next .ss-sameerr { gap: 6px; }
-.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__head h2 { margin-top: var(--ads-space-12); margin-bottom: 23px; }
-.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__text { padding-bottom: var(--ads-space-4); }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__head h2 { margin-top: var(--ads-space-12); margin-bottom: 13px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__text { padding-bottom: var(--ads-space-8); }
+/* Third pass (2026-11-29) */
+/* After a tap, the search field that keeps focus with the keyboard closed shows no ring (ST.2, ST.9); a key press brings it back */
+html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within { box-shadow: inset 0 0 0 1px var(--ads-border-default); }
+/* Location alert (ST.14): text 1px higher */
+.ds-next.device .ss-localert .ads-alert__content { padding-top: 10px; padding-bottom: var(--ads-space-12); }
+/* Station details opened from the map (ST.22): values right-aligned; from the list (ST.21) they stay left-aligned */
+.ds-next .sheet-layer:has(.ss-upd--map) ~ .info-layer .stinfo-dl dd { text-align: right; }
+/* "2 stations here" card (ST.18): a 1px subtle border around the card */
+.ds-next .ss-upd .ss-mapcard .map-card:has(.map-card__list) { border: 1px solid var(--ads-border-subtle); }
 /* ST-end */
 
 /* . */
@@ -845,6 +863,22 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .ads-fieldset:has(input[name="disc"]) .condfield .ads-helper--error { margin-top: -4px; }
 .ds-next .ads-fieldset:has(input[name="disc"]) .condfield .ads-field__label { gap: 0; }
 .ds-next .ads-fieldset:has(input[name="disc"]) .condfield .ads-field__marker--required { margin: 0; padding: 0; color: inherit; font-size: inherit; font-weight: inherit; }
+/* Third pass (2026-11-29) */
+/* Dates: weekday rule and months 1px lower (DT.1, DT.8) */
+.ds-next .pane--calx .calx-head { gap: 13px; }
+/* Passenger discounts: options 1px lower; the option after Membership ID 1px lower again (DS.1, DS.2) */
+.ds-next .ads-fieldset:has(input[name="disc"]) > .ads-field-label { margin-bottom: 2px; }
+.ds-next .ads-fieldset:has(input[name="disc"]) .condfield { margin-bottom: 5px; }
+/* AP.6: one blank line between paragraphs (the sheet's own 26px gap, without the shared paragraph margin) */
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] { padding-top: 5px; }
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] > p + p { margin-top: 0; }
+/* AP.7: alert text 1px higher, body 1px closer to the title */
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__content { padding-top: 9px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__title { margin-bottom: -2px; }
+/* CP.4: over My coupons the details sheet has a 68px header with no rule and a 44px Close circle, 20px from the edge */
+.ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head { min-height: 68px; padding-bottom: 7px; box-shadow: none; }
+.ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round { margin-right: var(--ads-space-4); }
+.ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round::before { inset: 0; }
 /* DT-end */
 
 /* . */

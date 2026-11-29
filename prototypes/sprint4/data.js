@@ -904,7 +904,7 @@ const PROFILE_CODES = [
 // Every saved coupon is a 14-character coupon code (type: Coupon code)
 // Used and expired coupons in My coupons (NMA-697 BR1, BR4 AC3: one line per use, newest first)
 const PAST_CODES = [
-  { code: '60123456789012', kind: 'Coupon code', name: 'Welcome credit', benefit: '$20 off one trip', issued: '2026-03-02', exp: '2026-12-31', uses: [{ pnr: 'A1B2C3', date: '2026-09-18' }, { pnr: 'Q9W8E7', date: '2026-06-02' }] },
+  { code: '60123456789012', kind: 'Coupon code', name: 'Welcome credit', benefit: '$20 off one trip', issued: '2026-03-02', exp: '2026-09-30', uses: [{ pnr: 'A1B2C3', date: '2026-09-18' }, { pnr: 'Q9W8E7', date: '2026-06-02' }] },
   { code: '60555544443333', kind: 'Coupon code', name: 'Spring 15% off', benefit: '15% off one trip', issued: '2026-03-15', exp: '2026-06-30', uses: [] }
 ];
 

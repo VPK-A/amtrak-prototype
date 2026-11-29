@@ -580,6 +580,10 @@ function kbDelete(inp) {
   let s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s; if (s === e) { if (!s) return; s--; }
   inp.setRangeText('', s, e, 'end'); inp.dispatchEvent(new Event('input', { bubbles: true }));
 }
+// Touch or keyboard: after a tap, a search field that keeps focus with the keyboard closed (after Return, or after the
+// Clear recents dialog, Figma ST.9) shows no focus ring; any key press brings the ring back (CSS: html[data-ptr])
+document.addEventListener('pointerdown', () => { document.documentElement.dataset.ptr = '1'; }, true);
+document.addEventListener('keydown', () => { delete document.documentElement.dataset.ptr; }, true);
 let KB_DLG = false; // the last tap or key press was in a dialog
 document.addEventListener('pointerdown', e => { KB_DLG = !!(e.target.closest && e.target.closest('#device [data-dlg]')); }, true);
 document.addEventListener('keydown', e => { KB_DLG = !!(e.target.closest && e.target.closest('#device [data-dlg]')); }, true);
