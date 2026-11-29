@@ -855,9 +855,7 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 
 /* ===== Gallery QA TR: Travelers (Sprint 4 gallery, 2026-11) ===== */
 /* TR-begin */
-/* TR.22: a counter's plain reason ("No companion passes left this year.") stays in its row, under the sub-line
-   (only a row error is laid out across the row: see the TR.14 rule above) */
-.ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { display: block; font-size: var(--ads-type-caption-size); line-height: 1.5; text-box: trim-both cap alphabetic; }
+
 /* TR.16 / TR.22: a counter that can't change is disabled as a whole (border/disabled, disabled fill, grey value) */
 .ds-next .travsel .ffc-count.is-disabled .ads-counter { border-color: var(--ads-border-disabled); background: var(--ads-background-interactive-secondary-disabled); }
 .ds-next .travsel .ffc-count.is-disabled .ads-counter__value { color: var(--ads-content-text-disabled); }
@@ -909,6 +907,11 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .travsel .ffc-problems { margin-top: calc(-1 * var(--ads-space-8)); margin-bottom: calc(-1 * var(--ads-space-4)); }
 .ds-next .travsel .ffc-problems > .ads-helper--error { min-height: var(--ads-size-icon-md); }
 .ds-next .travsel .ffc-problems > .ads-helper--error > .ads-icon { margin-block: 0; }
+/* Third pass. TR.22: Figma shows no "No companion passes left this year." line (the sub-line already says "0 of 16
+   passes left this year."); it is kept for screen readers only */
+.ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { position: absolute; left: auto; right: auto; bottom: auto; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* TR.1: the Leisure help breaks after "enough" as in Figma */
+.ds-next .travsel .pr-tabs__nb { white-space: nowrap; }
 /* TR-end */
 
 /* . */
@@ -967,6 +970,20 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .pane__body > .assist-live { margin: 5px 0 calc(-1 * var(--ads-space-8)); }
 /* Conflict note (Figma AS.6): 20px from the card's right edge, like its left */
 .ds-next .assistform .assist-conflict { margin-right: var(--ads-space-4); }
+/* Third pass. Other-needs hints (Figma AS.3, AS.7, AS.12): the Accessible seat and Station assistance hints wrap in a
+   narrow text box ("…near an / accessible restroom.", "…like boarding / and luggage.") */
+.ds-next .assistform .ads-choice:has(input[data-f="needs"]:is([value="seat"], [value="station"])) .ads-choice__supporting { max-width: 210px; }
+/* Types (Figma AS.1, PA.1): 26px label lines and 20px hint lines; in booking "Type of assistance" sits 2px higher */
+.ds-next .assistform .assist-opt > .ads-choice .ads-choice__label > span:first-child { line-height: 26px; }
+.ds-next .assistform .assist-opt > .ads-choice .ads-choice__supporting { line-height: 20px; }
+.ds-next .pane--assist .assistform > .ads-fieldset > .ads-field-label { position: relative; top: -2px; }
+/* Profile (Figma PA.2, PA.3): groups sit 12px further apart than in booking, the wheelchair answers 16px further under their question */
+.ds-next .assistform:has(input[name="pa-cat"]) .assist-opt > .assist-branch { gap: 26px; }
+.ds-next .assistform:has(input[name="pa-cat"]) .assist-opt:not(:has(> .ads-choice input[value="disability"])) > .assist-branch { margin-top: 18px; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq > .ads-field-label { margin-bottom: 19px; }
+.ds-next .assistform .ads-choice:has(input[data-f="needs"]) .ads-choice__supporting { position: relative; top: 1px; }
+/* Companion (Figma AS.12, AS.14): its question starts 25px under the three-line hint */
+.ds-next .pane--assist .assist-opt:has(> .ads-choice input[value="companion"]) > .assist-branch { margin-top: var(--ads-space-16); }
 /* AS-end */
 
 /* . */
@@ -1029,6 +1046,18 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .b2c .ads-helper { line-height: 16px; }
 .ds-next .b2c__resend { margin-top: -6px; }
 .ds-next .b2c__wait { margin-top: -22px; }
+/* Third pass, Profile rows (Figma PF.1): the value sits 22px under its label, on whole pixels (20px value lines) */
+.ds-next .pane--profile .ads-group__row .ads-group__label { line-height: 17px; }
+.ds-next .pane--profile .ads-group__row .ads-group__value { line-height: 20px; }
+.ds-next .pane--profile .ads-group__row { padding-block: 8px 6px; }
+.ds-next .pane--profile .ads-group__row + .ads-group__row { padding-block: 8px 7px; }
+.ds-next .pane--profile .ads-group__title { margin-bottom: -1px; }
+.ds-next .pane--profile .pane__body > .ads-group:first-child { margin-top: -1px; }
+.ds-next .pane--profile .ads-group__foot { line-height: 20px; }
+/* Phone (Figma ED.5–ED.7): the two-line note under Number type has 18px lines */
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { line-height: 18px; margin-top: -5px; margin-bottom: -3px; }
+/* Change email alerts (Figma VF.3–VF.7): web type scale, 24px lines (71px for two lines, 119px with a title and three) */
+.ds-next.device .b2c .ads-alert :is(.ads-alert__title, .ads-alert__description) { line-height: 24px; }
 /* PF-end */
 
 /* . */
