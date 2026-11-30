@@ -4778,6 +4778,50 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 [data-theme="dark"] .s5k__arrow { filter: invert(1) brightness(1.6); }
 [data-theme="dark"] .s5k__moon { filter: invert(1) brightness(1.6); }
 
+/* ---------- Search results controls (Figma "Filter options", 415:7965) ----------
+   Concept 1 = Option 1 (Filter in the header; a card with Compare classes, Sort by and Pay with).
+   Concept 2 = Option 2 (Filters and Sort in a bar that stays in view; chips; Pay with; Compare classes). */
+.s5c__link, .ds-next .s5c__link { min-height: 0; height: 16px; padding: 0; font-size: 13px; font-weight: 400; line-height: 16px; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-decoration-thickness: 6%; white-space: nowrap; }
+.s5c { display: flex; flex-direction: column; gap: var(--ads-space-20, 20px); padding: var(--ads-space-16, 16px); background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5c__links { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); }
+.s5c__alone { margin: 0; display: flex; height: 16px; }
+.s5p { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5p__l { margin: 0; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); text-box: trim-both cap alphabetic; }
+.s5p__seg { display: flex; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-4, 4px); }
+.s5p__opt, .ds-next .s5p__opt { appearance: none; flex: 1 0 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 28px; min-height: 0; min-width: 0; margin: 0; padding: 0 var(--ads-space-12, 12px); border: 2px solid transparent; border-radius: 0; background: none; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); cursor: pointer; }
+.s5p__opt:first-child { border-radius: 4px 0 0 4px; }
+.s5p__opt:last-child { border-radius: 0 4px 4px 0; }
+.s5p__opt[aria-checked="true"], .ds-next .s5p__opt[aria-checked="true"] { border-color: var(--ads-border-brand, #064cb0); font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.s5p__opt:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+/* the touch target reaches 44px without changing the 28px control */
+.s5p__opt { position: relative; }
+.s5p__opt::after { content: ''; position: absolute; inset: -10px 0; }
+.s5n { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: 0; min-height: 8px; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5n__t { display: inline-flex; align-items: center; gap: var(--ads-space-4, 4px); min-width: 0; }
+.s5n__n { flex: none; white-space: nowrap; }
+.s5n .s5n__i, .ds-next .s5n .s5n__i { width: 24px; height: 24px; min-width: 0; min-height: 0; margin-block: -8px; }
+.s5b { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: calc(-1 * var(--ads-space-12, 12px)) calc(-1 * var(--ads-space-20, 20px)) 0; padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5b .s5c__link { height: 9px; line-height: 9px; }
+.s5chips { display: flex; flex-wrap: wrap; gap: var(--ads-space-8, 8px); margin: var(--ads-space-4, 4px) 0 0; padding: 0; list-style: none; }
+.s5chip, .ds-next .s5chip { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--ads-space-4, 4px); min-width: 24px; min-height: 0; height: 24px; margin: 0; padding: var(--ads-space-4, 4px) var(--ads-space-8, 8px); border: 0; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font: inherit; font-size: 13px; font-weight: 600; line-height: 16px; cursor: pointer; position: relative; }
+.s5chip::after { content: ''; position: absolute; inset: -10px 0; }
+.s5chip .ads-icon { width: 16px; height: 16px; }
+.s5chip:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+.s5v--f2 { margin-top: 0; }
+/* Header Filter button: 88 x 36, default border, 13px semibold with the button tracking */
+.ds-next .psheet .pane--s5 .ads-navbar .s5-hbtn--filter, .s5-hbtn--filter { box-sizing: border-box; min-width: 88px; width: auto; height: 36px; min-height: 36px; padding: 0 var(--ads-space-12, 12px); border: 1px solid var(--ads-border-default, #897f78); border-radius: var(--ads-radius-4, 4px); background: transparent; box-shadow: none; font-size: 13px; font-weight: 600; letter-spacing: 0.52px; color: var(--ads-content-text-secondary, #534b45); white-space: nowrap; }
+/* Filters and Sort by sheets: Save across the foot, Clear all under it once something is chosen */
+.s5-sf__actions--stack { display: flex; flex-direction: column; align-items: stretch; gap: var(--ads-space-12, 12px); }
+.s5-sf__clearlink { align-self: center; }
+.s5-sf--sort { padding-block: var(--ads-space-4, 4px); }
+.s5-cmp__more { margin: var(--ads-space-12, 12px) 0 0; }
+/* Concept 1: the card header opens the card in place */
+.s5k__head--exp .s5k__chev { margin-inline-start: auto; flex: none; width: 24px; height: 24px; }
+.s5k .s5f__more, .ds-next .s5k .s5f__more { padding: var(--ads-space-8, 8px) 0 0; border: 0; }
+.s5k__cap { align-self: stretch; margin: 0; text-align: center; font-size: 11px; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5k.is-open .s5k__cos { border-top: 1px solid var(--ads-border-subtle, #ded7d2); margin-top: var(--ads-space-8, 8px); padding-top: var(--ads-space-16, 16px); }
+[data-theme="dark"] .s5chip { background: var(--ads-background-status-info); color: var(--ads-content-text-on-info); }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -10418,8 +10462,9 @@ const s5NoFilt = () => ({ tod: [], route: [], cls: [], add: [] });
 const S5_CONCEPTS = [['c1', 'Concept Update 1: compare classes'], ['c3', 'Concept Update 3: rails by type of trip'], ['c4', 'Concept Update 4: departure board']];
 // Search results designs from Figma (Sprint 5 file): three concepts to explore, plus the earlier prototype card.
 // They restyle the list of trips only; every rule from the stories (badges, status, discounts, urgency, classes) is kept.
-const S5_VIEWS = [['f1', 'Concept 1: condensed cards that expand'], ['f2', 'Concept 2: results count, sort and filter bar'], ['f3', 'Concept 3: card with trip attributes'], ['legacy', 'Earlier prototype design']];
-const s5v = () => { const v = typeof TB !== 'undefined' && TB.s5v; return S5_VIEWS.some(c => c[0] === v) ? v : 'f1'; };
+const S5_VIEWS = [['f1', 'Concept 1: filters in the header, cards that expand'], ['f2', 'Concept 2: sticky filters and sort']];
+const S5_VIEWS_OLD = ['f3', 'legacy']; // earlier explorations: no longer in the switcher, kept for the tests that cover their rules
+const s5v = () => { const v = typeof TB !== 'undefined' && TB.s5v; return S5_VIEWS.some(c => c[0] === v) || S5_VIEWS_OLD.includes(v) ? v : 'f1'; };
 const s5c = () => { const v = typeof TB !== 'undefined' && TB.s5c; return S5_CONCEPTS.some(c => c[0] === v) ? v : 'c1'; };
 // Discount pricing concept (Sprint 5 exploration): for a single traveler, seat prices show the discounted price with
 // the full price struck through. The discount is the applied promo code or coupon (not in points, NMA-761 AC#3) or,
@@ -10476,7 +10521,7 @@ INFO['s5-classes'] = { title: 'Compare classes', body: () => {
   return `<p>${s5tag('Concept Update 1')}</p><p class="ads-body-small">What each class of service on these trains includes. Fare types and their rules are compared in the next step, when you choose a fare.</p>
     <div class="s5-cmp__head" aria-hidden="true">${offered.map(k => `<span class="s5-cmp__col">${s5ClsName(k)}</span>`).join('')}</div>
     ${S5_EXP_ROWS.map(([f, i, l]) => `<div class="s5-cmp__row"><h3 class="ads-group__title s5-cmp__feat">${ic(i, 'ads-icon--sm')}${l}</h3><dl class="s5-cmp__vals">${offered.map(k => `<div class="s5-cmp__val"><dt class="ads-sr-only">${s5ClsName(k)}</dt><dd>${val(k, f)}</dd></div>`).join('')}</dl></div>`).join('')}
-    <p class="ads-body-small s5-cmp__all">${ic('wifi', 'ads-icon--sm')} Free Wi-Fi and ${ic('luggage', 'ads-icon--sm')} 2 carry-on and 2 checked bags in every class.</p><p class="info-draft">Sample content. Features by class come from the content source.</p>${snote('Concept Update 1 (design exploration): results show an experience comparison instead of a fare comparison. Fare types move to Choose a fare. This conflicts with NMA-1097 (approved), which puts fare types on results.')}`; } };
+    <p class="ads-body-small s5-cmp__all">${ic('wifi', 'ads-icon--sm')} Free Wi-Fi and ${ic('luggage', 'ads-icon--sm')} 2 carry-on and 2 checked bags in every class.</p><p class="s5-cmp__more">${infoLink('s5-fares', 'Compare fares', 'push')}</p><p class="info-draft">Sample content. Features by class come from the content source.</p>${snote('Concept Update 1 (design exploration): results show an experience comparison instead of a fare comparison. Fare types move to Choose a fare. This conflicts with NMA-1097 (approved), which puts fare types on results.')}`; } };
 const s5tag = id => `<span class="ads-lock s5-tag" title="Proposed design, story not yet approved">Proposed · ${id}</span>`;
 const s5s6 = id => `<span class="ads-lock s5-tag s5-tag--s6" title="Planned for Sprint 6">Sprint 6 · ${id}</span>`;
 const s5hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
@@ -10591,6 +10636,27 @@ INFO['s5-sort'] = { title: 'Sort and filter', body: () => {
   return `<div class="s5-sf">${set('sort', 'Sort by', Object.entries(S5_SORTS).map(([k, [l]]) => `<label class="ads-choice ads-radio" for="s5s-${k}"><input type="radio" name="s5sort" id="s5s-${k}" data-a="s5-sf" data-g="sort" data-v="${k}" ${d.sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${l}</span></span></label>`), true)}${set('tod', 'Time of day', S5_TOD.map(([k, l]) => box('tod', k, l)))}${set('route', 'Route', routes.map(r => box('route', r, r)))}${set('cls', 'Class of service', clss.map(k => box('cls', k, s5ClsName(k))))}${set('add', 'Add-ons', adds.map(a => box('add', a, a)))}</div>
     <p class="info-draft">Time of day uses the scheduled departure. Routes, classes and add-ons list what these trips offer, as returned by the back end. Closing without “Show” keeps your current results.</p><div class="s5-sf__actions"><button class="ads-btn ads-btn--secondary s5-sf__clear" type="button" data-a="s5-sf-clear">Clear all</button><button class="ads-btn s5-sf__save" type="button" data-a="s5-sf-save">${n ? `Show ${n} train${n === 1 ? '' : 's'}` : 'Show results'}</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and filter” on results. Sort and filter is hidden when there’s only one trip. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
 } };
+// Figma "Filter options": Filters and Sort by are separate sheets. Filters keeps a draft until Save; Sort applies on choice.
+INFO['s5-filters'] = { title: 'Filters', body: () => {
+  const st = s5(), d = st.draft = st.draft || { sort: st.sort, f: JSON.parse(JSON.stringify(st.filt)), open: { tod: true, route: false, cls: true, add: false } };
+  const all = s5Trips(D().booking, s5Leg()).list;
+  const routes = [...new Set(all.flatMap(t => t.routes))], clss = S5_CLASS_ORDER.filter(k => all.some(t => k in t.cls)), adds = S5_ADDONS.filter(a => all.some(t => t.add.includes(a)));
+  const box = (g, v, l) => { const id = `s5sf-${g}-${v.replace(/\W+/g, '')}`; return `<label class="ads-choice ads-checkbox" for="${id}"><input type="checkbox" id="${id}" data-a="s5-sf" data-g="${g}" data-v="${esc(v)}" ${d.f[g].includes(v) ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${esc(l)}</span></span></label>`; };
+  const set = (g, legend, items) => { if (!items.length) return ''; const o = !!d.open[g], n = d.f[g].length;
+    return `<section class="s5-sfg${o ? ' is-open' : ''}"><h3 class="s5-sfg__h"><button class="s5-sfg__btn" type="button" id="s5sfg-${g}" data-a="s5-sf-grp" data-g="${g}" aria-expanded="${o}" aria-controls="s5sfp-${g}"><span>${legend}${!o && n ? `<span class="s5-sfg__n"> (${n}<span class="ads-sr-only"> selected</span>)</span>` : ''}</span>${ic(o ? 'chevron-up' : 'chevron-down', 'ads-icon--sm')}</button></h3><div class="s5-sfg__p s5-sortset" id="s5sfp-${g}" role="group" aria-labelledby="s5sfg-${g}"${o ? '' : ' hidden'}>${items.join('')}</div></section>`; };
+  return `<div class="s5-sf s5-sf--filters">${set('tod', 'Time of day', S5_TOD.map(([k, l]) => box('tod', k, l)))}${set('route', 'Route', routes.map(r => box('route', r, r)))}${set('cls', 'Class of service', clss.map(k => box('cls', k, k === 'First' ? 'First class' : s5ClsName(k))))}${set('add', 'Add-ons', adds.map(a => box('add', a, a)))}</div>
+    <div class="s5-sf__actions s5-sf__actions--stack"><button class="ads-btn s5-sf__save" type="button" data-a="s5-filt-save">Save</button>${s5FiltCount(d.f) ? '<button class="ads-link linkbtn s5-sf__clearlink" type="button" data-a="s5-filt-clear">Clear all</button>' : ''}</div>${snote('NMA-758: filters can be combined; within a group a trip matches any choice. Closing without Save keeps the current results. Figma shows Save only; Clear all is kept from the story and shows once a filter is chosen.')}`;
+} };
+INFO['s5-sortby'] = { title: 'Sort by', body: () => `<div class="s5-sf s5-sf--sort"><div class="s5-sortset" role="radiogroup" aria-label="Sort by">${S5_SORT_ORDER.map(k => `<label class="ads-choice ads-radio" for="s5so-${k}"><input type="radio" name="s5sortby" id="s5so-${k}" data-a="s5-sortpick" data-v="${k}" ${s5().sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${S5_SORT_LABEL[k]}</span></span></label>`).join('')}</div></div>${snote('NMA-758: one sort at a time; Most direct is the default. Choosing an option applies it and closes the sheet.')}` };
+const S5_SORT_ORDER = ['dep', 'direct', 'dur', 'fare'], S5_SORT_LABEL = { dep: 'Departure Time', direct: 'Most Direct', dur: 'Shortest Trip', fare: 'Lowest Fare' }, S5_SORT_SHORT = { dep: 'Departure', direct: 'Most direct', dur: 'Shortest', fare: 'Lowest fare' };
+A['s5-filt-open'] = () => { s5().draft = null; openInfo('s5-filters', '[data-a="s5-filt-open"]'); };
+A['s5-filt-save'] = () => { const st = s5(); st.filt = st.draft.f; st.draft = null; nav().info = null; pendingFocus = '[data-a="s5-filt-open"]'; render(); };
+A['s5-filt-clear'] = () => { const d = s5().draft; d.f = s5NoFilt(); pendingFocus = '[data-a="s5-filt-save"]'; render(); };
+A['s5-sortby-open'] = () => openInfo('s5-sortby', '[data-a="s5-sortby-open"]');
+A['s5-sortpick'] = t => { s5().sort = t.dataset.v; nav().info = null; pendingFocus = '[data-a="s5-sortby-open"]'; render(); };
+A['s5-chip'] = t => { const f = s5().filt, g = t.dataset.g; f[g] = f[g].filter(x => x !== t.dataset.v); pendingFocus = '[data-a="s5-filt-open"]'; render(); };
+// Pay with: Cash or Points (Figma segmented control; replaces the footer switch on the two concepts)
+A['s5-pay'] = t => { const b = D().booking, on = t.dataset.v === 'points'; if ((b.pay === 'points') === on) return; b.pay = on ? 'points' : 'cash'; if (on && b.code) toast('Prices are in points. Your promo code isn’t used with points.', 'info'); pendingFocus = `[data-a="s5-pay"][data-v="${t.dataset.v}"]`; render(); };
 A['s5-sf-open'] = () => { s5().draft = null; openInfo('s5-sort', '[data-a="s5-sf-open"]'); };
 A['s5-sf'] = t => { const d = s5().draft, g = t.dataset.g, v = t.dataset.v; if (g === 'sort') d.sort = v; else d.f[g] = d.f[g].includes(v) ? d.f[g].filter(x => x !== v) : [...d.f[g], v]; pendingFocus = `#${t.id}`; render(); };
 A['s5-sf-save'] = () => { const st = s5(), d = st.draft; st.sort = d.sort; st.filt = d.f; st.draft = null; nav().info = null; pendingFocus = '[data-a="s5-sf-open"]'; render(); };
@@ -10694,23 +10760,58 @@ HOOKS.s5fsvc = (r, t) => { s5().fsvc = +t.value; pendingFocus = `#${t.id}`; rend
 const s5kDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'long' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
 const s5kDur = m => m < 60 ? `${m}min` : `${Math.floor(m / 60)}hr${m % 60 ? ` ${m % 60}min` : ''}`;
 const s5kTime = m => s5time(m).replace(' AM', 'am').replace(' PM', 'pm');
+// A card opened in place: the service summary, then amenities and route details in tabs (Figma 271:15789 and 479:10671)
+function s5FigMore(t, r) {
+  const multi = t.segs > 1, delayed = t.status === 'delayed';
+  const segs = multi ? s5Segs(t, r).map(q => Object.assign({}, q, { dep: q.dep - t.delay, arr: q.arr - t.delay })) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train', from: ST[r.from], to: ST[r.to], dep: t.dep, arr: t.arr, layover: 0 }];
+  const sum = segs.map((q, i) => `<li>${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<span>${q.num} ${esc(q.name)}</span><span class="s5f__sumr">Service ${i + 1}</span></li>${q.layover ? `<li>${ic('trip-interruption', 'ads-icon--sm')}<span>${esc(q.to.city)}, ${q.to.st}</span><span class="s5f__sumr">Layover</span></li>` : ''}`).join('');
+  const tab = s5().dtab === 'route' ? 'route' : 'services', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
+  let panel;
+  if (tab === 'services') {
+    // Amenities & Add-ons: choose a service, then its amenities as an accordion (Figma 271:15789, frame 2)
+    const si = Math.min(s5().fsvc || 0, segs.length - 1), cur = segs[si], bus = cur.svc === 'bus';
+    const items = bus ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : [...(t.unreserved ? [] : [['seat', 'Reserved seats', 'View and select your seats before traveling. Seat choices may be changed after your booking is complete.']]), ...S5_AMENITIES.filter(([, , , rooms]) => !rooms || 'Rooms' in t.cls).map(([i, n, d]) => [i, n, d]), ...(/Northeast Regional|Acela/.test(cur.name) ? [['speaker-off', 'Quiet car', 'A car for quiet travel. Keep calls and conversations to a minimum.']] : [])];
+    const pick = segs.length > 1 ? `<div class="ads-control ads-control--select s5fa__sel"><select id="s5fa-svc-${t.id}" data-hook="s5fsvc" aria-label="Service">${segs.map((q, i) => `<option value="${i}" ${i === si ? 'selected' : ''}>${q.num} ${esc(q.name)}</option>`).join('')}</select>${ic('chevron-down')}</div>` : `<p class="s5fa__one">${cur.num} ${esc(cur.name)}</p>`;
+    panel = `<div class="s5fa"><h4 class="s5fa__h">Service</h4>${pick}${items.map(([i, n, d], j) => `<details class="ads-accordion ads-accordion--sm s5fa__item"${j === 0 ? ' open' : ''}><summary><span class="s5-amen__label">${ic(i, 'ads-icon--sm')}${n}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><p>${d}</p></div></details>`).join('')}</div>`;
+  } else {
+    // Route Details: each service as a timeline (Departs, stops, Arrives), with the layover between services
+    const dt = m => `${fmtShort(addDays(r.date, Math.floor(m / 1440))).replace(/^\w+, /, '')}, `, tm = m => delayed ? `${dt(m + t.delay)}<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5t(m)}</s> <b><span class="ads-sr-only">Now </span>${s5t(m + t.delay)}</b>` : `${dt(m)}${s5t(m)}`;
+    const stn = q => `${esc(q.city)}, ${q.st} - ${esc(q.name)} (${q.code})`;
+    const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
+    const rows = segs.map((q, i) => {
+      const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep;
+      const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5fr__stop s5fr__stop--mid"><span class="s5fr__n">${esc(x0)}</span><span class="s5fr__t">${tm(m)}</span></li>`; }).join('') : '';
+      const between = `<li class="s5fr__gap"><span>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'} (${s5dur(span)})` : `${nonstop ? 'Nonstop' : 'Direct'} (${s5dur(span)})`}</span>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</li>`;
+      const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
+      const lay = q.layover ? `<p class="s5fr__lay"><span class="s5fr__lab">Layover</span><span class="s5fr__n">${esc(q.to.city)}, ${q.to.st}</span><span class="s5fr__t">${s5dur(q.layover)}</span>${t.self ? '<span class="s5fr__self">Self-transfer: you make this connection on your own. Allow time to collect your bags and reach your next departure.</span>' : ''}</p>` : '';
+      return `<section class="s5fr" aria-label="Service ${i + 1}: ${esc(q.name)}"><p class="s5fr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${op ? `<span class="s5-seg__op">${esc(op)}</span>` : ''}</p><ol class="s5fr__tl"><li class="s5fr__stop"><span class="s5fr__lab">Departs</span><span class="s5fr__n">${stn(q.from)}</span><span class="s5fr__t">${tm(q.dep)}</span></li>${between}${mid}<li class="s5fr__stop"><span class="s5fr__lab">Arrives</span><span class="s5fr__n">${stn(q.to)}</span><span class="s5fr__t">${tm(q.arr)}</span></li></ol></section>${lay}`;
+    }).join('');
+    const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
+    const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+    panel = `<div class="s5fr-wrap">${note}${xb}${rows}<p class="s5fr__tot">Total trip time: ${s5dur(t.dur)}</p></div>`;
+  }
+  return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('services', 'Amenities &amp; Add-ons')}${tb('route', 'Route Details')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
+}
 function s5C2Card(t, r, b, ctx, x) {
-  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = exp && s5().fopen === t.id;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const head = `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}. Trip details">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}</button>`;
+  const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
+  // Concept 1: the header opens the card in place. Concept 2: it opens the trip details sheet.
+  const head = exp ? `<button class="s5k__head s5k__head--exp" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}" aria-label="${sr}. ${open ? 'Hide' : 'Show'} amenities and route details">${names}${ic(open ? 'chevron-up' : 'chevron-down', 's5k__chev')}</button>`
+    : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
   const status = x.canceled ? '<p class="s5k__status s5k__status--error">Cancelled</p>' : soldOut ? '<p class="s5k__status s5k__status--error">Sold out</p>' : delayed ? `<p class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></p>` : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5kDate(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span></span>`;
   const extra = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').concat(x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight'));
   const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
-  const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${disc}${classes}</div>`;
-  return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.map(esc).join('. ')}</p>` : ''}${cos}</div></li>`;
+  const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${open ? '<p class="s5k__cap">Starting fares, per traveler</p>' : ''}${disc}${classes}</div>`;
+  return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.map(esc).join('. ')}</p>` : ''}${open ? s5FigMore(t, r) : ''}${cos}</div></li>`;
 }
 function s5FigCard(t, r, b, ctx) {
   const x = s5Parts(t, r, b, ctx), v = s5v();
-  if (v === 'f2') return s5C2Card(t, r, b, ctx, x);
+  if (v === 'f1' || v === 'f2') return s5C2Card(t, r, b, ctx, x);
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && s5().fopen === t.id;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const label = v === 'f1' ? `<b>${n0} ${esc(nm0)}</b>${multi ? ' <span class="s5f__plus">+ additional service</span>' : ''}` : `<b>${esc(nm0)} ${n0}${multi ? ' +' : ''}</b>`;
@@ -10732,37 +10833,7 @@ function s5FigCard(t, r, b, ctx) {
   const cx = x.canceled && v !== 'f1' ? `<p class="s5f__cx"><span class="s5f__cxt"><span class="ads-sr-only">Scheduled </span>${s5t(t.dep)} – ${s5t(t.arr)}</span><span class="s5f__cxm">${s5dur(t.dur)} · ${multi ? `${t.segs} segments` : 'Direct'}</span></p>` : '';
   const bar = x.canceled ? (v === 'f1' ? '<p class="s5f__bar s5f__bar--error">Canceled</p>' : '') : delayed ? (v === 'f1' ? `<p class="s5f__bar s5f__bar--warn">Delayed ${t.delay} min</p>` : `<p class="s5f__delay">Delayed by ${t.delay} min</p>`) : '';
   // Concept 1 opened: the service summary, then amenities and route details in tabs, with the fares last (Figma 271:15789)
-  let more = '';
-  if (open) {
-    const segs = multi ? s5Segs(t, r).map(q => Object.assign({}, q, { dep: q.dep - t.delay, arr: q.arr - t.delay })) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train', from: ST[r.from], to: ST[r.to], dep: t.dep, arr: t.arr, layover: 0 }];
-    const sum = segs.map((q, i) => `<li>${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<span>${q.num} ${esc(q.name)}</span><span class="s5f__sumr">Service ${i + 1}</span></li>${q.layover ? `<li>${ic('trip-interruption', 'ads-icon--sm')}<span>${esc(q.to.city)}, ${q.to.st}</span><span class="s5f__sumr">Layover</span></li>` : ''}`).join('');
-    const tab = s5().dtab === 'route' ? 'route' : 'services', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
-    let panel;
-    if (tab === 'services') {
-      // Amenities & Add-ons: choose a service, then its amenities as an accordion (Figma 271:15789, frame 2)
-      const si = Math.min(s5().fsvc || 0, segs.length - 1), cur = segs[si], bus = cur.svc === 'bus';
-      const items = bus ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : [...(t.unreserved ? [] : [['seat', 'Reserved seats', 'View and select your seats before traveling. Seat choices may be changed after your booking is complete.']]), ...S5_AMENITIES.filter(([, , , rooms]) => !rooms || 'Rooms' in t.cls).map(([i, n, d]) => [i, n, d]), ...(/Northeast Regional|Acela/.test(cur.name) ? [['speaker-off', 'Quiet car', 'A car for quiet travel. Keep calls and conversations to a minimum.']] : [])];
-      const pick = segs.length > 1 ? `<div class="ads-control ads-control--select s5fa__sel"><select id="s5fa-svc-${t.id}" data-hook="s5fsvc" aria-label="Service">${segs.map((q, i) => `<option value="${i}" ${i === si ? 'selected' : ''}>${q.num} ${esc(q.name)}</option>`).join('')}</select>${ic('chevron-down')}</div>` : `<p class="s5fa__one">${cur.num} ${esc(cur.name)}</p>`;
-      panel = `<div class="s5fa"><h4 class="s5fa__h">Service</h4>${pick}${items.map(([i, n, d], j) => `<details class="ads-accordion ads-accordion--sm s5fa__item"${j === 0 ? ' open' : ''}><summary><span class="s5-amen__label">${ic(i, 'ads-icon--sm')}${n}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><p>${d}</p></div></details>`).join('')}</div>`;
-    } else {
-      // Route Details: each service as a timeline (Departs, stops, Arrives), with the layover between services
-      const dt = m => `${fmtShort(addDays(r.date, Math.floor(m / 1440))).replace(/^\w+, /, '')}, `, tm = m => delayed ? `${dt(m + t.delay)}<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5t(m)}</s> <b><span class="ads-sr-only">Now </span>${s5t(m + t.delay)}</b>` : `${dt(m)}${s5t(m)}`;
-      const stn = q => `${esc(q.city)}, ${q.st} - ${esc(q.name)} (${q.code})`;
-      const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
-      const rows = segs.map((q, i) => {
-        const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep;
-        const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5fr__stop s5fr__stop--mid"><span class="s5fr__n">${esc(x0)}</span><span class="s5fr__t">${tm(m)}</span></li>`; }).join('') : '';
-        const between = `<li class="s5fr__gap"><span>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'} (${s5dur(span)})` : `${nonstop ? 'Nonstop' : 'Direct'} (${s5dur(span)})`}</span>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</li>`;
-        const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
-        const lay = q.layover ? `<p class="s5fr__lay"><span class="s5fr__lab">Layover</span><span class="s5fr__n">${esc(q.to.city)}, ${q.to.st}</span><span class="s5fr__t">${s5dur(q.layover)}</span>${t.self ? '<span class="s5fr__self">Self-transfer: you make this connection on your own. Allow time to collect your bags and reach your next departure.</span>' : ''}</p>` : '';
-        return `<section class="s5fr" aria-label="Service ${i + 1}: ${esc(q.name)}"><p class="s5fr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${op ? `<span class="s5-seg__op">${esc(op)}</span>` : ''}</p><ol class="s5fr__tl"><li class="s5fr__stop"><span class="s5fr__lab">Departs</span><span class="s5fr__n">${stn(q.from)}</span><span class="s5fr__t">${tm(q.dep)}</span></li>${between}${mid}<li class="s5fr__stop"><span class="s5fr__lab">Arrives</span><span class="s5fr__n">${stn(q.to)}</span><span class="s5fr__t">${tm(q.arr)}</span></li></ol></section>${lay}`;
-      }).join('');
-      const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-      const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
-      panel = `<div class="s5fr-wrap">${note}${xb}${rows}<p class="s5fr__tot">Total trip time: ${s5dur(t.dur)}</p></div>`;
-    }
-    more = `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('services', 'Amenities &amp; Add-ons')}${tb('route', 'Route Details')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
-  }
+  const more = open ? s5FigMore(t, r) : '';
   const cap = (v === 'f2' || open) && !x.canceled ? `<p class="s5f__cap">Starting fares, per traveler</p>` : '';
   return `<li class="ads-card s5-trip s5f s5f--${v}${x.canceled ? ' is-canceled' : ''}${/Acela/.test(t.name) ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">
     ${head}<div class="s5f__body">${tags}${cx ? cx : `${attrs}${times}`}${flags ? `<span class="s5-trip__flags">${flags}</span>` : ''}${bar}${v === 'f1' ? x.disc : ''}</div>${more}${x.canceled ? '' : `${cap}${classes}`}</li>`;
@@ -10844,7 +10915,8 @@ SCR.handoff = (r, ri) => {
   const alerts = s5().outcome === 'alerts' ? (() => { const al = s5Alerts(res); return `<section class="s5-alerts" aria-labelledby="s5-alerts-h"><h3 class="s5-alerts__h" id="s5-alerts-h">${al.length} alerts for this trip</h3><ul class="s5-alerts__list">${al.map(([, tone, type, title], i) => `<li class="s5-alert s5-alert--${tone}">${ic(tone === 'warning' ? 'alert-triangle' : 'info-circle', 'ads-icon--sm')}<span class="s5-alert__body"><span class="s5-alert__type">${esc(type)}</span><b>${esc(title)}</b><button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-alert" data-i="${i}" aria-label="More about ${esc(title)}">More</button></span></li>`).join('')}</ul></section>`; })() : '';
   const added = inCart ? `<p class="ads-helper ads-helper--success cartdemo" role="status">${ic('check-circle', 'ads-icon--sm')}<span>In your cart</span></p>` : '';
   const details = `<details class="ads-accordion ads-accordion--sm s5-search" open><summary>Search details${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="handoff__list"><dt>Route</dt><dd>${stLabel(b.from)} → ${stLabel(b.to)}</dd><dt>Trip</dt><dd>${rt ? 'Round-trip' : 'One-way'}</dd><dt>Depart</dt><dd>${fmtWeekday(b.dep)}, ${fmtDate(b.dep)}</dd>${rt ? `<dt>Return</dt><dd>${fmtWeekday(b.ret)}, ${fmtDate(b.ret)}</dd>` : ''}${handoffExtra(b)}<dt>Assistance</dt><dd>${b.s5NoAssist ? 'Not included in this search' : b.assistOn && travelerList(b).some(t => assistCat(b, t.key)) ? travelerList(b).filter(t => assistCat(b, t.key)).map(t => `${esc(t.label)}: ${esc(assistSummaryItems(assistRec(b, t.key).m).join(' · '))}`).join('<br>') : 'None requested'}</dd></dl></div></details>`;
-  const foot = s5Drawer(b, leg, null);
+  const figV = s5c() === 'c1' && (s5v() === 'f1' || s5v() === 'f2') ? s5v() : '';
+  const foot = s5Drawer(b, leg, null, !!figV);
   let trips;
   if (s5c() === 'c3') {
     snote('Concept Update 3 (selected direction, 2026-11-20): the trips are grouped into rails by type of trip: direct trains, then multiple trains, then trips with a bus. Each rail scrolls sideways and keeps the default order (NMA-748 AC#6), so the most direct trips still come first. Every trip is still shown, with the same card, badges and classes.');
@@ -10857,16 +10929,36 @@ SCR.handoff = (r, ri) => {
     trips = `${chips ? `<div class="s5-jumps" role="group" aria-label="Jump to a trip"><span class="s5-jumps__l">Jump to</span>${chips}</div>` : ''}<ul class="s5-list s5-board" aria-labelledby="s5-count">${list.map(t => s5Row(t, res, b, ctx)).join('')}</ul>`;
   } else if (s5v() !== 'legacy') {
     snote('Search results design from Figma (Sprint 5 file). Concept 1: condensed cards with a tinted service header; a card opens in place to its service summary, amenities and route. Concept 2: a results count with sort and filter controls above cards that carry the trip attributes and joined fare buttons. Concept 3: cards with the trip attributes box, the Acela header tint and separate fare buttons. Kept from the stories where Figma is silent or differs: Lowest fare, Fastest trip, Sale and New train badges (NMA-755), the urgency signal per class (NMA-762, as Figma’s “Few seats left”; the count stays in the button’s accessible name), named discounts (NMA-764), self-transfer and border flags (NMA-1094, 1095), and prices per traveler (NMA-1098).');
-    const bar = s5v() === 'f2' ? `<div class="s5f-bar"><span class="s5f-bar__n">${list.length} result${list.length === 1 ? '' : 's'}</span>${all.length > 1 ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-sf-open" data-k="s5f-sort">Sort by: ${S5_SORTS[s5().sort][0]}</button>` : ''}</div>` : '';
-    trips = `<div class="s5v s5v--${s5v()}">${bar}<ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5FigCard(t, res, b, ctx)).join('')}</ul></div>`;
+    trips = `<div class="s5v s5v--${s5v()}"><ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5FigCard(t, res, b, ctx)).join('')}</ul></div>`;
   } else trips = `<ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5Card(t, res, b, ctx)).join('')}</ul>`;
   // NMA-758: filters that match nothing say so, with a way back
   if (!list.length && all.length) trips = `<div class="s5-nofilt" role="status"><p class="ads-body"><b>No trains match your filters</b></p><p class="ads-body-small">Try fewer filters to see more trains.</p><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-sf-reset">Clear filters</button></div>`;
   // Figma header action: Concept 1 has an options menu (sort, filter, compare, pricing); Concept 2 has Filter with its count
-  const fig = s5c() === 'c1' && s5v() !== 'legacy' ? s5v() : '';
-  const trail = fig === 'f1' ? `<button class="ads-btn ads-btn--secondary s5-hbtn s5-hbtn--menu" type="button" data-a="s5-menu" aria-haspopup="dialog" aria-label="Options: sort, filter and compare${nf ? `. ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">${ic('ellipsis-vertical', 'ads-icon--sm')}${nf ? '<span class="s5-hbtn__dot" aria-hidden="true"></span>' : ''}</button>` : fig === 'f2' && all.length > 1 ? `<button class="ads-btn ads-btn--secondary ads-btn--sm s5-hbtn" type="button" data-a="s5-sf-open" data-k="s5f-filter">Filter${nf ? ` (${nf})` : ''}</button>` : '';
-  return { title: navTitle, titleSub: navSub, trail, kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
-    body: `<h3 class="ads-sr-only">Search results</h3>${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${tools}${trips}${details}` };
+  // Figma "Filter options". Concept 1 (Option 1): Filter in the header; Compare classes, Sort by and Pay with in a card.
+  // Concept 2 (Option 2): Filters and Sort in a bar that stays in view, removable filter chips, then Pay with and Compare classes.
+  let trail = '', figTools = '';
+  if (figV) {
+    const many = all.length > 1, f = s5().filt, sortK = s5().sort;
+    const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : 'Seat prices are per traveler, one way';
+    const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
+    const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
+    const seg = (v, l) => `<button class="s5p__opt" type="button" role="radio" aria-checked="${(b.pay === 'points') === (v === 'points')}" data-a="s5-pay" data-v="${v}">${l}</button>`;
+    const pay = s5PtsOk(b) ? `<div class="s5p"><p class="s5p__l" id="s5p-l">Pay with</p><div class="s5p__seg" role="radiogroup" aria-labelledby="s5p-l">${seg('cash', 'Cash')}${seg('points', 'Points')}</div></div>` : '';
+    const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
+    const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
+    if (figV === 'f1') {
+      trail = many ? `<button class="ads-btn ads-btn--secondary ads-btn--sm s5-hbtn s5-hbtn--filter" type="button" data-a="s5-filt-open" aria-haspopup="dialog" aria-label="Filter${nf ? `, ${nf} selected` : ''}">Filter${nf ? ` (${nf})` : ''}</button>` : '';
+      figTools = `<div class="s5c"><div class="s5c__links">${cmp}${sortL(`Sort by: ${S5_SORTS[sortK][0]}`)}</div>${pay}</div>${note}`;
+    } else {
+      const chips = [...f.tod.map(v => ['tod', v, S5_TOD.find(y => y[0] === v)[1]]), ...f.route.map(v => ['route', v, v]), ...f.cls.map(v => ['cls', v, s5ClsName(v)]), ...f.add.map(v => ['add', v, v])];
+      const bar = many ? `<div class="s5b"><button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-filt-open" aria-haspopup="dialog">Filters${nf ? ` (${nf} selected)` : ''}</button>${sortL(`Sort: ${S5_SORT_SHORT[sortK]}`)}</div>` : '';
+      figTools = `${bar}${chips.length ? `<ul class="s5chips" aria-label="Filters on">${chips.map(([g, v, l]) => `<li><button class="s5chip" type="button" data-a="s5-chip" data-g="${g}" data-v="${esc(v)}" aria-label="Remove filter: ${esc(l)}"><span>${esc(l)}</span>${ic('close-circle', 'ads-icon--sm')}</button></li>`).join('')}</ul>` : ''}${pay}<p class="s5c__alone">${cmp}</p>${note}`;
+    }
+  }
+  // Concept 1 header (Figma): station codes only beside the Filter button; the count of trains moves to the results line
+  const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
+  return { title: figTitle, titleSub: figSub, trail, kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
+    body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools : figV ? '' : tools}${trips}${details}` };
 };
 // Trip details open in the info sheet: route the "s5-trip:<id>" topic
 { const base = infoTopic; infoTopic = function (topic) { return topic.startsWith('s5-trip:') ? s5Details(topic.split(':')[1]) : base(topic); }; }
@@ -11121,9 +11213,9 @@ function s5SelTotal(b, tr, res, s) {
 }
 const s5Money = (b, v) => intentOf(b) === 'pr' ? 'Pass Rider fare' : v == null ? '—' : b.pay === 'points' && s5PtsOk(b) ? s5Price(b, v) : s5Cents(v);
 // pending: the fare being chosen on the Choose a fare screen (its leg and cost), so the total shows before Continue
-function s5Drawer(b, leg, pending) {
+function s5Drawer(b, leg, pending, noToggle) {
   const rt = b.trip === 'rt', pts = s5PtsOk(b), member = D().signedIn;
-  const toggle = pts && !pending ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
+  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
   // NMA-975 (Sprint 6): guests can sign in without leaving results; the search, filters and selections stay as they are
   const signin = !member && !pending && ['standard', 'personal'].includes(intentOf(b)) ? `<p class="s5-signin">Guest Rewards member? <button class="ads-link ads-link--sm linkbtn" type="button" data-a="sign-in" data-k="s5-signin">Sign in</button> to use your points and saved details.</p>` : '';
   let totals = '';

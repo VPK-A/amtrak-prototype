@@ -595,3 +595,47 @@
 [data-theme="dark"] .s5k.is-acela .s5k__head { background: var(--ads-background-surface-selected, #17335c); }
 [data-theme="dark"] .s5k__arrow { filter: invert(1) brightness(1.6); }
 [data-theme="dark"] .s5k__moon { filter: invert(1) brightness(1.6); }
+
+/* ---------- Search results controls (Figma "Filter options", 415:7965) ----------
+   Concept 1 = Option 1 (Filter in the header; a card with Compare classes, Sort by and Pay with).
+   Concept 2 = Option 2 (Filters and Sort in a bar that stays in view; chips; Pay with; Compare classes). */
+.s5c__link, .ds-next .s5c__link { min-height: 0; height: 16px; padding: 0; font-size: 13px; font-weight: 400; line-height: 16px; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-decoration-thickness: 6%; white-space: nowrap; }
+.s5c { display: flex; flex-direction: column; gap: var(--ads-space-20, 20px); padding: var(--ads-space-16, 16px); background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5c__links { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); }
+.s5c__alone { margin: 0; display: flex; height: 16px; }
+.s5p { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5p__l { margin: 0; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); text-box: trim-both cap alphabetic; }
+.s5p__seg { display: flex; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-4, 4px); }
+.s5p__opt, .ds-next .s5p__opt { appearance: none; flex: 1 0 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 28px; min-height: 0; min-width: 0; margin: 0; padding: 0 var(--ads-space-12, 12px); border: 2px solid transparent; border-radius: 0; background: none; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); cursor: pointer; }
+.s5p__opt:first-child { border-radius: 4px 0 0 4px; }
+.s5p__opt:last-child { border-radius: 0 4px 4px 0; }
+.s5p__opt[aria-checked="true"], .ds-next .s5p__opt[aria-checked="true"] { border-color: var(--ads-border-brand, #064cb0); font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.s5p__opt:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+/* the touch target reaches 44px without changing the 28px control */
+.s5p__opt { position: relative; }
+.s5p__opt::after { content: ''; position: absolute; inset: -10px 0; }
+.s5n { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: 0; min-height: 8px; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5n__t { display: inline-flex; align-items: center; gap: var(--ads-space-4, 4px); min-width: 0; }
+.s5n__n { flex: none; white-space: nowrap; }
+.s5n .s5n__i, .ds-next .s5n .s5n__i { width: 24px; height: 24px; min-width: 0; min-height: 0; margin-block: -8px; }
+.s5b { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: calc(-1 * var(--ads-space-12, 12px)) calc(-1 * var(--ads-space-20, 20px)) 0; padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5b .s5c__link { height: 9px; line-height: 9px; }
+.s5chips { display: flex; flex-wrap: wrap; gap: var(--ads-space-8, 8px); margin: var(--ads-space-4, 4px) 0 0; padding: 0; list-style: none; }
+.s5chip, .ds-next .s5chip { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--ads-space-4, 4px); min-width: 24px; min-height: 0; height: 24px; margin: 0; padding: var(--ads-space-4, 4px) var(--ads-space-8, 8px); border: 0; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font: inherit; font-size: 13px; font-weight: 600; line-height: 16px; cursor: pointer; position: relative; }
+.s5chip::after { content: ''; position: absolute; inset: -10px 0; }
+.s5chip .ads-icon { width: 16px; height: 16px; }
+.s5chip:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+.s5v--f2 { margin-top: 0; }
+/* Header Filter button: 88 x 36, default border, 13px semibold with the button tracking */
+.ds-next .psheet .pane--s5 .ads-navbar .s5-hbtn--filter, .s5-hbtn--filter { box-sizing: border-box; min-width: 88px; width: auto; height: 36px; min-height: 36px; padding: 0 var(--ads-space-12, 12px); border: 1px solid var(--ads-border-default, #897f78); border-radius: var(--ads-radius-4, 4px); background: transparent; box-shadow: none; font-size: 13px; font-weight: 600; letter-spacing: 0.52px; color: var(--ads-content-text-secondary, #534b45); white-space: nowrap; }
+/* Filters and Sort by sheets: Save across the foot, Clear all under it once something is chosen */
+.s5-sf__actions--stack { display: flex; flex-direction: column; align-items: stretch; gap: var(--ads-space-12, 12px); }
+.s5-sf__clearlink { align-self: center; }
+.s5-sf--sort { padding-block: var(--ads-space-4, 4px); }
+.s5-cmp__more { margin: var(--ads-space-12, 12px) 0 0; }
+/* Concept 1: the card header opens the card in place */
+.s5k__head--exp .s5k__chev { margin-inline-start: auto; flex: none; width: 24px; height: 24px; }
+.s5k .s5f__more, .ds-next .s5k .s5f__more { padding: var(--ads-space-8, 8px) 0 0; border: 0; }
+.s5k__cap { align-self: stretch; margin: 0; text-align: center; font-size: 11px; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5k.is-open .s5k__cos { border-top: 1px solid var(--ads-border-subtle, #ded7d2); margin-top: var(--ads-space-8, 8px); padding-top: var(--ads-space-16, 16px); }
+[data-theme="dark"] .s5chip { background: var(--ads-background-status-info); color: var(--ads-content-text-on-info); }
