@@ -8,9 +8,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120 };
 const EASE = { standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-// Prototype controls › Pass Rider default travel type (Business Pass holders): none (choose, NMA-1016 AC2) or Leisure
-// Pass Rider default travel type: Leisure starts selected for Business Pass holders (decided; the Prototype control was retired)
-const PRDEF = { v: 'leisure' };
+// Pass Rider default travel type: Leisure always starts selected, also for Business Pass holders (owner decision, Figma FF.29),
+// so a Pass Rider booking is never without a travel type and Find trains is never held back for one.
 
 // ---------- Dates (stored as YYYY-MM-DD) ----------
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -74,8 +73,8 @@ function freshBooking(d) {
     // The special booking type is selected by default for its eligible members (NMA-622 AC2, NMA-623 AC2). A member
     // is never both a TripLink traveler and a Pass Rider.
     intent: d.signedIn && d.triplink ? 'corporate' : d.signedIn && d.passrider && prCanStart(d).ok ? 'pr' : 'standard',
-    // Business Pass holders choose Business or Leisure; neither is preselected (NMA-1016 AC2). Leisure otherwise.
-    prType: d.passrider ? (d.passrider.business ? (PRDEF.v === 'leisure' ? 'leisure' : null) : 'leisure') : null, prPax: { me: true, people: {}, comp: 0 }, prKinds: {},
+    // Leisure is preselected for every Pass Rider (owner decision, Figma FF.29; differs from NMA-1016 AC2). Business Pass holders can switch in Travelers.
+    prType: d.passrider ? 'leisure' : null, prPax: { me: true, people: {}, comp: 0 }, prKinds: {},
     code: null, codeText: '', codeState: '', codeSig: '', codeTries: 0, codeErr: '', modeNote: null
   };
 }
@@ -421,7 +420,7 @@ function renderCover(c, covered) {
   return `<div class="cover-layer" ${covered ? 'inert' : ''}><div class="pcover" role="dialog" aria-modal="true" aria-labelledby="t-c">${paneHtml({ s: 'verify', p: {}, u: c.u }, 'c', { cover: true })}</div></div>`;
 }
 function renderDialog(o) {
-  return `<div class="dialog-layer"><div class="pdialog ads-modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><div class="pdialog__text"><div class="pdialog__head"><h2 class="ads-h4" id="dlg-t">${esc(o.title)}</h2>${(i => i < 0 ? '' : `<button class="ads-icon-btn pdialog__close" type="button" data-dlgx="${i}" aria-label="Close">${ic('close')}</button>`)(o.actions.findIndex(([l, k, f]) => !f))}</div><p class="ads-body-small" id="dlg-b">${o.body}</p></div><div class="pdialog__actions">${o.actions.map(([l, k], i) => `<button class="ads-btn ads-btn--${k === 'primary' ? '' : k} ads-btn--block" type="button" data-dlg="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
+  return `<div class="dialog-layer"><div class="pdialog ads-modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><div class="pdialog__text"><div class="pdialog__head"><h2 class="ads-h4" id="dlg-t">${esc(o.title)}</h2>${(i => i < 0 && !o.x ? '' : `<button class="ads-icon-btn pdialog__close" type="button" data-dlgx="${i}" aria-label="Close">${ic('close')}</button>`)(o.actions.findIndex(([l, k, f]) => !f))}</div><p class="ads-body-small" id="dlg-b">${o.body}</p></div><div class="pdialog__actions">${o.actions.map(([l, k], i) => `<button class="ads-btn ads-btn--${k === 'primary' ? '' : k} ads-btn--block" type="button" data-dlg="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
 }
 
 // ---------- Events ----------
@@ -432,7 +431,7 @@ function riOf(el) { const p = el.closest('[data-ri]'); return p ? p.dataset.ri :
 function wireDevice() {
   const dev = $('#device');
   dev.addEventListener('click', e => {
-    const dx = e.target.closest('[data-dlgx]'); if (dx) { closeDialog(nav().dialog.actions[+dx.dataset.dlgx][2]); return; } // the Modal's close button cancels
+    const dx = e.target.closest('[data-dlgx]'); if (dx) { closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
     const dl = e.target.closest('[data-dlg]');
     if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; closeDialog(act); return; }
     const t = e.target.closest('[data-a]'); if (!t) return;

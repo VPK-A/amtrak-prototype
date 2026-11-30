@@ -47,9 +47,9 @@ function ffFlighty(r, ri) {
   // Aligned rows
   const rows = [];
   if (pr) {
-    const elig = d.passrider.role === 'employee' && d.passrider.business, miss = r.u.showErr && !b.prType;
-    rows.push(flRow({ icon: 'payment-passrider', label: 'Travel type', value: elig ? `<span class="fl-pill fl-pill--row"><span class="fl-pill__ctl${miss ? ' is-error' : ''}"><select id="fl-prtype" data-f="flpr" data-nodirty data-hook="flprtype" aria-label="Travel type, required" ${miss ? 'aria-invalid="true" aria-describedby="fl-prt-err"' : ''}><option value="" ${b.prType ? '' : 'selected'}>Choose travel type</option><option value="business" ${b.prType === 'business' ? 'selected' : ''}>Business</option><option value="leisure" ${b.prType === 'leisure' ? 'selected' : ''}>Leisure</option></select>${ic('chevron-down', 'ads-icon--sm')}</span></span>` : 'Leisure',
-      sub: elig ? 'Required. Business travel is for you alone.' : d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Spouses and dependents travel as Leisure.', err: miss ? 'Choose Business or Leisure travel.' : '', errId: 'fl-prt-err' }));
+    const elig = d.passrider.role === 'employee' && d.passrider.business; // Leisure starts selected, so the list has no empty choice and nothing to require
+    rows.push(flRow({ icon: 'payment-passrider', label: 'Travel type', value: elig ? `<span class="fl-pill fl-pill--row"><span class="fl-pill__ctl"><select id="fl-prtype" data-f="flpr" data-nodirty data-hook="flprtype" aria-label="Travel type"><option value="leisure" ${b.prType !== 'business' ? 'selected' : ''}>Leisure</option><option value="business" ${b.prType === 'business' ? 'selected' : ''}>Business</option></select>${ic('chevron-down', 'ads-icon--sm')}</span></span>` : 'Leisure',
+      sub: elig ? 'Business travel is for you alone.' : d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Spouses and dependents travel as Leisure.' }));
   }
   const paxErr = r.u.showErr && std && paxProblems(b.pax).length ? paxProblems(b.pax)[0] : '';
   rows.push(flRow({ id: 'ff-trav', icon: 'people', label: 'Travelers', value: esc(corp ? '1 adult · You' : pr ? prSummary(b, d) : paxSummary(b)), sub: corp ? 'Corporate bookings are for you only.' : '', err: paxErr, extra: flTravelerTags(b), actions: flAct('pick-travelers', 'Edit', 'Edit travelers') }));
@@ -80,7 +80,7 @@ function ffFlighty(r, ri) {
   return { title: 'New booking', srTitle: true, cls: 'pane--fl', kind: 'root', banner: false, body, foot: r.u.busy ? busyBtn(r, '', 'Finding trains') : `<button class="ads-btn ads-btn--block ads-btn--lg" type="button" data-a="find-trains">Find trains</button>` };
 }
 A['fl-assist-off'] = () => { D().booking.assistOn = false; pendingFocus = '[data-a="fl-assist-on"]'; toast('Assistance removed from this booking', 'info'); };
-HOOKS.flprtype = (r, t) => { D().booking.prType = t.value || null; pendingFocus = '#fl-prtype'; };
+HOOKS.flprtype = (r, t) => { D().booking.prType = t.value || 'leisure'; pendingFocus = '#fl-prtype'; };
 
 // Version 4 demo states (Flow menu › H), on top of the Version 3 ones
 Object.assign(V3_PLACES, {

@@ -31,7 +31,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await go('passrider');
   ok(JSON.stringify(await sw()) === JSON.stringify({ id: 'ff-mode-pr', on: true, title: 'Pass Rider booking' }) && (await bk()).intent === 'pr' && (await bk()).prType === 'leisure', 'Pass Rider: switch on by default; Leisure preselected');
   ok(await p.locator(D_ + '[data-a="pr-type"]').count() === 0 && await p.locator(D_ + '[data-a="mode-open"]').count() === 0, 'no Booking type entry or Business / Leisure on the Fare Finder');
-  ok(/Pass Rider · Leisure/.test(await ev(() => document.querySelector('#device #ff-trav').innerText)) && !(await p.locator(D_ + '[data-a="find-trains"]').isDisabled()), 'Leisure default: Find trains ready');
+  ok(await ev(() => { const t = document.querySelector('#device #ff-trav'), d = document.getElementById(t.getAttribute('aria-describedby')); return t.innerText.trim() === '1 adult' && !t.querySelector('.ads-selectrow__sub') && d && d.textContent === 'Pass Rider · Leisure'; }) && !(await p.locator(D_ + '[data-a="find-trains"]').isDisabled()) && await p.locator(D_ + '#ff-find-why').count() === 0, 'Leisure default (Figma FF.29): single-line "1 adult" row described as Pass Rider · Leisure; Find trains ready');
   await p.click(D_ + '#ff-trav'); await w(700);
   ok(await ev(() => [...document.querySelectorAll('#device .pr-tabs [role="tab"]')].map(t => t.textContent + ':' + t.getAttribute('aria-selected')).join()) === 'Leisure:true,Business:false' && await p.locator(D_ + '.pr-choose').count() === 0, 'Traveler selection: Leisure tab on the left (selected), Business on the right');
   ok(await ev(() => document.querySelector('#device #prt-leisure').tabIndex === 0 && document.querySelector('#device #prt-business').tabIndex === -1), 'the selected tab is the keyboard stop');
@@ -78,6 +78,25 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   }
 
   await go('passrider', 'dark'); await p.click(D_ + '#ff-trav'); await w(700); await p.click(D_ + '#prt-leisure'); await w(300); await axe('dark tabs');
+  // Fourth pass (owner-approved Figma alignment): FF.29 row after Save, FF.19 field error only, FF.20 and FF.26 button sets
+  const dlgBtns = () => ev(() => [...document.querySelectorAll('#device .pdialog [data-dlg]')].map(b => b.textContent + ':' + (b.className.includes('--secondary') ? 's' : 'p')).join());
+  await go('passrider'); await p.click(D_ + '#ff-trav'); await w(700); await p.click(D_ + '[data-a="pick-travelers-done"]'); await w(500);
+  ok(await ev(() => { const t = document.querySelector('#device #ff-trav'); return /Alex Rivera/.test(t.innerText) && /Pass Rider · Leisure/.test(t.querySelector('.ads-selectrow__sub').textContent) && !document.querySelector('#device #ff-trav-pr'); }), 'after Save in Travelers the row lists the traveler over Pass Rider · Leisure (FF.27)');
+  await go('returning'); await ev(() => { const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; setCodeText(b, 'EXP1'); render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(1500);
+  ok(await ev(() => { const r = document.querySelector('#device #ff-coderow'), h = document.querySelector('#device #ff-code-h'); return r.getAttribute('aria-invalid') === 'true' && r.getAttribute('aria-describedby') === 'ff-code-h' && /can’t be used/.test(h.textContent) && !document.querySelector('#device [data-a="code-skip"]') && !document.querySelector('#device .dcode__acts') && document.activeElement === h; }), 'FF.19 a code that can’t be used: field error only, announced and tied to the row');
+  await p.click(D_ + '#ff-coderow'); await w(700);
+  ok(await ev(() => sheet().stack.at(-1).s !== 'ff' && !!document.querySelector('#device #apc-in')), 'the code row still opens Apply code to change or clear the code');
+  await go('returning'); await ev(() => { const b = D().booking; b.from = 'NYP'; b.to = 'BOS'; setCodeText(b, 'DATE'); render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(1500);
+  ok(await dlgBtns() === 'Continue without discount:p,Enter new code:s' && await p.locator(D_ + '.pdialog__close[aria-label="Close"]').count() === 1, `FF.20 dialog: two buttons and the close X (${await dlgBtns()})`);
+  await axe('code dialog');
+  await p.click(D_ + '.pdialog__close'); await w(400);
+  ok(await ev(() => !nav().dialog && D().booking.codeText === 'DATE' && document.activeElement === document.querySelector('#device [data-a="find-trains"]')), 'the X closes the dialog, keeps the code and returns focus to Find trains');
+  await p.click(D_ + '[data-a="find-trains"]'); await w(1500); await p.keyboard.press('Escape'); await w(400);
+  ok(await ev(() => !nav().dialog && D().booking.codeText === 'DATE'), 'Escape closes it too');
+  await go('triplink'); await ev(() => { const b = D().booking; b.from = 'LOR'; b.to = 'SFA'; render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(900);
+  ok(await dlgBtns() === 'Turn off TripLink:p,Clear station selection:s' && await p.locator(D_ + '.pdialog__close').count() === 1, `FF.26 dialog: Turn off TripLink / Clear station selection (${await dlgBtns()})`);
+  await p.click(D_ + '.pdialog [data-dlg="1"]'); await w(500);
+  ok(await ev(() => { const b = D().booking; return !nav().dialog && !b.from && !b.to && b.intent === 'corporate' && document.activeElement === document.querySelector('#device #ff-from'); }), 'Clear station selection empties From and To, keeps TripLink on and moves focus to From');
   ok(errs.length === 0, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`); await br.close();
 })();

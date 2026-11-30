@@ -49,7 +49,7 @@ SAVE.employee = (r, ri) => {
     d.employee = { rel: x.rel, pass: x.pass, index: x.index }; d.empRemoved = false;
     // Business Pass, companion passes and renewal come from the pass record; newly added details start without them
     d.passrider = { role: x.rel, business: !!(was && was.business && x.rel === 'employee'), compLeft: was && x.rel === 'employee' ? was.compLeft : 0, renews: was ? was.renews : PASS_RENEWS, minor: !!(was && was.minor && x.rel === 'dependent'), people: was && was.role === x.rel && was.people ? was.people : prRoster((PR_FAMILY.find(p => p.first === d.profile.first) || PR_FAMILY[0]).id, x.rel) };
-    b.prType = d.passrider.business ? b.prType : 'leisure';
+    b.prType = d.passrider.business ? b.prType || 'leisure' : 'leisure';
     if (!was && prCanStart(d).ok) b.intent = 'pr'; // NMA-623 AC2: Pass Rider mode on by default
     if (b.intent === 'pr' && !prCanStart(d).ok) b.intent = 'standard';
   }, () => afterSave(ri, added ? 'Pass details added' : 'Pass details updated', 'employee'));
@@ -97,12 +97,12 @@ SCR.coupons = (r, ri) => {
   const add = `<section class="ed-card cpn-addcard" aria-label="Add a coupon"><div class="ads-field"><div class="apc-label"><label class="ads-field__label" for="cpn-in">Coupon or promotional code</label><button class="ads-icon-btn ads-icon-btn--xs apc-labelinfo" type="button" data-a="code-info" aria-label="About coupon and promotion codes">${ic('info-circle')}</button></div>
     <div class="ads-control${e ? ' ads-control--error' : ''}"><input id="cpn-in" type="text" data-f="add" data-nodirty value="${esc(val)}" placeholder="Apply code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cpn-in-h"${e ? ' aria-invalid="true"' : ''}>${val ? `<button class="ads-icon-btn ads-icon-btn--sm apc-clear" type="button" data-a="cpn-clear" aria-label="Clear code">${ic('close-circle')}</button>` : ''}</div>${help}</div>
     ${r.u.busy ? `<button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Adding</button>` : '<button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" data-a="coupon-add">Add</button>'}</section>`;
-  const availH = avail.length ? `<ul class="cpl-list" aria-label="Available coupons">${avail.map(couponRow).join('')}</ul>` : `<div class="ads-summary ads-summary--empty"><p class="ads-summary__title">You don’t have any coupons</p><p class="ads-body-small">Coupons you add here show up in this list.</p></div>`;
+  const availH = avail.length ? `<ul class="cpl-list" aria-label="Your coupons">${avail.map(couponRow).join('')}</ul>` : `<div class="ads-summary ads-summary--empty"><p class="ads-summary__title">You don’t have any coupons</p><p class="ads-body-small">Coupons you add here show up in this list.</p></div>`;
   const open = !!r.u.pastOpen;
   const pastH = `<div class="cpn-acc${open ? ' is-open' : ''}"><button class="cpn-acc__head" type="button" data-a="cpn-past" aria-expanded="${open}" aria-controls="cpn-past-panel" id="cpn-past-h"><span>Used and expired</span>${ic('chevron-down', 'cpn-acc__chev')}</button><div class="cpn-acc__panel" id="cpn-past-panel" role="region" aria-labelledby="cpn-past-h"${open ? '' : ' hidden'}>${past.length ? `<ul class="cpl-list" aria-label="Used and expired coupons">${past.map(couponRow).join('')}</ul>` : '<p class="ads-body-small ads-text-secondary">No used or expired coupons.</p>'}</div></div>`;
   tip('My coupons: add 60111122223333 (valid), EXP12345678901 (expired) or any other code (not found).');
   snote('Coupon reminders and added-coupon notices depend on a notification channel that isn’t decided; used and expired coupons are kept for a time that isn’t defined (Q17). Save keeps a code you typed (it’s added) and returns to Profile.');
-  return shell(`${netAlert(r)}${cur ? '' : `<p class="cpn-intro">Coupons sent to you by email can be added here and used by anyone you share them with.</p>${add}`}<section class="cpn-avail" aria-labelledby="cpn-av"><h3 class="cpn-h" id="cpn-av">Available</h3>${availH}</section>${pastH}`);
+  return shell(`${netAlert(r)}${cur ? '' : `<p class="cpn-intro">Coupons sent to you by email can be added here and used by anyone you share them with.</p>${add}`}<section class="cpn-avail" aria-labelledby="cpn-av"><h3 class="cpn-h" id="cpn-av">Your coupons</h3>${availH}</section>${pastH}`);
 };
 A['cpn-past'] = (t, ri) => { const r = routeAt(ri); r.u.pastOpen = !r.u.pastOpen; pendingFocus = '#cpn-past-h'; render(); };
 A['cpn-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.add = ''; r.u.err = ''; pendingFocus = '#cpn-in'; render(); };

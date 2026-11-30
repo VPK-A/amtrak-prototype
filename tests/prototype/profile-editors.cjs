@@ -59,13 +59,13 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await axe('Employee pass');
   // My coupons: Current state (Figma CP.1) by default: no intro or add card
   await open('row-coupons');
-  ok(!/Coupons sent to you by email/.test(await pane()) && await p.locator(D_ + '#cpn-in').count() === 0 && /Available/.test(await pane()) && /Used and expired/.test(await pane()), 'My coupons current state: no intro or add card; Available and Used and expired');
+  ok(!/Coupons sent to you by email/.test(await pane()) && await p.locator(D_ + '#cpn-in').count() === 0 && await ev(() => document.querySelector('#device #cpn-av').textContent) === 'Your coupons' && !/Available/.test(await pane()) && /Used and expired/.test(await pane()), 'My coupons current state: no intro or add card; Your coupons and Used and expired');
   // Future state (reviewer control): intro and the add card
   await ev(() => { TB.cpn = 'future'; });
   await open('row-coupons');
   ok(/Coupons sent to you by email can be added here and used by anyone you share them with\./.test(await pane()) && await ev(() => document.querySelector('#device #cpn-in').placeholder) === 'Apply code' && await p.locator(D_ + '.cpn-addcard [data-a="code-info"]').count() === 1 && /Coupon codes should be 14 characters long\./.test(await pane()), 'My coupons: intro, add card with info, field and helper');
-  const rows = await ev(() => [...document.querySelectorAll('#device .cpl-list[aria-label="Available coupons"] .cpl')].map(r => r.innerText.replace(/\n/g, ' | ')));
-  ok(rows.length === 3 && /Fall Northeast sale \| Code: 60310045672211 \| Expires: \d\d\/\d\d\/\d{4} \| 20% off Northeast Regional Coach\./.test(rows[0]) && await p.locator(D_ + '.cpl-list[aria-label="Available coupons"] .cpl__info').count() === 3, `Available: name, code, expiry, benefit, info (${rows[0]})`);
+  const rows = await ev(() => [...document.querySelectorAll('#device .cpl-list[aria-label="Your coupons"] .cpl')].map(r => r.innerText.replace(/\n/g, ' | ')));
+  ok(rows.length === 3 && /Fall Northeast sale \| Code: 60310045672211 \| Expires: \d\d\/\d\d\/\d{4} \| 20% off Northeast Regional Coach\./.test(rows[0]) && await p.locator(D_ + '.cpl-list[aria-label="Your coupons"] .cpl__info').count() === 3, `Your coupons: name, code, expiry, benefit, info (${rows[0]})`);
   ok(await ev(() => document.querySelector('#device #cpn-past-h').getAttribute('aria-expanded')) === 'false' && await p.locator(D_ + '#cpn-past-panel[hidden]').count() === 1, 'Used and expired starts collapsed');
   await p.click(D_ + '#cpn-past-h'); await w(300);
   ok(await ev(() => document.querySelector('#device #cpn-past-h').getAttribute('aria-expanded')) === 'true' && await p.locator(D_ + '#cpn-past-panel .cpl').count() >= 1, 'Used and expired expands');

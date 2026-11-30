@@ -127,11 +127,14 @@ function travField(r, b, opts = {}) {
   const assist = miss ? '' : helped ? (list.length > 1 ? `Assistance for ${helped}` : 'Assistance') : '';
   const discs = std ? all.map(t => [t, tdiscOf(b, t)]).filter(([t, x]) => !['none', 'childfare', 'infant', 'senior'].includes(x)).map(([t, x]) => `${x === 'pwd' ? 'Disability' : TDISC_LABEL[x]}${all.length > 1 ? ` (Traveler ${t.n})` : ''}`) : [];
   const kids = it === 'pr' && b.prType !== 'business' ? list.filter(t => prKind(b, t.key) === 'child').length : 0;
-  const val = it === 'corporate' ? '1 adult' : it === 'pr' ? (b.prType ? prSummary(b, d) : 'Choose Business or Leisure') : [paxSummary(b), assist].filter(Boolean).join(' · ');
-  const sub = [it === 'pr' ? (b.prType ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'}` : 'Pass Rider') : '', ...discs, kids ? `${kids} child${kids > 1 ? 'ren' : ''}` : '', std ? '' : assist,
+  // Figma FF.29: until a Pass Rider saves a choice in Travelers the row is the plain single line "1 adult" (Leisure, you only);
+  // the supporting line stays in the accessible name. After that it lists names over "Pass Rider · Leisure" (FF.27, FF.10).
+  const prPlain = it === 'pr' && !b.prSeen && b.prType !== 'business' && prCount(b) === 1 && prMe(b) && !asked;
+  const val = it === 'corporate' || prPlain ? '1 adult' : it === 'pr' ? prSummary(b, d) : [paxSummary(b), assist].filter(Boolean).join(' · ');
+  const sub = [it === 'pr' ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'}` : '', ...discs, kids ? `${kids} child${kids > 1 ? 'ren' : ''}` : '', std ? '' : assist,
     miss ? `Assistance answered for ${asked - miss} of ${asked}` : '', assistProblems(b).length ? 'Assistance needs a change' : ''].filter(Boolean).join(' · ');
   const err = travErr(r, b);
-  return selectRow({ id: 'ff-trav', cls: 'ffc-travfield', label: 'Travelers', icon: 'person', value: val, sub, invalid: !!err, describedby: err ? 'trav-err' : '', attrs: `data-a="pick-travelers"${opts.open || openPicker('travelers') ? ' aria-current="true"' : ''}`, after: err });
+  return selectRow({ id: 'ff-trav', cls: 'ffc-travfield', label: 'Travelers', icon: 'person', value: val, sub: prPlain ? '' : sub, invalid: !!err, describedby: [err ? 'trav-err' : '', prPlain ? 'ff-trav-pr' : ''].filter(Boolean).join(' '), attrs: `data-a="pick-travelers"${opts.open || openPicker('travelers') ? ' aria-current="true"' : ''}`, after: (err || '') + (prPlain ? `<span class="ads-sr-only" id="ff-trav-pr">${esc(sub)}</span>` : '') });
 }
 // ADS tabs used as a single-choice switch: roving tabindex, arrow keys handled in core.js
 const tabBtn = (sel, attrs, inner) => `<button class="ads-tab" type="button" role="tab" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" ${attrs}>${inner}</button>`;
@@ -194,12 +197,10 @@ function assistBlock(r, ri, host, o = {}) {
   return h;
 }
 function ffNotice(b) { return b.notice ? `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${b.notice}</p></div><button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="dismiss-notice" aria-label="Dismiss">${ic('close', 'ads-icon--sm')}</button></div>` : ''; }
-// Find trains: disabled while Business or Leisure isn't chosen (NMA-1016 AC2)
+// Find trains is always enabled: a Pass Rider booking starts on Leisure (Figma FF.29), so no travel type is ever missing
 function findBtn(r) {
-  const b = D().booking, needType = intentOf(b) === 'pr' && !b.prType;
   if (r.u.busy) return busyBtn(r, '', 'Finding trains');
-  const off = needType;
-  return `${needType ? `<p class="ads-helper findwhy" id="ff-find-why">Choose Business or Leisure in ${prTypeInDropdown() ? 'Booking type' : 'Travelers'} to find trains.</p>` : ''}<button class="ads-btn ads-btn--block" type="button" data-a="find-trains" ${off ? `disabled${needType ? ' aria-describedby="ff-find-why"' : ''}` : ''}>Find trains</button>`;
+  return `<button class="ads-btn ads-btn--block" type="button" data-a="find-trains">Find trains</button>`;
 }
 
 SCR.ff = (r, ri) => {
@@ -228,7 +229,7 @@ A['pick-station'] = (t, ri) => push('stations', { field: t.dataset.field }, +ri)
 A['pick-date'] = (t, ri) => push('calendar', { field: t.dataset.field }, +ri);
 A['pick-travelers'] = (t, ri) => push('travelers', {}, +ri);
 // Find trains: the checks live in clear.js (one place for every concept)
-A['pick-travelers-done'] = (t, ri) => pop();
+A['pick-travelers-done'] = (t, ri) => { const b = D().booking; if (intentOf(b) === 'pr') b.prSeen = true; pop(); }; // prSeen: the New booking row now lists the saved travelers by name
 
 // =====================================================================
 // Station search (NMA-600, 118, 984)
