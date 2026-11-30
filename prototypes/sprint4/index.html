@@ -4485,7 +4485,6 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .s5f-bar__f, .ds-next .s5f-bar__f { min-height: 36px; height: 36px; padding-inline: var(--ads-space-16); }
 .s5f__more .ads-tabs { display: flex; }
 .s5f__more .ads-tab { font-size: 15px; white-space: nowrap; padding-inline: var(--ads-space-4); }
-.s5f__more #s5d-services { order: -1; }
 /* Figma indicators: text under the duration; opened Concept 1 panels (271:15789) */
 .s5f__ind { font-size: var(--ads-type-caption-size); line-height: 1.4; color: var(--ads-content-text-link, #064cb0); }
 .s5f__panel { padding-top: var(--ads-space-16); }
@@ -10581,7 +10580,7 @@ function s5Trips(b, leg) {
     T({ id: 't4', num: '125', name: 'Northeast Regional', dep: 10 * 60 + 35, dur: base + 6, cls: { Coach: fare + 8, Business: null }, isNew: true, add: ['Bike', 'Pet'] }),
     T({ id: 't5', num: '79', name: 'Carolinian', dep: 11 * 60 + 15, dur: base + 20, status: 'canceled', cls: { Coach: fare + 4, Business: fare + 40 } }),
     T({ id: 't6', num: '2165', name: 'Acela', dep: 13 * 60, dur: Math.round(base * 0.82), cls: { Business: null, First: null } }),
-    T({ id: 't7', num: '19', name: 'Crescent', dep: 14 * 60 + 15, dur: base + 28, cls: { Coach: fare - 6, Rooms: fare + 312 }, roomSold: ['family'], left: { Rooms: 1 }, add: ['Bike', 'Pet', 'Golf'] }),
+    T({ id: 't7', num: '19', name: 'Crescent', dep: 14 * 60 + 15, dur: base + 28, cls: { Coach: fare - 6, Business: fare + 34, Rooms: fare + 312 }, roomSold: ['family'], left: { Rooms: 1 }, add: ['Bike', 'Pet', 'Golf'] }),
     T({ id: 't8', num: '67', name: 'Northeast Regional', dep: 21 * 60 + 40, dur: base + 190, cls: { Coach: fare - 10, Business: fare + 30 }, add: ['Pet'] }),
     T({ id: 't9', svc: 'trains', segs: 2, num: '141 + 195', name: 'Northeast Regional, 2 trains', dep: 9 * 60 + 50, dur: base + 95, layover: 45, via, segNames: ['Northeast Regional', 'Northeast Regional'], cls: { Coach: fare + 14, Business: fare + 61 }, sale: ['Coach'], add: ['Bike'] }),
     T({ id: 't10', svc: 'mixed', segs: 2, num: '8012 + 181', name: 'Thruway Bus and Northeast Regional', dep: 12 * 60 + 20, dur: base + 140, layover: 70, via, self: true, segNames: ['Thruway Bus', 'Northeast Regional'], segSvc: ['bus', 'train'], cls: { Coach: fare + 2 } }),
@@ -10788,7 +10787,7 @@ INFO['s5-menu'] = { title: 'Options', body: () => { const b = D().booking, pr = 
   const row = (attrs, icon, label, sub) => `<li><button class="s5-menu__row" type="button" ${attrs}>${ic(icon)}<span class="s5-menu__l"><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</span>${ic('chevron-right', 'ads-icon--sm')}</button></li>`;
   return `<ul class="s5-menu">${many ? row('data-a="s5-sf-open"', 'trip-swap-vertical', 'Sort and filter', `Sorted by ${S5_SORTS[s5().sort][0].toLowerCase()}${nf ? ` · ${nf} filter${nf === 1 ? '' : 's'} on` : ''}`) : ''}${row('data-a="info-push" data-topic="s5-classes"', 'seat', 'Compare classes', 'Seats, space and what’s included')}${row('data-a="info-push" data-topic="s5-fares"', 'dollar', 'Compare fares', 'Changes, refunds and bags')}${row(`data-a="info-push" data-topic="${pr ? 's5-prpolicy' : 's5-pricing'}"`, 'info-circle', pr ? 'Pass Rider pricing' : 'How prices are shown', '')}</ul>`; } };
 A['s5-menu'] = () => openInfo('s5-menu', '[data-a="s5-menu"]');
-A['s5f-open'] = t => { const st = s5(); st.fopen = st.fopen === t.dataset.trip ? null : t.dataset.trip; if (st.fopen) { st.dtab = 'services'; st.fsvc = 0; } pendingFocus = `[data-a="s5f-open"][data-trip="${t.dataset.trip}"]`; render(); };
+A['s5f-open'] = t => { const st = s5(); st.fopen = st.fopen === t.dataset.trip ? null : t.dataset.trip; if (st.fopen) { st.dtab = 'route'; st.fsvc = 0; } pendingFocus = `[data-a="s5f-open"][data-trip="${t.dataset.trip}"]`; render(); };
 HOOKS.s5fsvc = (r, t) => { s5().fsvc = +t.value; pendingFocus = `#${t.id}`; render(); };
 // Concept 2 trip card (Figma "Trip Card Component", 312:17679): service header, times row, one button per class.
 // The header opens the trip details; flags the Figma card has no room for stay available to screen readers.
@@ -10803,7 +10802,7 @@ function s5FigMore(t, r) {
   const tab = s5().dtab === 'route' ? 'route' : 'services', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
   let panel;
   if (tab === 'services') {
-    // Amenities & Add-ons: choose a service, then its amenities as an accordion (Figma 271:15789, frame 2)
+    // Amenities: choose a service, then its amenities as an accordion (Figma 271:15789, frame 2)
     const si = Math.min(s5().fsvc || 0, segs.length - 1), cur = segs[si], bus = cur.svc === 'bus';
     const items = bus ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : [...(t.unreserved ? [] : [['seat', 'Reserved seats', 'View and select your seats before traveling. Seat choices may be changed after your booking is complete.']]), ...S5_AMENITIES.filter(([, , , rooms]) => !rooms || 'Rooms' in t.cls).map(([i, n, d]) => [i, n, d]), ...(/Northeast Regional|Acela/.test(cur.name) ? [['speaker-off', 'Quiet car', 'A car for quiet travel. Keep calls and conversations to a minimum.']] : [])];
     const pick = segs.length > 1 ? `<div class="ads-control ads-control--select s5fa__sel"><select id="s5fa-svc-${t.id}" data-hook="s5fsvc" aria-label="Service">${segs.map((q, i) => `<option value="${i}" ${i === si ? 'selected' : ''}>${q.num} ${esc(q.name)}</option>`).join('')}</select>${ic('chevron-down')}</div>` : `<p class="s5fa__one">${cur.num} ${esc(cur.name)}</p>`;
@@ -10825,7 +10824,7 @@ function s5FigMore(t, r) {
     const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
     panel = `<div class="s5fr-wrap">${note}${xb}${rows}<p class="s5fr__tot">Total trip time: ${s5dur(t.dur)}</p></div>`;
   }
-  return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('services', 'Amenities &amp; Add-ons')}${tb('route', 'Route Details')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
+  return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
 }
 function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = exp && s5().fopen === t.id;

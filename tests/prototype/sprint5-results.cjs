@@ -47,7 +47,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/Self-transfer: change stations/.test(by('t10').text) && await ev(() => !document.querySelector('#device .s5-trip__svc .ads-icon') && /Train and bus/.test(document.querySelector('#device [data-trip="t10"] .s5-trip__svc').textContent)), 'no service icon on the card (service type stays for screen readers) and the self-transfer indicator');
 
   // ---- NMA-1096 classes of service ----
-  ok(by('t1').cls.map(k => k[0]).join() === 'Coach,Business' && by('t2').cls.map(k => k[0]).join() === 'Business,First' && by('t7').cls.map(k => k[0]).join() === 'Coach,Rooms', 'classes in order; First only on Acela, rooms on non-Acela; unoffered classes hidden');
+  ok(by('t1').cls.map(k => k[0]).join() === 'Coach,Business' && by('t2').cls.map(k => k[0]).join() === 'Business,First' && by('t7').cls.map(k => k[0]).join() === 'Coach,Business,Rooms', 'classes in order; First only on Acela, rooms on non-Acela; unoffered classes hidden');
   ok(by('t4').cls[1][1] && by('t4').cls[1][2] === 'Sold out' && !by('t4').cls[0][1], 'a sold-out class is shown and disabled beside an available one');
   ok(/^\$\d+$/.test(by('t1').cls[0][2]), 'lowest fare shown per class');
 
@@ -491,11 +491,11 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await p.locator(D_ + '.s5k__head--exp .s5k__chev').count() === 11 && await p.locator(D_ + '.s5k__head--exp[aria-expanded="false"]').count() === 11 && !/Proposed · Concept Update 1/.test(await tags()), 'Concept 1: every card header is a toggle with a chevron; the Proposed tag is hidden');
   ok(Math.abs(await ev(() => document.querySelector('#device [data-trip="t5"]').getBoundingClientRect().height) - 153) < 0.6, 'Concept 1: collapsed cards keep the Figma heights (cancelled 153px)');
   await p.locator(D_ + '[data-a="s5f-open"][data-trip="t9"]').click(); await w(400);
-  ok(await p.locator(D_ + '[data-trip="t9"] .s5k__head--exp[aria-expanded="true"]').count() === 1 && await p.locator(D_ + '[data-trip="t9"] .s5f__sum li').count() === 3 && /Service summary/.test(await txt()) && /Reserved seats/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5fa__sel select option').count() === 2 && await p.locator(D_ + '#s5d-route').click().then(() => w(400)).then(() => p.locator(D_ + '[data-trip="t9"] .s5fr').count()) === 2 && /Departs/.test(await txt()) && /Layover/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5-class').count() === 2 && /Starting fares, per traveler/.test(await txt()), 'Concept 1: a card opens in place to the service summary, amenities, route and fares');
+  ok(await p.locator(D_ + '[data-trip="t9"] .s5k__head--exp[aria-expanded="true"]').count() === 1 && await p.locator(D_ + '[data-trip="t9"] .s5f__sum li').count() === 3 && /Service summary/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5fr').count() === 2 && /Departs/.test(await txt()) && /Layover/.test(await txt()) && (await p.locator(D_ + '[data-trip="t9"] [role="tab"]').allInnerTexts()).join('|') === 'Route Details|Amenities' && await p.locator(D_ + '#s5d-services').click().then(() => w(400)).then(() => p.locator(D_ + '[data-trip="t9"] .s5fa__sel select option').count()) === 2 && /Reserved seats/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5-class').count() === 2 && /Starting fares, per traveler/.test(await txt()), 'Concept 1: a card opens in place to the service summary, Route Details first, then Amenities, and fares');
   await p.locator(D_ + '[data-trip="t9"] [data-a="s5-fare"]').first().click(); await w(600);
   ok(/s5combo|s5fare/.test(await stack()), 'Concept 1: choosing a class still goes on to fares');
   await ev(() => { nav().info = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
-  await p.locator(D_ + '[data-a="s5f-open"][data-trip="t1"]').click(); await w(400);
+  await p.locator(D_ + '[data-a="s5f-open"][data-trip="t1"]').click(); await w(400); await p.locator(D_ + '#s5d-services').click(); await w(400);
   ok(/Quiet car/.test(await txt()) && !/Add-ons\s*$/m.test(await ev(() => [...document.querySelectorAll('#device .s5fa__item summary')].map(e => e.textContent.trim()).join('\n'))), 'Concept 1: amenities list has no Add-ons row');
   await ev(() => { nav().info = null; s5().fopen = null; render(); });
   await ev(() => { delete TB.s5vNext; TB.s5v = 'legacy'; });
