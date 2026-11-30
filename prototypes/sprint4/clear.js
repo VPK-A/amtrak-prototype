@@ -103,7 +103,7 @@ const fmtExp = s => parse(s).toLocaleDateString('en-US', { month: 'short', day: 
 // Shared Fare Finder rules
 // Reviewer flags for unresolved rules that affect the Fare Finder (shown in Screen notes, never in the app)
 function ffFlags(b) { const d = D(); if (b.trip === 'rt') q(25); if (intentOf(b) === 'pr') q(13); }
-const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : b.prType === 'leisure' ? 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>' : 'Business travel is for you alone. Leisure lets you bring family and companions.';
+const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>';
 const prLeisureWhy = d => d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Business travel is for employees with a Business Pass.';
 function travErr(r, b) {
   const tp = travelerProblems(b), ap = assistProblems(b), am = assistMissing(b);
@@ -151,20 +151,19 @@ A['find-trains'] = (t, ri) => {
     const inp = document.querySelector('#ff-code'); if (inp) setCodeText(b, inp.value);
     const fail = sel => { r.u.showErr = true; pendingFocus = sel; render(); };
     if (e.from || e.to || e.ret) return fail(e.from ? '#ff-from' : e.to ? '#ff-to' : '#ff-ret');
-    if (intentOf(b) === 'pr' && !b.prType) return fail('#ff-trav'); // the button is disabled too (NMA-1016 AC2)
     if (travelerProblems(b).length || assistProblems(b).length || assistMissing(b).length) return fail('#trav-err'); // NMA-615 BR1.2: everyone answers while assistance is on
     if (intentOf(b) === 'corporate' && (AUTO_TRAIN[b.from] || AUTO_TRAIN[b.to])) { // NMA-622 AC8: an error after Find trains
       r.u.showErr = false;
-      return dialog({ title: 'Auto Train isn’t available for corporate travel', body: 'This trip isn’t eligible for corporate travel. To book Auto Train, turn off TripLink corporate booking.', returnFocus: '[data-a="find-trains"]',
-        actions: [['Turn off TripLink', 'primary', () => { setIntent(b, 'personal'); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Close', 'secondary', null]] });
+      return dialog({ x: true, title: 'Auto Train isn’t available for corporate travel', body: 'This trip isn’t eligible for corporate travel. To book Auto Train, turn off TripLink corporate booking.', returnFocus: '[data-a="find-trains"]',
+        actions: [['Turn off TripLink', 'primary', () => { setIntent(b, 'personal'); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Clear station selection', 'secondary', () => { b.from = null; b.to = null; pendingFocus = '#ff-from'; render(); }]] }); // Figma FF.26; the X closes the dialog
     }
     r.u.showErr = false;
     if (codeFormatError(b)) { pendingFocus = '#ff-code-h, #ff-code'; render(); return; }
     return searchWithCode(r, ri);
   }
-  const prMissing = intentOf(b) === 'pr' && !b.prType, paxBad = intentOf(b) !== 'corporate' && intentOf(b) !== 'pr' && paxProblems(b.pax).length;
+  const paxBad = intentOf(b) !== 'corporate' && intentOf(b) !== 'pr' && paxProblems(b.pax).length;
   if (paxBad) { r.u.showErr = true; pendingFocus = '#ff-trav, [data-a="pick-travelers"]'; render(); return; }
-  if (e.from || e.to || e.ret || prMissing) { r.u.showErr = true; pendingFocus = e.from ? '#ff-from' : e.to ? '#ff-to' : e.ret ? '#ff-ret' : '[data-a="pr-type"], #fl-prtype'; render(); return; }
+  if (e.from || e.to || e.ret) { r.u.showErr = true; pendingFocus = e.from ? '#ff-from' : e.to ? '#ff-to' : '#ff-ret'; render(); return; }
   r.u.showErr = false; searchWithCode(r, ri);
 };
 // Shared by Versions 2–4: check the discount code (mock back end), then hand off to search results
@@ -180,8 +179,8 @@ function searchWithCode(r, ri) {
     if (res && res.err) { b.codeErr = recheck ? `The previously selected discount is not eligible for this trip. ${res.err}` : res.err; b.codeState = 'ineligible'; pendingFocus = '#ff-code-h, #ffc-code-err'; render(); return; }
     if (res && res.range) {
       b.codeState = 'ineligible'; b.codeErr = 'This code can’t be used for the dates you chose.';
-      dialog({ title: 'Invalid coupon date range', body: 'This code can’t be used for the dates you chose.', returnFocus: '[data-a="find-trains"]',
-        actions: [['Enter new code', 'secondary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); if (inline) push('dcode', {}, +ri); else push('code', {}, +ri); }], ['Continue without discount', 'primary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); s5Go(ri); }], ['Close', 'tertiary', null]] });
+      dialog({ x: true, title: 'Invalid coupon date range', body: 'This code can’t be used for the dates you chose.', returnFocus: '[data-a="find-trains"]',
+        actions: [['Continue without discount', 'primary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); s5Go(ri); }], ['Enter new code', 'secondary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); if (inline) push('dcode', {}, +ri); else push('code', {}, +ri); }]] }); // Figma FF.20: two buttons; the X closes the dialog
       return;
     }
     if (inline && useCode) { b.codeState = 'applied'; b.codeSig = codeSig(b); }
@@ -258,15 +257,14 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
     const policy = `<p class="info-entry"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="push" data-s="pr-policy">Pass Rider policy</button></p>`; // Figma TR.10: a pushed screen
     // Business or Leisure (NMA-1016): tabs at the top of Traveler selection for employees with a Business Pass.
     // Leisure starts selected (decision; NMA-1016 AC2 says neither is preselected). Leisure is the left tab, Business the right.
-    const elig = d.passrider.role === 'employee' && d.passrider.business, t0 = b.prType, inDd = prTypeInDropdown();
-    if (elig && PRDEF.v === 'leisure') snote('Leisure starts selected for Business Pass holders. Conflict: NMA-1016 AC2 says neither Business nor Leisure is preselected.');
+    const elig = d.passrider.role === 'employee' && d.passrider.business, t0 = b.prType = b.prType || 'leisure', inDd = prTypeInDropdown();
+    if (elig) snote('Leisure starts selected for Business Pass holders. Conflict: NMA-1016 AC2 says neither Business nor Leisure is preselected.');
     const tab = (k, l) => `<button class="ads-tab" type="button" role="tab" id="prt-${k}" aria-selected="${t0 === k}" aria-controls="pr-panel" tabindex="${t0 === k || (!t0 && k === 'leisure') ? 0 : -1}" data-a="pr-type" data-v="${k}">${l}</button>`;
     const tabs = elig && !inDd ? `<div class="ads-tabs ads-tabs--fill pr-tabs" role="tablist" aria-label="Pass Rider travel type">${tab('leisure', 'Leisure')}${tab('business', 'Business')}</div>` : '';
     const help = elig && inDd ? `<p class="ads-helper pr-tabs__help" id="prt-h">${t0 ? `${t0 === 'business' ? 'Business' : 'Leisure'} travel. ` : ''}${prTypeHelp(b)} To change it, use Booking type on New booking.</p>`
       : elig ? `<p class="ads-helper pr-tabs__help" id="prt-h">${prTypeHelp(b)}</p>` : `<p class="ads-helper pr-tabs__help ads-sr-only" id="prt-h">Leisure travel. ${prLeisureWhy(d)}</p>`; // Figma TR.22–TR.27: no tabs, the screen starts at "Travelers on your pass" (the line stays for assistive tech)
     let panel;
-    if (!t0) { ok = false; why = 'Choose Business or Leisure travel.'; panel = `<p class="pr-choose">${inDd ? 'Choose Business or Leisure in Booking type on New booking to see who can travel.' : 'Choose Business or Leisure travel to see who can travel.'}</p>`; }
-    else if (t0 === 'business') panel = `<fieldset class="ffc-riders"><legend class="ffc-riders__legend">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', true, false, 'prt-h')}</fieldset>`; // Business: you alone
+    if (t0 === 'business') panel = `<fieldset class="ffc-riders"><legend class="ffc-riders__legend">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', true, false, 'prt-h')}</fieldset>`; // Business: you alone
     else {
       const probs = prProblems(b); ok = !probs.length; why = probs.join(' ');
       const compMax = prCompMax(b, d);
@@ -301,7 +299,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
       ${fam ? travelerCards(b, r) : assistBlock(r, ri, aHost)}
       ${fam ? '' : paxAll(p) ? `<section aria-labelledby="ffc-disc"><h4 class="ffc-h" id="ffc-disc">Traveler discounts</h4><div class="ffc-discs">${discs}</div><p class="ss-note">One discount per traveler. Eligibility information doesn’t block your choice. Changes here don’t change your profile.</p></section>` : ''}`;
   }
-  if (corp || (pr && b.prType)) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
+  if (corp || pr) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
   const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button>`;
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content

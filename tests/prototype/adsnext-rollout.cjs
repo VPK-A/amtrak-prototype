@@ -50,7 +50,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
     await go(v, 'passrider', 'travelers', th, 'iphone', "D().booking.prType='leisure'"); await w(250);
     ok(await p.evaluate(() => { const t = document.querySelector('#device #prt-leisure'), b = document.querySelector('#device #prt-business'); return t && t.closest('.ads-tabs') && t.getAttribute('aria-selected') === 'true' && b.getAttribute('aria-selected') === 'false'; }), `${T} travel type: ADS tabs in Traveler selection, Leisure selected`);
     await go(v, 'passrider', 'ff', th, 'iphone', "D().booking.prType='leisure'"); await w(250);
-    ok(await p.evaluate(() => { D().booking.prType = null; render(); return document.querySelector('#device [data-a="find-trains"]').disabled; }), `${T} Find trains disabled without a travel type`);
+    ok(await p.evaluate(() => { VS[TB.v] = makeVS('passrider'); goLoc('ff'); const f = document.querySelector('#device [data-a="find-trains"]'); return D().booking.prType === 'leisure' && !f.disabled && !document.querySelector('#device #ff-find-why'); }), `${T} Pass Rider starts on Leisure: Find trains enabled, no travel type prompt`);
     // Buttons: pressed and focus
     await go(v, 'returning', 'ff', th); await w(200);
     { const bb = await p.locator('#device [data-a="find-trains"]').boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await w(250);

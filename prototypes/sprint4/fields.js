@@ -34,7 +34,7 @@ function codeRow(r, b) {
   const btn = (a, label, kind = 'secondary') => `<button class="ads-btn ads-btn--${kind} ads-btn--sm" type="button" data-a="${a}">${label}</button>`;
   let sub = '', msg = '';
   if (busy) sub = 'Checking your code';
-  else if (bad) msg = `<p class="ads-helper ads-helper--error dcode__msg" id="ff-code-h" tabindex="-1">${ic('alert-diamond')}<span>${esc(b.codeErr)}</span></p>${st === 'error' ? `<div class="dcode__acts">${btn('code-retry', 'Try again')}</div>` : st === 'ineligible' ? `<div class="dcode__acts">${btn('code-skip', 'Find trains without this code')}</div>` : ''}`;
+  else if (bad) msg = `<p class="ads-helper ads-helper--error dcode__msg" id="ff-code-h" tabindex="-1">${ic('alert-diamond')}<span>${esc(b.codeErr)}</span></p>${st === 'error' ? `<div class="dcode__acts">${btn('code-retry', 'Try again')}</div>` : ''}`; // Figma FF.19: a code that can't be used shows the field error only; the row itself opens Apply code to change or clear it
   else if (st === 'applied') sub = `Code applied${b.code && b.code.benefit ? `: ${b.code.benefit}` : ''}`;
   else if (st === 'changed') sub = 'Your trip changed, so this code will be checked again when you find trains.';
   else if (b.code && b.code.benefit) sub = `${b.code.kind}: ${b.code.benefit}`;
@@ -50,7 +50,6 @@ A['code-remove'] = () => {
   pendingFocus = '#ff-code, [data-s="code"]'; toast(mine ? 'Code removed from this search. It’s still in My coupons.' : `Code ${c} removed`, 'info');
 };
 A['code-retry'] = () => A['find-trains'](null, '0');
-A['code-skip'] = () => { const b = D().booking; Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); A['find-trains'](null, '0'); };
 // Front-end format check before anything is sent (NMA-613 scenario 16, format): 4 or 14 letters or numbers (Q23)
 function codeFormatError(b) {
   if (!codeApplies(b) || !b.codeText || CODE_FORMAT.test(b.codeText)) return false;

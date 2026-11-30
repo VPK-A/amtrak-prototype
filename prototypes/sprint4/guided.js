@@ -12,7 +12,7 @@ function gsState(b) {
   return {
     where: !!(b.from && b.to),
     when: b.trip === 'ow' || !!b.ret,
-    who: intent === 'corporate' ? true : intent === 'pr' ? !!b.prType : !paxProblems(b.pax).length
+    who: intent === 'corporate' ? true : intent === 'pr' ? true : !paxProblems(b.pax).length
   };
 }
 function gsErrors(r, b) {
@@ -20,7 +20,7 @@ function gsErrors(r, b) {
   const e = ffErrors(b), st = gsState(b), out = {};
   if (e.from || e.to) out.where = e.from && e.to ? 'Choose a departure and an arrival station.' : e.from ? 'Choose a departure station.' : 'Choose an arrival station.';
   if (e.ret) out.when = 'Choose a return date, or switch to One-way.';
-  if (!st.who) out.who = intentOf(b) === 'pr' ? 'Choose Business or Leisure travel.' : paxProblems(b.pax)[0];
+  if (!st.who) out.who = paxProblems(b.pax)[0];
   return out;
 }
 function gsSummary(k, b, d) {
@@ -29,7 +29,7 @@ function gsSummary(k, b, d) {
   if (k === 'when') return b.trip === 'ow' ? `One-way · ${fmtShortY(b.dep)}` : `Round-trip · ${fmtShortY(b.dep)} – ${b.ret ? fmtShortY(b.ret) : 'choose return'}`;
   const as = assistShort(b);
   if (intent === 'corporate') return `1 adult · Corporate${as ? ' · ' + as : ''}`;
-  if (intent === 'pr') return `${prSummary(b, d)}${b.prType ? '' : ' · choose travel type'}${as ? ' · ' + as : ''}`;
+  if (intent === 'pr') return `${prSummary(b, d)}${as ? ' · ' + as : ''}`;
   const extras = [discSummary(b) !== 'None chosen' ? 'Discounts' : '', as].filter(Boolean);
   return [paxSummary(b), ...extras].join(' · ');
 }
@@ -69,8 +69,8 @@ function ffGuided(r, ri) {
     who: () => {
       let h = '';
       if (pr) {
-        const elig = d.passrider.role === 'employee' && d.passrider.business, miss = r.u.showErr && !b.prType;
-        h += elig ? `<div class="gs-field"><span class="gs-field__label" id="gs-prt">Travel type <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></span><div class="ads-segmented" role="group" aria-labelledby="gs-prt" ${miss ? 'aria-describedby="gs-prt-err"' : ''}>${[['business', 'Business'], ['leisure', 'Leisure']].map(([k, l]) => `<button type="button" data-a="pr-type" data-v="${k}" aria-pressed="${b.prType === k}">${l}</button>`).join('')}</div>${miss ? `<p class="ads-helper ads-helper--error" id="gs-prt-err">${ic('alert-diamond')}<span>Choose Business or Leisure travel.</span></p>` : '<p class="ads-helper">Business travel is for you alone. Family and companions travel as Leisure.</p>'}</div>`
+        const elig = d.passrider.role === 'employee' && d.passrider.business; // Leisure starts selected, so there is nothing to require
+        h += elig ? `<div class="gs-field"><span class="gs-field__label" id="gs-prt">Travel type</span><div class="ads-segmented" role="group" aria-labelledby="gs-prt">${[['business', 'Business'], ['leisure', 'Leisure']].map(([k, l]) => `<button type="button" data-a="pr-type" data-v="${k}" aria-pressed="${b.prType === k}">${l}</button>`).join('')}</div><p class="ads-helper">Business travel is for you alone. Family and companions travel as Leisure.</p></div>`
           : `<p class="gs-chosen"><span>Travel type</span><b>Leisure</b></p><p class="ads-helper">${d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Spouses and dependents travel as Leisure.'}</p>`;
       }
       return h + travelersClear(r, ri, 'parts', v.entry).body;
