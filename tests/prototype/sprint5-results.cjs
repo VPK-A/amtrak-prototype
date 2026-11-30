@@ -435,12 +435,12 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { V().net = 'online'; V().toast = null; D().booking.pax.adult = 2; render(); startVerify('sign-in'); endVerify(true); }); await w(500);
   ok(await ev(() => D().signedIn && D().booking.from === 'NYP' && D().booking.pax.adult === 2 && nav().sheet && nav().sheet.stack.some(r => r.s === 'handoff')), 'NMA-975 AC3: after sign-in the results, search and travelers are still there');
   // ---- Figma search results concepts (switcher) ----
-  ok(await ev(() => { delete TB.s5v; return s5v() === 'f1' && S5_VIEWS.length === 4 && !!document.querySelector('#tbS5v'); }), 'Concept 1 is the default design; the switcher lists three concepts and the earlier design');
+  ok(await ev(() => { delete TB.s5v; return s5v() === 'f1' && S5_VIEWS.length === 2 && document.querySelectorAll('#tbS5v option').length === 2; }), 'Concept 1 is the default design; the switcher lists the two search results concepts');
   for (const v of ['f1', 'f2', 'f3']) {
     await ev(v => { TB.s5vNext = v; }, v); await open('returning', "b.disc = 'military'"); await find();
     const c = await cards(), t3 = c.find(x => x.id === 't3'), t5 = c.find(x => x.id === 't5');
-    ok(c.length === 11 && c.every(x => x.id) && await p.locator(D_ + (v === 'f2' ? '.s5k' : '.s5f--' + v)).count() === 11, v + ': every trip is listed in the Figma card');
-    ok(/Delayed/.test(t3.text) && /Sale/.test(t3.cls.map(x => x[2]).join() + t3.text) && (v === 'f2' ? await p.locator(D_ + '[data-trip="t3"] .s5k__callout[aria-label*="Military applies"]').count() === 1 : /Military applies/.test(t3.text)) && t3.cls.length === 2 && /Cancell?ed/.test(t5.text) && t5.cls.length === 0, v + ': delay, sale, discount and classes are kept; a canceled trip offers no fares');
+    ok(c.length === 11 && c.every(x => x.id) && await p.locator(D_ + (v === 'f3' ? '.s5f--f3' : '.s5k')).count() === 11, v + ': every trip is listed in the Figma card');
+    ok(/Delayed/.test(t3.text) && /Sale/.test(t3.cls.map(x => x[2]).join() + t3.text) && (v !== 'f3' ? await p.locator(D_ + '[data-trip="t3"] .s5k__callout[aria-label*="Military applies"]').count() === 1 : /Military applies/.test(t3.text)) && t3.cls.length === 2 && /Cancell?ed/.test(t5.text) && t5.cls.length === 0, v + ': delay, sale, discount and classes are kept; a canceled trip offers no fares');
     ok(/Lowest fare/.test(c.map(x => x.text).join(' ')) && /Fastest trip/.test(c.map(x => x.text).join(' ')) && /Few seats left/.test(c.find(x => x.id === 't1').text) && await p.locator(D_ + '[data-trip="t1"] .s5-class[aria-label*="only 2 seats left at this price"]').count() === 1, v + ': NMA-755 indicators under the duration and the NMA-762 urgency signal per class (count in the accessible name)');
     if (v === 'f2') {
       const m = await ev(() => { const q = (id, s) => document.querySelector(`#device [data-trip="${id}"] ${s}`), r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
@@ -456,24 +456,48 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
     }
     await axe('Figma ' + v);
   }
+  // ---- Concept 2 (Figma Filter options, Option 2): sticky Filters and Sort, chips, Pay with, Compare classes ----
   await ev(() => { TB.s5vNext = 'f2'; }); await open('returning'); await find();
-  ok(/11 results/.test(await txt()) && /Sort by: Most direct/.test(await txt()) && await p.locator(D_ + '.ads-navbar .s5-hbtn[data-a="s5-sf-open"]').count() === 1, 'Concept 2: results count and sort link, with Filter in the header');
-  await p.locator(D_ + '.ads-navbar .s5-hbtn').click(); await w(400); ok(/Sort by/.test(await txt()) && /Time of day/.test(await txt()), 'Concept 2: Filter opens sort and filter (NMA-758)');
+  ok(/11 results/.test(await txt()) && await p.locator(D_ + '.s5b [data-a="s5-filt-open"]').count() === 1 && /Sort: Most direct/.test(await p.locator(D_ + '.s5b [data-a="s5-sortby-open"]').innerText()) && await p.locator(D_ + '.ads-navbar .s5-hbtn').count() === 0 && await ev(() => getComputedStyle(document.querySelector('#device .s5b')).position) === 'sticky', 'Concept 2: Filters and Sort sit in a bar that stays in view; the header has no button');
+  ok(await p.locator(D_ + '.s5p__opt').count() === 2 && await p.locator(D_ + '.s5p__opt[aria-checked="true"]').innerText() === 'Cash' && await p.locator(D_ + '.s5c__alone [data-topic="s5-classes"]').count() === 1 && await p.locator(D_ + '#s5-points').count() === 0, 'Concept 2: Pay with is a Cash / Points control in the page with Compare classes under it; the footer switch is gone');
+  await p.locator(D_ + '[data-a="s5-filt-open"]').click(); await w(400);
+  ok(/Time of day/.test(await txt()) && /Class of service/.test(await txt()) && await p.locator(D_ + '#s5sfg-tod[aria-expanded="true"]').count() === 1 && await p.locator(D_ + '#s5sfg-route[aria-expanded="false"]').count() === 1 && await p.locator(D_ + '[data-a="s5-filt-save"]').innerText() === 'Save' && !/Sort by/.test(await p.locator(D_ + '.s5-sf--filters').innerText()), 'Filters sheet: Time of day and Class of service open, Route and Add-ons closed, Save; sorting is not in it (NMA-758)');
+  await p.locator(D_ + 'label[for="s5sf-tod-morning"]').click(); await w(200); await p.locator(D_ + 'label[for="s5sf-cls-Business"]').click(); await w(200);
+  ok(await p.locator(D_ + '[data-a="s5-filt-clear"]').count() === 1, 'Filters sheet: Clear all appears once a filter is chosen');
+  await p.locator(D_ + '[data-a="s5-filt-save"]').click(); await w(400);
+  const nRes = await ev(() => document.querySelectorAll('#device .s5k').length);
+  ok(/Filters \(2 selected\)/.test(await txt()) && await p.locator(D_ + '.s5chip').count() === 2 && nRes < 11 && new RegExp(nRes + ' results?').test(await txt()), 'Concept 2: saved filters show as a count and as chips, and narrow the list');
+  await p.locator(D_ + '.s5chip').first().click(); await w(300);
+  ok(await p.locator(D_ + '.s5chip').count() === 1 && /Filters \(1 selected\)/.test(await txt()), 'Concept 2: a chip removes its filter');
+  await p.locator(D_ + '[data-a="s5-filt-open"]').click(); await w(300); await p.locator(D_ + 'label[for="s5sf-cls-Business"]').click(); await w(200); await p.keyboard.press('Escape'); await w(300);
+  ok(await p.locator(D_ + '.s5chip').count() === 1, 'Filters sheet: closing without Save keeps the current results');
+  await ev(() => { nav().info = null; s5().filt = s5NoFilt(); render(); });
+  await p.locator(D_ + '[data-a="s5-sortby-open"]').click(); await w(400);
+  ok(await p.locator(D_ + '.s5-sf--sort input[type="radio"]').count() === 4 && /Departure Time/.test(await txt()) && await p.locator(D_ + '#s5so-direct').isChecked(), 'Sort by sheet: four options, Most Direct chosen by default');
+  await p.locator(D_ + 'label[for="s5so-dep"]').click(); await w(400);
+  ok(await ev(() => s5().sort === 'dep' && !nav().info) && /Sort: Departure/.test(await txt()) && await ev(() => document.querySelector('#device .s5k').dataset.trip) === await ev(() => s5Sorted(s5Trips(D().booking, 'dep').list)[0].id), 'Sort by: choosing an option applies it and closes the sheet');
+  await p.locator(D_ + '.s5p__opt[data-v="points"]').click(); await w(300);
+  ok(await ev(() => D().booking.pay === 'points') && /pts/.test(await p.locator(D_ + '.s5-class__price').first().innerText()) && await p.locator(D_ + '.s5p__opt[aria-checked="true"]').innerText() === 'Points', 'Pay with: Points switches prices to points (NMA-761)');
+  await ev(() => { D().booking.pay = 'cash'; s5().sort = 'direct'; render(); });
+  // ---- Concept 1 (Option 1): Filter in the header, a card with Compare classes, Sort by and Pay with; cards open in place ----
   await ev(() => { nav().info = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
+  ok(await p.locator(D_ + '.ads-navbar .s5-hbtn--filter[data-a="s5-filt-open"]').count() === 1 && await p.locator(D_ + '.s5c [data-topic="s5-classes"]').count() === 1 && /Sort by: Most direct/.test(await p.locator(D_ + '.s5c [data-a="s5-sortby-open"]').innerText()) && await p.locator(D_ + '.s5c .s5p__opt').count() === 2 && await p.locator(D_ + '.s5-tools__links').count() === 0 && /NYP → WAS/.test(await p.locator(D_ + '.pane--s5 .ads-navbar__title').innerText()), 'Concept 1: Filter in the header; Compare classes, Sort by and Pay with in one card');
+  const hb = await ev(() => { const r = document.querySelector('#device .s5-hbtn--filter').getBoundingClientRect(), c = getComputedStyle(document.querySelector('#device .s5c')), o = document.querySelector('#device .s5p__opt').getBoundingClientRect(); return { h: Math.round(r.height), pad: c.paddingTop, br: c.borderTopLeftRadius, oh: Math.round(o.height) }; });
+  ok(hb.h === 36 && hb.pad === '16px' && hb.br === '8px' && hb.oh === 28, 'Concept 1: Filter button 36px, controls card 16px padding and 8px radius, Pay with options 28px (Figma)');
+  await ev(() => { s5().filt.tod = ['morning']; render(); }); ok(/Filter \(1\)/.test(await p.locator(D_ + '.s5-hbtn--filter').innerText()), 'Concept 1: the Filter button carries the count'); await ev(() => { s5().filt = s5NoFilt(); render(); });
+  await p.locator(D_ + '.s5c [data-topic="s5-classes"]').click(); await w(400); ok(/Compare fares/.test(await txt()), 'Compare classes opens, with Compare fares inside it (NMA-1097)');
+  await p.locator(D_ + '.s5-cmp__more button, ' + D_ + '.s5-cmp__more a').first().click(); await w(400); ok(/Refundability/.test(await txt()), 'Compare fares opens from Compare classes');
+  await ev(() => { nav().info = null; render(); });
+  ok(await p.locator(D_ + '.s5k__head--exp .s5k__chev').count() === 11 && await p.locator(D_ + '.s5k__head--exp[aria-expanded="false"]').count() === 11 && !/Proposed · Concept Update 1/.test(await tags()), 'Concept 1: every card header is a toggle with a chevron; the Proposed tag is hidden');
+  ok(Math.abs(await ev(() => document.querySelector('#device [data-trip="t5"]').getBoundingClientRect().height) - 153) < 0.6, 'Concept 1: collapsed cards keep the Figma heights (cancelled 153px)');
   await p.locator(D_ + '[data-a="s5f-open"][data-trip="t9"]').click(); await w(400);
-  ok(await p.locator(D_ + '[data-trip="t9"] .s5f__sum li').count() === 3 && /Service summary/.test(await txt()) && /Reserved seats/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5fa__sel select option').count() === 2 && await p.locator(D_ + '#s5d-route').click().then(() => w(400)).then(() => p.locator(D_ + '[data-trip="t9"] .s5fr').count()) === 2 && /Departs/.test(await txt()) && /Layover/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5-class').count() === 2, 'Concept 1: a card opens in place to the service summary, amenities, route and fares');
+  ok(await p.locator(D_ + '[data-trip="t9"] .s5k__head--exp[aria-expanded="true"]').count() === 1 && await p.locator(D_ + '[data-trip="t9"] .s5f__sum li').count() === 3 && /Service summary/.test(await txt()) && /Reserved seats/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5fa__sel select option').count() === 2 && await p.locator(D_ + '#s5d-route').click().then(() => w(400)).then(() => p.locator(D_ + '[data-trip="t9"] .s5fr').count()) === 2 && /Departs/.test(await txt()) && /Layover/.test(await txt()) && await p.locator(D_ + '[data-trip="t9"] .s5-class').count() === 2 && /Starting fares, per traveler/.test(await txt()), 'Concept 1: a card opens in place to the service summary, amenities, route and fares');
   await p.locator(D_ + '[data-trip="t9"] [data-a="s5-fare"]').first().click(); await w(600);
   ok(/s5combo|s5fare/.test(await stack()), 'Concept 1: choosing a class still goes on to fares');
   await ev(() => { nav().info = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
-  ok(await p.locator(D_ + '.ads-navbar [data-a="s5-menu"]').count() === 1 && await p.locator(D_ + '.s5-tools__links').isHidden(), 'Concept 1: the header has the options button; the row of links is gone');
-  await p.locator(D_ + '[data-a="s5-menu"]').click(); await w(400);
-  ok(await p.locator(D_ + '.s5-menu__row').count() === 4 && /Sort and filter/.test(await txt()) && /Compare classes/.test(await txt()) && /Compare fares/.test(await txt()) && /How prices are shown/.test(await txt()), 'Concept 1: options list sort and filter, both comparisons and pricing');
-  await p.locator(D_ + '.s5-menu__row[data-topic="s5-fares"]').click(); await w(400); ok(/Refundability/.test(await txt()), 'Concept 1: Compare fares opens from the menu (NMA-1097)');
-  await ev(() => { nav().info = null; render(); }); await p.locator(D_ + '[data-a="s5f-open"][data-trip="t1"]').click(); await w(400);
-  ok(/Quiet car/.test(await txt()) && !/Add-ons\s*$/m.test(await ev(() => [...document.querySelectorAll('#device .s5fa__item summary')].map(e => e.textContent.trim()).join('\n'))) && await ev(() => document.querySelector('#device [data-trip="t1"]').closest('li') && true), 'Concept 1: amenities list has no Add-ons row');
-  await ev(() => { s5().fopen = null; render(); }); ok(await ev(() => Math.round(document.querySelector('#device [data-trip="t1"]').getBoundingClientRect().height)) === 208, 'Concept 1: a collapsed card is 208px tall, as in Figma');
-  await ev(() => { nav().info = null; s5().fopen = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
-  ok(await p.locator(D_ + '.s5f__head--btn .s5f__chev').count() === 11 && !/Proposed · Concept Update 1/.test(await tags()), 'Concept 1: every card header has its chevron; the Proposed tag is hidden on the Figma concepts');
+  await p.locator(D_ + '[data-a="s5f-open"][data-trip="t1"]').click(); await w(400);
+  ok(/Quiet car/.test(await txt()) && !/Add-ons\s*$/m.test(await ev(() => [...document.querySelectorAll('#device .s5fa__item summary')].map(e => e.textContent.trim()).join('\n'))), 'Concept 1: amenities list has no Add-ons row');
+  await ev(() => { nav().info = null; s5().fopen = null; render(); });
   await ev(() => { delete TB.s5vNext; TB.s5v = 'legacy'; });
   ok(!errs.length, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
