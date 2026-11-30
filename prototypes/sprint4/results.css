@@ -639,3 +639,38 @@
 .s5k__cap { align-self: stretch; margin: 0; text-align: center; font-size: 11px; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
 .s5k.is-open .s5k__cos { border-top: 1px solid var(--ads-border-subtle, #ded7d2); margin-top: var(--ads-space-8, 8px); padding-top: var(--ads-space-16, 16px); }
 [data-theme="dark"] .s5chip { background: var(--ads-background-status-info); color: var(--ads-content-text-on-info); }
+
+/* ---------- Search results master screen (Figma 538:27680) ----------
+   Card: subtle border, sunken header, a badge line with the status at its end, "from" prices, seats left and a Sale tag.
+   Controls: Compare classes and Sort by over a Pay with points switch. Content column: 390 on phones, 572 / 546 on tablets. */
+.s5k.s5-trip, .ds-next .s5k.s5-trip { border-color: var(--ads-border-subtle, #ded7d2); }
+.s5k__head, .ds-next .s5k__head { background: var(--ads-background-surface-sunken, #ded7d2); }
+.s5k__tags { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8, 8px); margin: 0; padding-bottom: var(--ads-space-8, 8px); height: 17px; box-sizing: border-box; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.s5k__badges { display: flex; align-items: center; gap: var(--ads-space-4, 4px); min-width: 0; color: var(--ads-content-text-info, #1166d7); white-space: nowrap; }
+.s5k__badges > span, .s5k__tags .s5k__status { display: block; text-box: trim-both cap alphabetic; }
+.s5k__tags .s5k__status { height: auto; padding: 0; margin-inline-start: auto; white-space: nowrap; }
+.s5k .s5-class, .ds-next .s5k .s5-class { position: relative; height: 76px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px) var(--ads-space-24, 24px); overflow: visible; }
+.s5k .s5-class__price, .ds-next .s5k .s5-class__price { display: flex; align-items: flex-end; justify-content: center; gap: var(--ads-space-4, 4px); width: 100%; height: 14px; text-box: none; }
+.s5k .s5-class__from { display: block; font-size: 11px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5k .s5-class__amt { display: block; font-size: 20px; font-weight: 600; line-height: 1.2; text-box: trim-both cap alphabetic; }
+.s5k .s5-class__left, .ds-next .s5k .s5-class__left { position: absolute; left: 0; right: 0; bottom: 7px; display: block !important; height: 8px; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
+.s5k .s5-class__sale, .ds-next .s5k .s5-class__sale { position: absolute; top: -1px; right: -1px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 17px; padding: var(--ads-space-4, 4px); background: var(--ads-background-status-success-subtle, #f1faeb); border: 1px solid var(--ads-border-status-success, #1d7e38); border-radius: 0 var(--ads-radius-4, 4px) 0 2px; color: var(--ads-content-text-success, #1d7e38); font-size: 11px; line-height: 1.5; text-box: none; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 76px; }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { flex: none; display: block; height: 9px; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5c { gap: var(--ads-space-16, 16px); }
+.s5pw { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); min-height: 32px; }
+.s5pw__t { display: flex; flex-direction: column; justify-content: center; gap: var(--ads-space-8, 8px); min-width: 0; }
+.s5pw__l { display: block; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); text-box: trim-both cap alphabetic; }
+.s5pw__s { display: block; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5pw__sw, .ds-next .s5pw__sw { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; min-height: 0; gap: 0; }
+.s5pw__sw .ads-switch__track { width: 44px; height: 24px; background: var(--ads-content-text-secondary, #534b45); }
+.s5pw__sw input:checked + .ads-switch__track { background: var(--ads-border-brand, #064cb0); }
+/* Content column: tablets 572 (portrait) and 546 (landscape); a phone in landscape keeps the 390 column */
+.device--ipad.ds-next .psheet .pane--s5 .pane__body { width: 100%; max-width: 572px; margin-inline: auto; padding-inline: 0 !important; box-sizing: border-box; }
+.device--ipad.device--landscape.ds-next .psheet .pane--s5 .pane__body { max-width: 546px; }
+.device--iphone.device--landscape.ds-next .psheet .pane--s5 .pane__body { width: 100%; max-width: 390px; margin-inline: auto; box-sizing: border-box; }
+[data-theme="dark"] .s5k__head, [data-theme="dark"] .ds-next .s5k__head { background: var(--ads-background-surface-sunken, #2a2f3a); }
+/* Master screen offsets: controls 20px under the header (2px taken by the shell's taller header), an 8px results line */
+.s5c { margin-top: 11px; }
+.s5n { height: 8px; min-height: 0; align-items: center; }
+.s5n__t, .s5n__n { line-height: 8px; }
