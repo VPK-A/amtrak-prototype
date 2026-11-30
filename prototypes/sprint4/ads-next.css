@@ -1018,6 +1018,21 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .assistform .ads-choice:has(input[data-f="needs"]) .ads-choice__supporting { position: relative; top: 1px; }
 /* Companion (Figma AS.12, AS.14): its question starts 25px under the three-line hint */
 .ds-next .pane--assist .assist-opt:has(> .ads-choice input[value="companion"]) > .assist-branch { margin-top: var(--ads-space-16); }
+/* Fourth pass. Large service animal (Figma AS.16): the field sits 5px higher, the size question 14px under it, sizes 44px apart */
+.ds-next .mobq--large > .ads-field { margin-top: -5px; }
+.ds-next .mobq--large > .mobq__set { margin-top: 3px; }
+.ds-next .mobq--large .mobq__opts { margin-top: 1px; }
+.ds-next .mobq--large .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: 0; }
+.ds-next .mobq--large .mobq__call { margin-top: 3px; }
+/* Mobility needs and Large service animal (Figma AS.15, AS.16): the phone number is an inline link */
+.ds-next .mobq__intro .ads-link { display: inline; min-height: 0; height: auto; padding: 0; line-height: inherit; }
+/* Profile (Figma PA.2): the wheelchair question wraps in a narrow text box with the asterisk beside its first line */
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq__q { display: inline-block; max-width: 215px; vertical-align: top; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq { margin-bottom: -3px; }
+/* Profile (Figma PA.2): an announced-only note takes no room in the form */
+.ds-next .assistform > .assist-live:has(> p.ads-sr-only) { position: absolute; }
+/* Figma AS.15, AS.16: the traveler heading sits 1px higher */
+.ds-next .mobq__who { position: relative; top: -1px; }
 /* AS-end */
 
 /* . */
