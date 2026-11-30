@@ -4822,6 +4822,41 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .s5k.is-open .s5k__cos { border-top: 1px solid var(--ads-border-subtle, #ded7d2); margin-top: var(--ads-space-8, 8px); padding-top: var(--ads-space-16, 16px); }
 [data-theme="dark"] .s5chip { background: var(--ads-background-status-info); color: var(--ads-content-text-on-info); }
 
+/* ---------- Search results master screen (Figma 538:27680) ----------
+   Card: subtle border, sunken header, a badge line with the status at its end, "from" prices, seats left and a Sale tag.
+   Controls: Compare classes and Sort by over a Pay with points switch. Content column: 390 on phones, 572 / 546 on tablets. */
+.s5k.s5-trip, .ds-next .s5k.s5-trip { border-color: var(--ads-border-subtle, #ded7d2); }
+.s5k__head, .ds-next .s5k__head { background: var(--ads-background-surface-sunken, #ded7d2); }
+.s5k__tags { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8, 8px); margin: 0; padding-bottom: var(--ads-space-8, 8px); height: 17px; box-sizing: border-box; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.s5k__badges { display: flex; align-items: center; gap: var(--ads-space-4, 4px); min-width: 0; color: var(--ads-content-text-info, #1166d7); white-space: nowrap; }
+.s5k__badges > span, .s5k__tags .s5k__status { display: block; text-box: trim-both cap alphabetic; }
+.s5k__tags .s5k__status { height: auto; padding: 0; margin-inline-start: auto; white-space: nowrap; }
+.s5k .s5-class, .ds-next .s5k .s5-class { position: relative; height: 76px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px) var(--ads-space-24, 24px); overflow: visible; }
+.s5k .s5-class__price, .ds-next .s5k .s5-class__price { display: flex; align-items: flex-end; justify-content: center; gap: var(--ads-space-4, 4px); width: 100%; height: 14px; text-box: none; }
+.s5k .s5-class__from { display: block; font-size: 11px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5k .s5-class__amt { display: block; font-size: 20px; font-weight: 600; line-height: 1.2; text-box: trim-both cap alphabetic; }
+.s5k .s5-class__left, .ds-next .s5k .s5-class__left { position: absolute; left: 0; right: 0; bottom: 7px; display: block !important; height: 8px; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
+.s5k .s5-class__sale, .ds-next .s5k .s5-class__sale { position: absolute; top: -1px; right: -1px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 17px; padding: var(--ads-space-4, 4px); background: var(--ads-background-status-success-subtle, #f1faeb); border: 1px solid var(--ads-border-status-success, #1d7e38); border-radius: 0 var(--ads-radius-4, 4px) 0 2px; color: var(--ads-content-text-success, #1d7e38); font-size: 11px; line-height: 1.5; text-box: none; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 76px; }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { flex: none; display: block; height: 9px; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5c { gap: var(--ads-space-16, 16px); }
+.s5pw { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); min-height: 32px; }
+.s5pw__t { display: flex; flex-direction: column; justify-content: center; gap: var(--ads-space-8, 8px); min-width: 0; }
+.s5pw__l { display: block; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); text-box: trim-both cap alphabetic; }
+.s5pw__s { display: block; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5pw__sw, .ds-next .s5pw__sw { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; min-height: 0; gap: 0; }
+.s5pw__sw .ads-switch__track { width: 44px; height: 24px; background: var(--ads-content-text-secondary, #534b45); }
+.s5pw__sw input:checked + .ads-switch__track { background: var(--ads-border-brand, #064cb0); }
+/* Content column: tablets 572 (portrait) and 546 (landscape); a phone in landscape keeps the 390 column */
+.device--ipad.ds-next .psheet .pane--s5 .pane__body { width: 100%; max-width: 572px; margin-inline: auto; padding-inline: 0 !important; box-sizing: border-box; }
+.device--ipad.device--landscape.ds-next .psheet .pane--s5 .pane__body { max-width: 546px; }
+.device--iphone.device--landscape.ds-next .psheet .pane--s5 .pane__body { width: 100%; max-width: 390px; margin-inline: auto; box-sizing: border-box; }
+[data-theme="dark"] .s5k__head, [data-theme="dark"] .ds-next .s5k__head { background: var(--ads-background-surface-sunken, #2a2f3a); }
+/* Master screen offsets: controls 20px under the header (2px taken by the shell's taller header), an 8px results line */
+.s5c { margin-top: 11px; }
+.s5n { height: 8px; min-height: 0; align-items: center; }
+.s5n__t, .s5n__n { line-height: 8px; }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -10800,11 +10835,16 @@ function s5C2Card(t, r, b, ctx, x) {
   // Concept 1: the header opens the card in place. Concept 2: it opens the trip details sheet.
   const head = exp ? `<button class="s5k__head s5k__head--exp" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}" aria-label="${sr}. ${open ? 'Hide' : 'Show'} amenities and route details">${names}${ic(open ? 'chevron-up' : 'chevron-down', 's5k__chev')}</button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
-  const status = x.canceled ? '<p class="s5k__status s5k__status--error">Cancelled</p>' : soldOut ? '<p class="s5k__status s5k__status--error">Sold out</p>' : delayed ? `<p class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></p>` : '';
+  // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
+  const badges = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--error">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
+  const status = badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5kDate(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span></span>`;
-  const extra = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').concat(x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight'));
-  const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
+  const extra = x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight');
+  // Class buttons: "from" before each price, the Sale tag in the corner, and the seats left as the back end sends them
+  const classes = x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => /^(Sold out|Not available)$/.test(inner) ? m : `<span class="s5-class__price"><span class="s5-class__from">from </span><span class="s5-class__amt">${inner.replace(/^from /, '')}</span></span>`)
+    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<');
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${open ? '<p class="s5k__cap">Starting fares, per traveler</p>' : ''}${disc}${classes}</div>`;
   return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.map(esc).join('. ')}</p>` : ''}${open ? s5FigMore(t, r) : ''}${cos}</div></li>`;
@@ -10942,8 +10982,8 @@ SCR.handoff = (r, ri) => {
     const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : 'Seat prices are per traveler, one way';
     const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
     const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
-    const seg = (v, l) => `<button class="s5p__opt" type="button" role="radio" aria-checked="${(b.pay === 'points') === (v === 'points')}" data-a="s5-pay" data-v="${v}">${l}</button>`;
-    const pay = s5PtsOk(b) ? `<div class="s5p"><p class="s5p__l" id="s5p-l">Pay with</p><div class="s5p__seg" role="radiogroup" aria-labelledby="s5p-l">${seg('cash', 'Cash')}${seg('points', 'Points')}</div></div>` : '';
+    const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? '12,450 points available' : 'Sign in after you choose a fare to use points.';
+    const pay = s5PtsOk(b) ? `<div class="s5pw"><span class="s5pw__t"><span class="s5pw__l" id="s5pw-l">Pay with points</span><span class="s5pw__s" id="s5pw-s">${paySub}</span></span><label class="ads-switch s5pw__sw"><input type="checkbox" id="s5-points" data-a="s5-points" aria-labelledby="s5pw-l" aria-describedby="s5pw-s" ${b.pay === 'points' ? 'checked' : ''}><span class="ads-switch__track"></span></label></div>` : '';
     const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
     if (figV === 'f1') {
