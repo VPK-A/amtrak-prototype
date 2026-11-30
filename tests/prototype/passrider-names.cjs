@@ -38,11 +38,17 @@ const REL = /\b(Employees?|Spouses?|Dependents?|Retirees?)\b/;
     // saved details prefill Traveler details; identity and assistance survive changes
     await tick('sam');
     const sel = v === 1 ? '#pk-pr-sam' : '#ovk-pr-sam';
-    ok(await ev(s => document.querySelector('#device ' + s).value, sel) === 'adult' && JSON.stringify(await ev(s => [...document.querySelectorAll('#device ' + s + ' option')].map(o => o.textContent), sel)) === '["Adult","Child"]', `${T} added relative defaults to Adult; dropdown has only Adult and Child`);
+    // Figma TR.3 / TR.4 / TR.7 (owner decision 30 Nov 2026): a family member's type comes from the pass record and is locked
+    const locked = s => ev(s => { const e = document.querySelector('#device ' + s); return e ? { dis: e.disabled, txt: e.options[e.selectedIndex].textContent, n: e.options.length, hint: (document.getElementById(e.getAttribute('aria-describedby')) || {}).textContent || '' } : null; }, s);
+    ok(JSON.stringify(await locked(sel)) === '{"dis":true,"txt":"Child","n":1,"hint":"Set from the pass record."}' && await ev(() => prKind(D().booking, 'pr-sam')) === 'child', `${T} Sam is a Child from the pass record: locked Select with its reason`);
+    ok(JSON.stringify(await locked(v === 1 ? '#pk-pr-jordan' : '#ovk-pr-jordan')) === '{"dis":true,"txt":"Adult","n":1,"hint":"Set from the pass record."}', `${T} Jordan is an Adult from the pass record: locked Select`);
+    await ev(() => { D().booking.prKinds = { 'pr-sam': 'adult' }; render(); }); ok(await ev(() => prKind(D().booking, 'pr-sam')) === 'child', `${T} a stored choice can’t override the pass record`); await ev(() => { D().booking.prKinds = {}; render(); });
     if (v === 1) ok(!/From your pass record/.test(await pane()), `${T} no “From your pass record” line in Traveler details`);
-    await p.selectOption(D_ + sel, 'child'); await w();
+    const comp0 = v === 1 ? '#pk-pr-comp-2' : '#ovk-pr-comp-2';
+    await p.selectOption(D_ + comp0, 'child'); await w();
     await ev(() => { closeSheet(true); }); await w(); await ev(() => goLoc('travelers')); await w();
-    ok(await ev(s => document.querySelector('#device ' + s).value, sel) === 'child', `${T} Child kept after closing and reopening Traveler selection`);
+    ok(await ev(s => document.querySelector('#device ' + s).value, comp0) === 'child' && (await locked(sel)).txt === 'Child', `${T} a Companion's Child choice is kept after closing and reopening Traveler selection`);
+    await p.selectOption(D_ + comp0, 'adult'); await w();
     ok(await ev(() => [...document.querySelectorAll('#device .ffc-rider')].filter(r => r.querySelector('[data-k]:not([data-k="me"])')).every(r => !r.querySelector('.ads-choice__supporting'))) && !/\b(Adult|Child)\b/.test(await ev(() => document.querySelector('#device .ffc-riders').innerText)), `${T} rider rows show only the name (no type)`);
     const comp = v === 1 ? '#pk-pr-comp-1' : '#ovk-pr-comp-1';
     ok(await ev(s => { const e = document.querySelector('#device ' + s); return e && e.value === 'adult' && e.options.length === 2; }, comp), `${T} companion traveler details: Adult by default, two options`);
@@ -86,9 +92,20 @@ const REL = /\b(Employees?|Spouses?|Dependents?|Retirees?)\b/;
     ok(bad === 0, `C${v} ${dev} ${or} ${type}: rows without overlap or clipping`);
   }
   await ev(() => { TB.dev = 'iphone'; TB.orient = 'portrait'; });
-  // minor can't start Pass Rider (unchanged)
-  await ev(() => { TB.v = 1; VS[1] = makeVS('passrider-minor'); goLoc('ff'); }); await w();
-  ok(await ev(() => D().booking.intent) !== 'pr' && !(await ev(() => prCanStart(D()).ok)), 'dependent 15 or younger still can’t start Pass Rider');
+  // Figma TR.26 / TR.27 (owner decision 30 Nov 2026): a dependent 15 or younger opens Pass Rider as a Child and needs an adult
+  await ev(() => { TB.v = 1; VS[1] = makeVS('passrider-minor'); goLoc('travelers'); }); await w();
+  ok(await ev(() => D().booking.intent) === 'pr' && await ev(() => prCanStart(D()).ok), 'dependent 15 or younger starts in Pass Rider');
+  const you = () => ev(() => { const e = document.querySelector('#device #pk-pr-you'); return [e.disabled, e.options[e.selectedIndex].textContent, document.getElementById(e.getAttribute('aria-describedby')).textContent].join('|'); });
+  ok(await you() === 'true|Child|Set from your pass record.', 'TR.26 the signed-in dependent travels as a Child (locked)');
+  const st26 = await ev(() => { const pr = document.querySelector('#device #pr-problems'), s = document.querySelector('#device [data-a="pick-travelers-done"]'); return { msg: pr ? pr.innerText.trim() : '', role: pr && pr.getAttribute('role'), dis: s.disabled, desc: (document.getElementById(s.getAttribute('aria-describedby')) || {}).textContent }; });
+  ok(st26.msg === 'Children need an adult 18 or older on this booking.' && st26.role === 'alert' && !st26.dis && st26.desc === st26.msg, 'TR.26 child alone: the error under the list; Save stays enabled and is described by it');
+  await p.click(D_ + '[data-a="pick-travelers-done"]'); await w();
+  ok(await ev(() => sheet().stack.at(-1).s === 'travelers' && document.activeElement && document.activeElement.id === 'pr-problems'), 'TR.26 Save keeps the screen and moves focus to the error');
+  await tick('alex');
+  ok(await ev(() => !document.querySelector('#device #pr-problems') && !prProblems(D().booking).length && document.querySelector('#device #pk-pr-alex').disabled && document.querySelector('#device #pk-pr-alex').selectedOptions[0].textContent === 'Adult'), 'TR.27 with an adult from the pass: no error; the adult’s type is locked too');
+  await p.click(D_ + '[data-a="pick-travelers-done"]'); await w();
+  ok(await ev(() => sheet().stack.at(-1).s !== 'travelers'), 'TR.27 Save returns to the Fare Finder');
+  await ev(() => { VS[1] = makeVS('passrider-minor'); goLoc('ff'); }); await w();
   ok(await ev(() => `${D().profile.first} ${D().profile.last}`) === 'Sam Rivera' && await ev(() => D().passrider.people.map(p => p.name).join()) === 'Alex Rivera,Jordan Rivera,Maya Rivera', 'dependent 15 or younger is Sam Rivera; Alex, Jordan and Maya on the pass');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   console.log('pass', pass, 'fail', fail); await b.close();

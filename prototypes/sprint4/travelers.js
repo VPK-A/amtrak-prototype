@@ -74,7 +74,7 @@ function assistProblems(b) {
 // Errors that belong to one traveler (from the shared rules)
 function travelerError(b, t) {
   if (!extraCompanions(b).some(x => x.key === t.key)) return '';
-  return catCount(b, 'disability') ? 'There are more personal companions than travelers with a disability. Each traveler with a disability may bring one. Edit this traveler’s assistance, or remove it.' : 'No traveler on this booking has a disability in assistance, so this traveler can’t be a personal companion. Edit their assistance, or remove it.';
+  return catCount(b, 'disability') ? 'There are more personal companions than travelers with a disability. Each traveler with a disability may bring one. Edit this traveler’s assistance, or remove it.' : 'A personal companion needs a traveler with a disability on this booking.';
 }
 // Passenger discount from assistance (standard and TripLink Personal bookings only): PWD or Companion
 function assistDiscount(b, key) {
@@ -135,13 +135,14 @@ function assistTravelerList(b) {
 }
 
 // ---------- Pass Rider eligibility (NMA-623, 1016, 1017) ----------
-// Employees, retirees, spouses and dependents 16 or older can book on their own (NMA-1017 table). The pass
-// file has no dependent age or date of birth, so the prototype takes it from the reviewer fixture
-// (Scenario › Pass Rider dependent 15 or younger). How the app learns relationship and age is open (Q16).
+// Employees, retirees, spouses and dependents 16 or older can book on their own (NMA-1017 table). A dependent
+// 15 or younger can open Pass Rider travel too (Figma TR.26, TR.27, owner decision 30 Nov 2026) but travels as a
+// Child and needs an adult on the booking (prProblems). The pass file has no dependent age or date of birth, so
+// the prototype takes it from the reviewer fixture (Scenario › Pass Rider dependent 15 or younger). How the app
+// learns relationship and age is open (Q16).
 function prCanStart(d) {
   const p = d.passrider;
   if (!p) return { ok: false, text: 'Add your Amtrak employee pass details in profile to book Pass Rider travel.' };
-  if (p.role === 'dependent' && p.minor) return { ok: false, text: 'Dependents 15 or younger can’t book Pass Rider travel on their own. The employee, their spouse or a dependent 18 or older can book it and add you.' };
   return { ok: true };
 }
 
@@ -244,7 +245,10 @@ function assistAsk(b, t, r, summary = '', card = null) {
     : saved ? btn('assist-edit', C.editCta, 'secondary', 'edit') + btn('assist-remove', C.removeCta, 'tertiary') : btn('assist-answer', C.addCta, 'secondary', 'plus');
   // Content above traveler details (comparison setting): the copy is shown once above the section, not in each card
   if (assistAbove()) return `<div class="tassist tassist--bare">${saved ? summary : ''}<div class="tassist__acts">${acts.replace(/aria-describedby="[^"]*"/g, 'aria-describedby="tassist-intro"')}</div></div>`;
-  if (saved && card && !busy) return `<div class="tassist tassist--saved"><div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
+  // Figma TR.17–TR.20 (regular and TripLink): the question and its help stay above the saved card; Figma TR.8 (Pass
+  // Rider) starts at the "Assistance" label. The traveler's error sits under the card, the extra details under that.
+  const ask = intentOf(b) === 'pr' ? '' : `<p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>`;
+  if (saved && card && !busy) return `<div class="tassist tassist--saved${ask ? ' tassist--asked' : ''}">${ask}<div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}${card.err || ''}${card.more || ''}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
   return `<div class="tassist"><p class="tassist__field" aria-hidden="true">Assistance</p><p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>${saved ? summary : ''}<div class="tassist__acts">${acts}</div></div>`;
 }
 // Network problems opening a traveler's questions show once, above the travelers
