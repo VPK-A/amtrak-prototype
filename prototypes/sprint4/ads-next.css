@@ -946,6 +946,21 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { position: absolute; left: auto; right: auto; bottom: auto; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* TR.1: the Leisure help breaks after "enough" as in Figma */
 .ds-next .travsel .pr-tabs__nb { white-space: nowrap; }
+/* Fourth pass. TR.17–TR.20: on a regular booking the question and its help stay above the saved card
+   (rule, space/20, question, help, space/20, "Assistance" label, space/8, List Button, Remove assistance) */
+.ds-next .travsel .tassist--asked > .tassist__label { margin-top: 0; }
+.ds-next .travsel .tassist--asked > .tassist__head { margin-top: var(--ads-space-20); }
+.ds-next .travsel .tassist--asked > .tassist__head:not(:has(.ads-lock)) { min-height: 0; }
+/* TR.20: the traveler's assistance error is on the List Button (2px error stroke drawn outside the 1px one, text
+   under it, icon space/8 below the stroke); the traveler card keeps its normal border */
+.ds-next .travsel .fam-card.has-error--oncard { border-color: var(--ads-border-subtle); }
+.ds-next .travsel .tassist__card.has-error { width: calc(100% + 2px); min-height: 58px; margin-inline: -1px; border: 2px solid var(--ads-border-status-error); }
+.ds-next .travsel .tassist__err { margin: var(--ads-space-4) 0 0; padding: 0; }
+.ds-next .travsel .tassist__err + .tassist__acts { margin-top: var(--ads-space-16); }
+/* TR.19: details that don't fit the List Button's one sub-line sit on a line under it */
+.ds-next .travsel .tassist__more { display: block; margin: var(--ads-space-20) 0 var(--ads-space-16); font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-tertiary); text-box: trim-both cap alphabetic; }
+/* TR.26: the signed-in child's error sits 10px under the list and the policy link 26px under the error */
+.ds-next .travsel .ffc-problems--self { margin-top: -5px; margin-bottom: 2px; }
 /* TR-end */
 
 /* . */

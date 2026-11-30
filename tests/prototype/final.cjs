@@ -71,7 +71,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     ok(await stack() === 'ff' && !(await dlg()), `${T} 14 Done between levels doesn't ask`);
     await w(300); await ev(() => A.scrim(null, '0')); await w(400); ok(!(await dlg()) && !(await stack()) && await ev(() => D().booking.from === 'NYP' && D().booking.pax.adult === 2), `${T} 14 leaving before a cart: no question, trip kept`);
     // 15 booking type switch, per eligibility group (on by default; off is regular)
-    const groups = { triplink: 'corporate', passrider: 'pr', 'passrider-nopass': 'pr', 'passrider-retiree': 'pr', 'passrider-spouse': 'pr', 'passrider-dependent': 'pr', 'passrider-minor': null, returning: null, guest: null };
+    const groups = { triplink: 'corporate', passrider: 'pr', 'passrider-nopass': 'pr', 'passrider-retiree': 'pr', 'passrider-spouse': 'pr', 'passrider-dependent': 'pr', 'passrider-minor': 'pr', returning: null, guest: null };
     for (const [sc, want] of Object.entries(groups)) {
       await go(v, sc); const got = await ev(() => { const i = document.querySelector('#device [data-a="mode-toggle"]'); return i ? { v: i.dataset.v, on: i.checked } : null; });
       if (!want) { ok(!got, `${T} 15 ${sc}: no booking type switch`); continue; }
@@ -84,7 +84,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await pickMode('pr'); ok(await p.locator(D + '#ff-coderow').count() === 0 && await p.locator(D + '#ff-points').count() === 0 && /Pass Rider · Leisure/.test(await ev(() => document.querySelector('#device #ff-trav').innerText)), `${T} Pass Rider: code and points gone; Travelers starts on Leisure`);
     await go(v, 'triplink'); ok(await ev(() => { const i = document.querySelector('#device [data-a="mode-toggle"]'); return i.dataset.v === 'corporate' && i.checked && !document.querySelector('#device #ff-mode-pr'); }), `${T} TripLink separate from Pass Rider Business`);
     await pickMode('personal'); await ev(() => { D().booking.pax.adult = 3; render(); }); await pickMode('corporate'); ok(await ev(() => paxAll(D().booking.pax)) === 1, `${T} corporate keeps 1 traveler`);
-    await go(v, 'passrider-minor'); ok(await ev(() => D().booking.intent) === 'standard' && await p.locator(D + '[data-a="mode-toggle"]').count() === 0 && !/15 or younger/.test(await txt()), `${T} minor dependent can't start Pass Rider; no Pass Rider switch`);
+    await go(v, 'passrider-minor'); ok(await ev(() => D().booking.intent) === 'pr' && await p.locator(D + '[data-a="mode-toggle"]').count() === 1 && await ev(() => prKind(D().booking, 'pr-you') === 'child' && /Children need an adult 18 or older/.test(travelerProblems(D().booking).join())), `${T} minor dependent starts in Pass Rider as a Child and needs an adult (Figma TR.26)`);
     await ev(() => { nav().info = null; render(); });
     for (const [sc, comp] of [['passrider', true], ['passrider-nopass', true], ['passrider-retiree', false], ['passrider-spouse', false], ['passrider-dependent', false]]) {
       await go(v, sc, 'travelers'); await ev(() => { D().booking.prType = 'leisure'; render(); });
@@ -98,7 +98,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await ev(() => { setAssistRec(D().booking, 'adult-1', { cat: 'station', dis: [], wc: null, needs: [] }); }); ok(await ev(() => D().assist.cat) === 'disability', `${T} booking edit doesn't change Profile`);
     // ---- Profile stories ----
     await go(v, 'passrider', 'profile'); const tp = await txt();
-    ok(/Alex Rivera/.test(tp) && /7012 3456 78/.test(tp) && /1-800-307-5000/.test(tp) && /Assistance requests/.test(tp), `${T} 19 name/number read-only, Customer Care, Assistance in Profile`);
+    ok(/Alex Rivera/.test(tp) && /7012345678/.test(tp) && !/7012 3456/.test(tp) && /1-800-307-5000/.test(tp) && /Assistance requests/.test(tp), `${T} 19 name/number read-only, Customer Care, Assistance in Profile`);
     // MI once
     await go(v, 'returning', 'edit:mi'); await p.fill(D + 'input[data-f="mi"]', 'J'); await p.locator(D + 'input[data-f="mi"]').dispatchEvent('change'); await w(80); await dclick('[data-a="edit-save"]'); await w(300); if (await dlg()) await dlgBtn(1); await w(1000);
     ok(await ev(() => D().profile.mi === 'J') && await p.locator(D + '[data-a="edit"][data-field="mi"]').count() === 0, `${T} 19 middle initial added once, then read-only`);

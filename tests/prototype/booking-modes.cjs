@@ -61,15 +61,15 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Leisure only (no Business Pass): no tabs, Leisure set
   await go('passrider-nopass'); await p.click(D_ + '#ff-trav'); await w(700);
   ok(await p.locator(D_ + '.pr-tabs').count() === 0 && (await bk()).prType === 'leisure' && /Leisure travel\. Business travel needs an active Business Pass\./.test(await ev(() => document.querySelector('#device #prt-h').textContent)) && await p.locator(D_ + '.ffc-riders input').count() >= 2, 'no Business Pass: no tabs; Leisure with checkboxes and the reason');
-  // Can't start Pass Rider: switch off and disabled
+  // Dependent 15 or younger (Figma TR.26, owner decision 30 Nov 2026): Pass Rider like other dependents; the Child rule is in Traveler selection
   await go('passrider-minor');
-  ok(!(await sw()) && await p.locator(D_ + '.v1modes').count() === 0 && (await bk()).intent === 'standard' && await p.locator(D_ + '#ff-coderow').count() === 1 && !/15 or younger/.test(await ev(() => document.querySelector('#device').innerText)), 'dependent 15 or younger: no switch and no reason line; regular booking');
+  ok((await bk()).intent === 'pr' && await p.locator(D_ + '.v1modes').count() === 1 && await p.locator(D_ + '#ff-coderow').count() === 0 && !/15 or younger/.test(await ev(() => document.querySelector('#device').innerText)), 'dependent 15 or younger: Pass Rider switch on, no reason line');
   ok(await ev(() => [...document.querySelectorAll('#tbScenario option')].every(o => o.value !== 'triplink-passrider')), 'no dual TripLink and Pass Rider scenario');
   await go('passrider');
   await axe('Fare Finder dropdown');
   ok(await ev(() => !document.getElementById('tbCmpPrType')), 'Prototype controls: no Pass Rider travel type option (tabs in Traveler selection only)');
   // Description line under the switch title: TripLink and Pass Rider, the same style
-  for (const [sc, m, want] of [['triplink', 'tabs', 'ff-mode-corporate-h'], ['passrider', 'tabs', 'ff-mode-pr-h'], ['passrider-retiree', 'tabs', 'ff-mode-pr-h'], ['passrider-nopass', 'tabs', 'ff-mode-pr-h'], ['passrider-minor', 'tabs', '']]) {
+  for (const [sc, m, want] of [['triplink', 'tabs', 'ff-mode-corporate-h'], ['passrider', 'tabs', 'ff-mode-pr-h'], ['passrider-retiree', 'tabs', 'ff-mode-pr-h'], ['passrider-nopass', 'tabs', 'ff-mode-pr-h'], ['passrider-minor', 'tabs', 'ff-mode-pr-h']]) {
     await go(sc);
     const got = await ev(() => [...document.querySelectorAll('#device .v1modes .ads-helper, #device .v1modes .ads-pointsrow__sub')].map(x => x.id).join());
     ok(got === want, `${sc} (${m}): lines under Booking type: ${got || 'none'}`);
