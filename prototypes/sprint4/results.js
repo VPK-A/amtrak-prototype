@@ -294,8 +294,29 @@ INFO['s5-menu'] = { title: 'Options', body: () => { const b = D().booking, pr = 
 A['s5-menu'] = () => openInfo('s5-menu', '[data-a="s5-menu"]');
 A['s5f-open'] = t => { const st = s5(); st.fopen = st.fopen === t.dataset.trip ? null : t.dataset.trip; if (st.fopen) { st.dtab = 'services'; st.fsvc = 0; } pendingFocus = `[data-a="s5f-open"][data-trip="${t.dataset.trip}"]`; render(); };
 HOOKS.s5fsvc = (r, t) => { s5().fsvc = +t.value; pendingFocus = `#${t.id}`; render(); };
+// Concept 2 trip card (Figma "Trip Card Component", 312:17679): service header, times row, one button per class.
+// The header opens the trip details; flags the Figma card has no room for stay available to screen readers.
+const s5kDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'long' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
+const s5kDur = m => m < 60 ? `${m}min` : `${Math.floor(m / 60)}hr${m % 60 ? ` ${m % 60}min` : ''}`;
+const s5kTime = m => s5time(m).replace(' AM', 'am').replace(' PM', 'pm');
+function s5C2Card(t, r, b, ctx, x) {
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
+  const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
+  const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
+  const head = `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}. Trip details">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}</button>`;
+  const status = x.canceled ? '<p class="s5k__status s5k__status--error">Cancelled</p>' : soldOut ? '<p class="s5k__status s5k__status--error">Sold out</p>' : delayed ? `<p class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></p>` : '';
+  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5kDate(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span></span>`;
+  const extra = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').concat(x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight'));
+  const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
+  const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
+  const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${disc}${classes}</div>`;
+  return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.map(esc).join('. ')}</p>` : ''}${cos}</div></li>`;
+}
 function s5FigCard(t, r, b, ctx) {
-  const x = s5Parts(t, r, b, ctx), v = s5v(), svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && s5().fopen === t.id;
+  const x = s5Parts(t, r, b, ctx), v = s5v();
+  if (v === 'f2') return s5C2Card(t, r, b, ctx, x);
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && s5().fopen === t.id;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const label = v === 'f1' ? `<b>${n0} ${esc(nm0)}</b>${multi ? ' <span class="s5f__plus">+ additional service</span>' : ''}` : `<b>${esc(nm0)} ${n0}${multi ? ' +' : ''}</b>`;
   const sr = `<span class="ads-sr-only">, ${svc[1]}${multi ? `, ${esc(t.name)} ${t.num}` : ''}</span>`;
