@@ -74,7 +74,7 @@ function assistProblems(b) {
 // Errors that belong to one traveler (from the shared rules)
 function travelerError(b, t) {
   if (!extraCompanions(b).some(x => x.key === t.key)) return '';
-  return catCount(b, 'disability') ? 'There are more personal companions than travelers with a disability. Each traveler with a disability may bring one. Edit this traveler’s assistance, or remove it.' : 'No traveler on this booking has a disability in assistance, so this traveler can’t be a personal companion. Edit their assistance, or remove it.';
+  return catCount(b, 'disability') ? 'There are more personal companions than travelers with a disability. Each traveler with a disability may bring one. Edit this traveler’s assistance, or remove it.' : 'A personal companion needs a traveler with a disability on this booking.';
 }
 // Passenger discount from assistance (standard and TripLink Personal bookings only): PWD or Companion
 function assistDiscount(b, key) {
@@ -135,13 +135,14 @@ function assistTravelerList(b) {
 }
 
 // ---------- Pass Rider eligibility (NMA-623, 1016, 1017) ----------
-// Employees, retirees, spouses and dependents 16 or older can book on their own (NMA-1017 table). The pass
-// file has no dependent age or date of birth, so the prototype takes it from the reviewer fixture
-// (Scenario › Pass Rider dependent 15 or younger). How the app learns relationship and age is open (Q16).
+// Employees, retirees, spouses and dependents 16 or older can book on their own (NMA-1017 table). A dependent
+// 15 or younger can open Pass Rider travel too (Figma TR.26, TR.27, owner decision 30 Nov 2026) but travels as a
+// Child and needs an adult on the booking (prProblems). The pass file has no dependent age or date of birth, so
+// the prototype takes it from the reviewer fixture (Scenario › Pass Rider dependent 15 or younger). How the app
+// learns relationship and age is open (Q16).
 function prCanStart(d) {
   const p = d.passrider;
   if (!p) return { ok: false, text: 'Add your Amtrak employee pass details in profile to book Pass Rider travel.' };
-  if (p.role === 'dependent' && p.minor) return { ok: false, text: 'Dependents 15 or younger can’t book Pass Rider travel on their own. The employee, their spouse or a dependent 18 or older can book it and add you.' };
   return { ok: true };
 }
 
@@ -244,7 +245,10 @@ function assistAsk(b, t, r, summary = '', card = null) {
     : saved ? btn('assist-edit', C.editCta, 'secondary', 'edit') + btn('assist-remove', C.removeCta, 'tertiary') : btn('assist-answer', C.addCta, 'secondary', 'plus');
   // Content above traveler details (comparison setting): the copy is shown once above the section, not in each card
   if (assistAbove()) return `<div class="tassist tassist--bare">${saved ? summary : ''}<div class="tassist__acts">${acts.replace(/aria-describedby="[^"]*"/g, 'aria-describedby="tassist-intro"')}</div></div>`;
-  if (saved && card && !busy) return `<div class="tassist tassist--saved"><div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
+  // Figma TR.17–TR.20 (regular and TripLink): the question and its help stay above the saved card; Figma TR.8 (Pass
+  // Rider) starts at the "Assistance" label. The traveler's error sits under the card, the extra details under that.
+  const ask = intentOf(b) === 'pr' ? '' : `<p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>`;
+  if (saved && card && !busy) return `<div class="tassist tassist--saved${ask ? ' tassist--asked' : ''}">${ask}<div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}${card.err || ''}${card.more || ''}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
   return `<div class="tassist"><p class="tassist__field" aria-hidden="true">Assistance</p><p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>${saved ? summary : ''}<div class="tassist__acts">${acts}</div></div>`;
 }
 // Network problems opening a traveler's questions show once, above the travelers
@@ -275,14 +279,16 @@ A['assist-answer'] = (t, ri) => {
 const mobParent = r => sheet().stack[+r.p.pri];
 SCR['assist-mob'] = (r, ri) => {
   const par = mobParent(r), q = r.p.q, src = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after;
-  if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '' };
+  if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '' };
   r.u.guard = false; // leaving is abandoning: nothing to discard
   const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : `${D().profile.first} ${D().profile.last}`)}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large') { // NMA-628 AC3: one question, so no step counter
-    ref('628'); const ok_ = !!(r.u.d.saTask || '').trim();
+    ref('628'); const ok_ = !!(r.u.d.saTask || '').trim() && !!r.u.d.saSize;
     const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true });
-    const body = `<div class="mobq">${whoRow}<fieldset class="ads-fieldset mobq__set"><legend class="ads-sr-only" tabindex="-1" id="mobq-legend">${AC.largeAnimal}</legend><div class="mobq__opts"><div class="mobq__card is-selected mobq__card--field">${choice('radio', 'mobq-sa', 'saHas', 'yes', true, AC.saLargeOpt)}<div class="mobq__inner">${field}</div></div></div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall} ${infoLink('accessible-travel', 'specific assistance requests')}.</p></div>`;
-    const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>Done</button>`;
+    // Figma AS.16: a plain text field, then the size question (Small, Medium, Large), both required
+    const sizes = AC.animalSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('');
+    const body = `<div class="mobq mobq--large">${whoRow}${field}<fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
+    const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>Save</button>`;
     return { title: AC.saLargeTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
   }
   ref('29');
@@ -293,8 +299,8 @@ SCR['assist-mob'] = (r, ri) => {
   const cards = opts.map(([v, l, s]) => `<div class="mobq__card${a[f] === v ? ' is-selected' : ''}">${choice('radio', 'mobq-' + f, f, v, a[f] === v, l, s || '')}</div>`).join('');
   const count = total > 1 ? `<div class="mobq__steps"><span class="ads-body-small">Step ${step} of ${total}</span><div class="mobq__bar" aria-hidden="true">${[1, 2].map(i => `<i class="${i <= step ? 'is-done' : ''}"></i>`).join('')}</div></div>` : '';
   if (q !== 'needs') snote('Open question: the Amtrak.com device screen says “Step 1 of 2”, but the story doesn’t say what step 2 is, so this ends after the device type.');
-  const body = `<div class="mobq"><div class="mobq__who"><span class="ads-body-emphasis">${esc(name)}</span><span class="ads-body-small">${esc(type)}</span></div>${count}<p class="ads-body-small mobq__intro">${AC.mobIntro}</p><fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${legend}</legend><div class="mobq__opts">${cards}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall} ${infoLink('accessible-travel', 'specific assistance requests')}.</p></div>`;
-  const foot = `<p class="ads-sr-only" id="mobq-hint">${chosen ? '' : AC.mobPick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${chosen ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>${last ? 'Done' : 'Next'}</button>`;
+  const body = `<div class="mobq"><div class="mobq__who"><span class="ads-body-emphasis">${esc(name)}</span><span class="ads-body-small">${esc(type)}</span></div>${count}<p class="ads-body-small mobq__intro">${AC.mobIntro}</p><fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${cards}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
+  const foot = `<p class="ads-sr-only" id="mobq-hint">${chosen ? '' : AC.mobPick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${chosen ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>${last ? 'Save' : 'Next'}</button>`; // Figma AS.15: the last step saves
   return { title: AC.mobTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
 };
 A['mob-next'] = (t, ri) => {
@@ -302,10 +308,11 @@ A['mob-next'] = (t, ri) => {
   if (q === 'needs' && (r.u.step || 1) === 1 && (a.mob === 'amtrak' || a.mob === 'own')) { r.u.step = 2; pendingFocus = '#mobq-legend'; render(); return; }
   const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null;
   if (q === 'needs') Object.assign(base, { mob: a.mob, mobHelp: a.mob === 'amtrak' ? a.mobHelp : '', mobType: a.mob === 'own' ? a.mobType : '' });
-  else if (q === 'large') base.saTask = (a.saTask || '').trim();
+  else if (q === 'large') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; }
   else base.dev = a.dev;
   par.u.d = base; par.u.mobPending = null; par.u.dirty = true;
-  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal skill or task updated.') : label ? `${label} selected. Mobility needs answered.` : 'Mobility needs updated.';
+  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.` : 'Mobility needs updated.';
+  par.u.assistNoteQuiet = paFigma(par); // Figma PA.2: in Profile the confirmation is announced, not shown
   if (par.u.err) par.u.err = assistErrors(base, par.u.mode, assistWho(par).label);
   popTo(+r.p.pri);
 };

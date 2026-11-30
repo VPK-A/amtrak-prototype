@@ -13,7 +13,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   const scen = async (sc, adults = 1) => { await ev(([sc, n]) => { TB.v = 1; TB.dev = 'iphone'; TB.theme = 'light'; VS[1] = makeVS(sc); if (n > 1) D().booking.pax.adult = n; goLoc('travelers'); }, [sc, adults]); await w(); };
   const ask = async key => { await p.click(`${D_}#ask-${key}`, { force: true }); await w(1000); };
   // Checking Accessible seat or answering wheelchair space can open the NMA-29 mobility questions: finish them with the first option
-  const finishMob = async () => { for (let i = 0; i < 3 && await top() === 'assist-mob'; i++) { if (await p.locator(D_ + '#mobq-satask').count()) { await p.fill(D_ + '#mobq-satask', 'Guiding'); await w(200); } else await p.click(`${D_}.mobq__card label`); await w(200); await p.click(D_ + '[data-a="mob-next"]'); await w(450); } };
+  // (Figma AS.16: the large service animal page asks the skill or task and the size)
+  const finishMob = async () => { for (let i = 0; i < 3 && await top() === 'assist-mob'; i++) { if (await p.locator(D_ + '#mobq-satask').count()) { await p.fill(D_ + '#mobq-satask', 'Guiding'); await w(200); } await p.click(`${D_}.mobq__card label`); await w(200); await p.click(D_ + '[data-a="mob-next"]'); await w(450); } };
   const pick = async (name, v) => { await p.click(`${D_}label:has(input[name$="-${name}"][value="${v}"])`); await w(250); if (await top() === 'assist-mob') await finishMob(); };
   const top = () => ev(() => sheet().stack.at(-1).s);
   const confirm = async () => { await p.click(D_ + '[data-a="assist-confirm"]'); await w(450); };
@@ -86,7 +87,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await pick('dis', 'mobility'); ok(await p.locator(D_ + 'input[data-f="wc"]').count() === 0 && /wheelchair answer was removed/.test(await txt()) && await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0, 'removing reduced mobility removes wheelchair answer and recalculates');
   await pick('dis', 'mobility'); await pick('wc', 'yes'); await confirm();
   r = await rec('adult-1'); ok(r.m.cat === 'disability' && r.m.wc === true && r.m.dis.join() === 'vision,mobility', 'disability branch confirmed');
-  const c1 = await card('adult-1'); ok(/I have a disability/.test(c1) && /Blind\/vision loss, Reduced mobility/.test(c1) && /wheelchair space/.test(c1) && /Large service animal/.test(c1), 'summary: type, disabilities, wheelchair, needs');
+  const c1 = await card('adult-1'); ok(/I have a disability/.test(c1) && /Blind\/vision loss · Reduced mobility/.test(c1) && /Wheelchair space/.test(c1) && /Large service animal/.test(c1), 'summary: type, disabilities, wheelchair, needs');
 
   // ---- Remove: back to Add assistance ----
   await p.click(D_ + '[data-a="assist-remove"][data-t="adult-1"]'); await w();
@@ -119,7 +120,11 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
 
   // ---- Companion without a traveler with a disability ----
   await scen('assist-invalid');
-  ok(/No traveler on this booking has a disability/.test(await card('adult-2')), 'invalid companion shown on the card, no traveler named');
+  ok(/A personal companion needs a traveler with a disability on this booking\./.test(await card('adult-2')), 'invalid companion shown on the card, no traveler named');
+  // Figma TR.20: the error is on the saved-assistance List Button (error border, text directly under it, above Remove assistance)
+  ok(await ev(() => { const li = document.querySelector('#device #tc-adult-2'), c = li.querySelector('.tassist__card'), e = li.querySelector('#tc-adult-2-err'), rm = li.querySelector('[data-a="assist-remove"]'); return c.classList.contains('has-error') && c.getAttribute('aria-describedby') === 'tc-adult-2-err' && li.getAttribute('aria-describedby') === 'tc-adult-2-err' && li.querySelectorAll('.ads-helper--error').length === 1 && c.nextElementSibling === e && e.getBoundingClientRect().bottom <= rm.getBoundingClientRect().top && getComputedStyle(c).borderTopWidth === '2px' && getComputedStyle(c).borderTopColor !== getComputedStyle(li).borderTopColor; }), 'TR.20 companion error sits on the saved card, above Remove assistance; the traveler card keeps its border');
+  // Figma TR.17: on a regular booking the question and its help stay above the saved card
+  ok(await ev(() => { const t = document.querySelector('#device #tc-adult-2 .tassist--saved'); return !!t && t.firstElementChild.classList.contains('tassist__label') && !!t.querySelector('.tassist__help') && t.querySelector('.tassist__help').compareDocumentPosition(t.querySelector('.tassist__card')) & 4; }), 'TR.17 saved assistance keeps the question and help above the card');
   await p.click(D_ + '[data-a="pick-travelers-done"]').catch(() => {}); await w();
   await ev(() => goLoc('ff')); await w(); await ev(() => { const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(500);
   ok(await top() === 'ff' && /Open travelers to fix it\./.test(await txt()), 'Find trains blocked by an invalid companion');

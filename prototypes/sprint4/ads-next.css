@@ -879,6 +879,15 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head { min-height: 68px; padding-bottom: 7px; box-shadow: none; }
 .ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round { margin-right: var(--ads-space-4); }
 .ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round::before { inset: 0; }
+/* Fourth pass. AP.2 / AP.3 / AP.5: the larger coupon row in every Apply code state (114px rows, code and expiry at body size,
+   expiry in text-secondary, text 16px from the edge), so the list keeps its size while typing. AP.1's frame uses the smaller row. */
+.ds-next .pane--apc .apc-pick { min-height: 113px; padding-left: var(--ads-space-16); }
+.ds-next .pane--apc :is(.apc-code, .apc-line) { font-size: var(--ads-type-body-size); line-height: 1.3; }
+.ds-next .pane--apc .apc-line { margin-top: -2px; color: var(--ads-content-text-secondary); }
+.ds-next .pane--apc .apc-benefit { margin-top: -1px; }
+.ds-next .pane--apc .apc-info { margin-right: 6px; }
+/* CP.5: "Your coupons" heading and its list sit 8px lower, in every My coupons state */
+.ds-next .pane--cpn .cpn-avail { padding-top: var(--ads-space-8); }
 /* DT-end */
 
 /* . */
@@ -946,6 +955,21 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { position: absolute; left: auto; right: auto; bottom: auto; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* TR.1: the Leisure help breaks after "enough" as in Figma */
 .ds-next .travsel .pr-tabs__nb { white-space: nowrap; }
+/* Fourth pass. TR.17–TR.20: on a regular booking the question and its help stay above the saved card
+   (rule, space/20, question, help, space/20, "Assistance" label, space/8, List Button, Remove assistance) */
+.ds-next .travsel .tassist--asked > .tassist__label { margin-top: 0; }
+.ds-next .travsel .tassist--asked > .tassist__head { margin-top: var(--ads-space-20); }
+.ds-next .travsel .tassist--asked > .tassist__head:not(:has(.ads-lock)) { min-height: 0; }
+/* TR.20: the traveler's assistance error is on the List Button (2px error stroke drawn outside the 1px one, text
+   under it, icon space/8 below the stroke); the traveler card keeps its normal border */
+.ds-next .travsel .fam-card.has-error--oncard { border-color: var(--ads-border-subtle); }
+.ds-next .travsel .tassist__card.has-error { width: calc(100% + 2px); min-height: 58px; margin-inline: -1px; border: 2px solid var(--ads-border-status-error); }
+.ds-next .travsel .tassist__err { margin: var(--ads-space-4) 0 0; padding: 0; }
+.ds-next .travsel .tassist__err + .tassist__acts { margin-top: var(--ads-space-16); }
+/* TR.19: details that don't fit the List Button's one sub-line sit on a line under it */
+.ds-next .travsel .tassist__more { display: block; margin: var(--ads-space-20) 0 var(--ads-space-16); font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-tertiary); text-box: trim-both cap alphabetic; }
+/* TR.26: the signed-in child's error sits 10px under the list and the policy link 26px under the error */
+.ds-next .travsel .ffc-problems--self { margin-top: -5px; margin-bottom: 2px; }
 /* TR-end */
 
 /* . */
@@ -1018,6 +1042,21 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .assistform .ads-choice:has(input[data-f="needs"]) .ads-choice__supporting { position: relative; top: 1px; }
 /* Companion (Figma AS.12, AS.14): its question starts 25px under the three-line hint */
 .ds-next .pane--assist .assist-opt:has(> .ads-choice input[value="companion"]) > .assist-branch { margin-top: var(--ads-space-16); }
+/* Fourth pass. Large service animal (Figma AS.16): the field sits 5px higher, the size question 14px under it, sizes 44px apart */
+.ds-next .mobq--large > .ads-field { margin-top: -5px; }
+.ds-next .mobq--large > .mobq__set { margin-top: 3px; }
+.ds-next .mobq--large .mobq__opts { margin-top: 1px; }
+.ds-next .mobq--large .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: 0; }
+.ds-next .mobq--large .mobq__call { margin-top: 3px; }
+/* Mobility needs and Large service animal (Figma AS.15, AS.16): the phone number is an inline link */
+.ds-next .mobq__intro .ads-link { display: inline; min-height: 0; height: auto; padding: 0; line-height: inherit; }
+/* Profile (Figma PA.2): the wheelchair question wraps in a narrow text box with the asterisk beside its first line */
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq__q { display: inline-block; max-width: 215px; vertical-align: top; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq { margin-bottom: -3px; }
+/* Profile (Figma PA.2): an announced-only note takes no room in the form */
+.ds-next .assistform > .assist-live:has(> p.ads-sr-only) { position: absolute; }
+/* Figma AS.15, AS.16: the traveler heading sits 1px higher */
+.ds-next .mobq__who { position: relative; top: -1px; }
 /* AS-end */
 
 /* . */

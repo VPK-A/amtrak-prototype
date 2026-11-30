@@ -439,9 +439,21 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   for (const v of ['f1', 'f2', 'f3']) {
     await ev(v => { TB.s5vNext = v; }, v); await open('returning', "b.disc = 'military'"); await find();
     const c = await cards(), t3 = c.find(x => x.id === 't3'), t5 = c.find(x => x.id === 't5');
-    ok(c.length === 11 && c.every(x => x.id) && await p.locator(D_ + '.s5f--' + v).count() === 11, v + ': every trip is listed in the Figma card');
-    ok(/Delayed/.test(t3.text) && /Sale/.test(t3.cls.map(x => x[2]).join() + t3.text) && /Military applies/.test(t3.text) && t3.cls.length === 2 && /Canceled/.test(t5.text) && t5.cls.length === 0, v + ': delay, sale, discount and classes are kept; a canceled trip offers no fares');
+    ok(c.length === 11 && c.every(x => x.id) && await p.locator(D_ + (v === 'f2' ? '.s5k' : '.s5f--' + v)).count() === 11, v + ': every trip is listed in the Figma card');
+    ok(/Delayed/.test(t3.text) && /Sale/.test(t3.cls.map(x => x[2]).join() + t3.text) && (v === 'f2' ? await p.locator(D_ + '[data-trip="t3"] .s5k__callout[aria-label*="Military applies"]').count() === 1 : /Military applies/.test(t3.text)) && t3.cls.length === 2 && /Cancell?ed/.test(t5.text) && t5.cls.length === 0, v + ': delay, sale, discount and classes are kept; a canceled trip offers no fares');
     ok(/Lowest fare/.test(c.map(x => x.text).join(' ')) && /Fastest trip/.test(c.map(x => x.text).join(' ')) && /Few seats left/.test(c.find(x => x.id === 't1').text) && await p.locator(D_ + '[data-trip="t1"] .s5-class[aria-label*="only 2 seats left at this price"]').count() === 1, v + ': NMA-755 indicators under the duration and the NMA-762 urgency signal per class (count in the accessible name)');
+    if (v === 'f2') {
+      const m = await ev(() => { const q = (id, s) => document.querySelector(`#device [data-trip="${id}"] ${s}`), r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
+        const h = q('t4', '.s5k__head'), c3 = q('t3', '.s5k__col--a'), b = q('t9', '.s5-class'), d = q('t4', '.s5-class:disabled');
+        return { head: r(h).height, headBg: cs(h).backgroundColor, acela: cs(q('t6', '.s5k__head')).backgroundColor, border: cs(q('t4', '')).borderTopColor, radius: cs(q('t4', '')).borderTopLeftRadius, pad: cs(q('t4', '.s5k__main')).paddingTop,
+          was: !!c3.querySelector('s.s5k__was'), dash: q('t9', '.s5k__arrow').classList.contains('s5k__arrow--dash'), solid: !q('t4', '.s5k__arrow').classList.contains('s5k__arrow--dash'), moon: !!q('t8', '.s5k__moon'), plus: q('t9', '.s5k__plus').textContent, type: q('t11', '.s5k__type').textContent,
+          btnBorder: cs(b).borderTopColor, btnRadius: cs(b).borderTopLeftRadius, price: cs(b.querySelector('.s5-class__price')).color, dis: d ? cs(d).backgroundColor : '', soldOut: q('t6', '.s5k__status').textContent, noFares: !q('t6', '.s5-class'), t5h: r(q('t5', '')).height, t4h: r(q('t4', '')).height }; });
+      ok(m.head === 40 && m.headBg === 'rgb(229, 229, 229)' && m.acela === 'rgb(221, 237, 252)' && m.border === 'rgb(137, 127, 120)' && m.radius === '8px' && m.pad === '16px', 'Concept 2 card: 40px tinted service header (blue for Acela), 1px default border, 8px radius, 16px padding (Figma 312:17679)');
+      ok(m.was && m.dash && m.solid && m.moon && /additional service/.test(m.plus) && /2 Transfers/.test(m.type), 'Concept 2 card: struck scheduled time when delayed, dashed arrow and transfer count with connections, moon on overnight trips');
+      ok(m.btnBorder === 'rgb(6, 76, 176)' && m.btnRadius === '4px' && m.price === 'rgb(6, 76, 176)' && m.dis === 'rgb(247, 244, 242)' && /Sold out/.test(m.soldOut) && m.noFares, 'Concept 2 card: class buttons with the brand border, a sold-out class greyed, a sold-out trip labelled with no fares');
+      ok(Math.abs(m.t5h - 153) < 0.6 && Math.abs(m.t4h - 224) < 0.6, 'Concept 2 card: heights match Figma (cancelled 153px; two classes with the discount line 224px)');
+      await p.locator(D_ + '[data-trip="t4"] .s5k__head').click(); await w(400); ok(/Trip details/.test(await txt()), 'Concept 2 card: the service header opens the trip details'); await ev(() => { nav().info = null; render(); }); await w(200);
+    }
     await axe('Figma ' + v);
   }
   await ev(() => { TB.s5vNext = 'f2'; }); await open('returning'); await find();

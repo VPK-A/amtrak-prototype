@@ -2671,7 +2671,7 @@ body.view-full .stage { position: fixed; inset: 0; display: flex; justify-conten
 body.view-full #deviceBox { position: relative; }
 body.view-full .device { border-radius: 0; box-shadow: none; }
 body.view-full .dev-status { display: none; }
-body.view-full .app { inset: env(safe-area-inset-top, 0px) 0 0; }
+body.view-full .app { inset: calc(env(safe-area-inset-top, 0px) / var(--full-scale, 1)) 0 0; } /* the inset is in screen px; the app is scaled */
 body.view-full .full-exit { display: block; position: fixed; z-index: 60; top: max(2px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 2px 10px; border: 0; border-radius: 999px; background: rgb(5 18 49 / 0.55); color: #fff; font: 600 11px/16px var(--ads-font-family); letter-spacing: 0.02em; opacity: 0.55; cursor: pointer; }
 body.view-full .full-exit:hover, body.view-full .full-exit:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
 body.view-full .stage { padding: 0; margin: 0; }
@@ -3562,6 +3562,15 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head { min-height: 68px; padding-bottom: 7px; box-shadow: none; }
 .ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round { margin-right: var(--ads-space-4); }
 .ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round::before { inset: 0; }
+/* Fourth pass. AP.2 / AP.3 / AP.5: the larger coupon row in every Apply code state (114px rows, code and expiry at body size,
+   expiry in text-secondary, text 16px from the edge), so the list keeps its size while typing. AP.1's frame uses the smaller row. */
+.ds-next .pane--apc .apc-pick { min-height: 113px; padding-left: var(--ads-space-16); }
+.ds-next .pane--apc :is(.apc-code, .apc-line) { font-size: var(--ads-type-body-size); line-height: 1.3; }
+.ds-next .pane--apc .apc-line { margin-top: -2px; color: var(--ads-content-text-secondary); }
+.ds-next .pane--apc .apc-benefit { margin-top: -1px; }
+.ds-next .pane--apc .apc-info { margin-right: 6px; }
+/* CP.5: "Your coupons" heading and its list sit 8px lower, in every My coupons state */
+.ds-next .pane--cpn .cpn-avail { padding-top: var(--ads-space-8); }
 /* DT-end */
 
 /* . */
@@ -3629,6 +3638,21 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { position: absolute; left: auto; right: auto; bottom: auto; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* TR.1: the Leisure help breaks after "enough" as in Figma */
 .ds-next .travsel .pr-tabs__nb { white-space: nowrap; }
+/* Fourth pass. TR.17–TR.20: on a regular booking the question and its help stay above the saved card
+   (rule, space/20, question, help, space/20, "Assistance" label, space/8, List Button, Remove assistance) */
+.ds-next .travsel .tassist--asked > .tassist__label { margin-top: 0; }
+.ds-next .travsel .tassist--asked > .tassist__head { margin-top: var(--ads-space-20); }
+.ds-next .travsel .tassist--asked > .tassist__head:not(:has(.ads-lock)) { min-height: 0; }
+/* TR.20: the traveler's assistance error is on the List Button (2px error stroke drawn outside the 1px one, text
+   under it, icon space/8 below the stroke); the traveler card keeps its normal border */
+.ds-next .travsel .fam-card.has-error--oncard { border-color: var(--ads-border-subtle); }
+.ds-next .travsel .tassist__card.has-error { width: calc(100% + 2px); min-height: 58px; margin-inline: -1px; border: 2px solid var(--ads-border-status-error); }
+.ds-next .travsel .tassist__err { margin: var(--ads-space-4) 0 0; padding: 0; }
+.ds-next .travsel .tassist__err + .tassist__acts { margin-top: var(--ads-space-16); }
+/* TR.19: details that don't fit the List Button's one sub-line sit on a line under it */
+.ds-next .travsel .tassist__more { display: block; margin: var(--ads-space-20) 0 var(--ads-space-16); font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-tertiary); text-box: trim-both cap alphabetic; }
+/* TR.26: the signed-in child's error sits 10px under the list and the policy link 26px under the error */
+.ds-next .travsel .ffc-problems--self { margin-top: -5px; margin-bottom: 2px; }
 /* TR-end */
 
 /* . */
@@ -3701,6 +3725,21 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .assistform .ads-choice:has(input[data-f="needs"]) .ads-choice__supporting { position: relative; top: 1px; }
 /* Companion (Figma AS.12, AS.14): its question starts 25px under the three-line hint */
 .ds-next .pane--assist .assist-opt:has(> .ads-choice input[value="companion"]) > .assist-branch { margin-top: var(--ads-space-16); }
+/* Fourth pass. Large service animal (Figma AS.16): the field sits 5px higher, the size question 14px under it, sizes 44px apart */
+.ds-next .mobq--large > .ads-field { margin-top: -5px; }
+.ds-next .mobq--large > .mobq__set { margin-top: 3px; }
+.ds-next .mobq--large .mobq__opts { margin-top: 1px; }
+.ds-next .mobq--large .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: 0; }
+.ds-next .mobq--large .mobq__call { margin-top: 3px; }
+/* Mobility needs and Large service animal (Figma AS.15, AS.16): the phone number is an inline link */
+.ds-next .mobq__intro .ads-link { display: inline; min-height: 0; height: auto; padding: 0; line-height: inherit; }
+/* Profile (Figma PA.2): the wheelchair question wraps in a narrow text box with the asterisk beside its first line */
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq__q { display: inline-block; max-width: 215px; vertical-align: top; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq { margin-bottom: -3px; }
+/* Profile (Figma PA.2): an announced-only note takes no room in the form */
+.ds-next .assistform > .assist-live:has(> p.ads-sr-only) { position: absolute; }
+/* Figma AS.15, AS.16: the traveler heading sits 1px higher */
+.ds-next .mobq__who { position: relative; top: -1px; }
 /* AS-end */
 
 /* . */
@@ -4674,6 +4713,73 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .s5f__head--btn .s5f__chev { flex: none; margin-inline-start: auto; color: var(--ads-content-icon-secondary, currentColor); }
 .s5-proposed:empty { display: none; }
 
+/* ---------- Concept 2 trip card (Figma "Trip Card Component", 312:17679) ----------
+   One card: a tinted service header, the times row with the arrow, then one button per class of service.
+   Sizes follow the Figma component: 16px padding, 8px gaps, 12px between trimmed text lines. */
+.ads-icon--route-acela { --ads-icon: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg%3E %3Cpath d='M19.844 2.496L19.574 2.505L19.287 2.529L18.984 2.553L18.663 2.595L18.328 2.644L17.975 2.717L17.607 2.79L17.222 2.88L16.819 2.979L16.41 3.093L15.976 3.208L15.55 3.338L14.697 3.632L13.827 3.96L12.958 4.344L12.073 4.753L11.631 4.973L11.197 5.219L10.746 5.455L10.303 5.717L9.417 6.273L8.959 6.551L8.508 6.854L7.607 7.483L6.688 8.154L5.77 8.872L4.836 9.625L4.369 10.017L3.91 10.426L3.434 10.835L2.492 11.693L2.024 12.15L2 12.838L2.008 13.516L2.033 14.161L2.073 14.791L2.131 15.389L2.164 15.682L2.212 15.977L2.319 16.533L2.443 17.072L2.582 17.58L2.738 18.07L2.91 18.527L3.114 18.977L3.213 19.18L3.328 19.386L3.565 19.786L3.819 20.154L4.107 20.514L4.311 20.735L4.533 20.93L4.762 21.095L5.008 21.241L5.254 21.347L5.524 21.43L5.795 21.478L6.09 21.504L6.377 21.487L6.688 21.445L7 21.372L7.336 21.274L7.663 21.144L8.016 20.98L8.377 20.792L8.754 20.579L9.361 20.138L9.968 19.704L9.385 19.508L8.836 19.32L8.312 19.124L7.819 18.945L7.344 18.748L6.902 18.568L6.483 18.38L6.098 18.2L5.729 18.012L5.393 17.832L5.073 17.653L4.795 17.473L4.533 17.293L4.303 17.113L4.09 16.933L3.918 16.762L3.754 16.581L3.623 16.41L3.517 16.23L3.443 16.066L3.385 15.886L3.361 15.724V15.551L3.393 15.389L3.443 15.217L3.525 15.053L3.623 14.89L3.762 14.726L3.918 14.562L4.107 14.407L4.311 14.244L4.557 14.096L4.385 14.244L4.246 14.407L4.18 14.48L4.131 14.562L4.041 14.726L3.967 14.873L3.927 15.029L3.91 15.175L3.918 15.339L3.943 15.486L4 15.634L4.073 15.78L4.18 15.935L4.303 16.075L4.459 16.222L4.631 16.369L4.836 16.516L5.049 16.646L5.295 16.795L5.565 16.925L5.869 17.072L6.18 17.203L6.344 17.269L6.524 17.341L6.893 17.473L7.295 17.62L7.705 17.75L8.147 17.882L8.607 18.012L8.844 18.077L9.098 18.151L9.344 18.208L9.607 18.275L10.148 18.405L10.705 18.535L11.295 18.666L11.451 18.52L11.622 18.38L11.795 18.225L11.983 18.07L12.164 17.898L12.361 17.725L12.762 17.366L13.18 16.958L13.393 16.745L13.622 16.533L13.844 16.304L14.082 16.075L14.565 15.592V15.575L13.927 15.592L13.312 15.617H13.008L12.164 15.64H11.098L10.844 15.634H10.607L10.368 15.625H10.148L9.697 15.601L9.278 15.575L8.877 15.543L8.508 15.519L8.156 15.47L7.836 15.43L7.533 15.38L7.262 15.33L7.122 15.29L7 15.257L6.762 15.191L6.344 15.053L6.156 14.963L6 14.88L5.861 14.791L5.746 14.71L5.639 14.603L5.557 14.505L5.5 14.39L5.459 14.285L5.434 14.161V14.047L5.459 13.925L5.5 13.801L5.507 13.908L5.541 14.023L5.59 14.12L5.663 14.219L5.754 14.301L5.803 14.342L5.869 14.39L5.926 14.423L6 14.464L6.156 14.538L6.327 14.595L6.516 14.652L6.615 14.669L6.729 14.694L6.967 14.742L7.221 14.775L7.492 14.807L7.787 14.824L8.107 14.848H8.434L8.787 14.856L9.156 14.848L9.558 14.84L9.754 14.824L9.968 14.815L10.402 14.8L10.853 14.767L11.336 14.735L11.82 14.685L12.336 14.635L12.869 14.579L13.139 14.546L13.426 14.522L13.705 14.48L14 14.448L14.598 14.375L15.212 14.293L15.852 14.211L15.983 14.047L16.049 13.966L16.082 13.925L16.123 13.892L16.401 13.573L16.672 13.246L16.951 12.928L17.213 12.592L17.344 12.42L17.483 12.257L18.008 11.579L18.377 11.039L18.508 10.867L19 10.148L19.476 9.404L19.705 9.02L19.943 8.644H18.993L18.058 8.693L17.122 8.758L16.213 8.865L15.303 8.987L14.41 9.15L13.517 9.33L12.64 9.56L11.763 9.796L10.902 10.075L10.041 10.377L9.205 10.72L8.368 11.08L7.549 11.48L6.729 11.905L5.934 12.364L6.697 11.759L7.492 11.186L8.312 10.639L9.164 10.123L9.59 9.862L10.032 9.616L10.934 9.15L11.861 8.701L12.828 8.284L13.803 7.883L14.819 7.515L15.852 7.165L16.926 6.845L18.008 6.543L19.132 6.273L20.279 6.02L20.861 5.905L21.46 5.807L21.606 5.48L21.763 5.153L21.836 4.908L21.902 4.679L21.943 4.458L21.983 4.262L21.992 4.065L22 3.885L21.983 3.714L21.959 3.559L21.902 3.404L21.844 3.265L21.763 3.134L21.672 3.028L21.557 2.921L21.434 2.831L21.295 2.75L21.139 2.692L20.95 2.627L20.762 2.578L20.558 2.537L20.337 2.52L20.098 2.496H19.844Z' fill='%23051231'/%3E %3C/g%3E %3C/svg%3E"); }
+.ads-icon--trip-multiple-acela { --ads-icon: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg%3E %3Cg%3E %3Cpath d='M20.6034 8.0149L20.4285 8.02073L20.2426 8.03628L20.0463 8.05183L19.8384 8.07903L19.6214 8.11077L19.3927 8.15806L19.1543 8.20535L18.9049 8.26365L18.6439 8.32778L18.379 8.40162L18.0978 8.47612L17.8219 8.56033L17.2693 8.75077L16.7058 8.96324L16.1428 9.21199L15.5696 9.47693L15.2833 9.61944L15.0021 9.77879L14.71 9.93166L14.423 10.1014L13.8491 10.4615L13.5524 10.6416L13.2603 10.8379L12.6766 11.2453L12.0813 11.68L11.4867 12.1451L10.8816 12.6329L10.5791 12.8868L10.2818 13.1517L9.97346 13.4167L9.36326 13.9725L9.0601 14.2685L9.04456 14.7142L9.04974 15.1534L9.06593 15.5712L9.09185 15.9793L9.12942 16.3666L9.15079 16.5564L9.18189 16.7475L9.2512 17.1077L9.33152 17.4568L9.42156 17.7859L9.52261 18.1033L9.63403 18.3993L9.76618 18.6908L9.83031 18.8223L9.9048 18.9558L10.0583 19.2149L10.2229 19.4533L10.4094 19.6865L10.5416 19.8296L10.6854 19.9559L10.8337 20.0628L10.9931 20.1574L11.1524 20.2261L11.3273 20.2798L11.5029 20.3109L11.6939 20.3278L11.8799 20.3167L12.0813 20.2895L12.2834 20.2423L12.5011 20.1788L12.7129 20.0946L12.9416 19.9883L13.1754 19.8665L13.4196 19.7286L13.8128 19.4429L14.206 19.1618L13.8284 19.0348L13.4727 18.913L13.1333 18.7861L12.8139 18.6701L12.5063 18.5425L12.2199 18.4259L11.9485 18.3041L11.6991 18.1875L11.4601 18.0657L11.2424 17.9491L11.0352 17.8332L10.8551 17.7166L10.6854 17.6L10.5364 17.4834L10.3984 17.3668L10.287 17.256L10.1808 17.1388L10.0959 17.028L10.0272 16.9114L9.97929 16.8052L9.94172 16.6886L9.92618 16.5836V16.4716L9.9469 16.3666L9.97929 16.2552L10.0324 16.149L10.0959 16.0434L10.1859 15.9372L10.287 15.8309L10.4094 15.7305L10.5416 15.6249L10.7009 15.5291L10.5895 15.6249L10.4995 15.7305L10.4567 15.7778L10.425 15.8309L10.3667 15.9372L10.3187 16.0324L10.2928 16.1334L10.2818 16.228L10.287 16.3342L10.3032 16.4295L10.3401 16.5253L10.3874 16.6199L10.4567 16.7203L10.5364 16.811L10.6374 16.9062L10.7488 17.0014L10.8816 17.0967L11.0196 17.1809L11.179 17.2774L11.3539 17.3616L11.5508 17.4568L11.7522 17.5417L11.8585 17.5844L11.9751 17.6311L12.2141 17.7166L12.4745 17.8118L12.7401 17.896L13.0264 17.9815L13.3244 18.0657L13.4779 18.1078L13.6424 18.1558L13.8018 18.1927L13.9722 18.2361L14.3226 18.3203L14.6834 18.4045L15.0656 18.4894L15.1667 18.3948L15.2774 18.3041L15.3895 18.2037L15.5113 18.1033L15.6285 17.9919L15.7561 17.8798L16.0159 17.6473L16.2867 17.383L16.4246 17.245L16.573 17.1077L16.7168 16.9593L16.8709 16.811L17.1838 16.4981V16.4871L16.7705 16.4981L16.3722 16.5143H16.1752L15.6285 16.5292H14.938L14.7735 16.5253H14.6199L14.4651 16.5195H14.3226L14.0305 16.504L13.759 16.4871L13.4993 16.4664L13.2603 16.4508L13.0322 16.4191L12.825 16.3932L12.6287 16.3608L12.4531 16.3284L12.3624 16.3025L12.2834 16.2811L12.1292 16.2384L11.8585 16.149L11.7367 16.0907L11.6356 16.0369L11.5456 15.9793L11.4711 15.9268L11.4018 15.8575L11.3487 15.794L11.3118 15.7195L11.2852 15.6515L11.269 15.5712V15.4973L11.2852 15.4183L11.3118 15.338L11.3163 15.4073L11.3383 15.4818L11.3701 15.5446L11.4173 15.6087L11.4763 15.6619L11.508 15.6884L11.5508 15.7195L11.5877 15.7409L11.6356 15.7674L11.7367 15.8154L11.8475 15.8523L11.9699 15.8892L12.034 15.9002L12.1079 15.9164L12.262 15.9475L12.4266 15.9689L12.6021 15.9896L12.7932 16.0006L13.0005 16.0162H13.2123L13.441 16.0214L13.68 16.0162L13.9404 16.011L14.0674 16.0006L14.206 15.9948L14.4871 15.9851L14.7793 15.9637L15.0922 15.943L15.4057 15.9106L15.7399 15.8782L16.0852 15.8419L16.2601 15.8206L16.446 15.805L16.6267 15.7778L16.8178 15.7571L17.2052 15.7098L17.6029 15.6567L18.0175 15.6036L18.1024 15.4973L18.1451 15.4448L18.1665 15.4183L18.193 15.3969L18.3731 15.1903L18.5487 14.9785L18.7294 14.7725L18.8991 14.5548L18.984 14.4434L19.074 14.3378L19.4141 13.8986L19.6531 13.5488L19.738 13.4374L20.0567 12.9717L20.365 12.4897L20.5134 12.241L20.6675 11.9974H20.0522L19.4465 12.0291L18.8402 12.0713L18.2513 12.1406L17.6619 12.2196L17.0834 12.3252L16.505 12.4418L15.9369 12.5908L15.3688 12.7436L14.811 12.9244L14.2533 13.12L13.7118 13.3422L13.1696 13.5754L12.639 13.8345L12.1079 14.1098L11.5929 14.4071L12.0871 14.0152L12.6021 13.644L13.1333 13.2897L13.6852 12.9555L13.9611 12.7864L14.2475 12.627L14.8318 12.3252L15.4322 12.0343L16.0586 11.7642L16.6902 11.5045L17.3483 11.2661L18.0175 11.0394L18.7132 10.8321L19.4141 10.6364L20.1422 10.4615L20.8852 10.2977L21.2622 10.2232L21.6502 10.1597L21.7448 9.94786L21.8465 9.73603L21.8938 9.57733L21.9365 9.42899L21.9631 9.28583L21.989 9.15887L21.9948 9.03126L22 8.91466L21.989 8.80389L21.9734 8.70349L21.9365 8.60308L21.8989 8.51304L21.8465 8.42818L21.7875 8.35952L21.713 8.29021L21.6334 8.23191L21.5433 8.17944L21.4423 8.14187L21.3198 8.09976L21.1981 8.06802L21.0659 8.04146L20.9228 8.03045L20.7679 8.0149H20.6034Z' fill='%23051231'/%3E %3Cpath d='M8.29672 18.1181L8.30405 18.141L8.40484 18.459L8.414 18.4874L8.425 18.5158L8.54961 18.8484L8.5661 18.8832L8.69804 19.1746L8.70446 19.1892L8.71179 19.2048L8.77593 19.3358L8.79059 19.3652L8.80616 19.3936L8.88038 19.5273L8.88771 19.5402L8.89596 19.553L8.93627 19.6208H2.92374C2.74663 19.6208 2.62602 19.5453 2.56274 19.3936C2.49946 19.2417 2.53148 19.1023 2.65803 18.9758L3.53123 18.1026H8.29214L8.29672 18.1181Z' fill='%23051231'/%3E %3Cpath d='M8.08689 3.67597C11.124 3.67597 11.8786 3.5636 13.0457 4.51619C14.19 5.45018 14.1623 7.28502 14.1608 8.89501L14.1388 8.90601L14.1132 8.92158L13.8255 9.09109L13.7998 9.10759L13.24 9.45852L12.944 9.63902L12.9202 9.65276L12.8982 9.66742L12.6059 9.8635L12.5977 9.86992L12.5885 9.87542L12.0048 10.2832L11.9847 10.2978L11.3891 10.7321L11.3735 10.744L11.3589 10.7559L10.7642 11.2205L10.7569 11.226L10.7505 11.2315L10.1457 11.7199L10.1366 11.7263L10.1274 11.7345L9.82505 11.9883L9.8113 11.9993L9.79848 12.0103L9.51718 12.2614L9.20932 12.5271L9.19649 12.5372L9.18366 12.5491L9.09479 12.6288C9.04296 12.5328 8.97595 12.4431 8.89321 12.3603C8.67181 12.139 8.40313 12.0277 8.08689 12.0277C7.77052 12.0277 7.50113 12.1389 7.27967 12.3603C7.05832 12.5818 6.94798 12.8513 6.94798 13.1676C6.94808 13.4836 7.05843 13.7525 7.27967 13.9739C7.45247 14.1467 7.65472 14.2511 7.88532 14.2891L7.87157 14.7005V14.728L7.87707 15.1668V15.1824L7.87799 15.198L7.89356 15.6158L7.92105 16.0529L7.92288 16.073L7.92472 16.0923L7.96228 16.4799L7.9632 16.4881L7.96412 16.4973L7.98519 16.6869L7.98885 16.7162L7.99344 16.7447L8.02367 16.9352L8.02642 16.9517L8.03009 16.9691L8.09972 17.3292L8.10247 17.343H4.28989L5.04948 16.5843H4.67014C3.93616 16.5843 3.30973 16.3243 2.79089 15.8055C2.27205 15.2866 2.01206 14.6602 2.01206 13.9262V8.99122C2.01206 7.35879 1.81817 5.46881 2.98513 4.51619C4.15222 3.56359 5.04973 3.67597 8.08689 3.67597ZM4.00036 7.47205C3.74138 7.47205 3.53142 7.68225 3.53123 7.94118V9.74989H12.6426V7.94118C12.6424 7.68226 12.4324 7.47207 12.1734 7.47205H4.00036Z' fill-rule='evenodd' clip-rule='evenodd' fill='%23051231'/%3E %3C/g%3E %3C/g%3E %3C/svg%3E"); }
+.s5k.s5-trip, .ds-next .s5k.s5-trip { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-default, #897f78); border-radius: var(--ads-radius-8, 8px); box-shadow: none; }
+.s5k p { margin: 0; }
+.s5k__head, .ds-next .s5k__head { appearance: none; display: flex; align-items: center; gap: var(--ads-space-4, 4px); width: 100%; height: 40px; min-height: 0; margin: 0; padding: var(--ads-space-8, 8px) var(--ads-space-16, 16px); border: 0; border-radius: 0; background: #e5e5e5; color: var(--ads-content-text-primary, #051231); font: inherit; text-align: start; cursor: pointer; }
+.s5k.is-acela .s5k__head { background: #ddedfc; }
+.s5k__head:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: -2px; }
+.s5k__head > .ads-icon { flex: none; width: 24px; height: 24px; }
+.s5k__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5k__plus { flex: none; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); white-space: nowrap; }
+.s5k__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--ads-space-8, 8px); padding: var(--ads-space-16, 16px); }
+.s5k__status, .s5k__date, .s5k__time, .s5k__was, .s5k__stn, .s5k__dur, .s5k__type, .s5k__callout > span, .s5k .s5-class > span { display: block; text-box: trim-both cap alphabetic; }
+.s5k__status { padding-bottom: var(--ads-space-8, 8px); text-align: end; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.s5k__status--warn { color: var(--ads-content-text-warning, #bc4d00); }
+.s5k__status--error { color: var(--ads-content-text-error, #b20609); }
+.s5k__trip { display: flex; align-items: flex-start; justify-content: space-between; }
+.s5k__col { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); width: 100px; min-width: 0; }
+.s5k__col--z { align-items: flex-end; text-align: end; }
+.s5k__col > * { width: 100%; }
+.s5k__date, .s5k__stn, .s5k__dur { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5k__stn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s5k__time { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-primary, #051231); white-space: nowrap; }
+.s5k__was { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-decoration: line-through; }
+.s5k__mid { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-12, 12px); width: 80px; flex: none; }
+.s5k__dur { width: 100%; text-align: center; white-space: nowrap; }
+.s5k__arrow { position: relative; width: 100%; height: 12px; background: url("data:image/svg+xml,%3Csvg width='81' height='7.36396' viewBox='0 0 81 7.36396' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath d='M0.5 3.18198C0.223858 3.18198 0 3.40584 0 3.68198C0 3.95812 0.223858 4.18198 0.5 4.18198V3.68198V3.18198ZM0.5 3.68198V4.18198H80.5V3.68198V3.18198H0.5V3.68198ZM80.8536 4.03553C81.0488 3.84027 81.0488 3.52369 80.8536 3.32843L77.6716 0.146447C77.4763 -0.0488155 77.1597 -0.0488155 76.9645 0.146447C76.7692 0.341709 76.7692 0.658291 76.9645 0.853554L79.7929 3.68198L76.9645 6.51041C76.7692 6.70567 76.7692 7.02225 76.9645 7.21751C77.1597 7.41278 77.4763 7.41278 77.6716 7.21751L80.8536 4.03553Z' fill='%23534B45'/%3E %3C/svg%3E") center / 81px 7.364px no-repeat; }
+.s5k__arrow--dash { background-image: url("data:image/svg+xml,%3Csvg width='81' height='7.36396' viewBox='0 0 81 7.36396' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath d='M0.5 3.18198C0.223858 3.18198 0 3.40584 0 3.68198C0 3.95812 0.223858 4.18198 0.5 4.18198V3.68198V3.18198ZM0.5 3.68198V4.18198H4.65584V3.68198V3.18198H0.5V3.68198ZM7.77273 3.68198V4.18198H16.0844V3.68198V3.18198H7.77273V3.68198ZM19.2013 3.68198V4.18198H27.513V3.68198V3.18198H19.2013V3.68198ZM30.6299 3.68198V4.18198H38.9416V3.68198V3.18198H30.6299V3.68198ZM42.0584 3.68198V4.18198H50.3701V3.68198V3.18198H42.0584V3.68198ZM53.487 3.68198V4.18198H61.7987V3.68198V3.18198H53.487V3.68198ZM64.9156 3.68198V4.18198H73.2273V3.68198V3.18198H64.9156V3.68198ZM76.3442 3.68198V4.18198H80.5V3.68198V3.18198H76.3442V3.68198ZM80.8536 4.03553C81.0488 3.84027 81.0488 3.52369 80.8536 3.32843L77.6716 0.146447C77.4763 -0.0488155 77.1597 -0.0488155 76.9645 0.146447C76.7692 0.341709 76.7692 0.658291 76.9645 0.853554L79.7929 3.68198L76.9645 6.51041C76.7692 6.70567 76.7692 7.02225 76.9645 7.21751C77.1597 7.41278 77.4763 7.41278 77.6716 7.21751L80.8536 4.03553Z' fill='%23534B45'/%3E %3C/svg%3E"); }
+.s5k__moon { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; transform: translate(-50%, -50%); background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 50%; color: var(--ads-content-text-primary, #051231); }
+.s5k__moon .ads-icon { width: 16px; height: 16px; }
+.s5k__type { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-info, #1166d7); text-align: center; white-space: nowrap; }
+.s5k__cos { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding-top: var(--ads-space-8, 8px); }
+.s5k__callout, .ds-next .s5k__callout { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--ads-space-4, 4px); min-height: 0; height: 16px; margin: 0; padding: 0; border: 0; border-radius: var(--ads-radius-4, 4px); background: none; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-success, #1d7e38); cursor: pointer; }
+.s5k__callout .ads-icon { width: 16px; height: 16px; }
+.s5k__callout:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+.s5k .s5-classes, .ds-next .s5k .s5-classes { display: flex; align-items: stretch; gap: var(--ads-space-8, 8px); width: 100%; margin: 0; padding: 0; border: 0; }
+.s5k .s5-class, .ds-next .s5k .s5-class { flex: 1 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--ads-space-8, 8px); min-width: 0; min-height: 0; height: auto; margin: 0; padding: var(--ads-space-12, 12px) var(--ads-space-8, 8px); box-sizing: border-box; background: var(--ads-background-interactive-secondary, #fff); border: 1px solid var(--ads-border-brand, #064cb0); border-radius: var(--ads-radius-4, 4px); box-shadow: none; text-align: center; font-weight: 400; }
+.s5k .s5-class:active, .ds-next .s5k .s5-class:active { background: var(--ads-background-interactive-secondary-active, #bbdaf9); }
+.s5k .s5-class:focus-visible, .ds-next .s5k .s5-class:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 3px; }
+.s5k .s5-class__name { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+.s5k .s5-class__price { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-link, #064cb0); white-space: nowrap; }
+.s5k .s5-class__sale, .s5k .s5-class__left { font-size: 11px; font-weight: 400; line-height: 1.5; }
+.s5k .s5-class__sale { color: var(--ads-content-text-success, #1d7e38); }
+.s5k .s5-class__left { color: var(--ads-content-text-info, #1166d7); }
+.s5k .s5-class__sale + .s5-class__left { display: none; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 64px; background: var(--ads-background-interactive-secondary-disabled, #f7f4f2); border-color: var(--ads-border-disabled, #c2b9b2); opacity: 1; }
+.s5k .s5-class:disabled .s5-class__price { flex: 1 0 0; display: flex; flex-direction: column; justify-content: center; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+/* Concept 2 card QA: trimmed text boxes take the whole-pixel heights Figma lays out with (time and price 14, struck time 9,
+   status 9), ellipsised lines keep their descenders, and a sold-out class keeps the label colour and sits level with its neighbour */
+.s5k__time, .s5k .s5-class__price { height: 14px; }
+.s5k__was { height: 9px; }
+.s5k__date, .s5k__stn, .s5k__dur, .s5k__type, .s5k .s5-class__name, .s5k .s5-class__sale, .s5k .s5-class__left { height: 8px; }
+.s5k__status { box-sizing: border-box; height: 17px; }
+.s5k__stn { height: 16px; padding-block: 4px; margin-block: -4px; }
+.s5k__name { padding-block: 4px; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 56px; }
+.s5k .s5-class:disabled .s5-class__name, .ds-next .s5k .s5-class:disabled .s5-class__name { font-size: 11px; font-weight: 400; color: var(--ads-content-text-secondary, #534b45); }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { height: auto; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); text-box: none; }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { flex: 1 0 14px; display: block; height: 14px; line-height: 14px; }
+/* Dark theme: the Figma card is light only; the header tints and the arrow take dark-surface equivalents so text keeps its contrast */
+[data-theme="dark"] .s5k__head, [data-theme="dark"] .ds-next .s5k__head { background: var(--ads-background-surface-subtle, #2a2f3a); }
+[data-theme="dark"] .s5k.is-acela .s5k__head { background: var(--ads-background-surface-selected, #17335c); }
+[data-theme="dark"] .s5k__arrow { filter: invert(1) brightness(1.6); }
+[data-theme="dark"] .s5k__moon { filter: invert(1) brightness(1.6); }
+
 /* =====================================================================
    Wireframe skin (branch figma-make/sprint5-wireframe)
    Reskins the whole prototype with the Paper Wireframe Kit (Figma sD504ztB6nKmv9v08NNBHz, node 5190:533):
@@ -5631,25 +5737,28 @@ const ASSIST_COPY = {
   // NMA-29 mobility questions open on their own page (Amtrak.com "Assistance Requests" pattern): intro, one choice
   // per step on cards, a call-us note, and Next. Device wording follows the Amtrak.com screens; the rest is a draft.
   mobTitle: 'Mobility needs',
-  mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making a reservation. If traveling without a wheelchair but need an accessible seat, contact us 1-800-USA-RAIL.',
-  mobCall: 'Call 1-800-USA-RAIL to share additional information, or discuss',
+  mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making reservations. If traveling without a wheelchair but need an accessible seat, contact us at <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a>.',
+  mobCall: 'Call <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a> to share additional information or discuss specific assistance requests.', // Figma AS.15, AS.16: the phone number is the link
   mobLegend: 'Which of these do you need?',
   mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid', 'Like a cane, crutches or a walker.']],
   mobShort: { amtrak: 'Amtrak wheelchair', own: 'Own collapsible wheelchair', aid: 'Mobility aid' },
   mobHelpLegend: 'Do you need help moving in the wheelchair?', mobHelpOpts: [['yes', 'Yes, I need help moving in the wheelchair'], ['no', 'No, I don’t need help']],
   mobTypeLegend: 'What type of collapsible wheelchair is it?', mobTypes: [['manual', 'Manual collapsible wheelchair'], ['power', 'Power (battery) collapsible wheelchair']],
-  devSitLegend: 'Which mobility device will you sit in during travel?', devBringLegend: 'Which mobility device will you bring?',
+  devSitLegend: 'What mobility device will you travel with?', devBringLegend: 'What mobility device will you travel with?', // Figma AS.15
   devSitOpts: [['manual', 'I travel with a manual wheelchair and I will sit in it during travel.'], ['power', 'I travel with a power wheelchair and I will sit in it during travel.'], ['scooter', 'I travel with a scooter and I will sit in it during travel.']],
   devBringOpts: [['manual', 'I travel with a manual wheelchair.'], ['power', 'I travel with a power wheelchair.'], ['scooter', 'I travel with a scooter.']],
   devShort: { manual: 'Manual wheelchair', power: 'Power wheelchair', scooter: 'Scooter' },
   mobPick: 'Choose an option to continue.',
   // NMA-628 AC3 (large service animal): one question on its own page (Amtrak.com Assistance Requests, step 2 of 2)
-  saLargeTitle: 'Service animal', saLargeOpt: 'I travel with a service animal.', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter the skill or task your animal provides…', saLargePick: 'Enter the skill or task to continue.',
+  // Figma AS.16: the skill or task, then the animal's size (both required), saved with Save
+  saLargeTitle: 'Large service animal', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter skill', saLargeSizeQ: 'What is the size of your service animal?', saLargePick: 'Enter the skill or task and choose a size to save.',
+  // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
+  needsLegendProfile: 'Do you have any other needs?', animalProfile: 'Service animal',
   saLegend: 'Do you travel with a service animal?', saOpts: [['no', 'I don’t travel with a service animal'], ['yes', 'I travel with a service animal']],
   saTask: 'What is your service animal trained to do?', saTaskLarge: 'What is your large service animal trained to do?', saTaskHelp: 'For example, guiding, alerting or retrieving items.',
   saSizeLegend: 'Size of your service animal', saSizes: [['small', 'Small'], ['medium', 'Medium']],
   detailsTitle: 'Service animal details',
-  err: { mob: 'Answer the mobility questions.', saLarge: 'Tell us the skill or task your service animal provides.', sa: 'Tell us whether you travel with a service animal.', saTask: 'Tell us what your service animal is trained to do.', saSize: 'Choose the size of your service animal.',
+  err: { mob: 'Answer the mobility questions.', saLarge: 'Tell us the skill or task your service animal provides and its size.', sa: 'Tell us whether you travel with a service animal.', saTask: 'Tell us what your service animal is trained to do.', saSize: 'Choose the size of your service animal.',
     cat: who => `Choose a type of help for ${who}.`, dis: 'Choose at least one disability.', wc: 'Tell us whether you’ll bring a wheelchair.', conflict: 'Choose an accessible seat or a large service animal to keep.', size: 'Choose the size of your service animal.' }
 };
 // People on each Pass Rider's pass record (sample data). The relationship (rel) is kept for eligibility and business
@@ -5708,7 +5817,7 @@ const SCENARIOS = [
   ['passrider-spouse', 'Pass Rider spouse', 'Spouse Pass Rider: Leisure only, can bring the employee and dependents, no companion passes (NMA-1016 AC3, NMA-1017 AC3, NMA-1018 AC2).'],
   ['passrider-dependent', 'Pass Rider dependent, 16 or older', 'Dependent 16 or older: Leisure only, can book on their own and bring the employee, their spouse and other dependents (NMA-1017 AC4). The age comes from this fixture: the pass file has no date of birth.'],
   ['passrider-removed', 'Pass Rider employee, pass removed', 'The backend found this member is no longer eligible, so their Pass number, Personal index number and designation were removed from the app (NMA-20 BR4 AC4). Profile shows no pass details and Pass Rider booking isn’t offered.'],
-  ['passrider-minor', 'Pass Rider dependent, 15 or younger', 'Dependent 15 or younger: can’t book Pass Rider travel on their own, so the Fare Finder starts as Regular (NMA-1017 table, AC5). The age comes from this fixture.'],
+  ['passrider-minor', 'Pass Rider dependent, 15 or younger', 'Dependent 15 or younger: travels as a Child and needs an adult on the booking (Figma TR.26, TR.27; NMA-1017 AC5). The age comes from this fixture.'],
   ['assist-multi', 'Assistance: 4 travelers, different needs', 'Traveler 1 has vision loss and reduced mobility with wheelchair space, station assistance and an accessible seat; Traveler 2 is a personal companion with station assistance and a seat; Traveler 3 needs station assistance and a seat; Traveler 4 needs no assistance (NMA-615, 995–997).'],
   ['assist-invalid', 'Assistance: companion without a traveler with a disability', 'Traveler 2 is a personal companion, but no traveler has a disability in assistance, so there are more companions than travelers with a disability: Find trains is blocked until it’s fixed (NMA-615 BR2.1).'],
   ['passrider-assist', 'Assistance: Pass Rider Leisure family', 'Pass Rider Leisure with Jordan, Maya and a Companion Pass traveler. You: hearing loss with station assistance; Jordan: a personal companion; Maya: station assistance; the Companion Pass traveler hasn’t asked for help (a Companion Pass isn’t a personal companion) (NMA-1019).'],
@@ -5896,9 +6005,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120 };
 const EASE = { standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-// Prototype controls › Pass Rider default travel type (Business Pass holders): none (choose, NMA-1016 AC2) or Leisure
-// Pass Rider default travel type: Leisure starts selected for Business Pass holders (decided; the Prototype control was retired)
-const PRDEF = { v: 'leisure' };
+// Pass Rider default travel type: Leisure always starts selected, also for Business Pass holders (owner decision, Figma FF.29),
+// so a Pass Rider booking is never without a travel type and Find trains is never held back for one.
 
 // ---------- Dates (stored as YYYY-MM-DD) ----------
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -5962,8 +6070,8 @@ function freshBooking(d) {
     // The special booking type is selected by default for its eligible members (NMA-622 AC2, NMA-623 AC2). A member
     // is never both a TripLink traveler and a Pass Rider.
     intent: d.signedIn && d.triplink ? 'corporate' : d.signedIn && d.passrider && prCanStart(d).ok ? 'pr' : 'standard',
-    // Business Pass holders choose Business or Leisure; neither is preselected (NMA-1016 AC2). Leisure otherwise.
-    prType: d.passrider ? (d.passrider.business ? (PRDEF.v === 'leisure' ? 'leisure' : null) : 'leisure') : null, prPax: { me: true, people: {}, comp: 0 }, prKinds: {},
+    // Leisure is preselected for every Pass Rider (owner decision, Figma FF.29; differs from NMA-1016 AC2). Business Pass holders can switch in Travelers.
+    prType: d.passrider ? 'leisure' : null, prPax: { me: true, people: {}, comp: 0 }, prKinds: {},
     code: null, codeText: '', codeState: '', codeSig: '', codeTries: 0, codeErr: '', modeNote: null
   };
 }
@@ -6309,7 +6417,7 @@ function renderCover(c, covered) {
   return `<div class="cover-layer" ${covered ? 'inert' : ''}><div class="pcover" role="dialog" aria-modal="true" aria-labelledby="t-c">${paneHtml({ s: 'verify', p: {}, u: c.u }, 'c', { cover: true })}</div></div>`;
 }
 function renderDialog(o) {
-  return `<div class="dialog-layer"><div class="pdialog ads-modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><div class="pdialog__text"><div class="pdialog__head"><h2 class="ads-h4" id="dlg-t">${esc(o.title)}</h2>${(i => i < 0 ? '' : `<button class="ads-icon-btn pdialog__close" type="button" data-dlgx="${i}" aria-label="Close">${ic('close')}</button>`)(o.actions.findIndex(([l, k, f]) => !f))}</div><p class="ads-body-small" id="dlg-b">${o.body}</p></div><div class="pdialog__actions">${o.actions.map(([l, k], i) => `<button class="ads-btn ads-btn--${k === 'primary' ? '' : k} ads-btn--block" type="button" data-dlg="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
+  return `<div class="dialog-layer"><div class="pdialog ads-modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><div class="pdialog__text"><div class="pdialog__head"><h2 class="ads-h4" id="dlg-t">${esc(o.title)}</h2>${(i => i < 0 && !o.x ? '' : `<button class="ads-icon-btn pdialog__close" type="button" data-dlgx="${i}" aria-label="Close">${ic('close')}</button>`)(o.actions.findIndex(([l, k, f]) => !f))}</div><p class="ads-body-small" id="dlg-b">${o.body}</p></div><div class="pdialog__actions">${o.actions.map(([l, k], i) => `<button class="ads-btn ads-btn--${k === 'primary' ? '' : k} ads-btn--block" type="button" data-dlg="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
 }
 
 // ---------- Events ----------
@@ -6320,7 +6428,7 @@ function riOf(el) { const p = el.closest('[data-ri]'); return p ? p.dataset.ri :
 function wireDevice() {
   const dev = $('#device');
   dev.addEventListener('click', e => {
-    const dx = e.target.closest('[data-dlgx]'); if (dx) { closeDialog(nav().dialog.actions[+dx.dataset.dlgx][2]); return; } // the Modal's close button cancels
+    const dx = e.target.closest('[data-dlgx]'); if (dx) { closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
     const dl = e.target.closest('[data-dlg]');
     if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; closeDialog(act); return; }
     const t = e.target.closest('[data-a]'); if (!t) return;
@@ -6420,8 +6528,11 @@ function scaleDevice() {
   // Full screen view: no mockup frame, no status bar; the app fills the window (phone width is capped on wide screens)
   document.body.classList.toggle('view-full', !!TB.full);
   if (TB.full) {
-    const fw = TB.dev === 'ipad' ? window.innerWidth : Math.min(window.innerWidth, 430), fh = window.innerHeight;
-    dev.style.width = fw + 'px'; dev.style.height = fh + 'px'; dev.style.transform = 'none';
+    // Phone: the app is laid out at the Figma width (390) and scaled to the window, so it runs edge to edge on any
+    // phone with the Figma proportions intact. Wide windows (a desktop browser) keep a phone-width column.
+    const iw = window.innerWidth, fh = window.innerHeight, phone = TB.dev !== 'ipad';
+    const fw = phone ? (iw <= 500 ? iw : 430) : iw, s = phone ? fw / 390 : 1;
+    dev.style.width = (fw / s) + 'px'; dev.style.height = (fh / s) + 'px'; dev.style.transform = s === 1 ? 'none' : `scale(${s})`; dev.style.setProperty('--full-scale', s);
     $('#deviceBox').style.width = fw + 'px'; $('#deviceBox').style.height = fh + 'px';
     return;
   }
@@ -6590,11 +6701,14 @@ function travField(r, b, opts = {}) {
   const assist = miss ? '' : helped ? (list.length > 1 ? `Assistance for ${helped}` : 'Assistance') : '';
   const discs = std ? all.map(t => [t, tdiscOf(b, t)]).filter(([t, x]) => !['none', 'childfare', 'infant', 'senior'].includes(x)).map(([t, x]) => `${x === 'pwd' ? 'Disability' : TDISC_LABEL[x]}${all.length > 1 ? ` (Traveler ${t.n})` : ''}`) : [];
   const kids = it === 'pr' && b.prType !== 'business' ? list.filter(t => prKind(b, t.key) === 'child').length : 0;
-  const val = it === 'corporate' ? '1 adult' : it === 'pr' ? (b.prType ? prSummary(b, d) : 'Choose Business or Leisure') : [paxSummary(b), assist].filter(Boolean).join(' · ');
-  const sub = [it === 'pr' ? (b.prType ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'}` : 'Pass Rider') : '', ...discs, kids ? `${kids} child${kids > 1 ? 'ren' : ''}` : '', std ? '' : assist,
+  // Figma FF.29: until a Pass Rider saves a choice in Travelers the row is the plain single line "1 adult" (Leisure, you only);
+  // the supporting line stays in the accessible name. After that it lists names over "Pass Rider · Leisure" (FF.27, FF.10).
+  const prPlain = it === 'pr' && !b.prSeen && b.prType !== 'business' && prCount(b) === 1 && prMe(b) && !asked;
+  const val = it === 'corporate' || prPlain ? '1 adult' : it === 'pr' ? prSummary(b, d) : [paxSummary(b), assist].filter(Boolean).join(' · ');
+  const sub = [it === 'pr' ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'}` : '', ...discs, kids ? `${kids} child${kids > 1 ? 'ren' : ''}` : '', std ? '' : assist,
     miss ? `Assistance answered for ${asked - miss} of ${asked}` : '', assistProblems(b).length ? 'Assistance needs a change' : ''].filter(Boolean).join(' · ');
   const err = travErr(r, b);
-  return selectRow({ id: 'ff-trav', cls: 'ffc-travfield', label: 'Travelers', icon: 'person', value: val, sub, invalid: !!err, describedby: err ? 'trav-err' : '', attrs: `data-a="pick-travelers"${opts.open || openPicker('travelers') ? ' aria-current="true"' : ''}`, after: err });
+  return selectRow({ id: 'ff-trav', cls: 'ffc-travfield', label: 'Travelers', icon: 'person', value: val, sub: prPlain ? '' : sub, invalid: !!err, describedby: [err ? 'trav-err' : '', prPlain ? 'ff-trav-pr' : ''].filter(Boolean).join(' '), attrs: `data-a="pick-travelers"${opts.open || openPicker('travelers') ? ' aria-current="true"' : ''}`, after: (err || '') + (prPlain ? `<span class="ads-sr-only" id="ff-trav-pr">${esc(sub)}</span>` : '') });
 }
 // ADS tabs used as a single-choice switch: roving tabindex, arrow keys handled in core.js
 const tabBtn = (sel, attrs, inner) => `<button class="ads-tab" type="button" role="tab" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" ${attrs}>${inner}</button>`;
@@ -6657,12 +6771,10 @@ function assistBlock(r, ri, host, o = {}) {
   return h;
 }
 function ffNotice(b) { return b.notice ? `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${b.notice}</p></div><button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="dismiss-notice" aria-label="Dismiss">${ic('close', 'ads-icon--sm')}</button></div>` : ''; }
-// Find trains: disabled while Business or Leisure isn't chosen (NMA-1016 AC2)
+// Find trains is always enabled: a Pass Rider booking starts on Leisure (Figma FF.29), so no travel type is ever missing
 function findBtn(r) {
-  const b = D().booking, needType = intentOf(b) === 'pr' && !b.prType;
   if (r.u.busy) return busyBtn(r, '', 'Finding trains');
-  const off = needType;
-  return `${needType ? `<p class="ads-helper findwhy" id="ff-find-why">Choose Business or Leisure in ${prTypeInDropdown() ? 'Booking type' : 'Travelers'} to find trains.</p>` : ''}<button class="ads-btn ads-btn--block" type="button" data-a="find-trains" ${off ? `disabled${needType ? ' aria-describedby="ff-find-why"' : ''}` : ''}>Find trains</button>`;
+  return `<button class="ads-btn ads-btn--block" type="button" data-a="find-trains">Find trains</button>`;
 }
 
 SCR.ff = (r, ri) => {
@@ -6691,7 +6803,12 @@ A['pick-station'] = (t, ri) => push('stations', { field: t.dataset.field }, +ri)
 A['pick-date'] = (t, ri) => push('calendar', { field: t.dataset.field }, +ri);
 A['pick-travelers'] = (t, ri) => push('travelers', {}, +ri);
 // Find trains: the checks live in clear.js (one place for every concept)
-A['pick-travelers-done'] = (t, ri) => pop();
+A['pick-travelers-done'] = (t, ri) => {
+  // Figma TR.26: Save is enabled for a signed-in child without an adult; it keeps the screen and moves to the error
+  if (travelerProblems(D().booking).length) { pendingFocus = '#pr-problems, .ffc-problems'; render(); return; }
+  const b = D().booking; if (intentOf(b) === 'pr') b.prSeen = true; // prSeen: the New booking row now lists the saved travelers by name
+  pop();
+};
 
 // =====================================================================
 // Station search (NMA-600, 118, 984)
@@ -7073,10 +7190,14 @@ function detailsOf(x) {
   if (mq === 'needs' && x.mob) { o.mob = x.mob; if (x.mob === 'amtrak') o.mobHelp = x.mobHelp || null; if (x.mob === 'own') o.mobType = x.mobType || null; }
   if ((mq === 'sit' || mq === 'bring') && x.dev) o.dev = x.dev;
   if (sq === 'ask' && x.sa) { o.sa = x.sa; if (x.sa === 'yes') { o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } }
-  if (sq === 'large') o.saTask = (x.saTask || '').trim() || null;
+  if (sq === 'large') { o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } // Figma AS.16: skill or task and size
   return o;
 }
 const AC = ASSIST_COPY;
+// Figma PA.2: the Profile form (current design) shows only what the frame shows; follow-up answers live on their own pages
+const paFigma = r => r.u.mode === 'profile' && v1();
+const saLargeDone = x => !!(x.saTask || '').trim() && !!x.saSize;
+const sizeLabel = v => (AC.animalSizes.find(s => s[0] === v) || [])[1] || '';
 // Wheelchair space allows an accessible seat or a large service animal, not both (NMA-995). A conflict is only
 // possible after changing the wheelchair answer to Yes; it is never resolved silently.
 const bigAnimal = x => x.needs.includes('animal') && x.animal === 'large';
@@ -7099,8 +7220,8 @@ function assistErrors(x, mode, who = 'Traveler 1') {
   if (assistConflict(x)) e.needs = AC.err.conflict;
   // NMA-29 (Profile and booking): the mobility questions must be answered once they apply. NMA-628 (Profile only).
   if (!v2() && mobQ(x) && !mobAnswered(x, mobQ(x))) e.mob = AC.err.mob;
-  if (!v2() && x.cat === 'disability' && x.needs.includes('animal') && !(x.saTask || '').trim()) e.saLarge = AC.err.saLarge;
-  if (mode === 'profile' && !v2()) {
+  if (!v2() && x.cat === 'disability' && x.needs.includes('animal') && !saLargeDone(x)) e.saLarge = AC.err.saLarge;
+  if (mode === 'profile' && !v2() && !v1()) { // Figma PA.2: the Profile form no longer asks the service animal details
     const sq = saQ(x);
     if (sq === 'ask' && !x.sa) e.sa = AC.err.sa;
     if (sq === 'ask' && x.sa === 'yes') { if (!(x.saTask || '').trim()) e.saTask = AC.err.saTask; if (!x.saSize) e.saSize = AC.err.saSize; }
@@ -7120,7 +7241,7 @@ HOOKS.assist = (r, t) => {
   }
   if (!x.needs.includes('animal')) x.animal = '';
   else x.animal = 'large'; // the checkbox is Large service animal; small and medium animals are asked about separately (NMA-628, NMA-616)
-  r.u.assistNote = notes.join(' ') || null;
+  r.u.assistNote = notes.join(' ') || null; r.u.assistNoteQuiet = false;
   const before = r.u.snap ? JSON.parse(r.u.snap) : null, q = mobQ(x), fill = (t.type === 'checkbox' && t.checked) || t.type === 'radio';
   if (!v2() && before && t.dataset.f === 'needs' && t.value === 'animal' && t.checked && x.needs.includes('animal')) {
     const pri = +riOf(t), focus = '[data-f="needs"][value="animal"]';
@@ -7145,7 +7266,7 @@ A['assist-keep'] = (t, ri) => {
   pendingFocus = keep === 'seat' ? (r.u.mode === 'booking' ? '[data-f="needs"][value="seat"]' : '[data-f="animal"][value="small"]') : '[data-f="needs"][value="animal"]'; render();
 };
 function needsBlock(r, x, idp, explain, e = {}) {
-  const bookingMode = r.u.mode === 'booking';
+  const bookingMode = r.u.mode === 'booking', pa = paFigma(r);
   const wcYes = x.wc === 'yes', comp = x.cat === 'companion', st = x.cat === 'station';
   const locked = false, conflict = assistConflict(x); // Figma 4734:249198: other needs stay selectable; a disability is still required to save
   const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS;
@@ -7155,12 +7276,12 @@ function needsBlock(r, x, idp, explain, e = {}) {
     if (!conflict && wcYes && k === 'seat' && bigAnimal(x)) { dis = true; why = bookingMode ? AC.seatBlockedLarge : AC.seatBlocked; }
     if (comp && k === 'seat' && !x.needs.includes('station')) { dis = true; why = AC.compSeatAfter; }
     // Booking (before search): only a large service animal is asked about; small and medium come later
-    if (k === 'animal') { l = AC.largeAnimal; s = bookingMode ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = AC.largeBlocked; } }
-    return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>`;
+    if (k === 'animal') { l = pa ? AC.animalProfile : AC.largeAnimal; s = bookingMode || pa ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = AC.largeBlocked; } }
+    return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (pa && k !== 'animal' ? '' : `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>`); // Figma PA.2: only About service animals in Profile
   }).join('');
   const help = locked ? AC.needsLocked : st ? AC.stationIncluded : x.cat === 'disability' && wcYes ? AC.wcRule : '';
   const fix = conflict ? `<div class="ads-alert ads-alert--error assist-conflict" role="alert" id="${idp}-needs-err">${ic('alert-diamond', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${AC.conflictTitle}</p><p class="ads-alert__description ads-body-small">${AC.conflictBody}</p><div class="ads-row" style="--ads-row-gap:8px"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="seat">${AC.keepSeat}</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="animal">${AC.keepAnimal}</button></div></div></div>` : '';
-  return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? AC.compLegend : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
+  return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? AC.compLegend : pa ? AC.needsLegendProfile : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked || pa ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked || pa ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
 }
 // Figma 4734:249198: an About link under each other need (content: NMA-621). Figma AS.7: the station note is plain text at the bottom of the card.
 const ABOUT = { seat: ['accessible-seats', 'About accessible seats'], station: ['station-assistance', 'About station assistance'], animal: ['service-animals', 'About service animals'] };
@@ -7169,15 +7290,15 @@ function radioSet(idp, f, legend, opts, val, err, inline) {
   return `<fieldset class="ads-fieldset${inline ? ' ads-fieldset--inline' : ''} assist-q" ${err ? `aria-describedby="${idp}-${f}-err"` : ''}><legend class="ads-field-label">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${opts.map(([v, l, s]) => choice('radio', `${idp}-${f}`, f, v, val === v, l, s || '', 'data-hook="assist"')).join('')}</div>${err ? `<p class="ads-helper ads-helper--error" id="${idp}-${f}-err">${ic('alert-diamond')}<span>${err}</span></p>` : ''}</fieldset>`;
 }
 function saRow(x, idp, e) {
-  const done = !!(x.saTask || '').trim();
-  return `<div class="assist-mobrow${e.saLarge ? ' is-error' : ''}" id="${idp}-salarge">${ic('service-dog')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.largeAnimal} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? esc(x.saTask.trim()) : 'Not answered yet'}</p>${e.saLarge ? `<p class="ads-helper ads-helper--error" id="${idp}-salarge-err">${ic('alert-diamond')}<span>${e.saLarge}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" data-q="large" aria-label="${done ? 'Change' : 'Answer'} large service animal skill or task" ${e.saLarge ? `aria-describedby="${idp}-salarge-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
+  const done = saLargeDone(x);
+  return `<div class="assist-mobrow${e.saLarge ? ' is-error' : ''}" id="${idp}-salarge">${ic('service-dog')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.largeAnimal} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? `${esc(x.saTask.trim())} · ${sizeLabel(x.saSize)}` : 'Not answered yet'}</p>${e.saLarge ? `<p class="ads-helper ads-helper--error" id="${idp}-salarge-err">${ic('alert-diamond')}<span>${e.saLarge}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" data-q="large" aria-label="${done ? 'Change' : 'Answer'} large service animal skill or task and size" ${e.saLarge ? `aria-describedby="${idp}-salarge-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
 }
 function mobRow(x, q, idp, e) {
   const done = mobAnswered(x, q);
   return `<div class="assist-mobrow${e.mob ? ' is-error' : ''}" id="${idp}-mob">${ic('wheelchair-space')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.mobTitle} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? esc(mobSummary(x, q)) : 'Not answered yet'}</p>${e.mob ? `<p class="ads-helper ads-helper--error" id="${idp}-mob-err">${ic('alert-diamond')}<span>${e.mob}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" aria-label="${done ? 'Change' : 'Answer'} mobility needs" ${e.mob ? `aria-describedby="${idp}-mob-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
 }
 function detailsBlock(r, x, idp, e) {
-  if (v2()) return '';
+  if (v2() || paFigma(r)) return ''; // Figma PA.2: no Mobility needs card or Service animal details on the Profile form
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
   let h = '', top = (mq ? mobRow(x, mq, idp, e) : '') + (big ? saRow(x, idp, e) : '');
@@ -7217,7 +7338,7 @@ function disBlock(r, x, idp, e) {
   return `<fieldset class="ads-fieldset" ${e.dis ? `aria-describedby="${idp}-dis-err"` : ''}><legend class="ads-field-label">${AC.disLegend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required, choose at least one)</span></legend><div class="ads-fieldset__options">${DISABILITIES.map(([k, l, s]) => choice('checkbox', `${idp}-dis`, 'dis', k, x.dis.includes(k), l, s, 'data-hook="assist"')).join('')}</div>${e.dis ? `<p class="ads-helper ads-helper--error" id="${idp}-dis-err">${ic('alert-diamond')}<span>${e.dis}</span></p>` : ''}</fieldset>`;
 }
 function wcBlock(r, x, idp, e) {
-  return `<fieldset class="ads-fieldset ads-fieldset--inline wcq" ${e.wc ? `aria-describedby="${idp}-wc-err"` : ''}><legend class="ads-field-label">${ic('wheelchair-space', 'ads-icon--sm')} ${AC.wcQuestion} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${choice('radio', `${idp}-wc`, 'wc', 'yes', x.wc === 'yes', 'Yes', '', 'data-hook="assist"')}${choice('radio', `${idp}-wc`, 'wc', 'no', x.wc === 'no', 'No', '', 'data-hook="assist"')}</div><p class="assist-about">${infoLink('wheelchair-space', 'About wheelchair space')}</p>${e.wc ? `<p class="ads-helper ads-helper--error" id="${idp}-wc-err">${ic('alert-diamond')}<span>${e.wc}</span></p>` : ''}</fieldset>`;
+  return `<fieldset class="ads-fieldset ads-fieldset--inline wcq" ${e.wc ? `aria-describedby="${idp}-wc-err"` : ''}><legend class="ads-field-label">${ic('wheelchair-space', 'ads-icon--sm')} <span class="wcq__q">${AC.wcQuestion}</span> <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${choice('radio', `${idp}-wc`, 'wc', 'yes', x.wc === 'yes', 'Yes', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}${choice('radio', `${idp}-wc`, 'wc', 'no', x.wc === 'no', 'No', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}</div>${paFigma(r) ? '' : `<p class="assist-about">${infoLink('wheelchair-space', 'About wheelchair space')}</p>`}${e.wc ? `<p class="ads-helper ads-helper--error" id="${idp}-wc-err">${ic('alert-diamond')}<span>${e.wc}</span></p>` : ''}</fieldset>`;
 }
 // One-page form (V1 and V3)
 function assistForm(r, ri, o) {
@@ -7239,7 +7360,7 @@ function assistForm(r, ri, o) {
   const live = `<div class="assist-live" role="status" aria-live="polite">${assistNoteHtml(r, o.liveOut)}</div>`;
   return `${o.liveOut ? live : ''}${o.head || ''}<div class="assistform">${o.liveOut ? '' : live}${catBlock(r, x, idp, o.mode, e, branch)}</div>`;
 }
-const assistNoteHtml = (r, close) => r.u.assistNote ? `<div class="ads-alert ads-alert--info">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${esc(r.u.assistNote)}</p></div>${close ? `<button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="assist-note-close" aria-label="Dismiss">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>` : '';
+const assistNoteHtml = (r, close) => r.u.assistNote && r.u.assistNoteQuiet ? `<p class="ads-sr-only">${esc(r.u.assistNote)}</p>` : r.u.assistNote ? `<div class="ads-alert ads-alert--info">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${esc(r.u.assistNote)}</p></div>${close ? `<button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="assist-note-close" aria-label="Dismiss">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>` : '';
 A['assist-note-close'] = (t, ri) => { const r = routeAt(ri); r.u.assistNote = null; pendingFocus = r.u.d && r.u.d.cat ? '[data-f="cat"]:checked' : '[data-f="cat"]'; render(); };
 function assistSummaryItems(m) {
   if (!m.cat || m.cat === 'none') return [AC.noneSummary];
@@ -7256,7 +7377,7 @@ function assistSummaryItems(m) {
   if (m.dev) out.push('Mobility device: ' + mobSummary(m, m.needs.includes('seat') ? 'bring' : 'sit'));
   if (m.sa === 'no') out.push('No service animal');
   if (m.sa === 'yes') out.push(`Service animal (${m.saSize || 'size not given'})${m.saTask ? `: ${m.saTask}` : ''}`);
-  if (!m.sa && m.saTask) out.push(`Large service animal trained to: ${m.saTask}`);
+  if (!m.sa && m.saTask) out.push(`${m.saSize && m.saSize !== 'large' ? `Service animal (${m.saSize})` : 'Large service animal'} trained to: ${m.saTask}`);
   return out;
 }
 function assistSummaryCard(m, o) {
@@ -7362,8 +7483,8 @@ SCR.account = (r, ri) => {
   if (!d.signedIn) {
     return { title: 'Account', kind: 'root', body: `<div class="ads-summary"><p class="ads-summary__title">Sign in or join Guest Rewards</p><p class="ads-body-small">Sign in to see your profile, saved discounts and assistance.</p><button class="ads-btn ads-btn--block" type="button" data-a="sign-in">Sign in</button></div>${quick}`, banner: false };
   }
-  const body = `<button class="loyalty" type="button" data-a="push" data-s="profile" aria-label="Profile: ${esc(d.profile.first)} ${esc(d.profile.last)}, Guest Rewards 7012 3456 78, Select Plus, 12,450 points">
-      <span class="loyalty__top"><span><b>${esc(d.profile.first)} ${esc(d.profile.last)}</b><span class="loyalty__num">Guest Rewards · 7012 3456 78</span></span><span class="ads-badge">Select Plus</span></span><span><strong>12,450</strong> points · ≈ $360</span><span class="loyalty__link">Profile ${ic('chevron-right', 'ads-icon--sm')}</span></button>
+  const body = `<button class="loyalty" type="button" data-a="push" data-s="profile" aria-label="Profile: ${esc(d.profile.first)} ${esc(d.profile.last)}, Guest Rewards ${esc(d.profile.agr)}, Select Plus, 12,450 points">
+      <span class="loyalty__top"><span><b>${esc(d.profile.first)} ${esc(d.profile.last)}</b><span class="loyalty__num">Guest Rewards · ${esc(d.profile.agr)}</span></span><span class="ads-badge">Select Plus</span></span><span><strong>12,450</strong> points · ≈ $360</span><span class="loyalty__link">Profile ${ic('chevron-right', 'ads-icon--sm')}</span></button>
     ${group('', [grow({ a: 'push', data: 'data-s="profile"', icon: 'person-circle', label: 'Profile', value: 'Personal details, discounts, assistance' })])}
     ${group('', [grow({ a: 'push', data: 'data-s="stub" data-p=\'{"t":"Points activity"}\'', icon: 'AGR_points-evergreen', label: 'Points activity' }), grow({ a: 'open-inbox-from-account', icon: 'email', label: 'Inbox', value: '2 new' }), grow({ a: 'push', data: 'data-s="stub" data-p=\'{"t":"Travelers"}\'', icon: 'people', label: 'Travelers', value: '3 saved' }), grow({ a: 'push', data: 'data-s="stub" data-p=\'{"t":"Payment"}\'', icon: 'payment-cash', label: 'Payment', value: 'Visa •••• 4821' })])}
     ${quick}
@@ -7394,7 +7515,7 @@ function profileRows(r, ri, opts = {}) {
     : grow({ a: 'edit', data: 'data-field="mi"', label: 'Middle initial', value: v2() ? 'Not added · can be added once' : 'Not added', empty: true, current: cur === 'mi', k: 'row-mi' });
   return `${group('Name', [
     `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Name</span><span class="ads-group__value">${esc(p.first)} ${esc(p.last)}</span></span>${lockChip}</div>`,
-    `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Guest Rewards number</span><span class="ads-group__value">7012 3456 78</span></span>${lockChip}</div>`, miRow],
+    `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Guest Rewards number</span><span class="ads-group__value">${esc(d.profile.agr)}</span></span>${lockChip}</div>`, miRow],
     'Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a>')}
     ${group('Contact', [grow({ a: 'change-email', label: 'Email', value: esc(p.email), k: 'row-email' }), grow({ a: 'edit', data: 'data-field="phone"', label: 'Phone', value: esc(fmtPhone(p.phone).replace(/^Mobile /, '')), empty: fmtPhone(p.phone) === 'Not added', current: cur === 'phone', k: 'row-phone' }), grow({ a: 'edit', data: 'data-field="address"', label: 'Billing address', value: p.address.street ? fmtAddress(p.address) : 'Not added', empty: !p.address.street, current: cur === 'address', k: 'row-address' }), grow({ a: 'edit', data: 'data-field="dob"', label: 'Date of birth', value: p.dob || (v2() ? 'Optional · not added' : 'Not added'), empty: !p.dob, current: cur === 'dob', k: 'row-dob' })])}
     ${group('Discounts', [grow({ a: 'push', data: 'data-s="discounts"', label: 'Passenger discounts', value: d.discount.type === 'none' ? 'Not added' : DISCOUNTS[d.discount.type].label, empty: d.discount.type === 'none', k: 'row-disc' })])}
@@ -7423,7 +7544,7 @@ function profileV3(r, ri) {
     const ed = editing && !IPAD() ? `<div class="edpane">${editorInline(r, ri, key)}</div>` : '';
     return `<div class="ads-summary${editing ? ' ads-summary--editing' : ''}" id="card-${key}"><div class="ads-summary__head"><div><p class="ads-summary__title">${title}</p>${!editing || IPAD() ? `<p class="ads-body-small ads-text-secondary">${value}</p>` : ''}</div>${locked ? lockChip : `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="edit" data-field="${key}" data-k="row-${key}" aria-expanded="${editing}">${editing ? 'Close' : ((key === 'mi' || key === 'dob') && !p[key]) || (key === 'address' && !p.address.street) || (key === 'employee' && !D().employee) ? 'Add' : 'Edit'}</button>`}</div>${ed}</div>`;
   };
-  const main = `<div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(p.first)} ${p.mi ? esc(p.mi) + '. ' : ''}${esc(p.last)}</p><p class="ads-body-small ads-text-secondary">Guest Rewards 7012 3456 78</p></div>${lockChip}</div><p class="ads-body-small">Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a></p></div>
+  const main = `<div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(p.first)} ${p.mi ? esc(p.mi) + '. ' : ''}${esc(p.last)}</p><p class="ads-body-small ads-text-secondary">Guest Rewards ${esc(d.profile.agr)}</p></div>${lockChip}</div><p class="ads-body-small">Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a></p></div>
     ${card('mi', 'Middle initial', p.mi ? esc(p.mi) : 'Not added. You can add it once.', !!p.mi)}
     <div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">Email</p><p class="ads-body-small ads-text-secondary">${esc(p.email)}</p></div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="change-email">Change</button></div></div>
     ${card('phone', 'Phone', esc(fmtPhone(p.phone)))}${card('address', 'Billing address', fmtAddress(p.address))}${card('dob', 'Date of birth', p.dob || 'Optional. Not added.')}
@@ -7627,9 +7748,11 @@ SCR['assist-profile'] = (r, ri) => {
   if (!r.u.d || r.u.d.cat === undefined) { r.u.d = toDraft(saved); r.u.mode = 'profile'; }
   const form = `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa' })}${r.u.d.cat ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-clear-draft">Clear selection</button>` : ''}${pwdPreview(fromDraft(r.u.d))}`;
   if (v3() && IPAD()) return { title: 'Assistance', kind: 'push', wide: true, body: `<div class="split2"><div class="split2__main">${assistSummaryCard(saved, { title: 'Saved now' })}</div><div class="split2__side"><div class="edpane">${form}</div></div></div>`, foot: `<div class="wizfoot"><button class="ads-btn ads-btn--secondary" type="button" data-a="assist-p-cancel">Cancel</button>${busyBtn(r, 'Save', 'Saving', 'data-a="assist-save"')}</div>` };
-  if (v1()) { const sh = edShell(r, 'Assistance requests', `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa' })}${pwdPreview(fromDraft(r.u.d))}`, 'assist-save'); sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft">Clear</button>`; return sh; } // Figma PA.1: Save, then a secondary Clear
+  if (v1()) { const sh = edShell(r, 'Assistance requests', `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa' })}<div class="ads-sr-only">${pwdPreview(fromDraft(r.u.d))}</div>`, 'assist-save'); sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft">Clear</button>`; return sh; } // Figma PA.1: Save, then a secondary Clear
   return { title: 'Assistance', kind: saved.cat ? 'editor' : 'push', cancelA: 'assist-p-cancel', save: saved.cat ? { a: 'assist-save', busy: !!r.u.busy } : null, body: form, foot: busyBtn(r, 'Save', 'Saving', 'data-a="assist-save"') };
 };
+// Profile (Figma PA.2): choosing the wheelchair answer that is already selected reopens its mobility questions to change them
+A['assist-wc-again'] = (t, ri) => { const r = routeAt(ri), x = r.u.d, q = x && x.wc === t.value ? mobQ(x) : null; if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); sheet().stack[sheet().stack.length - 1].opener = `[data-f="wc"][value="${t.value}"]`; };
 A['assist-p-edit'] = (t, ri) => { const r = routeAt(ri); r.u.editing = true; r.u.d = undefined; r.u.step = null; r.u.savedMsg = null; pendingFocus = 'title'; render(); };
 // Cancel: unsaved changes ask Discard changes?, as on every Profile edit
 A['assist-p-cancel'] = (t, ri) => { const r = routeAt(ri); if (!D().assist.cat || v1()) return A.back(t, ri); r.u.editing = false; r.u.d = undefined; r.u.dirty = false; r.u.err = null; pendingFocus = 'title'; render(); };
@@ -7637,6 +7760,8 @@ A['assist-return'] = (t, ri) => { const sh = sheet(); sh.stack = [sh.stack[0], R
 A['assist-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, e = assistErrors(x, 'profile');
   if (v1() && JSON.stringify(fromDraft(x)) === JSON.stringify(fromDraft(toDraft(D().assist)))) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-assist"]'; render(); return; } // nothing to save
+  // Figma PA.2: the Profile form has no Mobility needs or service animal row, so a missing follow-up answer opens its page
+  if (v1()) { const miss = e.mob ? mobQ(x) : e.saLarge ? 'large' : null; delete e.mob; delete e.saLarge; if (miss && !Object.keys(e).length) { r.u.err = null; push('assist-mob', { pri: +ri, q: miss, edit: true }, +ri); sheet().stack[sheet().stack.length - 1].opener = '[data-a="assist-save"]'; return; } }
   if (Object.keys(e).length) { r.u.err = e; if (v2()) r.u.step = e.dis ? 'dis' : 'wc'; render(); focusFirstError(); return; }
   const m = fromDraft(x), d = D();
   runSave(r, () => {
@@ -7824,7 +7949,13 @@ function prSummary(b, d) {
 }
 const prCount = b => b.prType === 'business' ? 1 : (prMe(b) ? 1 : 0) + prPeople(D()).filter(p => prPicked(b)[p.id]).length + b.prPax.comp;
 // Adult or Child for each traveler added to a Pass Rider booking (NMA-1017 AC6, NMA-1018 AC7)
-const prKind = (b, key) => key === 'pr-you' ? 'adult' : ((b.prKinds || {})[key] || 'adult'); // Adult when added; a choice made for this trip is kept
+// The pass record sets it for the pass holder and each family member (Figma TR.3, TR.7, TR.26: a locked Select, Sam is
+// a Child); only a Companion's type is chosen for the trip (Adult when added; the choice is kept)
+const prSelfChild = d => !!(d.passrider && d.passrider.role === 'dependent' && d.passrider.minor);
+const prKindLocked = key => key === 'pr-you' || !!prPerson(D(), key);
+const prKind = (b, key) => { const d = D(), who = prPerson(d, key); return key === 'pr-you' ? (prSelfChild(d) ? 'child' : 'adult') : who ? who.kind || 'adult' : ((b.prKinds || {})[key] || 'adult'); };
+// A signed-in dependent 15 or younger sees the rule in their own words and can still press Save (Figma TR.26)
+const PR_CHILD_SELF = 'Children need an adult 18 or older on this booking.';
 // Combinations Pass Rider policy doesn't allow (NMA-1017 AC1–AC5, NMA-1018 AC6)
 function prProblems(b) {
   if (b.prType === 'business') return [];
@@ -7832,7 +7963,7 @@ function prProblems(b) {
   if (!list.length) return ['Add at least one traveler to search.'];
   const family = list.filter(t => !t.key.startsWith('pr-comp'));
   if (f.comp && !family.length) out.push('Companions must travel with you or someone else on your pass.');
-  else if (!list.some(t => prKind(b, t.key) === 'adult')) out.push('Pass Rider travel can’t be booked for children only. Add an adult traveler.');
+  else if (!list.some(t => prKind(b, t.key) === 'adult')) out.push(prSelfChild(d) && prMe(b) ? PR_CHILD_SELF : 'Pass Rider travel can’t be booked for children only. Add an adult traveler.');
   if (f.comp > prCompMax(b, d)) out.push(`You have ${d.passrider.compLeft} companion pass${d.passrider.compLeft === 1 ? '' : 'es'} left.`);
   return out;
 }
@@ -7844,7 +7975,7 @@ const fmtExp = s => parse(s).toLocaleDateString('en-US', { month: 'short', day: 
 // Shared Fare Finder rules
 // Reviewer flags for unresolved rules that affect the Fare Finder (shown in Screen notes, never in the app)
 function ffFlags(b) { const d = D(); if (b.trip === 'rt') q(25); if (intentOf(b) === 'pr') q(13); }
-const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : b.prType === 'leisure' ? 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>' : 'Business travel is for you alone. Leisure lets you bring family and companions.';
+const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>';
 const prLeisureWhy = d => d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Business travel is for employees with a Business Pass.';
 function travErr(r, b) {
   const tp = travelerProblems(b), ap = assistProblems(b), am = assistMissing(b);
@@ -7892,20 +8023,19 @@ A['find-trains'] = (t, ri) => {
     const inp = document.querySelector('#ff-code'); if (inp) setCodeText(b, inp.value);
     const fail = sel => { r.u.showErr = true; pendingFocus = sel; render(); };
     if (e.from || e.to || e.ret) return fail(e.from ? '#ff-from' : e.to ? '#ff-to' : '#ff-ret');
-    if (intentOf(b) === 'pr' && !b.prType) return fail('#ff-trav'); // the button is disabled too (NMA-1016 AC2)
     if (travelerProblems(b).length || assistProblems(b).length || assistMissing(b).length) return fail('#trav-err'); // NMA-615 BR1.2: everyone answers while assistance is on
     if (intentOf(b) === 'corporate' && (AUTO_TRAIN[b.from] || AUTO_TRAIN[b.to])) { // NMA-622 AC8: an error after Find trains
       r.u.showErr = false;
-      return dialog({ title: 'Auto Train isn’t available for corporate travel', body: 'This trip isn’t eligible for corporate travel. To book Auto Train, turn off TripLink corporate booking.', returnFocus: '[data-a="find-trains"]',
-        actions: [['Turn off TripLink', 'primary', () => { setIntent(b, 'personal'); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Close', 'secondary', null]] });
+      return dialog({ x: true, title: 'Auto Train isn’t available for corporate travel', body: 'This trip isn’t eligible for corporate travel. To book Auto Train, turn off TripLink corporate booking.', returnFocus: '[data-a="find-trains"]',
+        actions: [['Turn off TripLink', 'primary', () => { setIntent(b, 'personal'); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Clear station selection', 'secondary', () => { b.from = null; b.to = null; pendingFocus = '#ff-from'; render(); }]] }); // Figma FF.26; the X closes the dialog
     }
     r.u.showErr = false;
     if (codeFormatError(b)) { pendingFocus = '#ff-code-h, #ff-code'; render(); return; }
     return searchWithCode(r, ri);
   }
-  const prMissing = intentOf(b) === 'pr' && !b.prType, paxBad = intentOf(b) !== 'corporate' && intentOf(b) !== 'pr' && paxProblems(b.pax).length;
+  const paxBad = intentOf(b) !== 'corporate' && intentOf(b) !== 'pr' && paxProblems(b.pax).length;
   if (paxBad) { r.u.showErr = true; pendingFocus = '#ff-trav, [data-a="pick-travelers"]'; render(); return; }
-  if (e.from || e.to || e.ret || prMissing) { r.u.showErr = true; pendingFocus = e.from ? '#ff-from' : e.to ? '#ff-to' : e.ret ? '#ff-ret' : '[data-a="pr-type"], #fl-prtype'; render(); return; }
+  if (e.from || e.to || e.ret) { r.u.showErr = true; pendingFocus = e.from ? '#ff-from' : e.to ? '#ff-to' : '#ff-ret'; render(); return; }
   r.u.showErr = false; searchWithCode(r, ri);
 };
 // Shared by Versions 2–4: check the discount code (mock back end), then hand off to search results
@@ -7921,8 +8051,8 @@ function searchWithCode(r, ri) {
     if (res && res.err) { b.codeErr = recheck ? `The previously selected discount is not eligible for this trip. ${res.err}` : res.err; b.codeState = 'ineligible'; pendingFocus = '#ff-code-h, #ffc-code-err'; render(); return; }
     if (res && res.range) {
       b.codeState = 'ineligible'; b.codeErr = 'This code can’t be used for the dates you chose.';
-      dialog({ title: 'Invalid coupon date range', body: 'This code can’t be used for the dates you chose.', returnFocus: '[data-a="find-trains"]',
-        actions: [['Enter new code', 'secondary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); if (inline) push('dcode', {}, +ri); else push('code', {}, +ri); }], ['Continue without discount', 'primary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); s5Go(ri); }], ['Close', 'tertiary', null]] });
+      dialog({ x: true, title: 'Invalid coupon date range', body: 'This code can’t be used for the dates you chose.', returnFocus: '[data-a="find-trains"]',
+        actions: [['Continue without discount', 'primary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); s5Go(ri); }], ['Enter new code', 'secondary', () => { Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); if (inline) push('dcode', {}, +ri); else push('code', {}, +ri); }]] }); // Figma FF.20: two buttons; the X closes the dialog
       return;
     }
     if (inline && useCode) { b.codeState = 'applied'; b.codeSig = codeSig(b); }
@@ -7991,7 +8121,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
   ref('611', '612');
   const fam = v1() && std === true; // Version 1: traveler-by-traveler cards, Cancel and Done (familiar.js)
   if (!r.u.snap) r.u.snap = clone(Object.assign({ pax: b.pax, tdisc: b.tdisc, disc: b.disc, discReplaced: b.discReplaced || {}, prPax: b.prPax, prType: b.prType, prKinds: b.prKinds || {} }, fam ? { assist: b.assist, assistDone: b.assistDone, assistFromProfile: b.assistFromProfile, ta: b.ta || {}, assistOn: b.assistOn, ask: b.ask || {} } : {}));
-  let body = '', ok = true, why = '';
+  let body = '', ok = true, why = '', soft = false;
   if (corp) body = ''; // TripLink: no fixed "1 adult · You" card; the traveler's details and assistance follow
   else if (pr) {
     ref('1017', '1018', '1081', '1016');
@@ -7999,21 +8129,21 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
     const policy = `<p class="info-entry"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="push" data-s="pr-policy">Pass Rider policy</button></p>`; // Figma TR.10: a pushed screen
     // Business or Leisure (NMA-1016): tabs at the top of Traveler selection for employees with a Business Pass.
     // Leisure starts selected (decision; NMA-1016 AC2 says neither is preselected). Leisure is the left tab, Business the right.
-    const elig = d.passrider.role === 'employee' && d.passrider.business, t0 = b.prType, inDd = prTypeInDropdown();
-    if (elig && PRDEF.v === 'leisure') snote('Leisure starts selected for Business Pass holders. Conflict: NMA-1016 AC2 says neither Business nor Leisure is preselected.');
+    const elig = d.passrider.role === 'employee' && d.passrider.business, t0 = b.prType = b.prType || 'leisure', inDd = prTypeInDropdown();
+    if (elig) snote('Leisure starts selected for Business Pass holders. Conflict: NMA-1016 AC2 says neither Business nor Leisure is preselected.');
     const tab = (k, l) => `<button class="ads-tab" type="button" role="tab" id="prt-${k}" aria-selected="${t0 === k}" aria-controls="pr-panel" tabindex="${t0 === k || (!t0 && k === 'leisure') ? 0 : -1}" data-a="pr-type" data-v="${k}">${l}</button>`;
     const tabs = elig && !inDd ? `<div class="ads-tabs ads-tabs--fill pr-tabs" role="tablist" aria-label="Pass Rider travel type">${tab('leisure', 'Leisure')}${tab('business', 'Business')}</div>` : '';
     const help = elig && inDd ? `<p class="ads-helper pr-tabs__help" id="prt-h">${t0 ? `${t0 === 'business' ? 'Business' : 'Leisure'} travel. ` : ''}${prTypeHelp(b)} To change it, use Booking type on New booking.</p>`
       : elig ? `<p class="ads-helper pr-tabs__help" id="prt-h">${prTypeHelp(b)}</p>` : `<p class="ads-helper pr-tabs__help ads-sr-only" id="prt-h">Leisure travel. ${prLeisureWhy(d)}</p>`; // Figma TR.22–TR.27: no tabs, the screen starts at "Travelers on your pass" (the line stays for assistive tech)
     let panel;
-    if (!t0) { ok = false; why = 'Choose Business or Leisure travel.'; panel = `<p class="pr-choose">${inDd ? 'Choose Business or Leisure in Booking type on New booking to see who can travel.' : 'Choose Business or Leisure travel to see who can travel.'}</p>`; }
-    else if (t0 === 'business') panel = `<fieldset class="ffc-riders"><legend class="ffc-riders__legend">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', true, false, 'prt-h')}</fieldset>`; // Business: you alone
+    if (t0 === 'business') panel = `<fieldset class="ffc-riders"><legend class="ffc-riders__legend">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', true, false, 'prt-h')}</fieldset>`; // Business: you alone
     else {
       const probs = prProblems(b); ok = !probs.length; why = probs.join(' ');
       const compMax = prCompMax(b, d);
       const comp = prCanComp(d) ? counter('comp', 'Companions', `${left} of 16 passes left this year.`, f.comp, f.comp > 0, f.comp < compMax && room, 'pr', left ? '' : 'No companion passes left this year.') : '';
       panel = `${!room ? `<div class="ads-alert ads-alert--warning trav-limit" role="status" id="prr-limit">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div></div>` : ''}<h4 class="ffc-h pr-onpass" aria-hidden="true">Travelers on your pass</h4><div class="ffc-counts ffc-counts--riders pr-card"><fieldset class="ffc-riders"><legend class="ads-sr-only">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', prMe(b), prMe(b) || room)}${prPeople(d).map(p => riderCheck(p.id, p.name, '', !!picked[p.id], !!picked[p.id] || room)).join('')}</fieldset>${comp}</div>
-        ${probs.length ? `<div class="ffc-problems" role="alert">${probs.map(x => `<p class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(x)}</span></p>`).join('')}</div>` : ''}`;
+        ${probs.length ? `<div class="ffc-problems${probs[0] === PR_CHILD_SELF ? ' ffc-problems--self' : ''}" role="alert" id="pr-problems" tabindex="-1">${probs.map(x => `<p class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(x)}</span></p>`).join('')}</div>` : ''}`;
+      soft = probs.length === 1 && probs[0] === PR_CHILD_SELF; // Figma TR.26: Save stays enabled; pressing it points back to the error
     }
     body = `<section aria-labelledby="pr-who"><h3 class="ffc-h${!elig || !inDd ? ' ads-sr-only' : ''}" id="pr-who">Travelers ${q(13)}</h3>${tabs}${help}<div id="pr-panel"${elig && !inDd ? ' role="tabpanel" aria-labelledby="' + (t0 ? `prt-${t0}` : 'pr-who') + '"' : ''}>${panel}</div>${policy}</section>`;
     } else {
@@ -8041,8 +8171,8 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
       ${fam ? travelerCards(b, r) : assistBlock(r, ri, aHost)}
       ${fam ? '' : paxAll(p) ? `<section aria-labelledby="ffc-disc"><h4 class="ffc-h" id="ffc-disc">Traveler discounts</h4><div class="ffc-discs">${discs}</div><p class="ss-note">One discount per traveler. Eligibility information doesn’t block your choice. Changes here don’t change your profile.</p></section>` : ''}`;
   }
-  if (corp || (pr && b.prType)) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
-  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : 'disabled aria-describedby="trav-why"'}>Save</button>`;
+  if (corp || pr) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
+  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button>`;
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content
   if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot }; // Back undoes unsaved changes; Save saves
@@ -8203,9 +8333,9 @@ function ffFlighty(r, ri) {
   // Aligned rows
   const rows = [];
   if (pr) {
-    const elig = d.passrider.role === 'employee' && d.passrider.business, miss = r.u.showErr && !b.prType;
-    rows.push(flRow({ icon: 'payment-passrider', label: 'Travel type', value: elig ? `<span class="fl-pill fl-pill--row"><span class="fl-pill__ctl${miss ? ' is-error' : ''}"><select id="fl-prtype" data-f="flpr" data-nodirty data-hook="flprtype" aria-label="Travel type, required" ${miss ? 'aria-invalid="true" aria-describedby="fl-prt-err"' : ''}><option value="" ${b.prType ? '' : 'selected'}>Choose travel type</option><option value="business" ${b.prType === 'business' ? 'selected' : ''}>Business</option><option value="leisure" ${b.prType === 'leisure' ? 'selected' : ''}>Leisure</option></select>${ic('chevron-down', 'ads-icon--sm')}</span></span>` : 'Leisure',
-      sub: elig ? 'Required. Business travel is for you alone.' : d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Spouses and dependents travel as Leisure.', err: miss ? 'Choose Business or Leisure travel.' : '', errId: 'fl-prt-err' }));
+    const elig = d.passrider.role === 'employee' && d.passrider.business; // Leisure starts selected, so the list has no empty choice and nothing to require
+    rows.push(flRow({ icon: 'payment-passrider', label: 'Travel type', value: elig ? `<span class="fl-pill fl-pill--row"><span class="fl-pill__ctl"><select id="fl-prtype" data-f="flpr" data-nodirty data-hook="flprtype" aria-label="Travel type"><option value="leisure" ${b.prType !== 'business' ? 'selected' : ''}>Leisure</option><option value="business" ${b.prType === 'business' ? 'selected' : ''}>Business</option></select>${ic('chevron-down', 'ads-icon--sm')}</span></span>` : 'Leisure',
+      sub: elig ? 'Business travel is for you alone.' : d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Spouses and dependents travel as Leisure.' }));
   }
   const paxErr = r.u.showErr && std && paxProblems(b.pax).length ? paxProblems(b.pax)[0] : '';
   rows.push(flRow({ id: 'ff-trav', icon: 'people', label: 'Travelers', value: esc(corp ? '1 adult · You' : pr ? prSummary(b, d) : paxSummary(b)), sub: corp ? 'Corporate bookings are for you only.' : '', err: paxErr, extra: flTravelerTags(b), actions: flAct('pick-travelers', 'Edit', 'Edit travelers') }));
@@ -8236,7 +8366,7 @@ function ffFlighty(r, ri) {
   return { title: 'New booking', srTitle: true, cls: 'pane--fl', kind: 'root', banner: false, body, foot: r.u.busy ? busyBtn(r, '', 'Finding trains') : `<button class="ads-btn ads-btn--block ads-btn--lg" type="button" data-a="find-trains">Find trains</button>` };
 }
 A['fl-assist-off'] = () => { D().booking.assistOn = false; pendingFocus = '[data-a="fl-assist-on"]'; toast('Assistance removed from this booking', 'info'); };
-HOOKS.flprtype = (r, t) => { D().booking.prType = t.value || null; pendingFocus = '#fl-prtype'; };
+HOOKS.flprtype = (r, t) => { D().booking.prType = t.value || 'leisure'; pendingFocus = '#fl-prtype'; };
 
 // Version 4 demo states (Flow menu › H), on top of the Version 3 ones
 Object.assign(V3_PLACES, {
@@ -8264,7 +8394,7 @@ function gsState(b) {
   return {
     where: !!(b.from && b.to),
     when: b.trip === 'ow' || !!b.ret,
-    who: intent === 'corporate' ? true : intent === 'pr' ? !!b.prType : !paxProblems(b.pax).length
+    who: intent === 'corporate' ? true : intent === 'pr' ? true : !paxProblems(b.pax).length
   };
 }
 function gsErrors(r, b) {
@@ -8272,7 +8402,7 @@ function gsErrors(r, b) {
   const e = ffErrors(b), st = gsState(b), out = {};
   if (e.from || e.to) out.where = e.from && e.to ? 'Choose a departure and an arrival station.' : e.from ? 'Choose a departure station.' : 'Choose an arrival station.';
   if (e.ret) out.when = 'Choose a return date, or switch to One-way.';
-  if (!st.who) out.who = intentOf(b) === 'pr' ? 'Choose Business or Leisure travel.' : paxProblems(b.pax)[0];
+  if (!st.who) out.who = paxProblems(b.pax)[0];
   return out;
 }
 function gsSummary(k, b, d) {
@@ -8281,7 +8411,7 @@ function gsSummary(k, b, d) {
   if (k === 'when') return b.trip === 'ow' ? `One-way · ${fmtShortY(b.dep)}` : `Round-trip · ${fmtShortY(b.dep)} – ${b.ret ? fmtShortY(b.ret) : 'choose return'}`;
   const as = assistShort(b);
   if (intent === 'corporate') return `1 adult · Corporate${as ? ' · ' + as : ''}`;
-  if (intent === 'pr') return `${prSummary(b, d)}${b.prType ? '' : ' · choose travel type'}${as ? ' · ' + as : ''}`;
+  if (intent === 'pr') return `${prSummary(b, d)}${as ? ' · ' + as : ''}`;
   const extras = [discSummary(b) !== 'None chosen' ? 'Discounts' : '', as].filter(Boolean);
   return [paxSummary(b), ...extras].join(' · ');
 }
@@ -8321,8 +8451,8 @@ function ffGuided(r, ri) {
     who: () => {
       let h = '';
       if (pr) {
-        const elig = d.passrider.role === 'employee' && d.passrider.business, miss = r.u.showErr && !b.prType;
-        h += elig ? `<div class="gs-field"><span class="gs-field__label" id="gs-prt">Travel type <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></span><div class="ads-segmented" role="group" aria-labelledby="gs-prt" ${miss ? 'aria-describedby="gs-prt-err"' : ''}>${[['business', 'Business'], ['leisure', 'Leisure']].map(([k, l]) => `<button type="button" data-a="pr-type" data-v="${k}" aria-pressed="${b.prType === k}">${l}</button>`).join('')}</div>${miss ? `<p class="ads-helper ads-helper--error" id="gs-prt-err">${ic('alert-diamond')}<span>Choose Business or Leisure travel.</span></p>` : '<p class="ads-helper">Business travel is for you alone. Family and companions travel as Leisure.</p>'}</div>`
+        const elig = d.passrider.role === 'employee' && d.passrider.business; // Leisure starts selected, so there is nothing to require
+        h += elig ? `<div class="gs-field"><span class="gs-field__label" id="gs-prt">Travel type</span><div class="ads-segmented" role="group" aria-labelledby="gs-prt">${[['business', 'Business'], ['leisure', 'Leisure']].map(([k, l]) => `<button type="button" data-a="pr-type" data-v="${k}" aria-pressed="${b.prType === k}">${l}</button>`).join('')}</div><p class="ads-helper">Business travel is for you alone. Family and companions travel as Leisure.</p></div>`
           : `<p class="gs-chosen"><span>Travel type</span><b>Leisure</b></p><p class="ads-helper">${d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Spouses and dependents travel as Leisure.'}</p>`;
       }
       return h + travelersClear(r, ri, 'parts', v.entry).body;
@@ -8464,7 +8594,7 @@ function assistProblems(b) {
 // Errors that belong to one traveler (from the shared rules)
 function travelerError(b, t) {
   if (!extraCompanions(b).some(x => x.key === t.key)) return '';
-  return catCount(b, 'disability') ? 'There are more personal companions than travelers with a disability. Each traveler with a disability may bring one. Edit this traveler’s assistance, or remove it.' : 'No traveler on this booking has a disability in assistance, so this traveler can’t be a personal companion. Edit their assistance, or remove it.';
+  return catCount(b, 'disability') ? 'There are more personal companions than travelers with a disability. Each traveler with a disability may bring one. Edit this traveler’s assistance, or remove it.' : 'A personal companion needs a traveler with a disability on this booking.';
 }
 // Passenger discount from assistance (standard and TripLink Personal bookings only): PWD or Companion
 function assistDiscount(b, key) {
@@ -8525,13 +8655,14 @@ function assistTravelerList(b) {
 }
 
 // ---------- Pass Rider eligibility (NMA-623, 1016, 1017) ----------
-// Employees, retirees, spouses and dependents 16 or older can book on their own (NMA-1017 table). The pass
-// file has no dependent age or date of birth, so the prototype takes it from the reviewer fixture
-// (Scenario › Pass Rider dependent 15 or younger). How the app learns relationship and age is open (Q16).
+// Employees, retirees, spouses and dependents 16 or older can book on their own (NMA-1017 table). A dependent
+// 15 or younger can open Pass Rider travel too (Figma TR.26, TR.27, owner decision 30 Nov 2026) but travels as a
+// Child and needs an adult on the booking (prProblems). The pass file has no dependent age or date of birth, so
+// the prototype takes it from the reviewer fixture (Scenario › Pass Rider dependent 15 or younger). How the app
+// learns relationship and age is open (Q16).
 function prCanStart(d) {
   const p = d.passrider;
   if (!p) return { ok: false, text: 'Add your Amtrak employee pass details in profile to book Pass Rider travel.' };
-  if (p.role === 'dependent' && p.minor) return { ok: false, text: 'Dependents 15 or younger can’t book Pass Rider travel on their own. The employee, their spouse or a dependent 18 or older can book it and add you.' };
   return { ok: true };
 }
 
@@ -8634,7 +8765,10 @@ function assistAsk(b, t, r, summary = '', card = null) {
     : saved ? btn('assist-edit', C.editCta, 'secondary', 'edit') + btn('assist-remove', C.removeCta, 'tertiary') : btn('assist-answer', C.addCta, 'secondary', 'plus');
   // Content above traveler details (comparison setting): the copy is shown once above the section, not in each card
   if (assistAbove()) return `<div class="tassist tassist--bare">${saved ? summary : ''}<div class="tassist__acts">${acts.replace(/aria-describedby="[^"]*"/g, 'aria-describedby="tassist-intro"')}</div></div>`;
-  if (saved && card && !busy) return `<div class="tassist tassist--saved"><div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
+  // Figma TR.17–TR.20 (regular and TripLink): the question and its help stay above the saved card; Figma TR.8 (Pass
+  // Rider) starts at the "Assistance" label. The traveler's error sits under the card, the extra details under that.
+  const ask = intentOf(b) === 'pr' ? '' : `<p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>`;
+  if (saved && card && !busy) return `<div class="tassist tassist--saved${ask ? ' tassist--asked' : ''}">${ask}<div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}${card.err || ''}${card.more || ''}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
   return `<div class="tassist"><p class="tassist__field" aria-hidden="true">Assistance</p><p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>${saved ? summary : ''}<div class="tassist__acts">${acts}</div></div>`;
 }
 // Network problems opening a traveler's questions show once, above the travelers
@@ -8665,14 +8799,16 @@ A['assist-answer'] = (t, ri) => {
 const mobParent = r => sheet().stack[+r.p.pri];
 SCR['assist-mob'] = (r, ri) => {
   const par = mobParent(r), q = r.p.q, src = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after;
-  if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '' };
+  if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '' };
   r.u.guard = false; // leaving is abandoning: nothing to discard
   const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : `${D().profile.first} ${D().profile.last}`)}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large') { // NMA-628 AC3: one question, so no step counter
-    ref('628'); const ok_ = !!(r.u.d.saTask || '').trim();
+    ref('628'); const ok_ = !!(r.u.d.saTask || '').trim() && !!r.u.d.saSize;
     const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true });
-    const body = `<div class="mobq">${whoRow}<fieldset class="ads-fieldset mobq__set"><legend class="ads-sr-only" tabindex="-1" id="mobq-legend">${AC.largeAnimal}</legend><div class="mobq__opts"><div class="mobq__card is-selected mobq__card--field">${choice('radio', 'mobq-sa', 'saHas', 'yes', true, AC.saLargeOpt)}<div class="mobq__inner">${field}</div></div></div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall} ${infoLink('accessible-travel', 'specific assistance requests')}.</p></div>`;
-    const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>Done</button>`;
+    // Figma AS.16: a plain text field, then the size question (Small, Medium, Large), both required
+    const sizes = AC.animalSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('');
+    const body = `<div class="mobq mobq--large">${whoRow}${field}<fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
+    const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>Save</button>`;
     return { title: AC.saLargeTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
   }
   ref('29');
@@ -8683,8 +8819,8 @@ SCR['assist-mob'] = (r, ri) => {
   const cards = opts.map(([v, l, s]) => `<div class="mobq__card${a[f] === v ? ' is-selected' : ''}">${choice('radio', 'mobq-' + f, f, v, a[f] === v, l, s || '')}</div>`).join('');
   const count = total > 1 ? `<div class="mobq__steps"><span class="ads-body-small">Step ${step} of ${total}</span><div class="mobq__bar" aria-hidden="true">${[1, 2].map(i => `<i class="${i <= step ? 'is-done' : ''}"></i>`).join('')}</div></div>` : '';
   if (q !== 'needs') snote('Open question: the Amtrak.com device screen says “Step 1 of 2”, but the story doesn’t say what step 2 is, so this ends after the device type.');
-  const body = `<div class="mobq"><div class="mobq__who"><span class="ads-body-emphasis">${esc(name)}</span><span class="ads-body-small">${esc(type)}</span></div>${count}<p class="ads-body-small mobq__intro">${AC.mobIntro}</p><fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${legend}</legend><div class="mobq__opts">${cards}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall} ${infoLink('accessible-travel', 'specific assistance requests')}.</p></div>`;
-  const foot = `<p class="ads-sr-only" id="mobq-hint">${chosen ? '' : AC.mobPick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${chosen ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>${last ? 'Done' : 'Next'}</button>`;
+  const body = `<div class="mobq"><div class="mobq__who"><span class="ads-body-emphasis">${esc(name)}</span><span class="ads-body-small">${esc(type)}</span></div>${count}<p class="ads-body-small mobq__intro">${AC.mobIntro}</p><fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${cards}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
+  const foot = `<p class="ads-sr-only" id="mobq-hint">${chosen ? '' : AC.mobPick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${chosen ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>${last ? 'Save' : 'Next'}</button>`; // Figma AS.15: the last step saves
   return { title: AC.mobTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
 };
 A['mob-next'] = (t, ri) => {
@@ -8692,10 +8828,11 @@ A['mob-next'] = (t, ri) => {
   if (q === 'needs' && (r.u.step || 1) === 1 && (a.mob === 'amtrak' || a.mob === 'own')) { r.u.step = 2; pendingFocus = '#mobq-legend'; render(); return; }
   const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null;
   if (q === 'needs') Object.assign(base, { mob: a.mob, mobHelp: a.mob === 'amtrak' ? a.mobHelp : '', mobType: a.mob === 'own' ? a.mobType : '' });
-  else if (q === 'large') base.saTask = (a.saTask || '').trim();
+  else if (q === 'large') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; }
   else base.dev = a.dev;
   par.u.d = base; par.u.mobPending = null; par.u.dirty = true;
-  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal skill or task updated.') : label ? `${label} selected. Mobility needs answered.` : 'Mobility needs updated.';
+  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.` : 'Mobility needs updated.';
+  par.u.assistNoteQuiet = paFigma(par); // Figma PA.2: in Profile the confirmation is announced, not shown
   if (par.u.err) par.u.err = assistErrors(base, par.u.mode, assistWho(par).label);
   popTo(+r.p.pri);
 };
@@ -9053,7 +9190,7 @@ function codeRow(r, b) {
   const btn = (a, label, kind = 'secondary') => `<button class="ads-btn ads-btn--${kind} ads-btn--sm" type="button" data-a="${a}">${label}</button>`;
   let sub = '', msg = '';
   if (busy) sub = 'Checking your code';
-  else if (bad) msg = `<p class="ads-helper ads-helper--error dcode__msg" id="ff-code-h" tabindex="-1">${ic('alert-diamond')}<span>${esc(b.codeErr)}</span></p>${st === 'error' ? `<div class="dcode__acts">${btn('code-retry', 'Try again')}</div>` : st === 'ineligible' ? `<div class="dcode__acts">${btn('code-skip', 'Find trains without this code')}</div>` : ''}`;
+  else if (bad) msg = `<p class="ads-helper ads-helper--error dcode__msg" id="ff-code-h" tabindex="-1">${ic('alert-diamond')}<span>${esc(b.codeErr)}</span></p>${st === 'error' ? `<div class="dcode__acts">${btn('code-retry', 'Try again')}</div>` : ''}`; // Figma FF.19: a code that can't be used shows the field error only; the row itself opens Apply code to change or clear it
   else if (st === 'applied') sub = `Code applied${b.code && b.code.benefit ? `: ${b.code.benefit}` : ''}`;
   else if (st === 'changed') sub = 'Your trip changed, so this code will be checked again when you find trains.';
   else if (b.code && b.code.benefit) sub = `${b.code.kind}: ${b.code.benefit}`;
@@ -9069,7 +9206,6 @@ A['code-remove'] = () => {
   pendingFocus = '#ff-code, [data-s="code"]'; toast(mine ? 'Code removed from this search. It’s still in My coupons.' : `Code ${c} removed`, 'info');
 };
 A['code-retry'] = () => A['find-trains'](null, '0');
-A['code-skip'] = () => { const b = D().booking; Object.assign(b, { code: null, codeText: '', codeState: '', codeErr: '' }); A['find-trains'](null, '0'); };
 // Front-end format check before anything is sent (NMA-613 scenario 16, format): 4 or 14 letters or numbers (Q23)
 function codeFormatError(b) {
   if (!codeApplies(b) || !b.codeText || CODE_FORMAT.test(b.codeText)) return false;
@@ -9160,7 +9296,7 @@ SAVE.employee = (r, ri) => {
     d.employee = { rel: x.rel, pass: x.pass, index: x.index }; d.empRemoved = false;
     // Business Pass, companion passes and renewal come from the pass record; newly added details start without them
     d.passrider = { role: x.rel, business: !!(was && was.business && x.rel === 'employee'), compLeft: was && x.rel === 'employee' ? was.compLeft : 0, renews: was ? was.renews : PASS_RENEWS, minor: !!(was && was.minor && x.rel === 'dependent'), people: was && was.role === x.rel && was.people ? was.people : prRoster((PR_FAMILY.find(p => p.first === d.profile.first) || PR_FAMILY[0]).id, x.rel) };
-    b.prType = d.passrider.business ? b.prType : 'leisure';
+    b.prType = d.passrider.business ? b.prType || 'leisure' : 'leisure';
     if (!was && prCanStart(d).ok) b.intent = 'pr'; // NMA-623 AC2: Pass Rider mode on by default
     if (b.intent === 'pr' && !prCanStart(d).ok) b.intent = 'standard';
   }, () => afterSave(ri, added ? 'Pass details added' : 'Pass details updated', 'employee'));
@@ -9208,12 +9344,12 @@ SCR.coupons = (r, ri) => {
   const add = `<section class="ed-card cpn-addcard" aria-label="Add a coupon"><div class="ads-field"><div class="apc-label"><label class="ads-field__label" for="cpn-in">Coupon or promotional code</label><button class="ads-icon-btn ads-icon-btn--xs apc-labelinfo" type="button" data-a="code-info" aria-label="About coupon and promotion codes">${ic('info-circle')}</button></div>
     <div class="ads-control${e ? ' ads-control--error' : ''}"><input id="cpn-in" type="text" data-f="add" data-nodirty value="${esc(val)}" placeholder="Apply code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cpn-in-h"${e ? ' aria-invalid="true"' : ''}>${val ? `<button class="ads-icon-btn ads-icon-btn--sm apc-clear" type="button" data-a="cpn-clear" aria-label="Clear code">${ic('close-circle')}</button>` : ''}</div>${help}</div>
     ${r.u.busy ? `<button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Adding</button>` : '<button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" data-a="coupon-add">Add</button>'}</section>`;
-  const availH = avail.length ? `<ul class="cpl-list" aria-label="Available coupons">${avail.map(couponRow).join('')}</ul>` : `<div class="ads-summary ads-summary--empty"><p class="ads-summary__title">You don’t have any coupons</p><p class="ads-body-small">Coupons you add here show up in this list.</p></div>`;
+  const availH = avail.length ? `<ul class="cpl-list" aria-label="Your coupons">${avail.map(couponRow).join('')}</ul>` : `<div class="ads-summary ads-summary--empty"><p class="ads-summary__title">You don’t have any coupons</p><p class="ads-body-small">Coupons you add here show up in this list.</p></div>`;
   const open = !!r.u.pastOpen;
   const pastH = `<div class="cpn-acc${open ? ' is-open' : ''}"><button class="cpn-acc__head" type="button" data-a="cpn-past" aria-expanded="${open}" aria-controls="cpn-past-panel" id="cpn-past-h"><span>Used and expired</span>${ic('chevron-down', 'cpn-acc__chev')}</button><div class="cpn-acc__panel" id="cpn-past-panel" role="region" aria-labelledby="cpn-past-h"${open ? '' : ' hidden'}>${past.length ? `<ul class="cpl-list" aria-label="Used and expired coupons">${past.map(couponRow).join('')}</ul>` : '<p class="ads-body-small ads-text-secondary">No used or expired coupons.</p>'}</div></div>`;
   tip('My coupons: add 60111122223333 (valid), EXP12345678901 (expired) or any other code (not found).');
   snote('Coupon reminders and added-coupon notices depend on a notification channel that isn’t decided; used and expired coupons are kept for a time that isn’t defined (Q17). Save keeps a code you typed (it’s added) and returns to Profile.');
-  return shell(`${netAlert(r)}${cur ? '' : `<p class="cpn-intro">Coupons sent to you by email can be added here and used by anyone you share them with.</p>${add}`}<section class="cpn-avail" aria-labelledby="cpn-av"><h3 class="cpn-h" id="cpn-av">Available</h3>${availH}</section>${pastH}`);
+  return shell(`${netAlert(r)}${cur ? '' : `<p class="cpn-intro">Coupons sent to you by email can be added here and used by anyone you share them with.</p>${add}`}<section class="cpn-avail" aria-labelledby="cpn-av"><h3 class="cpn-h" id="cpn-av">Your coupons</h3>${availH}</section>${pastH}`);
 };
 A['cpn-past'] = (t, ri) => { const r = routeAt(ri); r.u.pastOpen = !r.u.pastOpen; pendingFocus = '#cpn-past-h'; render(); };
 A['cpn-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.add = ''; r.u.err = ''; pendingFocus = '#cpn-in'; render(); };
@@ -9420,12 +9556,16 @@ const famTitle = t => `Traveler ${t.n}: ${t.type && t.type !== 'pr' && t.short =
 function discountRow(b, t, fromProfile) {
   const it = intentOf(b);
   if (it === 'pr') { // Pass Rider: traveler type instead of a discount (NMA-1017 AC6, NMA-1018 AC7)
-    if (t.key === 'pr-you') return `<div class="fam-row"><label class="fam-row__label" for="pk-pr-you">Traveler type</label><div class="ads-control ads-control--select is-disabled"><select id="pk-pr-you" disabled aria-describedby="pk-pr-you-h"><option selected>Adult</option></select>${ic('chevron-down')}</div><span class="ads-sr-only" id="pk-pr-you-h">The pass holder travels as an adult.</span></div>`; // Figma TR.1: disabled Select
-    const k = prKind(b, t.key), who = prPerson(D(), t.key);
-    // Saved details from the pass record prefill Traveler information (the relationship itself is never shown)
-    // Saved details from the pass record still prefill Traveler information; no line is shown for them (no story asks for one)
-    const saved = '';
-    return `<div class="fam-row"><label class="fam-row__label" for="pk-${t.key}">Traveler type</label><div class="ads-control ads-control--select"><select id="pk-${t.key}" data-f="pk" data-nodirty data-hook="prkind" data-key="${t.key}"><option value="adult" ${k === 'adult' ? 'selected' : ''}>Adult</option><option value="child" ${k === 'child' ? 'selected' : ''}>Child</option></select>${ic('chevron-down')}</div>${saved}</div>`;
+    const lockedSel = (label, value, hint) => `<div class="fam-row"><label class="fam-row__label" for="pk-${t.key}">${label}</label><div class="ads-control ads-control--select is-disabled"><select id="pk-${t.key}" disabled aria-describedby="pk-${t.key}-h"><option selected>${value}</option></select>${ic('chevron-down')}</div><span class="ads-sr-only" id="pk-${t.key}-h">${hint}</span></div>`; // Figma TR.1: disabled Select
+    const k = prKind(b, t.key), kl = k === 'child' ? 'Child' : 'Adult';
+    // Figma TR.4: at the 8-traveler limit the pass holder's field reads Fare / Pass Rider; below the limit (TR.1–TR.3)
+    // it is Traveler type / Adult. The limit is the only thing that differs between those frames for this traveler.
+    if (t.key === 'pr-you' && b.prType !== 'business' && prCount(b) >= MAX_PAX) return lockedSel('Fare', 'Pass Rider', `You travel on your pass as ${k === 'child' ? 'a child' : 'an adult'}.`);
+    if (t.key === 'pr-you') return lockedSel('Traveler type', kl, k === 'child' ? 'Set from your pass record.' : 'The pass holder travels as an adult.');
+    // Family members: the type comes from the pass record and can't be changed here (Figma TR.3, TR.4, TR.7: disabled Select)
+    if (prKindLocked(t.key)) return lockedSel('Traveler type', kl, 'Set from the pass record.');
+    // Companions: Adult or Child is chosen for this trip
+    return `<div class="fam-row"><label class="fam-row__label" for="pk-${t.key}">Traveler type</label><div class="ads-control ads-control--select"><select id="pk-${t.key}" data-f="pk" data-nodirty data-hook="prkind" data-key="${t.key}"><option value="adult" ${k === 'adult' ? 'selected' : ''}>Adult</option><option value="child" ${k === 'child' ? 'selected' : ''}>Child</option></select>${ic('chevron-down')}</div></div>`;
   }
   if (it === 'corporate') return `<div class="fam-row"><label class="fam-row__label" for="td-${t.key}">Discount</label><div class="ads-control ads-control--select is-disabled"><select id="td-${t.key}" disabled aria-describedby="td-${t.key}-h"><option selected>None</option></select>${ic('chevron-down')}</div><p class="ads-helper" id="td-${t.key}-h">Discounts cannot be used for TripLink corporate bookings.</p></div>`; // Figma TR.21
   const x = tdiscOf(b, t), opts = discOpts(b, t), fixed = !opts || ['pwd', 'companion'].includes(x);
@@ -9438,14 +9578,34 @@ function discountRow(b, t, fromProfile) {
 // Actions sit under the summary they act on
 const famRow = (label, value, help, id = '', actions = '') => `<div class="fam-row"><div class="fam-row__head"><span class="fam-row__label">${label}</span></div>${value ? `<span class="fam-row__value"${id ? ` id="${id}"` : ''}>${value}</span>` : ''}${help ? `<span class="ads-helper">${help}</span>` : ''}${actions ? `<span class="fam-row__acts fam-row__acts--below">${actions}</span>` : ''}</div>`;
 // Each traveler's "Traveler with disability or need help?" (NMA-973); once checked, their answers (NMA-615)
-function assistanceRow(b, t, r) {
+// What the saved-assistance List Button shows (Figma TR.17–TR.20): a short title, up to two details inside the card
+// and the rest on one line under it (TR.19: "Reduced mobility · Wheelchair space" in the card, "Station assistance ·
+// Accessible seat" below). Statements that request nothing ("No other needs", "No service animal", "Not bringing a
+// wheelchair") are left out here; the questionnaire's own summary still lists them.
+const CARD_TITLE = { companion: 'I am a personal companion' };
+function assistCardParts(m) {
+  const all = assistSummaryItems(m), out = [];
+  let i = 1;
+  if (m.cat === 'station') out.push(all[i++]);
+  if (m.cat === 'disability') { m.dis.forEach(k => out.push(DISABILITIES.find(x => x[0] === k)[1])); i++; }
+  if (m.wc === true) { out.push('Wheelchair space'); i++; } else if (m.wc === false) i++;
+  if (m.needs.length) { const joined = all[i++]; if (m.needs.length === 1) out.push(joined); else m.needs.forEach(k => out.push(k === 'animal' && m.animal ? (m.animal === 'large' ? AC.largeAnimal : `Service animal (${m.animal})`) : NEEDS.find(x => x[0] === k)[1])); }
+  all.slice(i).filter(x => x !== 'No other needs' && x !== 'No service animal').forEach(x => out.push(x));
+  return { title: CARD_TITLE[m.cat] || all[0], inCard: out.slice(0, 2), below: out.slice(2) };
+}
+function assistanceRow(b, t, r, err = '') {
   const a = assistRec(b, t.key), items = asks(b, t.key) && a.done ? assistSummaryItems(a.m) : [];
+  const parts = items.length ? assistCardParts(a.m) : null, cid = `tc-${t.key}`;
   const details = items.slice(1).filter(x => x !== 'No other needs').map(esc).join(' · ');
   const tag = t.key === holderKey(b) && a.fromProfile ? ' <span class="ads-lock">From profile</span>' : '';
   const summary = items.length ? `<div class="tassist__saved"><span class="fam-row__label">Assistance${tag}</span><span class="fam-row__value">${esc(items[0])}</span>${details ? `<span class="ads-helper">${details}</span>` : ''}</div>` : '';
   ref('615', '973');
   // Figma TR.8 / TR.17: saved assistance is a List Button (type, details, edit icon); "From profile" sits beside the label
-  const card = items.length ? { tag, html: `<button class="tassist__card" type="button" data-a="assist-edit" data-t="${t.key}"><span class="tassist__cardlines"><span class="tassist__cardtitle">${esc(items[0])}</span>${details ? `<span class="tassist__cardsub">${details}</span>` : ''}</span>${ic('edit')}<span class="ads-sr-only">Edit assistance for ${esc(t.label)}</span></button>` } : null;
+  // Figma TR.20: a traveler's assistance error is on the card (2px error border) with its text directly under it
+  const card = items.length ? { tag,
+    html: `<button class="tassist__card${err ? ' has-error' : ''}" type="button" data-a="assist-edit" data-t="${t.key}"${err ? ` aria-describedby="${cid}-err"` : ''}><span class="tassist__cardlines"><span class="tassist__cardtitle">${esc(parts.title)}</span>${parts.inCard.length ? `<span class="tassist__cardsub">${parts.inCard.map(esc).join(' · ')}</span>` : ''}</span>${ic('edit')}<span class="ads-sr-only">Edit assistance for ${esc(t.label)}</span></button>`,
+    err: err ? `<p class="ads-helper ads-helper--error tassist__err" id="${cid}-err">${ic('alert-diamond')}<span>${esc(err)}</span></p>` : '',
+    more: parts.below.length ? `<p class="tassist__more">${parts.below.map(esc).join(' · ')}</p>` : '' } : null;
   return `<div class="fam-row fam-row--assist">${assistAsk(b, t, r, summary, card)}</div>`;
 }
 function companionRow(b, t) {
@@ -9463,7 +9623,8 @@ function travelerCards(b, r) {
   if (!list.length) return '';
   const cards = list.map(t => {
     const err = travelerError(b, t), id = `tc-${t.key}`;
-    return `<li class="fam-card${err ? ' has-error' : ''}" id="${id}" aria-labelledby="${id}-h"${err ? ` aria-describedby="${id}-err"` : ''}><h4 class="fam-card__title" id="${id}-h">${esc(famTitle(t))}</h4>${discountRow(b, t, fromProfile)}${assistanceRow(b, t, r)}${err ? `<p class="ads-helper ads-helper--error" id="${id}-err">${ic('alert-diamond')}<span>${esc(err)}</span></p>` : ''}</li>`;
+    const arow = assistanceRow(b, t, r, err), onCard = arow.includes(`id="${id}-err"`); // the error is on the saved card; if that card isn't shown it falls back to the bottom of the traveler card
+    return `<li class="fam-card${err ? ' has-error' : ''}${onCard ? ' has-error--oncard' : ''}" id="${id}" aria-labelledby="${id}-h"${err ? ` aria-describedby="${id}-err"` : ''}><h4 class="fam-card__title" id="${id}-h">${esc(famTitle(t))}</h4>${discountRow(b, t, fromProfile)}${arow}${err && !onCard ? `<p class="ads-helper ads-helper--error" id="${id}-err">${ic('alert-diamond')}<span>${esc(err)}</span></p>` : ''}</li>`;
   }).join('');
   return `${assistIntro()}<section class="fam-travelers" aria-labelledby="fam-h"><h3 class="ffc-h" id="fam-h">Traveler details</h3>${assistNetAlert(r)}<ul class="fam-cards">${cards}</ul>${q(7)}</section>`;
 }
@@ -10637,8 +10798,29 @@ INFO['s5-menu'] = { title: 'Options', body: () => { const b = D().booking, pr = 
 A['s5-menu'] = () => openInfo('s5-menu', '[data-a="s5-menu"]');
 A['s5f-open'] = t => { const st = s5(); st.fopen = st.fopen === t.dataset.trip ? null : t.dataset.trip; if (st.fopen) { st.dtab = 'services'; st.fsvc = 0; } pendingFocus = `[data-a="s5f-open"][data-trip="${t.dataset.trip}"]`; render(); };
 HOOKS.s5fsvc = (r, t) => { s5().fsvc = +t.value; pendingFocus = `#${t.id}`; render(); };
+// Concept 2 trip card (Figma "Trip Card Component", 312:17679): service header, times row, one button per class.
+// The header opens the trip details; flags the Figma card has no room for stay available to screen readers.
+const s5kDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'long' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
+const s5kDur = m => m < 60 ? `${m}min` : `${Math.floor(m / 60)}hr${m % 60 ? ` ${m % 60}min` : ''}`;
+const s5kTime = m => s5time(m).replace(' AM', 'am').replace(' PM', 'pm');
+function s5C2Card(t, r, b, ctx, x) {
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
+  const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
+  const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
+  const head = `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}. Trip details">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}</button>`;
+  const status = x.canceled ? '<p class="s5k__status s5k__status--error">Cancelled</p>' : soldOut ? '<p class="s5k__status s5k__status--error">Sold out</p>' : delayed ? `<p class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></p>` : '';
+  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5kDate(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span></span>`;
+  const extra = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').concat(x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight'));
+  const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
+  const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
+  const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${disc}${classes}</div>`;
+  return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.map(esc).join('. ')}</p>` : ''}${cos}</div></li>`;
+}
 function s5FigCard(t, r, b, ctx) {
-  const x = s5Parts(t, r, b, ctx), v = s5v(), svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && s5().fopen === t.id;
+  const x = s5Parts(t, r, b, ctx), v = s5v();
+  if (v === 'f2') return s5C2Card(t, r, b, ctx, x);
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && s5().fopen === t.id;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const label = v === 'f1' ? `<b>${n0} ${esc(nm0)}</b>${multi ? ' <span class="s5f__plus">+ additional service</span>' : ''}` : `<b>${esc(nm0)} ${n0}${multi ? ' +' : ''}</b>`;
   const sr = `<span class="ads-sr-only">, ${svc[1]}${multi ? `, ${esc(t.name)} ${t.num}` : ''}</span>`;

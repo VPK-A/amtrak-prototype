@@ -757,25 +757,28 @@ const ASSIST_COPY = {
   // NMA-29 mobility questions open on their own page (Amtrak.com "Assistance Requests" pattern): intro, one choice
   // per step on cards, a call-us note, and Next. Device wording follows the Amtrak.com screens; the rest is a draft.
   mobTitle: 'Mobility needs',
-  mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making a reservation. If traveling without a wheelchair but need an accessible seat, contact us 1-800-USA-RAIL.',
-  mobCall: 'Call 1-800-USA-RAIL to share additional information, or discuss',
+  mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making reservations. If traveling without a wheelchair but need an accessible seat, contact us at <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a>.',
+  mobCall: 'Call <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a> to share additional information or discuss specific assistance requests.', // Figma AS.15, AS.16: the phone number is the link
   mobLegend: 'Which of these do you need?',
   mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid', 'Like a cane, crutches or a walker.']],
   mobShort: { amtrak: 'Amtrak wheelchair', own: 'Own collapsible wheelchair', aid: 'Mobility aid' },
   mobHelpLegend: 'Do you need help moving in the wheelchair?', mobHelpOpts: [['yes', 'Yes, I need help moving in the wheelchair'], ['no', 'No, I don’t need help']],
   mobTypeLegend: 'What type of collapsible wheelchair is it?', mobTypes: [['manual', 'Manual collapsible wheelchair'], ['power', 'Power (battery) collapsible wheelchair']],
-  devSitLegend: 'Which mobility device will you sit in during travel?', devBringLegend: 'Which mobility device will you bring?',
+  devSitLegend: 'What mobility device will you travel with?', devBringLegend: 'What mobility device will you travel with?', // Figma AS.15
   devSitOpts: [['manual', 'I travel with a manual wheelchair and I will sit in it during travel.'], ['power', 'I travel with a power wheelchair and I will sit in it during travel.'], ['scooter', 'I travel with a scooter and I will sit in it during travel.']],
   devBringOpts: [['manual', 'I travel with a manual wheelchair.'], ['power', 'I travel with a power wheelchair.'], ['scooter', 'I travel with a scooter.']],
   devShort: { manual: 'Manual wheelchair', power: 'Power wheelchair', scooter: 'Scooter' },
   mobPick: 'Choose an option to continue.',
   // NMA-628 AC3 (large service animal): one question on its own page (Amtrak.com Assistance Requests, step 2 of 2)
-  saLargeTitle: 'Service animal', saLargeOpt: 'I travel with a service animal.', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter the skill or task your animal provides…', saLargePick: 'Enter the skill or task to continue.',
+  // Figma AS.16: the skill or task, then the animal's size (both required), saved with Save
+  saLargeTitle: 'Large service animal', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter skill', saLargeSizeQ: 'What is the size of your service animal?', saLargePick: 'Enter the skill or task and choose a size to save.',
+  // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
+  needsLegendProfile: 'Do you have any other needs?', animalProfile: 'Service animal',
   saLegend: 'Do you travel with a service animal?', saOpts: [['no', 'I don’t travel with a service animal'], ['yes', 'I travel with a service animal']],
   saTask: 'What is your service animal trained to do?', saTaskLarge: 'What is your large service animal trained to do?', saTaskHelp: 'For example, guiding, alerting or retrieving items.',
   saSizeLegend: 'Size of your service animal', saSizes: [['small', 'Small'], ['medium', 'Medium']],
   detailsTitle: 'Service animal details',
-  err: { mob: 'Answer the mobility questions.', saLarge: 'Tell us the skill or task your service animal provides.', sa: 'Tell us whether you travel with a service animal.', saTask: 'Tell us what your service animal is trained to do.', saSize: 'Choose the size of your service animal.',
+  err: { mob: 'Answer the mobility questions.', saLarge: 'Tell us the skill or task your service animal provides and its size.', sa: 'Tell us whether you travel with a service animal.', saTask: 'Tell us what your service animal is trained to do.', saSize: 'Choose the size of your service animal.',
     cat: who => `Choose a type of help for ${who}.`, dis: 'Choose at least one disability.', wc: 'Tell us whether you’ll bring a wheelchair.', conflict: 'Choose an accessible seat or a large service animal to keep.', size: 'Choose the size of your service animal.' }
 };
 // People on each Pass Rider's pass record (sample data). The relationship (rel) is kept for eligibility and business
@@ -834,7 +837,7 @@ const SCENARIOS = [
   ['passrider-spouse', 'Pass Rider spouse', 'Spouse Pass Rider: Leisure only, can bring the employee and dependents, no companion passes (NMA-1016 AC3, NMA-1017 AC3, NMA-1018 AC2).'],
   ['passrider-dependent', 'Pass Rider dependent, 16 or older', 'Dependent 16 or older: Leisure only, can book on their own and bring the employee, their spouse and other dependents (NMA-1017 AC4). The age comes from this fixture: the pass file has no date of birth.'],
   ['passrider-removed', 'Pass Rider employee, pass removed', 'The backend found this member is no longer eligible, so their Pass number, Personal index number and designation were removed from the app (NMA-20 BR4 AC4). Profile shows no pass details and Pass Rider booking isn’t offered.'],
-  ['passrider-minor', 'Pass Rider dependent, 15 or younger', 'Dependent 15 or younger: can’t book Pass Rider travel on their own, so the Fare Finder starts as Regular (NMA-1017 table, AC5). The age comes from this fixture.'],
+  ['passrider-minor', 'Pass Rider dependent, 15 or younger', 'Dependent 15 or younger: travels as a Child and needs an adult on the booking (Figma TR.26, TR.27; NMA-1017 AC5). The age comes from this fixture.'],
   ['assist-multi', 'Assistance: 4 travelers, different needs', 'Traveler 1 has vision loss and reduced mobility with wheelchair space, station assistance and an accessible seat; Traveler 2 is a personal companion with station assistance and a seat; Traveler 3 needs station assistance and a seat; Traveler 4 needs no assistance (NMA-615, 995–997).'],
   ['assist-invalid', 'Assistance: companion without a traveler with a disability', 'Traveler 2 is a personal companion, but no traveler has a disability in assistance, so there are more companions than travelers with a disability: Find trains is blocked until it’s fixed (NMA-615 BR2.1).'],
   ['passrider-assist', 'Assistance: Pass Rider Leisure family', 'Pass Rider Leisure with Jordan, Maya and a Companion Pass traveler. You: hearing loss with station assistance; Jordan: a personal companion; Maya: station assistance; the Companion Pass traveler hasn’t asked for help (a Companion Pass isn’t a personal companion) (NMA-1019).'],
