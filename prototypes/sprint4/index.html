@@ -2669,7 +2669,7 @@ body.view-full .stage { position: fixed; inset: 0; display: flex; justify-conten
 body.view-full #deviceBox { position: relative; }
 body.view-full .device { border-radius: 0; box-shadow: none; }
 body.view-full .dev-status { display: none; }
-body.view-full .app { inset: env(safe-area-inset-top, 0px) 0 0; }
+body.view-full .app { inset: calc(env(safe-area-inset-top, 0px) / var(--full-scale, 1)) 0 0; } /* the inset is in screen px; the app is scaled */
 body.view-full .full-exit { display: block; position: fixed; z-index: 60; top: max(2px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 2px 10px; border: 0; border-radius: 999px; background: rgb(5 18 49 / 0.55); color: #fff; font: 600 11px/16px var(--ads-font-family); letter-spacing: 0.02em; opacity: 0.55; cursor: pointer; }
 body.view-full .full-exit:hover, body.view-full .full-exit:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
 body.view-full .stage { padding: 0; margin: 0; }
@@ -6411,8 +6411,11 @@ function scaleDevice() {
   // Full screen view: no mockup frame, no status bar; the app fills the window (phone width is capped on wide screens)
   document.body.classList.toggle('view-full', !!TB.full);
   if (TB.full) {
-    const fw = TB.dev === 'ipad' ? window.innerWidth : Math.min(window.innerWidth, 430), fh = window.innerHeight;
-    dev.style.width = fw + 'px'; dev.style.height = fh + 'px'; dev.style.transform = 'none';
+    // Phone: the app is laid out at the Figma width (390) and scaled to the window, so it runs edge to edge on any
+    // phone with the Figma proportions intact. Wide windows (a desktop browser) keep a phone-width column.
+    const iw = window.innerWidth, fh = window.innerHeight, phone = TB.dev !== 'ipad';
+    const fw = phone ? (iw <= 500 ? iw : 430) : iw, s = phone ? fw / 390 : 1;
+    dev.style.width = (fw / s) + 'px'; dev.style.height = (fh / s) + 'px'; dev.style.transform = s === 1 ? 'none' : `scale(${s})`; dev.style.setProperty('--full-scale', s);
     $('#deviceBox').style.width = fw + 'px'; $('#deviceBox').style.height = fh + 'px';
     return;
   }

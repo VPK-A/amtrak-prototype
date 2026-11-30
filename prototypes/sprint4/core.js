@@ -532,8 +532,11 @@ function scaleDevice() {
   // Full screen view: no mockup frame, no status bar; the app fills the window (phone width is capped on wide screens)
   document.body.classList.toggle('view-full', !!TB.full);
   if (TB.full) {
-    const fw = TB.dev === 'ipad' ? window.innerWidth : Math.min(window.innerWidth, 430), fh = window.innerHeight;
-    dev.style.width = fw + 'px'; dev.style.height = fh + 'px'; dev.style.transform = 'none';
+    // Phone: the app is laid out at the Figma width (390) and scaled to the window, so it runs edge to edge on any
+    // phone with the Figma proportions intact. Wide windows (a desktop browser) keep a phone-width column.
+    const iw = window.innerWidth, fh = window.innerHeight, phone = TB.dev !== 'ipad';
+    const fw = phone ? (iw <= 500 ? iw : 430) : iw, s = phone ? fw / 390 : 1;
+    dev.style.width = (fw / s) + 'px'; dev.style.height = (fh / s) + 'px'; dev.style.transform = s === 1 ? 'none' : `scale(${s})`; dev.style.setProperty('--full-scale', s);
     $('#deviceBox').style.width = fw + 'px'; $('#deviceBox').style.height = fh + 'px';
     return;
   }
