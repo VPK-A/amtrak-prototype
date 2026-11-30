@@ -303,7 +303,6 @@
 .s5f-bar__f, .ds-next .s5f-bar__f { min-height: 36px; height: 36px; padding-inline: var(--ads-space-16); }
 .s5f__more .ads-tabs { display: flex; }
 .s5f__more .ads-tab { font-size: 15px; white-space: nowrap; padding-inline: var(--ads-space-4); }
-.s5f__more #s5d-services { order: -1; }
 /* Figma indicators: text under the duration; opened Concept 1 panels (271:15789) */
 .s5f__ind { font-size: var(--ads-type-caption-size); line-height: 1.4; color: var(--ads-content-text-link, #064cb0); }
 .s5f__panel { padding-top: var(--ads-space-16); }
