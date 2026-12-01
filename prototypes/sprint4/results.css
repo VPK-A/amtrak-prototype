@@ -705,3 +705,4 @@
 .s5-savacc[open] .s5-sav--closed, .s5-savacc:not([open]) .s5-sav--open { display: none; }
 .s5-savacc .s5-tot__row .s5-was { font-size: inherit; }
 .s5-savacc .s5-tot__row dd { white-space: nowrap; }
+.s5-savacc .s5-tot__row { align-items: baseline; } .s5-savacc .s5-tot__row dd { flex: none; text-align: right; } .s5-savacc .s5-tot__row dt { min-width: 0; }
