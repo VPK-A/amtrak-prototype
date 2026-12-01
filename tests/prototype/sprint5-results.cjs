@@ -177,7 +177,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => { TB.s5c = 'c2'; return s5c(); }) === 'c1' && await ev(() => { TB.s5c = null; return s5c(); }) === 'c1', 'retired concepts (Current, Concept Update 2) fall back to Concept Update 1'); await ev(() => { TB.s5c = null; });
 
   // ---- Discount pricing concept (exploration): strikethrough for one traveler ----
-  ok(await ev(() => [...document.querySelector('#tbS5d').options].map(o => o.value).join()) === 'current,strike,rules,rooms,cart' && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5d"]').textContent)), 'discount pricing switcher: Current and Strikethrough (labelled Sprint 5)');
+  ok(await ev(() => [...document.querySelector('#tbS5d').options].map(o => o.value).join()) === 'current,rules,cart,summary' && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5d"]').textContent)), 'discount pricing switcher: Current, Strikethrough, Savings in cart and Price breakdown (labelled Sprint 5)');
   const code = "const b = D().booking; b.code = { code: 'FALL', benefit: '20% off' }; b.codeText = 'FALL'; b.codeState = 'applied'";
   const strikeOf = id => ev(id => [...document.querySelectorAll(`#device [data-trip="${id}"] .s5-class`)].map(x => [x.querySelector('.s5-strike') && x.querySelector('.s5-strike').textContent.replace('Was ', ''), (x.querySelector('.s5-netp') || x.querySelector('.s5-class__price')).textContent.replace('Now ', '')]), id);
   await open('returning', code + "; TB.s5d = 'current'"); await find();
