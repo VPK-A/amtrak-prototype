@@ -10,7 +10,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   await p.addScriptTag({ content: AXE });
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a), D_ = '#device ';
-  const open = async (sc = 'returning', js = '', th = 'light') => { await ev(([sc, js, th]) => { TB.v = 1; TB.dev = 'iphone'; TB.orient = 'portrait'; TB.theme = th; TB.s5v = TB.s5vNext || 'legacy'; VS[1] = makeVS(sc); V().toast = null; goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; b.dep = '2026-11-05'; if (js) eval(js); render(); }, [sc, js, th]); await w(300); };
+  const open = async (sc = 'returning', js = '', th = 'light') => { await ev(([sc, js, th]) => { TB.v = 1; TB.dev = 'iphone'; TB.orient = 'portrait'; TB.theme = th; TB.s5v = TB.s5vNext || 'legacy'; TB.s5d = 'current'; VS[1] = makeVS(sc); V().toast = null; goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; b.dep = '2026-11-05'; if (js) eval(js); render(); }, [sc, js, th]); await w(300); };
   const find = async () => { await p.locator(D_ + '[data-a="find-trains"]').click(); await w(1200); };
   const txt = () => ev(() => document.querySelector('#device').innerText.replace(/\s+/g, ' '));
   // Proposed tags can be hidden by a skin (wireframe branch), so they're checked in the markup, not on screen
@@ -177,7 +177,17 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => { TB.s5c = 'c2'; return s5c(); }) === 'c1' && await ev(() => { TB.s5c = null; return s5c(); }) === 'c1', 'retired concepts (Current, Concept Update 2) fall back to Concept Update 1'); await ev(() => { TB.s5c = null; });
 
   // ---- Discount pricing concept (exploration): strikethrough for one traveler ----
-  ok(await ev(() => [...document.querySelector('#tbS5d').options].map(o => o.value).join()) === 'current,rules,cart,static,summary' && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5d"]').textContent)), 'discount pricing switcher: Current, Strikethrough, Savings in cart and Price breakdown (labelled Sprint 5)');
+  ok(await ev(() => [...document.querySelector('#tbS5d').options].map(o => o.value).join()) === 'static,cart' && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5d"]').textContent)), 'discount pricing switcher: strikethrough by the price (default) and the price drawer (labelled Sprint 5)');
+  // The two pricing options: strikethrough by the price (default, nothing opens) and the price drawer
+  ok(await ev(() => { const v = TB.s5d; delete TB.s5d; const d = s5dm(); TB.s5d = v; return d; }) === 'static', 'discount pricing defaults to strikethrough by the price');
+  await open('returning', "b.pax.senior = 1; TB.s5d = 'static'"); await find();
+  ok(!(await ev(() => document.querySelectorAll('#device .s5-class s').length)), 'default pricing: cards show full prices, nothing struck through');
+  await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
+  ok(await ev(() => { const f = document.querySelector('#device .pane:last-child .s5-ffoot__amt'); return !!f.querySelector('s.s5-ffoot__was') && !!f.querySelector('.s5-ffoot__ic') && !document.querySelector('#device .pane:last-child .s5-savacc') && !document.querySelector('#device .pane:last-child .s5-fopt s'); }), 'default pricing: the price beside Continue is struck through with the discount icon; fares are full price; nothing opens');
+  await open('returning', "b.pax.senior = 1; TB.s5d = 'cart'"); await find();
+  await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
+  await p.locator(D_ + '.pane:last-child .s5-savacc summary').click(); await w(300);
+  ok(await ev(() => { const d = document.querySelector('#device .pane:last-child .s5-savacc'), f = document.querySelector('#device .pane:last-child .s5-ffoot__amt'); return d.open && /Total savings/.test(d.innerText) && /Total/.test(d.querySelector('.s5-tot__row--total').innerText) && !!d.querySelector('.s5-tot__row s') && !f.querySelector('s'); }), 'price drawer: opens to Total savings, struck prices on discounted lines and a Total; the price beside Continue has no strikethrough');
   const code = "const b = D().booking; b.code = { code: 'FALL', benefit: '20% off' }; b.codeText = 'FALL'; b.codeState = 'applied'";
   const strikeOf = id => ev(id => [...document.querySelectorAll(`#device [data-trip="${id}"] .s5-class`)].map(x => [x.querySelector('.s5-strike') && x.querySelector('.s5-strike').textContent.replace('Was ', ''), (x.querySelector('.s5-netp') || x.querySelector('.s5-class__price')).textContent.replace('Now ', '')]), id);
   await open('returning', code + "; TB.s5d = 'current'"); await find();
