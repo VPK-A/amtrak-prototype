@@ -711,3 +711,7 @@
 .s5-savbar .ads-icon { color: var(--ads-content-text-success, #1d7e38); }
 .s5-savbar .s5-was { font-size: inherit; }
 .s5-rttot { display: flex; justify-content: space-between; gap: var(--ads-space-12); margin: 0; font-size: var(--ads-type-body-size); color: var(--ads-content-text-primary); }
+/* No-drawer concept: the discount icon in front of a price that has a discount applied */
+.s5-ffoot__amt:has(.s5-ffoot__ic) { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--ads-space-4); }
+.s5-rttot b { display: inline-flex; align-items: center; gap: var(--ads-space-4); }
+.s5-ffoot__ic { flex: none; }
