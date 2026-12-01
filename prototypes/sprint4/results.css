@@ -706,3 +706,7 @@
 .s5-savacc .s5-tot__row .s5-was { font-size: inherit; }
 .s5-savacc .s5-tot__row dd { white-space: nowrap; }
 .s5-savacc .s5-tot__row { align-items: baseline; } .s5-savacc .s5-tot__row dd { flex: none; text-align: right; } .s5-savacc .s5-tot__row dt { min-width: 0; }
+/* No-drawer concept: a fixed savings line above the price (no divider, tight to the price) */
+.s5-savbar { display: flex; align-items: center; gap: var(--ads-space-4); width: 100%; margin: 0 0 var(--ads-space-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-primary); }
+.s5-savbar .ads-icon { color: var(--ads-content-text-success, #1d7e38); }
+.s5-savbar .s5-was { font-size: inherit; }
