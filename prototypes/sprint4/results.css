@@ -690,3 +690,5 @@
 .s5-brk { margin-top: var(--ads-space-16); }
 .s5-brk .s5-tot { margin-top: var(--ads-space-8); gap: var(--ads-space-4); }
 .s5-brk__note { margin: var(--ads-space-8) 0 0; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+/* Full price variant: "Savings applied in cart" on a fare or room type */
+.ads-choice__supporting.s5-fopt__save { display: flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
