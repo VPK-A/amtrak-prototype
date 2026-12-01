@@ -65,6 +65,12 @@
 .s5-ctab { flex-direction: column; gap: 0; height: auto; min-height: var(--ads-size-interactive-lg); padding-block: var(--ads-space-8); }
 .s5-ctab__name { font-size: var(--ads-type-body-small-size); }
 .s5-ctab__price { font-size: var(--ads-type-body-size); }
+/* Discount pricing on the class tabs: every tab starts at the top, the struck full price sits on its own line above the
+   discounted price, and “a room” drops to a small line under a struck room price, so the three tabs line up */
+.s5-ctabs:has(.s5-ctab__was) .s5-ctab { justify-content: flex-start; }
+.s5-ctabs:has(.s5-ctab__was) .s5-ctab__price:not(:has(.s5-ctab__was)) { padding-top: calc(var(--ads-type-caption-size) * 1.5); }
+.s5-ctab__was { display: block; line-height: 1.5; font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); }
+.s5-ctab__price:has(.s5-ctab__was) .s5-ctab__unit { display: block; font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
 .s5-ctab:disabled { color: var(--ads-content-text-disabled); cursor: not-allowed; }
 .s5-cpanel { display: flex; flex-direction: column; gap: var(--ads-space-16); }
 .s5-cinfo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--ads-space-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
