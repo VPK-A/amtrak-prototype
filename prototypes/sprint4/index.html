@@ -6585,6 +6585,7 @@ function wireToolbar() {
   $('#tbNet').addEventListener('change', e => { V().net = e.target.value; render(); });
   $('#tbS5').innerHTML = S5_OUTCOMES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('#tbS5').addEventListener('change', e => { s5().outcome = e.target.value; render(); });
+  if ($('#tbS5v') && S5_VIEWS.length < 2) $('#tbS5v').closest('.ctl__group').hidden = true; // one search results design: no switcher
   if ($('#tbS5v')) { $('#tbS5v').innerHTML = S5_VIEWS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbS5v').addEventListener('change', e => { TB.s5v = e.target.value; render(); }); }
   $('#tbS5c').innerHTML = S5_CONCEPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('#tbS5c').addEventListener('change', e => { TB.s5c = e.target.value; render(); });
@@ -10550,8 +10551,10 @@ const s5NoFilt = () => ({ tod: [], route: [], cls: [], add: [] });
 const S5_CONCEPTS = [['c1', 'Concept Update 1: compare classes'], ['c3', 'Concept Update 3: rails by type of trip'], ['c4', 'Concept Update 4: departure board']];
 // Search results designs from Figma (Sprint 5 file): three concepts to explore, plus the earlier prototype card.
 // They restyle the list of trips only; every rule from the stories (badges, status, discounts, urgency, classes) is kept.
-const S5_VIEWS = [['f1', 'Concept 1: filters in the header, cards that expand'], ['f2', 'Concept 2: sticky filters and sort']];
-const S5_VIEWS_OLD = ['f3', 'legacy']; // earlier explorations: no longer in the switcher, kept for the tests that cover their rules
+// Concept 1 is the search results design going forward (1 Dec 2026). Concept 2 and the earlier explorations are no
+// longer offered in the prototype; their code stays only for the tests that cover their rules.
+const S5_VIEWS = [['f1', 'Concept 1: filters in the header, cards that expand']];
+const S5_VIEWS_OLD = ['f2', 'f3', 'legacy'];
 const s5v = () => { const v = typeof TB !== 'undefined' && TB.s5v; return S5_VIEWS.some(c => c[0] === v) || S5_VIEWS_OLD.includes(v) ? v : 'f1'; };
 const s5c = () => { const v = typeof TB !== 'undefined' && TB.s5c; return S5_CONCEPTS.some(c => c[0] === v) ? v : 'c1'; };
 // Discount pricing concept (Sprint 5 exploration): for a single traveler, seat prices show the discounted price with
@@ -11120,7 +11123,7 @@ SCR.handoff = (r, ri) => {
     const chips = [chip(lowT, 'Lowest fare'), chip(fastT, 'Fastest trip'), chip(earliest, 'Earliest')].join('');
     trips = `${chips ? `<div class="s5-jumps" role="group" aria-label="Jump to a trip"><span class="s5-jumps__l">Jump to</span>${chips}</div>` : ''}<ul class="s5-list s5-board" aria-labelledby="s5-count">${list.map(t => s5Row(t, res, b, ctx)).join('')}</ul>`;
   } else if (s5v() !== 'legacy') {
-    snote('Search results design from Figma (Sprint 5 file). Concept 1: condensed cards with a tinted service header; a card opens in place to its service summary, amenities and route. Concept 2: a results count with sort and filter controls above cards that carry the trip attributes and joined fare buttons. Concept 3: cards with the trip attributes box, the Acela header tint and separate fare buttons. Kept from the stories where Figma is silent or differs: Lowest fare, Fastest trip, Sale and New train badges (NMA-755), the urgency signal per class (NMA-762, as Figma’s “Few seats left”; the count stays in the button’s accessible name), named discounts (NMA-764), self-transfer and border flags (NMA-1094, 1095), and prices per traveler (NMA-1098).');
+    snote('Search results design from Figma (Sprint 5 file), Concept 1: condensed cards with a tinted service header; a card opens in place to its service summary, amenities and route, with Filter in the header and Compare classes, Sort and Pay with points above the list. Concept 1 is the design going forward; Concept 2 is no longer offered. Kept from the stories where Figma is silent or differs: Lowest fare, Fastest trip, Sale and New train badges (NMA-755), the urgency signal per class (NMA-762, as Figma’s “Few seats left”; the count stays in the button’s accessible name), named discounts (NMA-764), self-transfer and border flags (NMA-1094, 1095), and prices per traveler (NMA-1098).');
     trips = `<div class="s5v s5v--${s5v()}"><ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5FigCard(t, res, b, ctx)).join('')}</ul></div>`;
   } else trips = `<ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5Card(t, res, b, ctx)).join('')}</ul>`;
   // NMA-758: filters that match nothing say so, with a way back

@@ -565,6 +565,7 @@ function wireToolbar() {
   $('#tbNet').addEventListener('change', e => { V().net = e.target.value; render(); });
   $('#tbS5').innerHTML = S5_OUTCOMES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('#tbS5').addEventListener('change', e => { s5().outcome = e.target.value; render(); });
+  if ($('#tbS5v') && S5_VIEWS.length < 2) $('#tbS5v').closest('.ctl__group').hidden = true; // one search results design: no switcher
   if ($('#tbS5v')) { $('#tbS5v').innerHTML = S5_VIEWS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbS5v').addEventListener('change', e => { TB.s5v = e.target.value; render(); }); }
   $('#tbS5c').innerHTML = S5_CONCEPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('#tbS5c').addEventListener('change', e => { TB.s5c = e.target.value; render(); });
