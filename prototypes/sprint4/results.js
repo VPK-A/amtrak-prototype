@@ -92,18 +92,24 @@ function s5RuleTotal(b, tr, cls, unit, rooms) {
   return { full: s5R2(full), net: s5R2(Math.max(0, full - off)) };
 }
 const s5StrikeV = (b, full, net) => net < full ? `<s class="s5-was s5-strike"><span class="ads-sr-only">Was </span>${s5Price(b, full)}</s> <span class="s5-netp"><span class="ads-sr-only">Now </span>${s5Price(b, net)}</span>` : s5Price(b, full);
+// Class tab on Choose a fare: struck through in the traveler-type mode where one price stands for the party's discount
+// (a seat for one traveler, a room when the party needs one room); otherwise the full price, as before
+function s5TabPrice(b, tr, k, p) {
+  if (!s5Rules(b) || (k !== 'Rooms' && s5dm() !== 'rules')) return s5Price(b, k === 'Rooms' ? p : s5Net(b, p, k));
+  if (k === 'Rooms' ? s5RoomsFor(b, 'roomette') !== 1 : travelerCount(b) !== 1) return s5Price(b, p);
+  const x = s5RuleTotal(b, tr, k, p, 1); return s5StrikeV(b, x.full, x.net);
+}
 // Cheapest open room type for the party, after traveler discounts
 function s5RoomBest(b, t) {
   const open = s5RoomTypesOf(t).filter(x => !x.sold).map(x => s5RuleTotal(b, t, 'Rooms', s5RoomUnit(t, x.k), s5RoomsFor(b, x.k)));
   return open.length ? open.reduce((a, x) => x.net < a.net ? x : a) : null;
 }
-// A class price on the results card. Traveler-type mode: rooms show the party total struck through; a seat is struck
-// through for one traveler; with more than one traveler a seat price stays per traveler, before discounts.
+// A class price on the results card. Traveler-type mode: only rooms show the party total struck through; seats are
+// never struck through on results (per traveler, before discounts). Fare selection strikes through seats and rooms.
 function s5CardShow(b, t, r, k) {
   const v = s5CardPrice(b, t, r, k);
   if (!s5Rules(b) || v == null || t.segs > 1) return s5Strike(b, v, k);
   if (k === 'Rooms') { const x = s5RoomBest(b, t); return x ? s5StrikeV(b, x.full, x.net) : s5Price(b, v); }
-  if (s5dm() === 'rules' && travelerCount(b) === 1) { const x = s5RuleTotal(b, t, k, v, 0); return s5StrikeV(b, x.full, x.net); }
   return s5Price(b, v);
 }
 // Product-level features by class (sample content; it would come from the content source)
@@ -616,7 +622,7 @@ const S5_CLASS_INFO = { Coach: ['No middle seat and plenty of legroom', 'At-seat
 // Fare types (fare-type definitions, Coach Reserved / Cascades / Business / Coach Unreserved). Every fare earns 100%
 // Guest Rewards points and includes 1 personal item. Bag prices are the published sample ($20 per extra bag).
 const S5_FT = {
-  Sale: { desc: 'Our lowest price, in limited numbers on selected trains.', refund: 'Refund of 50% of the fare, as an eVoucher or to your original payment', restrict: 'Limited seats. Not combinable with other discounts.', changes: 'No changes permitted', cancel: '50% cancellation fee if canceled before departure', carry: 1, checked: 0 },
+  Sale: { desc: 'Our lowest price, in limited numbers on selected trains.', refund: 'Refund of 50% of the fare, as an eVoucher or to your original payment', restrict: 'Limited seats. Passenger type discounts apply.', changes: 'No changes permitted', cancel: '50% cancellation fee if canceled before departure', carry: 1, checked: 0 },
   Value: { desc: 'A low everyday fare for plans that are unlikely to change.', refund: 'Refund of 70% of the fare', restrict: 'Fare difference applies if you rebook after canceling.', changes: 'No changes permitted', cancel: '30% cancellation fee if canceled before departure', carry: 1, checked: 0 },
   Flex: { desc: 'Change or cancel without a fee.', refund: 'Fully refundable before departure', restrict: 'A fare difference can apply when you change trains.', changes: 'Changes permitted with no change fee', cancel: 'Full refund if canceled before departure', carry: 1, checked: 1 },
   'Flex+': { desc: 'The most flexibility, with extra bags and seat choice included.', refund: 'Fully refundable before departure', restrict: 'A fare difference can apply when you change trains.', changes: 'Changes permitted with no change fee', cancel: 'Full refund if canceled before departure', carry: 2, checked: 2 }
@@ -771,7 +777,7 @@ SCR.s5fare = (r, ri) => {
   const label = `${stLabel(b.from)} → ${stLabel(b.to)}, ${fmtShort(b.dep)}`;
   snote('Choose a fare follows the current app’s pattern (class, fare options with their rules, price and Continue). Proposed design: fare selection isn’t a Sprint 5 story yet. Fare names, rules and prices are sample content from the back end.');
   if (pr) snote('NMA-1140 (grooming): Pass Rider fares aren’t approved, so only “Pass Rider fare” is shown, with no price.');
-  const tabs = `<div class="ads-tabs ads-tabs--fill s5-ctabs" role="tablist" aria-label="Class of service">${classes.map(k => { const p = tr.cls[k], off = p == null; return `<button class="ads-tab s5-ctab" type="button" role="tab" id="s5c-${k}" aria-selected="${k === cls}" aria-controls="s5c-panel" tabindex="${k === cls ? 0 : -1}" data-a="s5-cls" data-v="${k}" ${off ? 'disabled aria-disabled="true"' : ''}><span class="s5-ctab__name">${s5ClsName(k)}</span><span class="s5-ctab__price">${off ? 'Sold out' : pr ? 'Pass Rider' : `${s5Price(b, k === 'Rooms' ? p : s5Net(b, p, k))}${k === 'Rooms' ? ' a room' : ''}`}</span></button>`; }).join('')}</div>`;
+  const tabs = `<div class="ads-tabs ads-tabs--fill s5-ctabs" role="tablist" aria-label="Class of service">${classes.map(k => { const p = tr.cls[k], off = p == null; return `<button class="ads-tab s5-ctab" type="button" role="tab" id="s5c-${k}" aria-selected="${k === cls}" aria-controls="s5c-panel" tabindex="${k === cls ? 0 : -1}" data-a="s5-cls" data-v="${k}" ${off ? 'disabled aria-disabled="true"' : ''}><span class="s5-ctab__name">${s5ClsName(k)}</span><span class="s5-ctab__price">${off ? 'Sold out' : pr ? 'Pass Rider' : `${s5TabPrice(b, tr, k, p)}${k === 'Rooms' ? ' a room' : ''}`}</span></button>`; }).join('')}</div>`;
   const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit">${unitLabel}</span></span>`}</span>${n === fares[0][0] && tr.left[cls] ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}${s5FareRules(n, cls, s5Kind(tr)).map(x => `<span class="ads-choice__supporting">${x}</span>`).join('')}</span></label>`).join('');
   const sum = `<div class="ads-summary s5-fsum"><div class="ads-summary__head"><div><p class="ads-summary__title">${ic(S5_SVC[tr.svc][0], 'ads-icon--sm')} ${esc(tr.name)} ${tr.num}</p><p class="s5-fsum__route">${esc(ST[res.from].city)} → ${esc(ST[res.to].city)}</p></div>${infoLink(`s5-trip:${tr.id}`, 'Details')}</div><p class="s5-fsum__times"><b>${s5time(tr.dep + tr.delay)}</b> <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> <b>${s5time(tr.arr + tr.delay)}</b> · ${s5dur(tr.dur)}${tr.days ? ` · +${tr.days} day` : ''}</p></div>`;
   const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : s5Cents(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
