@@ -900,9 +900,21 @@ const TDISC = { adult: ['none', 'military', 'rpa'], ya: ['none', 'military', 'rp
 const TDISC_LABEL = { none: 'No discount', military: 'Military', rpa: 'Rail Passenger Association', childfare: 'Child fare', senior: 'Senior', infant: 'Infant', infantchild: 'Infant · Child fare', pwd: 'Passenger with disability', companion: 'Companion' };
 // Codes saved to the signed-in member's profile (NMA-613 scenarios 5 and 6; NMA-697)
 const PROFILE_CODES = [
-  { code: '60310045672211', kind: 'Coupon code', name: 'Fall Northeast sale', benefit: '20% off Northeast Regional Coach', issued: '2026-10-01', exp: '2026-11-30' },
-  { code: '60412233445566', kind: 'Coupon code', name: 'Select Plus companion', benefit: 'A companion travels free', issued: '2026-07-15', exp: '2027-01-15', companion: true },
-  { code: '60998877665544', kind: 'Coupon code', name: 'Service recovery credit', benefit: '$25 off one trip', issued: '2026-09-03', exp: '2027-03-31' }
+  { code: '60310045672211', kind: 'Coupon code', name: 'Fall Northeast sale', benefit: '20% off Northeast Regional Coach', issued: '2026-10-01', exp: '2026-11-30', pct: 20, cls: ['Coach'], train: 'Northeast Regional' },
+  { code: '60412233445566', kind: 'Coupon code', name: 'Select Plus companion', benefit: 'A companion travels free', issued: '2026-07-15', exp: '2027-01-15', companion: true, cls: ['Coach', 'Business'] },
+  { code: '60998877665544', kind: 'Coupon code', name: 'Service recovery credit', benefit: '$25 off one trip', issued: '2026-09-03', exp: '2027-03-31', off: 25 },
+  { code: '60770055112233', kind: 'Coupon code', name: 'Private room offer', benefit: '$50 off a private room', issued: '2026-10-12', exp: '2027-02-28', off: 50, cls: ['Rooms'] },
+  { code: '60220011003344', kind: 'Coupon code', name: 'Member appreciation', benefit: '10% off Coach or Business', issued: '2026-11-01', exp: '2026-12-31', pct: 10, cls: ['Coach', 'Business'] }
+];
+// How a code prices (sample rules; the back end owns them): pct = percent off, off = dollars off the trip, companion =
+// the lowest-priced paying traveler rides free; cls = classes it applies to, train = train name it applies to.
+// Promo codes a traveler can type (4 characters). The mock back end knows these; any other valid code is “applied in cart”.
+const PROMO_CODES = [
+  { code: 'V540', kind: 'Promo code', name: 'Weekday Coach saver', benefit: '15% off Coach', pct: 15, cls: ['Coach'] },
+  { code: 'S315', kind: 'Promo code', name: 'Student offer', benefit: '15% off Coach and Business', pct: 15, cls: ['Coach', 'Business'] },
+  { code: 'A125', kind: 'Promo code', name: 'Acela offer', benefit: '10% off Acela Business and First', pct: 10, cls: ['Business', 'First'], train: 'Acela' },
+  { code: 'H207', kind: 'Promo code', name: 'Sleeper getaway', benefit: '$40 off a private room', off: 40, cls: ['Rooms'] },
+  { code: 'C225', kind: 'Promo code', name: 'Bring a friend', benefit: 'A second traveler rides free in Coach', companion: true, cls: ['Coach'] }
 ];
 // Every saved coupon is a 14-character coupon code (type: Coupon code)
 // Used and expired coupons in My coupons (NMA-697 BR1, BR4 AC3: one line per use, newest first)

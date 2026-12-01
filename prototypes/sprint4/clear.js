@@ -173,7 +173,7 @@ function searchWithCode(r, ri) {
   const ap = assistProblems(b); // a personal companion without a traveler with a disability (NMA-615 BR2.1)
   if (ap.length) { dialog({ title: 'Check assistance', body: esc(ap[0]), actions: [['Close', 'primary', null]], returnFocus: '[data-a="find-trains"]' }); return; }
   const useCode = codeApplies(b), recheck = inline && codeStateOf(b) === 'changed';
-  if (inline && useCode) { if (!b.code) b.code = { code: b.codeText, kind: b.codeText.length === 4 ? 'Promo code' : 'Coupon code' }; b.codeState = ''; }
+  if (inline && useCode) { if (!b.code) b.code = clone(PROMO_CODES.find(c => c.code === b.codeText) || { code: b.codeText, kind: b.codeText.length === 4 ? 'Promo code' : 'Coupon code' }); b.codeState = ''; }
   runNet(r, () => useCode ? checkCode(b) : null, res => {
     // A failed check never leaves the code applied (NMA-613 scenarios 15, 17)
     if (res && res.err) { b.codeErr = recheck ? `The previously selected discount is not eligible for this trip. ${res.err}` : res.err; b.codeState = 'ineligible'; pendingFocus = '#ff-code-h, #ffc-code-err'; render(); return; }
@@ -224,7 +224,7 @@ A['code-add'] = (t, ri) => {
 A['code-pick'] = (t, ri) => { const b = D().booking; b.code = clone(D().coupons.find(x => x.code === t.dataset.code)); b.codeErr = ''; popTo(+ri - 1); pendingFocus = '[data-a="code-remove"]'; toast(`${b.code.kind} added`); };
 A['code-remove'] = () => { const b = D().booking, c = b.code.code; b.code = null; b.codeErr = ''; pendingFocus = '[data-s="code"]'; toast(`Code ${c} removed`, 'info'); };
 A['code-info'] = t => dialog({ title: 'About discount codes', returnFocus: '[data-a="code-info"]',
-  body: 'Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion. Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains. Codes can’t be used when you pay with points.', actions: [['Close', 'primary', null]] });
+  body: 'Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion. Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains. Codes can’t be used when you pay with points. Prototype: try V540, S315, A125, H207 or C225.', actions: [['Close', 'primary', null]] });
 
 // ---------- Stations sheet ----------
 function stationsClear(r, ri) {
