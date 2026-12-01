@@ -445,7 +445,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { V().net = 'online'; V().toast = null; D().booking.pax.adult = 2; render(); startVerify('sign-in'); endVerify(true); }); await w(500);
   ok(await ev(() => D().signedIn && D().booking.from === 'NYP' && D().booking.pax.adult === 2 && nav().sheet && nav().sheet.stack.some(r => r.s === 'handoff')), 'NMA-975 AC3: after sign-in the results, search and travelers are still there');
   // ---- Figma search results concepts (switcher) ----
-  ok(await ev(() => { delete TB.s5v; return s5v() === 'f1' && S5_VIEWS.length === 2 && document.querySelectorAll('#tbS5v option').length === 2; }), 'Concept 1 is the default design; the switcher lists the two search results concepts');
+  ok(await ev(() => { delete TB.s5v; return s5v() === 'f1' && S5_VIEWS.length === 1 && document.querySelector('#tbS5v').closest('.ctl__group').hidden; }), 'Concept 1 is the only search results design; the design switcher is hidden (was: the switcher lists the two search results concepts');
   for (const v of ['f1', 'f2', 'f3']) {
     await ev(v => { TB.s5vNext = v; }, v); await open('returning', "b.disc = 'military'"); await find();
     const c = await cards(), t3 = c.find(x => x.id === 't3'), t5 = c.find(x => x.id === 't5');
