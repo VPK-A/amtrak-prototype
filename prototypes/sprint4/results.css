@@ -692,3 +692,12 @@
 .s5-brk__note { margin: var(--ads-space-8) 0 0; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
 /* Full price variant: "Savings applied in cart" on a fare or room type */
 .ads-choice__supporting.s5-fopt__save { display: flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
+/* Savings applied in cart: the expanding breakdown above the price */
+.s5-savacc__lab { display: inline-flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
+.s5-savacc .s5-was { font-weight: var(--ads-font-weight-regular); }
+.s5-savacc .s5-totacc__sum { align-items: center; font-size: var(--ads-type-body-small-size); }
+.s5-savacc__lab, .s5-savacc .s5-totacc__sum > b { white-space: nowrap; }
+.s5-savacc__lab .ads-icon { color: inherit; }
+.s5-savacc .s5-totacc__sum > b .s5-was { font-size: var(--ads-type-caption-size); }
+.s5-savacc .ads-accordion__panel { padding-top: var(--ads-space-8); }
+.s5-savacc .s5-tot__row--total { font-size: var(--ads-type-body-size); }
