@@ -701,3 +701,7 @@
 .s5-savacc .s5-totacc__sum > b .s5-was { font-size: var(--ads-type-caption-size); }
 .s5-savacc .ads-accordion__panel { padding-top: var(--ads-space-8); }
 .s5-savacc .s5-tot__row--total { font-size: var(--ads-type-body-size); }
+/* Savings drawer: closed shows "Savings applied" with the struck and new price; open shows "Total savings" and the amount saved */
+.s5-savacc[open] .s5-sav--closed, .s5-savacc:not([open]) .s5-sav--open { display: none; }
+.s5-savacc .s5-tot__row .s5-was { font-size: inherit; }
+.s5-savacc .s5-tot__row dd { white-space: nowrap; }
