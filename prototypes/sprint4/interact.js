@@ -14,7 +14,7 @@
 const INFO = {
   codes: {
     title: 'About coupon and promotion codes',
-    body: () => `<p>Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion.</p><p>Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains.</p><p>Codes can’t be used when you pay with points, for TripLink Corporate bookings or for Pass Rider travel.</p>`
+    body: () => `<p>Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion.</p><p>Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains.</p><p>Codes can’t be used when you pay with points, for TripLink Corporate bookings or for Pass Rider travel.</p><p class="info-draft">Prototype: promo codes to try are ${PROMO_CODES.map(c => `${c.code} (${c.benefit})`).join(', ')}.</p>`
   },
   'youth-alone': {
     title: 'Traveling alone?',

@@ -16,7 +16,7 @@ const savedCodes = () => D().signedIn ? [...D().coupons].sort((x, y) => x.exp.lo
 function setCodeText(b, v) {
   v = (v || '').trim().toUpperCase();
   if (v === (b.codeText || '')) return;
-  const known = savedCodes().find(c => c.code === v);
+  const known = savedCodes().find(c => c.code === v) || PROMO_CODES.find(c => c.code === v);
   Object.assign(b, { codeText: v, code: known ? clone(known) : null, codeState: '', codeErr: '', codeSrc: v ? 'manual' : '' }); // typed: this booking only, never saved to the account
 }
 // A typed code lasts for the booking it was entered in. Abandoning that booking (closing New booking) clears

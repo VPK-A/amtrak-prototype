@@ -57,8 +57,8 @@ A['apc-save'] = (t, ri) => {
   if (!CODE_FORMAT.test(c)) return fail('This code isn’t valid. Check it and try again.');
   const past = (d.couponsPast || []).find(x => x.code === c);
   if (past) return fail(couponState(past) === 'used' ? 'This coupon has already been used.' : 'This coupon has expired.');
-  const saved = bookingCodes().find(x => x.code === c);
-  if (c !== b.codeText) Object.assign(b, { codeText: c, code: saved ? clone(saved) : null, codeState: '', codeErr: '', codeSrc: saved ? 'saved' : 'manual' });
+  const saved = bookingCodes().find(x => x.code === c), promo = PROMO_CODES.find(x => x.code === c);
+  if (c !== b.codeText) Object.assign(b, { codeText: c, code: saved ? clone(saved) : promo ? clone(promo) : null, codeState: '', codeErr: '', codeSrc: saved ? 'saved' : 'manual' });
   r.u.err = ''; popTo(+ri - 1); pendingFocus = '#ff-coderow';
 };
 A['apc-details'] = (t, ri) => { const r = routeAt(ri), inp = document.querySelector('#apc-in'); if (inp && r) r.u.d.add = inp.value; openInfo(`coupon:${t.dataset.code}`, `[data-a="apc-details"][data-code="${t.dataset.code}"]`); };

@@ -5986,9 +5986,21 @@ const TDISC = { adult: ['none', 'military', 'rpa'], ya: ['none', 'military', 'rp
 const TDISC_LABEL = { none: 'No discount', military: 'Military', rpa: 'Rail Passenger Association', childfare: 'Child fare', senior: 'Senior', infant: 'Infant', infantchild: 'Infant · Child fare', pwd: 'Passenger with disability', companion: 'Companion' };
 // Codes saved to the signed-in member's profile (NMA-613 scenarios 5 and 6; NMA-697)
 const PROFILE_CODES = [
-  { code: '60310045672211', kind: 'Coupon code', name: 'Fall Northeast sale', benefit: '20% off Northeast Regional Coach', issued: '2026-10-01', exp: '2026-11-30' },
-  { code: '60412233445566', kind: 'Coupon code', name: 'Select Plus companion', benefit: 'A companion travels free', issued: '2026-07-15', exp: '2027-01-15', companion: true },
-  { code: '60998877665544', kind: 'Coupon code', name: 'Service recovery credit', benefit: '$25 off one trip', issued: '2026-09-03', exp: '2027-03-31' }
+  { code: '60310045672211', kind: 'Coupon code', name: 'Fall Northeast sale', benefit: '20% off Northeast Regional Coach', issued: '2026-10-01', exp: '2026-11-30', pct: 20, cls: ['Coach'], train: 'Northeast Regional' },
+  { code: '60412233445566', kind: 'Coupon code', name: 'Select Plus companion', benefit: 'A companion travels free', issued: '2026-07-15', exp: '2027-01-15', companion: true, cls: ['Coach', 'Business'] },
+  { code: '60998877665544', kind: 'Coupon code', name: 'Service recovery credit', benefit: '$25 off one trip', issued: '2026-09-03', exp: '2027-03-31', off: 25 },
+  { code: '60770055112233', kind: 'Coupon code', name: 'Private room offer', benefit: '$50 off a private room', issued: '2026-10-12', exp: '2027-02-28', off: 50, cls: ['Rooms'] },
+  { code: '60220011003344', kind: 'Coupon code', name: 'Member appreciation', benefit: '10% off Coach or Business', issued: '2026-11-01', exp: '2026-12-31', pct: 10, cls: ['Coach', 'Business'] }
+];
+// How a code prices (sample rules; the back end owns them): pct = percent off, off = dollars off the trip, companion =
+// the lowest-priced paying traveler rides free; cls = classes it applies to, train = train name it applies to.
+// Promo codes a traveler can type (4 characters). The mock back end knows these; any other valid code is “applied in cart”.
+const PROMO_CODES = [
+  { code: 'V540', kind: 'Promo code', name: 'Weekday Coach saver', benefit: '15% off Coach', pct: 15, cls: ['Coach'] },
+  { code: 'S315', kind: 'Promo code', name: 'Student offer', benefit: '15% off Coach and Business', pct: 15, cls: ['Coach', 'Business'] },
+  { code: 'A125', kind: 'Promo code', name: 'Acela offer', benefit: '10% off Acela Business and First', pct: 10, cls: ['Business', 'First'], train: 'Acela' },
+  { code: 'H207', kind: 'Promo code', name: 'Sleeper getaway', benefit: '$40 off a private room', off: 40, cls: ['Rooms'] },
+  { code: 'C225', kind: 'Promo code', name: 'Bring a friend', benefit: 'A second traveler rides free in Coach', companion: true, cls: ['Coach'] }
 ];
 // Every saved coupon is a 14-character coupon code (type: Coupon code)
 // Used and expired coupons in My coupons (NMA-697 BR1, BR4 AC3: one line per use, newest first)
@@ -8151,7 +8163,7 @@ function searchWithCode(r, ri) {
   const ap = assistProblems(b); // a personal companion without a traveler with a disability (NMA-615 BR2.1)
   if (ap.length) { dialog({ title: 'Check assistance', body: esc(ap[0]), actions: [['Close', 'primary', null]], returnFocus: '[data-a="find-trains"]' }); return; }
   const useCode = codeApplies(b), recheck = inline && codeStateOf(b) === 'changed';
-  if (inline && useCode) { if (!b.code) b.code = { code: b.codeText, kind: b.codeText.length === 4 ? 'Promo code' : 'Coupon code' }; b.codeState = ''; }
+  if (inline && useCode) { if (!b.code) b.code = clone(PROMO_CODES.find(c => c.code === b.codeText) || { code: b.codeText, kind: b.codeText.length === 4 ? 'Promo code' : 'Coupon code' }); b.codeState = ''; }
   runNet(r, () => useCode ? checkCode(b) : null, res => {
     // A failed check never leaves the code applied (NMA-613 scenarios 15, 17)
     if (res && res.err) { b.codeErr = recheck ? `The previously selected discount is not eligible for this trip. ${res.err}` : res.err; b.codeState = 'ineligible'; pendingFocus = '#ff-code-h, #ffc-code-err'; render(); return; }
@@ -8202,7 +8214,7 @@ A['code-add'] = (t, ri) => {
 A['code-pick'] = (t, ri) => { const b = D().booking; b.code = clone(D().coupons.find(x => x.code === t.dataset.code)); b.codeErr = ''; popTo(+ri - 1); pendingFocus = '[data-a="code-remove"]'; toast(`${b.code.kind} added`); };
 A['code-remove'] = () => { const b = D().booking, c = b.code.code; b.code = null; b.codeErr = ''; pendingFocus = '[data-s="code"]'; toast(`Code ${c} removed`, 'info'); };
 A['code-info'] = t => dialog({ title: 'About discount codes', returnFocus: '[data-a="code-info"]',
-  body: 'Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion. Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains. Codes can’t be used when you pay with points.', actions: [['Close', 'primary', null]] });
+  body: 'Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion. Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains. Codes can’t be used when you pay with points. Prototype: try V540, S315, A125, H207 or C225.', actions: [['Close', 'primary', null]] });
 
 // ---------- Stations sheet ----------
 function stationsClear(r, ri) {
@@ -9180,7 +9192,7 @@ A.tab = (t, ri) => {
 const INFO = {
   codes: {
     title: 'About coupon and promotion codes',
-    body: () => `<p>Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion.</p><p>Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains.</p><p>Codes can’t be used when you pay with points, for TripLink Corporate bookings or for Pass Rider travel.</p>`
+    body: () => `<p>Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion.</p><p>Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains.</p><p>Codes can’t be used when you pay with points, for TripLink Corporate bookings or for Pass Rider travel.</p><p class="info-draft">Prototype: promo codes to try are ${PROMO_CODES.map(c => `${c.code} (${c.benefit})`).join(', ')}.</p>`
   },
   'youth-alone': {
     title: 'Traveling alone?',
@@ -9278,7 +9290,7 @@ const savedCodes = () => D().signedIn ? [...D().coupons].sort((x, y) => x.exp.lo
 function setCodeText(b, v) {
   v = (v || '').trim().toUpperCase();
   if (v === (b.codeText || '')) return;
-  const known = savedCodes().find(c => c.code === v);
+  const known = savedCodes().find(c => c.code === v) || PROMO_CODES.find(c => c.code === v);
   Object.assign(b, { codeText: v, code: known ? clone(known) : null, codeState: '', codeErr: '', codeSrc: v ? 'manual' : '' }); // typed: this booking only, never saved to the account
 }
 // A typed code lasts for the booking it was entered in. Abandoning that booking (closing New booking) clears
@@ -9631,8 +9643,8 @@ A['apc-save'] = (t, ri) => {
   if (!CODE_FORMAT.test(c)) return fail('This code isn’t valid. Check it and try again.');
   const past = (d.couponsPast || []).find(x => x.code === c);
   if (past) return fail(couponState(past) === 'used' ? 'This coupon has already been used.' : 'This coupon has expired.');
-  const saved = bookingCodes().find(x => x.code === c);
-  if (c !== b.codeText) Object.assign(b, { codeText: c, code: saved ? clone(saved) : null, codeState: '', codeErr: '', codeSrc: saved ? 'saved' : 'manual' });
+  const saved = bookingCodes().find(x => x.code === c), promo = PROMO_CODES.find(x => x.code === c);
+  if (c !== b.codeText) Object.assign(b, { codeText: c, code: saved ? clone(saved) : promo ? clone(promo) : null, codeState: '', codeErr: '', codeSrc: saved ? 'saved' : 'manual' });
   r.u.err = ''; popTo(+ri - 1); pendingFocus = '#ff-coderow';
 };
 A['apc-details'] = (t, ri) => { const r = routeAt(ri), inp = document.querySelector('#apc-in'); if (inp && r) r.u.d.add = inp.value; openInfo(`coupon:${t.dataset.code}`, `[data-a="apc-details"][data-code="${t.dataset.code}"]`); };
@@ -10712,24 +10724,42 @@ function s5RuleLines(b, tr, cls, unit, rooms, rtype) {
     out.push([s5RoomName(rtype, rooms), unit * rooms]);
     const g = {}; pax.forEach(t => { const r = s5RuleOf(b, t, cls, tr); if (r.pct) { const key = `${r.label}|${r.pct}`; g[key] = (g[key] || 0) + 1; } });
     Object.entries(g).forEach(([key, c]) => { const [l, pc] = key.split('|'); out.push([`${l} discount: ${c > 1 ? `${c} × ` : ''}${pc}% of ${rooms > 1 ? 'one room' : 'the room'}`, -s5R2(c * unit * pc / 100)]); });
+    const cd = s5RuleTotal(b, tr, cls, unit, rooms).code; if (cd && cd.amt) out.push([cd.label, -cd.amt]);
     return out;
   }
   const g = {}; pax.forEach(t => { const r = s5RuleOf(b, t, cls, tr), key = `${paxName(t)}|${r.pct ? r.label : ''}|${r.pct}`; g[key] = (g[key] || 0) + 1; });
   Object.entries(g).forEach(([key, c]) => { const [nm, l, pc] = key.split('|'); out.push([`${c} ${(c > 1 ? PAX_PLURAL[PAX.find(x => x[1] === nm)[0]] : nm).toLowerCase()}${+pc ? ` · ${l === nm ? '' : `${l}, `}${+pc === 100 ? 'free' : `${pc}% off`}` : ''}`, s5R2(c * unit * (100 - pc) / 100)]); });
+  const cd = s5RuleTotal(b, tr, cls, unit, rooms).code; if (cd && cd.amt) out.push([cd.label, -cd.amt]);
   return out;
 }
 // Full-price variant (prototype control “Full price, savings applied in cart”): search results and Choose a fare show
 // full prices with no strikethrough; an indicator says savings are applied in the cart wherever a traveler discount or
 // a code applies to that class. No discounted amounts are shown before the cart.
 const s5CartMode = b => s5dm() === 'cart' && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
-const s5Saves = (b, tr, cls) => s5CartMode(b) && ((b.code && b.codeState !== 'ineligible' && b.pay !== 'points') || paxList(b).some(t => s5RulePct(b, t, cls, tr) > 0));
+const s5Saves = (b, tr, cls) => s5CartMode(b) && ((x => !!x && !x.na)(s5CodeFor(b, tr, cls, 1, [1, 1])) || paxList(b).some(t => s5RulePct(b, t, cls, tr) > 0));
 const s5SaveTag = () => `<span class="ads-choice__supporting s5-fopt__save">${ic('discount', 'ads-icon--sm')}Savings applied in cart</span>`;
 const s5R2 = v => Math.round(v * 100) / 100;
-// One fare for the whole party: unit is one seat's or one room's price. Full and discounted totals.
+// A coupon or promo code, taken after the traveler discounts (it stacks on top of them): a percentage of the
+// discounted price, dollars off the trip, or the lowest-priced paying traveler free. A code limited to a class or train
+// gives nothing elsewhere; a code the mock back end has no rule for is “applied in your cart”. Never in points.
+function s5CodeFor(b, tr, cls, net, paxNets) {
+  const c = b.code; if (!c || b.codeState === 'ineligible' || b.pay === 'points') return null;
+  const nm = c.name || `Code ${c.code || b.codeText}`;
+  if (c.pct == null && c.off == null && !c.companion) return { amt: 0, note: `${nm} is applied in your cart. It isn’t included here.` };
+  const badCls = c.cls && !c.cls.includes(cls), badTrain = c.train && !new RegExp(c.train).test((tr && tr.name) || '');
+  if (badCls || badTrain) return { amt: 0, na: true, note: `${nm} (${c.benefit}) doesn’t apply to this ${badCls ? 'class' : 'train'}.` };
+  const paying = (paxNets || []).filter(v => v > 0).sort((x, y) => x - y);
+  if (c.companion && paying.length < 2) return { amt: 0, na: true, note: `${nm} needs two paying travelers.` };
+  const amt = c.pct ? net * c.pct / 100 : c.off ? Math.min(c.off, net) : paying[0];
+  return { amt: s5R2(amt), label: `${nm}: ${c.benefit}` };
+}
+const s5CodeNote = (b, tr, cls, unit, rooms) => { const c = b.code; if (!c || b.codeState === 'ineligible' || b.pay === 'points') return ''; const note = unit == null ? `${c.name || `Code ${c.code || b.codeText}`} is applied in your cart. It isn’t included here.` : (s5RuleTotal(b, tr, cls, unit, rooms).code || {}).note; return note ? `<p class="s5-brk__note">${esc(note)}</p>` : ''; };
+// One fare for the whole party: unit is one seat's or one room's price. Full and discounted totals; the code comes last.
 function s5RuleTotal(b, tr, cls, unit, rooms) {
-  const pax = paxList(b), full = cls === 'Rooms' ? unit * rooms : unit * pax.length;
-  const off = pax.reduce((a, t) => a + unit * s5RulePct(b, t, cls, tr) / 100, 0);
-  return { full: s5R2(full), net: s5R2(Math.max(0, full - off)) };
+  const pax = paxList(b), room = cls === 'Rooms', full = room ? unit * rooms : unit * pax.length;
+  const offs = pax.map(t => unit * s5RulePct(b, t, cls, tr) / 100), pre = Math.max(0, full - offs.reduce((a, x) => a + x, 0));
+  const code = s5CodeFor(b, tr, cls, pre, room ? [] : offs.map(x => unit - x));
+  return { full: s5R2(full), net: s5R2(Math.max(0, pre - (code ? code.amt : 0))), code };
 }
 const s5StrikeV = (b, full, net) => net < full ? `<s class="s5-was s5-strike"><span class="ads-sr-only">Was </span>${s5Price(b, full)}</s> <span class="s5-netp"><span class="ads-sr-only">Now </span>${s5Price(b, net)}</span>` : s5Price(b, full);
 // Class tab on Choose a fare: struck through in the traveler-type mode where one price stands for the party's discount
@@ -11151,7 +11181,7 @@ SCR.handoff = (r, ri) => {
   snote('NMA-748 AC#4: canceled trains come back today only for the agent channel, so showing them needs a back-end change request. The prototype shows one. Choosing a fare is the exit of this sprint: “Add to cart” stays simulated.');
   if (s5CartMode(b)) snote('Full price, savings applied in cart (director’s direction, prototype control): search results and Choose a fare show full prices, with no strikethrough and no discounted amounts. An indicator, “Savings applied in cart”, shows at trip level on the results card and on each fare and room type where a traveler discount or code applies to that class; above the price, the same line opens a breakdown with the full price struck through and the price in the cart; the price beside Continue stays the full price. Conflict to resolve: NMA-1098 says room prices already include discounts; here rooms are full price too. NMA-764 asks the card to name each discount: the names are behind the indicator, in Your discounts.');
   if (s5dm() === 'summary' && s5Rules(b)) snote('Full price with a price breakdown (prototype control): nothing is struck through. Search results and the fare options show full prices. Choose a fare adds a price breakdown for the selected fare, one line per traveler type with its discount (or the rooms and each room discount), and the price footer is the breakdown’s total. The discount rules are the same as the strikethrough option. Conflict to resolve: NMA-1098 says room prices already include discounts.');
-  else if (s5Rules(b)) snote(`Discount pricing by traveler type (design exploration, prototype control${s5dm() === 'rooms' ? ', rooms only: seat prices are unchanged' : ''}): `+'prices show the full price struck through and the price after each traveler’s discount, by class, from the passenger type matrix. Seats: Child 50% Coach and Acela Business, 10% non-Acela Business and Acela First; Senior 10%; lap infants free; Adult, Young adult and Youth none (Cascades and Downeaster exceptions). Rooms: each eligible traveler takes 5% (Child or Senior) off one room’s price, so 2 children in a Family Room is 10% off one room. Military, RPA, PWD and Companion use a sample 10% on seats and nothing on rooms: not in the matrix, to confirm. One discount per traveler: the higher of their traveler-type rate and the discount chosen for them. Sale fares are discounted too. Multi-segment trips are discounted segment by segment, at each segment’s class and train. Choose a fare shows a price breakdown. Not included: promo codes and coupons. Conflict to resolve: NMA-1098 says seat prices are shown before discounts and room prices with discounts included. Amounts come from the back end.');
+  else if (s5Rules(b)) snote(`Discount pricing by traveler type (design exploration, prototype control${s5dm() === 'rooms' ? ', rooms only: seat prices are unchanged' : ''}): `+'prices show the full price struck through and the price after each traveler’s discount, by class, from the passenger type matrix. Seats: Child 50% Coach and Acela Business, 10% non-Acela Business and Acela First; Senior 10%; lap infants free; Adult, Young adult and Youth none (Cascades and Downeaster exceptions). Rooms: each eligible traveler takes 5% (Child or Senior) off one room’s price, so 2 children in a Family Room is 10% off one room. Military, RPA, PWD and Companion use a sample 10% on seats and nothing on rooms: not in the matrix, to confirm. One discount per traveler: the higher of their traveler-type rate and the discount chosen for them. Sale fares are discounted too. Multi-segment trips are discounted segment by segment, at each segment’s class and train. Choose a fare shows a price breakdown. A coupon or promo code is taken after the traveler discounts, on top of them: a percentage of the discounted price, dollars off, or the lowest-priced paying traveler free; a code limited to a class or train gives nothing elsewhere. Not included: codes on multi-segment trips. Conflict to resolve: NMA-1098 says seat prices are shown before discounts and room prices with discounts included. Amounts come from the back end.');
   if (s5dm() === 'strike') snote('Discount pricing concept (design exploration): with one traveler, seat prices show the full price struck through and the price with the applied promo code or coupon, or the traveler’s discount type. Codes don’t apply in points, so points show only a traveler discount. More than one traveler keeps the current pattern (“applies” on the card, prices before discounts). Rooms already include discounts (NMA-1098). Conflict to resolve: NMA-1098 says seat prices are shown before discounts. Discount amounts are sample values from the back end.');
   if (s5c() === 'c1') snote('Concept Update 1 (design exploration, from feedback): the test of showing experience. “Compare classes” replaces “Compare fare types” on results; it compares seat, legroom, food and drink, lounge and points for each class on these trains. Fare types are compared on Choose a fare instead. Selected direction (2026-11-20), with Concept Updates 3 and 4. Flags: NMA-1169 Class of Services Comparison was cancelled on 2026-11-19, so class comparison has no story yet; NMA-1097 (fare comparison table, Sprint 6) puts fare types on results, and here they move to Choose a fare.');
   if (it === 'pr') snote('NMA-1140 (Ready for Design): Business travel shows $0 for every class offered; Leisure shows retail fares, with the Pass Rider policy behind the info button. Within 1 hour of departure the back end returns the discounted fare. Classes offered (for example no Acela First on business travel) come from the back end.');
@@ -11433,16 +11463,16 @@ SCR.s5fare = (r, ri) => {
   const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && !sumMode && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : s5Cents(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
   const money = v => ptsAmt ? s5Price(b, Math.abs(v)) : s5Cents(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
   const blines = !fs.rule || (!sumMode && !was) ? [] : fs.combo ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - pf[2])]] : s5RuleLines(b, tr, cls, fs.rooms ? fs.fares.find(f => f[0] === pick)[1] / fs.rooms : fs.fares.find(f => f[0] === pick)[1] / seats, fs.rooms, rtype);
-  const brk = blines.length ? `<div class="ads-summary s5-brk"><p class="ads-summary__title">Price breakdown · ${esc(pick)}</p><dl class="s5-tot">${blines.map(x => brow(x)).join('')}${brow(['Total', pf[2]], ' s5-tot__row--total')}</dl>${b.code && b.codeState !== 'ineligible' ? `<p class="s5-brk__note">Your code ${esc(b.code.code || b.codeText)} isn’t included in these prices.</p>` : ''}</div>` : '';
+  const brk = blines.length ? `<div class="ads-summary s5-brk"><p class="ads-summary__title">Price breakdown · ${esc(pick)}</p><dl class="s5-tot">${blines.map(x => brow(x)).join('')}${brow(['Total', pf[2]], ' s5-tot__row--total')}</dl>${s5CodeNote(b, tr, cls, fs.combo ? null : pf[1] / (fs.rooms || seats), fs.rooms)}</div>` : '';
   // Savings applied in cart: an expanding breakdown above the price, with the full price struck through and the price
   // in the cart. The price beside Continue stays the full price.
   const sv = !saveTag || pf[1] == null ? null : combo ? (() => { const net = s5R2(pf[1] * (combo.total ? combo.net / combo.total : 1)); return { full: pf[1], net, lines: net < pf[1] ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - net)]] : [[combo.title, pf[1]]] }; })() : { full: fs.total(pf[1]), net: s5RuleTotal(b, tr, cls, pf[1], fs.rooms).net, lines: s5RuleLines(b, tr, cls, pf[1], fs.rooms, rtype) };
-  const svCode = b.code && b.codeState !== 'ineligible' && b.pay !== 'points' ? `<p class="s5-brk__note">Your code ${esc(b.code.code || b.codeText)} is also applied in your cart. It isn’t included here.</p>` : '';
+  const svCode = s5CodeNote(b, tr, cls, combo ? null : pf[1], fs.rooms);
   const svWas = sv && sv.net < sv.full ? `<s class="s5-was"><span class="ads-sr-only">Full price </span>${money(sv.full)}</s> <span class="ads-sr-only">In cart </span>` : '';
   const savAcc = sv ? `<div class="s5-drawer"><details class="ads-accordion ads-accordion--sm s5-totacc s5-savacc"${s5().savOpen ? ' open' : ''}><summary><span class="s5-totacc__sum"><span class="s5-savacc__lab">${ic('discount', 'ads-icon--sm')}Savings applied in cart</span>${svWas ? `<b>${svWas}${money(sv.net)}</b>` : ''}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="s5-tot" aria-label="Price breakdown for ${esc(pick)}">${sv.lines.map(x => brow(x)).join('')}<div class="s5-tot__row s5-tot__row--total"><dt>Price in cart</dt><dd>${svWas}${money(sv.net)}</dd></div></dl>${svCode}</div></details></div>` : '';
   const amount = total == null ? 'Pass Rider fare' : b.pay === 'points' && ['standard', 'personal'].includes(it) ? s5Price(b, total) : s5Cents(total);
   const tot = b.trip === 'rt' && leg === 'ret' ? s5Drawer(b, 'ret', { cost: total }) : '';
-  const foot = `${tot}${savAcc}<div class="calfoot s5-ffoot"><span><span class="s5-ffoot__label">${b.trip === 'rt' ? (leg === 'ret' ? 'Return' : 'Departure') : 'Price'}</span><b class="s5-ffoot__amt">${was}${amount}</b><span class="s5-ffoot__sub">${s5PartyLine(b, fs.rooms)}${saveTag ? ', full price' : fs.rule ? (pf[2] < pf[1] ? ', traveler discounts applied' : '') : total != null && !room ? (disc && np0(fares, cls) ? `, with ${esc(disc.label)}` : ', before discounts') : ''}</span></span><button class="ads-btn" type="button" data-a="cart-add" data-label="${esc(label)}" data-trip="${tr.id}" data-cls="${cls}" data-fare="${pick}"${combo ? ` data-combo="${combo.id}"` : ''}${rtype ? ` data-rtype="${rtype}"` : ''}>Continue</button></div>`;
+  const foot = `${tot}${savAcc}<div class="calfoot s5-ffoot"><span><span class="s5-ffoot__label">${b.trip === 'rt' ? (leg === 'ret' ? 'Return' : 'Departure') : 'Price'}</span><b class="s5-ffoot__amt">${was}${amount}</b><span class="s5-ffoot__sub">${s5PartyLine(b, fs.rooms)}${saveTag ? ', full price' : fs.rule ? (pf[2] < pf[1] ? ', discounts applied' : '') : total != null && !room ? (disc && np0(fares, cls) ? `, with ${esc(disc.label)}` : ', before discounts') : ''}</span></span><button class="ads-btn" type="button" data-a="cart-add" data-label="${esc(label)}" data-trip="${tr.id}" data-cls="${cls}" data-fare="${pick}"${combo ? ` data-combo="${combo.id}"` : ''}${rtype ? ` data-rtype="${rtype}"` : ''}>Continue</button></div>`;
   return { title: 'Choose a fare', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these fares. Choosing one needs a connection.', foot, footCls: 'ads-actionfooter',
     body: `<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Fare selection')}</p>${sum}${combo ? `<h3 class="ads-group__title s5-dsec">Classes</h3><div class="ads-summary s5-fsum"><p class="ads-summary__title">${combo.title}</p>${combo.segs.map(s => `<p class="s5-fsum__route">${s.from.code} → ${s.to.code}: ${s5SegQty(b, s.cls, rtype)}</p>`).join('')}</div>` : `<h3 class="ads-group__title s5-dsec">Class</h3>${tabs}`}<div id="s5c-panel" role="tabpanel" aria-labelledby="s5c-${cls}" class="s5-cpanel">${hasRooms ? s5RoomPicker(b, tr, res, cls, r.p.combo, rtypes, rtype, pr) : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`}
       <fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${brk}${infoLink('s5-fares', 'Understand fare types')}</div>` };
