@@ -673,3 +673,9 @@
 .s5c { margin-top: 11px; }
 .s5n { height: 8px; min-height: 0; align-items: center; }
 .s5n__t, .s5n__n { line-height: 8px; }
+/* Discount pricing: "from" and the struck full price share the first line, the discounted price sits below, and the
+   button grows to fit, so three classes still fit across */
+.s5k .s5-class:has(.s5-class__price--disc), .ds-next .s5k .s5-class:has(.s5-class__price--disc) { height: auto; min-height: 76px; }
+.s5k .s5-class__price.s5-class__price--disc { height: auto; flex-wrap: wrap; align-items: baseline; row-gap: 6px; }
+.s5k .s5-class__was { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5k .s5-class__price--disc .s5-class__amt { flex-basis: 100%; text-align: center; font-size: 17px; }
