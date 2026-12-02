@@ -4898,6 +4898,122 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .s5-rttot b { display: inline-flex; align-items: center; gap: var(--ads-space-4); }
 .s5-ffoot__ic { flex: none; }
 
+/* =====================================================================
+   Search results, Figma 836:30665 (2 Dec 2026): Top Navigation with 36px round Back and Edit, a Compare classes and
+   Sort & Filter band, Pay with points on its own card, and cards whose header opens Trip Details.
+   ===================================================================== */
+.pane--s5res .ads-navbar, .pane--s5trip .ads-navbar, .ds-next .psheet .pane--s5res .ads-navbar, .ds-next .psheet .pane--s5trip .ads-navbar { display: flex; align-items: center; justify-content: space-between; gap: 0; min-height: 0; height: auto; padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.pane--s5res .ads-navbar__lead, .pane--s5res .ads-navbar__trail, .pane--s5trip .ads-navbar__lead, .pane--s5trip .ads-navbar__trail { position: static; flex: none; display: flex; transform: none; inset: auto; }
+.pane--s5res .ads-navbar__iconback, .pane--s5trip .ads-navbar__iconback, .s5-nbtn, .ds-next .pane--s5res .ads-navbar__iconback, .ds-next .pane--s5trip .ads-navbar__iconback, .ds-next .s5-nbtn { box-sizing: border-box; width: 36px; height: 36px; min-width: 36px; min-height: 36px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); color: var(--ads-content-icon-primary, #051231); }
+.pane--s5res .ads-navbar__iconback .ads-icon, .pane--s5trip .ads-navbar__iconback .ads-icon, .s5-nbtn .ads-icon { width: 24px; height: 24px; }
+.pane--s5res .ads-navbar__title, .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { position: static; transform: none; flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: var(--ads-space-8, 8px); display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ads-content-text-primary, #051231); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; }
+.pane--s5res .ads-navbar__sub, .ds-next .psheet .pane--s5res .ads-navbar__sub { display: block; margin: 0; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; }
+.pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { text-align: start; }
+.pane--s5trip .ads-navbar__trail { display: none; }
+/* Filter Header: two links on a white band that stays under the navigation */
+.s5fh { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: calc(-1 * var(--ads-space-12, 12px)) calc(-1 * var(--ads-space-20, 20px)) calc(-1 * var(--ads-space-4, 4px)); padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5fh__link, .ds-next .s5fh__link { appearance: none; min-height: 0; height: 10px; margin: 0; padding: 0; border: 0; background: none; display: inline-flex; align-items: center; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-underline-position: from-font; white-space: nowrap; cursor: pointer; position: relative; }
+.s5fh__link::after { content: ''; position: absolute; inset: -17px -8px; }
+.s5fh__link:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 6px; }
+.device--ipad .s5fh { margin-inline: 0; }
+.s5c.s5c--pay { margin-top: 0; padding: var(--ads-space-12, 12px); gap: 0; }
+/* Card header: the whole header is the way into Trip Details; no chevron */
+.s5k__head--page { cursor: pointer; text-align: start; }
+.s5k__head--page:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: -2px; }
+.pane--s5res .s5k, .ds-next .pane--s5res .s5k { border-color: var(--ads-border-default, #897f78); }
+/* =====================================================================
+   Trip Details page (Figma 723:33638) and its loading skeleton (Figma 833:54129)
+   ===================================================================== */
+.pane--s5trip .pane__body, .ds-next .psheet .pane--s5trip .pane__body { padding: 0 !important; gap: 0; background: var(--ads-background-surface-page, #f7f4f2); }
+.s5tp { display: flex; flex-direction: column; }
+.s5tp__head, .ds-next .s5tp__head { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--ads-background-surface-default, #fff); }
+.s5tp__band, .ds-next .s5tp__band { margin: 0; height: 40px; border-radius: 0; cursor: default; }
+.s5tp__times { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5tp__times .s5k__stn { white-space: normal; overflow: visible; text-overflow: clip; text-box: none; line-height: 1.5; margin-block: -4px; }
+.s5tp__wrap { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); }
+.s5tp__card { background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5tp__tabs, .ds-next .s5tp__tabs { padding-top: var(--ads-space-12, 12px); margin: 0; }
+.s5tp__tabs .ads-tab, .ds-next .s5tp__tabs .ads-tab { height: 36px; min-height: 36px; font-size: 13px; }
+.s5tp__panel { padding: var(--ads-space-16, 16px); display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); }
+/* Route timeline: a 20px track (1px line, 5.33px dots, dashes between stops) beside each row */
+.s5tr { margin: 0; }
+.s5tr__tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.s5tr__row { display: flex; align-items: stretch; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5tr__track { position: relative; flex: none; width: 20px; }
+.s5tr__track::before { content: ''; position: absolute; left: 5.5px; top: 0; bottom: 0; width: 1px; background: var(--ads-content-text-secondary, #534b45); }
+.s5tr__row--start .s5tr__track::before { top: 12px; }
+.s5tr__row--start .s5tr__track::after, .s5tr__row--end .s5tr__track::after { content: ''; position: absolute; left: 3.33px; width: 5.33px; height: 5.33px; border-radius: 50%; background: var(--ads-content-text-secondary, #534b45); }
+.s5tr__row--start .s5tr__track::after { top: 9.33px; }
+.s5tr__row--end .s5tr__track::before { bottom: 48px; }
+.s5tr__row--end .s5tr__track::after { bottom: 45.33px; }
+.s5tr__row--gap .s5tr__track::before, .s5tr__row--stop .s5tr__track::before { background: repeating-linear-gradient(to bottom, var(--ads-content-text-secondary, #534b45) 0 2px, transparent 2px 4px); }
+.s5tr__body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding-bottom: var(--ads-space-20, 20px); }
+.s5tr__row--stop { padding-bottom: 0; }
+.s5tr__row--stop > .s5tr__val { flex: 1 1 0; min-width: 0; padding-bottom: var(--ads-space-12, 12px); }
+.s5tr__svc { display: flex; align-items: center; gap: var(--ads-space-4, 4px); height: 24px; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5tr__svc b { font-weight: 600; text-box: trim-both cap alphabetic; }
+.s5tr__svc .ads-icon { width: 16px; height: 16px; }
+.s5tr__op { font-size: 11px; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__lab { font-size: 11px; font-weight: 400; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__val { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ads-space-8, 8px); }
+.s5tr__stn { flex: 1 1 0; min-width: 0; max-width: 180px; display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); }
+.s5tr__stn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-box: trim-both cap alphabetic; }
+.s5tr__t { flex: none; min-width: 110px; text-align: end; font-size: 13px; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__t b { font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.s5tr__stops { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ads-space-12, 12px); }
+.s5tr__stops b { font-weight: 600; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5tr__stops .ads-link, .ds-next .s5tr__stops .ads-link { min-height: 0; height: auto; padding: 0; font-size: 13px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; position: relative; }
+.s5tr__stops .ads-link::after { content: ''; position: absolute; inset: -14px -8px; }
+.s5tr__lay { margin: 0 0 var(--ads-space-20, 20px); padding: var(--ads-space-12, 12px); display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); background: var(--ads-background-surface-page, #f7f4f2); border-radius: var(--ads-radius-4, 4px); font-size: 13px; line-height: 1.5; }
+.s5tr__self { font-size: 11px; color: var(--ads-content-text-secondary, #534b45); }
+.s5tr__tot { margin: 0; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5tp__panel > .s5tr:last-of-type .s5tr__row--end .s5tr__body { padding-bottom: var(--ads-space-20, 20px); }
+/* Classes at the foot: caption, then the same class buttons as the card */
+.pane--s5trip .pane__foot, .ds-next .psheet .pane--s5trip .pane__foot { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding: var(--ads-space-12, 12px) var(--ads-space-20, 20px) var(--ads-space-32, 32px) !important; background: var(--ads-background-surface-raised, #fff); border-top: 1px solid var(--ads-border-subtle, #ded7d2); box-shadow: none; }
+.pane--s5trip .pane__foot:empty { display: none; }
+.s5tp__cap { margin: 0; height: 12px; width: 100%; font-size: 11px; font-weight: 400; line-height: 12px; text-align: center; color: var(--ads-content-text-secondary, #534b45); }
+.s5tp__cos, .ds-next .s5tp__cos { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
+/* Skeleton: placeholder blocks in the sunken colour with a light band sweeping across */
+.s5sk { display: block; background: var(--ads-background-surface-sunken, #ded7d2); border-radius: var(--ads-radius-4, 4px); position: relative; overflow: hidden; }
+.s5sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%); animation: s5sk-shimmer 1.3s ease-in-out infinite; }
+@keyframes s5sk-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .s5sk::after { animation: none; display: none; } }
+[data-theme="dark"] .s5sk::after { background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .12) 50%, transparent 100%); }
+.s5tp__band.s5sk { height: 40px; border-radius: 0; }
+.s5sk--bar { height: 13px; }
+.s5tp__times--sk { flex-direction: row; align-items: center; justify-content: space-between; height: 88px; box-sizing: border-box; padding-block: 25px; }
+.s5tp__skcol { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.s5tp__skcol--z { align-items: flex-end; }
+.s5tp--loading .s5tp__wrap { padding: 16px 18px; }
+.s5sk--card { height: 274px; border-radius: var(--ads-radius-8, 8px); }
+.pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px; align-items: stretch; }
+.s5sk--cap { height: 13px; }
+.s5tp__skbtns { display: flex; gap: 8px; padding-inline: 2px; }
+.s5sk--btn { flex: 1 1 0; height: 97px; border-radius: var(--ads-radius-8, 8px); }
+
+/* Class of service button (Figma .classOfServiceButton in 836:30665 and 723:33638): 92px tall, "from" stacked above
+   the price, the seats-left line 11px from the foot */
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class, .ds-next .pane--s5trip .s5k .s5-class { height: auto; min-height: 92px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px) var(--ads-space-24, 24px); gap: var(--ads-space-8, 8px); justify-content: flex-start; }
+.pane--s5res .s5k .s5-class__price, .pane--s5trip .s5k .s5-class__price, .ds-next .pane--s5res .s5k .s5-class__price, .ds-next .pane--s5trip .s5k .s5-class__price { flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--ads-space-8, 8px); height: auto; }
+.pane--s5res .s5k .s5-class__left, .pane--s5trip .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left, .ds-next .pane--s5trip .s5k .s5-class__left { bottom: 7px; }
+.pane--s5res .s5k .s5-class:disabled, .pane--s5trip .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5trip .s5k .s5-class:disabled { min-height: 92px; height: auto; align-self: stretch; }
+.pane--s5res .s5k .s5-class:disabled .s5-class__price, .pane--s5trip .s5k .s5-class:disabled .s5-class__price, .ds-next .pane--s5res .s5k .s5-class:disabled .s5-class__price, .ds-next .pane--s5trip .s5k .s5-class:disabled .s5-class__price { flex: none; display: block; height: 9px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.pane--s5res .s5k .s5-classes, .pane--s5trip .s5k .s5-classes { align-items: stretch; }
+.pane--s5trip .s5tp__cos .s5-classes, .ds-next .pane--s5trip .s5tp__cos .s5-classes { padding: 0; margin: 0; border: 0; }
+/* The device status bar is 50px tall where Figma's is 39px, so the header row sits 5px under it to land where Figma has it */
+.device--iphone.device--portrait .psheet--full .pane--s5res .ads-navbar, .device--iphone.device--portrait .psheet--full .pane--s5trip .ads-navbar { padding-top: 5px; }
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class { box-sizing: border-box; }
+/* Header title block is 36px tall like the buttons beside it (Figma lets the two trimmed lines sit inside that height) */
+.pane--s5res .ads-navbar__title, .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { box-sizing: border-box; height: 36px; padding-block: 0; justify-content: center; overflow: visible; }
+.ds-next .psheet .pane--s5res .ads-navbar .s5-nbtn, .ds-next .psheet .pane--s5res .ads-navbar .ads-navbar__iconback, .ds-next .psheet .pane--s5trip .ads-navbar .ads-navbar__iconback { border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+/* Trip Details times: three even columns; the station name wraps instead of truncating */
+.s5tp__times .s5k__trip { height: auto; align-items: flex-start; }
+.s5tp__times .s5k__col { flex: 1 1 0; min-width: 0; height: auto; }
+.s5tp__times .s5k__mid { flex: 1 1 0; min-width: 80px; max-width: 120px; }
+.s5tp__times .s5k__stn { height: auto; max-width: none; width: 100%; margin-block: -4px 0; }
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class, .ds-next .pane--s5trip .s5k .s5-class { height: 92px; }
+.pane--s5res .s5k .s5-classes:has(.s5-class__price--disc) .s5-class, .pane--s5trip .s5k .s5-classes:has(.s5-class__price--disc) .s5-class { height: auto; }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -6409,7 +6525,7 @@ function renderSheet(sh, covered) {
   if (brand) cls += ' psheet--brand';
   if (n > 1) cls += ' psheet--pushed';
   // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
-  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum'].includes(top.s)) cls += ' psheet--full';
+  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
@@ -10978,23 +11094,101 @@ function s5FigMore(t, r) {
   }
   return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
 }
+// Class buttons as the Figma card draws them: "from" before each price, the Sale tag in the corner, seats left as sent
+function s5kClasses(x) {
+  return x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
+    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<');
+}
+// What every card on a results list shares (badges, sale, discounts)
+function s5Ctx(b, all) {
+  const it = intentOf(b), open = all.filter(t => t.status !== 'canceled' && t.low !== Infinity), tagsOn = all.length > 1, prBiz = it === 'pr' && b.prType === 'business', pts = b.pay === 'points' && ['standard', 'personal'].includes(it);
+  return { tags: tagsOn, low: tagsOn && !prBiz ? Math.min(...open.map(t => t.low)) : null, fast: tagsOn ? Math.min(...open.map(t => t.dur)) : null, sale: it !== 'pr', disc: s5DiscList(b, pts).map(x => x[0]).join(', '), discN: s5DiscList(b, pts).length };
+}
+// ---------------------------------------------------------------------
+// Trip Details: a second-level page opened from a card's header (Figma 723:33638), after a 1.7 second loading
+// skeleton (Figma 833:54129). Service header, times, Route Details and Amenities in tabs, and the classes at the foot.
+// ---------------------------------------------------------------------
+const S5_TRIP_LOAD = 1700;
+A['s5-trip-open'] = t => {
+  const sh = sheet(), top = sh.stack[sh.stack.length - 1], leg = top.p.leg === 'ret' ? 'ret' : 'dep';
+  s5().dtab = 'route'; s5().fsvc = 0;
+  push('s5trip', { leg, trip: t.dataset.trip }, sh.stack.length - 1);
+  const r = sheet().stack[sheet().stack.length - 1];
+  setTimeout(() => { r.u.ready = true; if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
+};
+const s5tpDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'short' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
+function s5TripRoute(t, r) {
+  const multi = t.segs > 1, delayed = t.status === 'delayed';
+  const segs = multi ? s5Segs(t, r).map(q => Object.assign({}, q, { dep: q.dep - t.delay, arr: q.arr - t.delay })) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train', from: ST[r.from], to: ST[r.to], dep: t.dep, arr: t.arr, layover: 0 }];
+  const dt = m => `${parse(addDays(r.date, Math.floor(m / 1440))).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}, `;
+  const tm = m => delayed ? `${dt(m + t.delay)}<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s> <b><span class="ads-sr-only">Now </span>${s5kTime(m + t.delay)}</b>` : `${dt(m)}${s5kTime(m)}`;
+  const stn = q => `<span class="s5tr__stn"><span>${esc(q.city)}, ${q.st}</span><span>${esc(q.name)}</span><span>${q.code}</span></span>`;
+  const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
+  const rows = segs.map((q, i) => {
+    const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep;
+    const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
+    const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5tr__row s5tr__row--stop"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(x0)}</span></span><span class="s5tr__t">${tm(m)}</span></span></li>`; }).join('') : '';
+    const lay = q.layover ? `<p class="s5tr__lay"><span class="s5tr__lab">Layover</span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${s5kDur(q.layover)}</span></span>${t.self ? '<span class="s5tr__self">Self-transfer: you make this connection on your own. Allow time to collect your bags and reach your next departure.</span>' : ''}</p>` : '';
+    return `<section class="s5tr" aria-label="Service ${i + 1}: ${esc(q.name)}"><ol class="s5tr__tl">
+      <li class="s5tr__row s5tr__row--start"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b></span>${op ? `<span class="s5tr__op">${esc(op)}</span>` : ''}<span class="s5tr__lab">Departs</span><span class="s5tr__val">${stn(q.from)}<span class="s5tr__t">${tm(q.dep)}</span></span></span></li>
+      <li class="s5tr__row s5tr__row--gap"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__val"><span class="s5tr__stops"><b>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'}` : nonstop ? 'Nonstop' : 'Direct'}</b>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</span><span class="s5tr__t">${s5kDur(span)}</span></span></span></li>${mid}
+      <li class="s5tr__row s5tr__row--end"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Arrives</span><span class="s5tr__val">${stn(q.to)}<span class="s5tr__t">${tm(q.arr)}</span></span></span></li></ol></section>${lay}`;
+  }).join('');
+  const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
+  const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+  return `${note}${xb}${rows}${multi ? `<p class="s5tr__tot">Total trip time: ${s5kDur(t.dur)}</p>` : ''}`;
+}
+function s5TripAmenities(t, r) {
+  const multi = t.segs > 1;
+  const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
+  const si = Math.min(s5().fsvc || 0, segs.length - 1), cur = segs[si], bus = cur.svc === 'bus';
+  const items = bus ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : [...(t.unreserved ? [] : [['seat', 'Reserved seats', 'View and select your seats before traveling. Seat choices may be changed after your booking is complete.']]), ...S5_AMENITIES.filter(([, , , rooms]) => !rooms || 'Rooms' in t.cls).map(([i, n, d]) => [i, n, d]), ...(/Northeast Regional|Acela/.test(cur.name) ? [['speaker-off', 'Quiet car', 'A car for quiet travel. Keep calls and conversations to a minimum.']] : [])];
+  const pick = segs.length > 1 ? `<div class="ads-control ads-control--select s5fa__sel"><select id="s5fa-svc-${t.id}" data-hook="s5fsvc" aria-label="Service">${segs.map((q, i) => `<option value="${i}" ${i === si ? 'selected' : ''}>${q.num} ${esc(q.name)}</option>`).join('')}</select>${ic('chevron-down')}</div>` : `<p class="s5fa__one">${cur.num} ${esc(cur.name)}</p>`;
+  return `<div class="s5fa"><h4 class="s5fa__h">Service</h4>${pick}${items.map(([i, n, d], j) => `<details class="ads-accordion ads-accordion--sm s5fa__item"${j === 0 ? ' open' : ''}><summary><span class="s5-amen__label">${ic(i, 'ads-icon--sm')}${n}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><p>${d}</p></div></details>`).join('')}</div>`;
+}
+SCR.s5trip = (r, ri) => {
+  const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
+  const base = { title: 'Trip Details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', banner: false, footCls: 's5tp__foot' };
+  snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 833:54129) shows for 1.7 seconds first. Route details and amenities come from the back end; sample content.');
+  if (!r.u.ready || !t) {
+    const bar = (w, c = '') => `<span class="s5sk s5sk--bar${c}" style="width:${w}px"></span>`;
+    return Object.assign(base, { body: `<div class="s5tp s5tp--loading" role="status" aria-busy="true"><span class="ads-sr-only">Loading trip details</span><div class="s5tp__band s5sk"></div><div class="s5tp__times s5tp__times--sk" aria-hidden="true"><span class="s5tp__skcol">${bar(72)}${bar(103)}</span>${bar(103)}<span class="s5tp__skcol s5tp__skcol--z">${bar(72)}${bar(103)}</span></div><div class="s5tp__wrap" aria-hidden="true"><span class="s5sk s5sk--card"></span></div></div>`,
+      foot: `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
+  }
+  const all = s5Sorted(res.list), ctx = s5Ctx(b, all), x = s5Parts(t, res, b, ctx);
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
+  const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
+  const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--error">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
+  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}</span>` : ''}</span>`;
+  const tab = s5().dtab === 'services' ? 'services' : 'route', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
+  const noteTxt = it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : b.pay === 'points' && ['standard', 'personal'].includes(it) ? 'Prices in points, per traveler, one way' : 'Seat prices are per traveler, one way';
+  const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
+  const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
+  return Object.assign(base, { offlineText: 'You can view these details. Choosing a fare needs a connection.', foot,
+    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
+      <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
+};
 function s5C2Card(t, r, b, ctx, x) {
-  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = exp && s5().fopen === t.id;
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
   const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
   // Concept 1: the header opens the card in place. Concept 2: it opens the trip details sheet.
-  const head = exp ? `<button class="s5k__head s5k__head--exp" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}" aria-label="${sr}. ${open ? 'Hide' : 'Show'} amenities and route details">${names}${ic(open ? 'chevron-up' : 'chevron-down', 's5k__chev')}</button>`
+  const head = exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}" aria-label="${sr}. Trip details">${names}</button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
   // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
-  const badges = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
+  // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
+  const badges = exp ? [] : [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
   const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--error">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
   const status = badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
-  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5kDate(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
-  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span></span>`;
+  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${(exp ? s5tpDate : s5kDate)(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}</span>`;
   const extra = x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight');
   // Class buttons: "from" before each price, the Sale tag in the corner, and the seats left as the back end sends them
-  const classes = x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
+  const classes = s5kClasses(x);
+  const classes0 = x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
     .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<');
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${open ? '<p class="s5k__cap">Starting fares, per traveler</p>' : ''}${disc}${classes}</div>`;
@@ -11142,8 +11336,10 @@ SCR.handoff = (r, ri) => {
     const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
     if (figV === 'f1') {
-      trail = many ? `<button class="ads-btn ads-btn--secondary ads-btn--sm s5-hbtn s5-hbtn--filter" type="button" data-a="s5-filt-open" aria-haspopup="dialog" aria-label="Filter${nf ? `, ${nf} selected` : ''}">Filter${nf ? ` (${nf})` : ''}</button>` : '';
-      figTools = `<div class="s5c"><div class="s5c__links">${cmp}${sortL(`Sort by: ${S5_SORTS[sortK][0]}`)}</div>${pay}</div>${note}`;
+      // Edit goes back to the completed Fare Finder; Compare classes and Sort & Filter sit in a band under the header
+      trail = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="back" aria-label="Edit search">${ic('edit')}</button>`;
+      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and filter${nf ? `, ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort &amp; Filter${nf ? ` (${nf})` : ''}</button>` : '';
+      figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
       const chips = [...f.tod.map(v => ['tod', v, S5_TOD.find(y => y[0] === v)[1]]), ...f.route.map(v => ['route', v, v]), ...f.cls.map(v => ['cls', v, s5ClsName(v)]), ...f.add.map(v => ['add', v, v])];
       const bar = many ? `<div class="s5b"><button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-filt-open" aria-haspopup="dialog">Filters${nf ? ` (${nf} selected)` : ''}</button>${sortL(`Sort: ${S5_SORT_SHORT[sortK]}`)}</div>` : '';
@@ -11152,8 +11348,8 @@ SCR.handoff = (r, ri) => {
   }
   // Concept 1 header (Figma): station codes only beside the Filter button; the count of trains moves to the results line
   const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
-  return { title: figTitle, titleSub: figSub, trail, kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
-    body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools : figV ? '' : tools}${trips}${details}` };
+  return { title: figTitle, titleSub: figSub, trail, kind: 'push', backIcon: true, cls: figV === 'f1' ? 'pane--s5 pane--s5res' : 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
+    body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${figV === 'f1' ? figTools.slice(0, figTools.indexOf('</div>') + 6) : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools.slice(figTools.indexOf('</div>') + 6) : figV ? '' : tools}${trips}${details}` };
 };
 // Trip details open in the info sheet: route the "s5-trip:<id>" topic
 { const base = infoTopic; infoTopic = function (topic) { return topic.startsWith('s5-trip:') ? s5Details(topic.split(':')[1]) : base(topic); }; }
@@ -11243,7 +11439,7 @@ const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 
 A['s5-fare'] = (t, ri) => {
   if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
-  const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = top.s === 'handoff' && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
+  const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
   // Multi-segment trips: see the segments and pick a class combination first, then the fare type
   push(tr && tr.segs > 1 ? 's5combo' : 's5fare', { leg, trip: t.dataset.trip, cls: t.dataset.cls }, sh.stack.length - 1);
 };
