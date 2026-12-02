@@ -715,3 +715,119 @@
 .s5-ffoot__amt:has(.s5-ffoot__ic) { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--ads-space-4); }
 .s5-rttot b { display: inline-flex; align-items: center; gap: var(--ads-space-4); }
 .s5-ffoot__ic { flex: none; }
+
+/* =====================================================================
+   Search results, Figma 836:30665 (2 Dec 2026): Top Navigation with 36px round Back and Edit, a Compare classes and
+   Sort & Filter band, Pay with points on its own card, and cards whose header opens Trip Details.
+   ===================================================================== */
+.pane--s5res .ads-navbar, .pane--s5trip .ads-navbar, .ds-next .psheet .pane--s5res .ads-navbar, .ds-next .psheet .pane--s5trip .ads-navbar { display: flex; align-items: center; justify-content: space-between; gap: 0; min-height: 0; height: auto; padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.pane--s5res .ads-navbar__lead, .pane--s5res .ads-navbar__trail, .pane--s5trip .ads-navbar__lead, .pane--s5trip .ads-navbar__trail { position: static; flex: none; display: flex; transform: none; inset: auto; }
+.pane--s5res .ads-navbar__iconback, .pane--s5trip .ads-navbar__iconback, .s5-nbtn, .ds-next .pane--s5res .ads-navbar__iconback, .ds-next .pane--s5trip .ads-navbar__iconback, .ds-next .s5-nbtn { box-sizing: border-box; width: 36px; height: 36px; min-width: 36px; min-height: 36px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); color: var(--ads-content-icon-primary, #051231); }
+.pane--s5res .ads-navbar__iconback .ads-icon, .pane--s5trip .ads-navbar__iconback .ads-icon, .s5-nbtn .ads-icon { width: 24px; height: 24px; }
+.pane--s5res .ads-navbar__title, .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { position: static; transform: none; flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: var(--ads-space-8, 8px); display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ads-content-text-primary, #051231); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; }
+.pane--s5res .ads-navbar__sub, .ds-next .psheet .pane--s5res .ads-navbar__sub { display: block; margin: 0; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; }
+.pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { text-align: start; }
+.pane--s5trip .ads-navbar__trail { display: none; }
+/* Filter Header: two links on a white band that stays under the navigation */
+.s5fh { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: calc(-1 * var(--ads-space-12, 12px)) calc(-1 * var(--ads-space-20, 20px)) calc(-1 * var(--ads-space-4, 4px)); padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5fh__link, .ds-next .s5fh__link { appearance: none; min-height: 0; height: 10px; margin: 0; padding: 0; border: 0; background: none; display: inline-flex; align-items: center; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-underline-position: from-font; white-space: nowrap; cursor: pointer; position: relative; }
+.s5fh__link::after { content: ''; position: absolute; inset: -17px -8px; }
+.s5fh__link:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 6px; }
+.device--ipad .s5fh { margin-inline: 0; }
+.s5c.s5c--pay { margin-top: 0; padding: var(--ads-space-12, 12px); gap: 0; }
+/* Card header: the whole header is the way into Trip Details; no chevron */
+.s5k__head--page { cursor: pointer; text-align: start; }
+.s5k__head--page:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: -2px; }
+.pane--s5res .s5k, .ds-next .pane--s5res .s5k { border-color: var(--ads-border-default, #897f78); }
+/* =====================================================================
+   Trip Details page (Figma 723:33638) and its loading skeleton (Figma 833:54129)
+   ===================================================================== */
+.pane--s5trip .pane__body, .ds-next .psheet .pane--s5trip .pane__body { padding: 0 !important; gap: 0; background: var(--ads-background-surface-page, #f7f4f2); }
+.s5tp { display: flex; flex-direction: column; }
+.s5tp__head, .ds-next .s5tp__head { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--ads-background-surface-default, #fff); }
+.s5tp__band, .ds-next .s5tp__band { margin: 0; height: 40px; border-radius: 0; cursor: default; }
+.s5tp__times { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5tp__times .s5k__stn { white-space: normal; overflow: visible; text-overflow: clip; text-box: none; line-height: 1.5; margin-block: -4px; }
+.s5tp__wrap { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); }
+.s5tp__card { background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5tp__tabs, .ds-next .s5tp__tabs { padding-top: var(--ads-space-12, 12px); margin: 0; }
+.s5tp__tabs .ads-tab, .ds-next .s5tp__tabs .ads-tab { height: 36px; min-height: 36px; font-size: 13px; }
+.s5tp__panel { padding: var(--ads-space-16, 16px); display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); }
+/* Route timeline: a 20px track (1px line, 5.33px dots, dashes between stops) beside each row */
+.s5tr { margin: 0; }
+.s5tr__tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.s5tr__row { display: flex; align-items: stretch; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5tr__track { position: relative; flex: none; width: 20px; }
+.s5tr__track::before { content: ''; position: absolute; left: 5.5px; top: 0; bottom: 0; width: 1px; background: var(--ads-content-text-secondary, #534b45); }
+.s5tr__row--start .s5tr__track::before { top: 12px; }
+.s5tr__row--start .s5tr__track::after, .s5tr__row--end .s5tr__track::after { content: ''; position: absolute; left: 3.33px; width: 5.33px; height: 5.33px; border-radius: 50%; background: var(--ads-content-text-secondary, #534b45); }
+.s5tr__row--start .s5tr__track::after { top: 9.33px; }
+.s5tr__row--end .s5tr__track::before { bottom: 48px; }
+.s5tr__row--end .s5tr__track::after { bottom: 45.33px; }
+.s5tr__row--gap .s5tr__track::before, .s5tr__row--stop .s5tr__track::before { background: repeating-linear-gradient(to bottom, var(--ads-content-text-secondary, #534b45) 0 2px, transparent 2px 4px); }
+.s5tr__body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding-bottom: var(--ads-space-20, 20px); }
+.s5tr__row--stop { padding-bottom: 0; }
+.s5tr__row--stop > .s5tr__val { flex: 1 1 0; min-width: 0; padding-bottom: var(--ads-space-12, 12px); }
+.s5tr__svc { display: flex; align-items: center; gap: var(--ads-space-4, 4px); height: 24px; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5tr__svc b { font-weight: 600; text-box: trim-both cap alphabetic; }
+.s5tr__svc .ads-icon { width: 16px; height: 16px; }
+.s5tr__op { font-size: 11px; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__lab { font-size: 11px; font-weight: 400; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__val { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ads-space-8, 8px); }
+.s5tr__stn { flex: 1 1 0; min-width: 0; max-width: 180px; display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); }
+.s5tr__stn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-box: trim-both cap alphabetic; }
+.s5tr__t { flex: none; min-width: 110px; text-align: end; font-size: 13px; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__t b { font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.s5tr__stops { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ads-space-12, 12px); }
+.s5tr__stops b { font-weight: 600; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5tr__stops .ads-link, .ds-next .s5tr__stops .ads-link { min-height: 0; height: auto; padding: 0; font-size: 13px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; position: relative; }
+.s5tr__stops .ads-link::after { content: ''; position: absolute; inset: -14px -8px; }
+.s5tr__lay { margin: 0 0 var(--ads-space-20, 20px); padding: var(--ads-space-12, 12px); display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); background: var(--ads-background-surface-page, #f7f4f2); border-radius: var(--ads-radius-4, 4px); font-size: 13px; line-height: 1.5; }
+.s5tr__self { font-size: 11px; color: var(--ads-content-text-secondary, #534b45); }
+.s5tr__tot { margin: 0; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5tp__panel > .s5tr:last-of-type .s5tr__row--end .s5tr__body { padding-bottom: var(--ads-space-20, 20px); }
+/* Classes at the foot: caption, then the same class buttons as the card */
+.pane--s5trip .pane__foot, .ds-next .psheet .pane--s5trip .pane__foot { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding: var(--ads-space-12, 12px) var(--ads-space-20, 20px) var(--ads-space-32, 32px) !important; background: var(--ads-background-surface-raised, #fff); border-top: 1px solid var(--ads-border-subtle, #ded7d2); box-shadow: none; }
+.pane--s5trip .pane__foot:empty { display: none; }
+.s5tp__cap { margin: 0; height: 12px; width: 100%; font-size: 11px; font-weight: 400; line-height: 12px; text-align: center; color: var(--ads-content-text-secondary, #534b45); }
+.s5tp__cos, .ds-next .s5tp__cos { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
+/* Skeleton: placeholder blocks in the sunken colour with a light band sweeping across */
+.s5sk { display: block; background: var(--ads-background-surface-sunken, #ded7d2); border-radius: var(--ads-radius-4, 4px); position: relative; overflow: hidden; }
+.s5sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%); animation: s5sk-shimmer 1.3s ease-in-out infinite; }
+@keyframes s5sk-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .s5sk::after { animation: none; display: none; } }
+[data-theme="dark"] .s5sk::after { background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .12) 50%, transparent 100%); }
+.s5tp__band.s5sk { height: 40px; border-radius: 0; }
+.s5sk--bar { height: 13px; }
+.s5tp__times--sk { flex-direction: row; align-items: center; justify-content: space-between; height: 88px; box-sizing: border-box; padding-block: 25px; }
+.s5tp__skcol { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.s5tp__skcol--z { align-items: flex-end; }
+.s5tp--loading .s5tp__wrap { padding: 16px 18px; }
+.s5sk--card { height: 274px; border-radius: var(--ads-radius-8, 8px); }
+.pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px; align-items: stretch; }
+.s5sk--cap { height: 13px; }
+.s5tp__skbtns { display: flex; gap: 8px; padding-inline: 2px; }
+.s5sk--btn { flex: 1 1 0; height: 97px; border-radius: var(--ads-radius-8, 8px); }
+
+/* Class of service button (Figma .classOfServiceButton in 836:30665 and 723:33638): 92px tall, "from" stacked above
+   the price, the seats-left line 11px from the foot */
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class, .ds-next .pane--s5trip .s5k .s5-class { height: auto; min-height: 92px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px) var(--ads-space-24, 24px); gap: var(--ads-space-8, 8px); justify-content: flex-start; }
+.pane--s5res .s5k .s5-class__price, .pane--s5trip .s5k .s5-class__price, .ds-next .pane--s5res .s5k .s5-class__price, .ds-next .pane--s5trip .s5k .s5-class__price { flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--ads-space-8, 8px); height: auto; }
+.pane--s5res .s5k .s5-class__left, .pane--s5trip .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left, .ds-next .pane--s5trip .s5k .s5-class__left { bottom: 7px; }
+.pane--s5res .s5k .s5-class:disabled, .pane--s5trip .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5trip .s5k .s5-class:disabled { min-height: 92px; height: auto; align-self: stretch; }
+.pane--s5res .s5k .s5-class:disabled .s5-class__price, .pane--s5trip .s5k .s5-class:disabled .s5-class__price, .ds-next .pane--s5res .s5k .s5-class:disabled .s5-class__price, .ds-next .pane--s5trip .s5k .s5-class:disabled .s5-class__price { flex: none; display: block; height: 9px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.pane--s5res .s5k .s5-classes, .pane--s5trip .s5k .s5-classes { align-items: stretch; }
+.pane--s5trip .s5tp__cos .s5-classes, .ds-next .pane--s5trip .s5tp__cos .s5-classes { padding: 0; margin: 0; border: 0; }
+/* The device status bar is 50px tall where Figma's is 39px, so the header row sits 5px under it to land where Figma has it */
+.device--iphone.device--portrait .psheet--full .pane--s5res .ads-navbar, .device--iphone.device--portrait .psheet--full .pane--s5trip .ads-navbar { padding-top: 5px; }
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class { box-sizing: border-box; }
+/* Header title block is 36px tall like the buttons beside it (Figma lets the two trimmed lines sit inside that height) */
+.pane--s5res .ads-navbar__title, .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { box-sizing: border-box; height: 36px; padding-block: 0; justify-content: center; overflow: visible; }
+.ds-next .psheet .pane--s5res .ads-navbar .s5-nbtn, .ds-next .psheet .pane--s5res .ads-navbar .ads-navbar__iconback, .ds-next .psheet .pane--s5trip .ads-navbar .ads-navbar__iconback { border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+/* Trip Details times: three even columns; the station name wraps instead of truncating */
+.s5tp__times .s5k__trip { height: auto; align-items: flex-start; }
+.s5tp__times .s5k__col { flex: 1 1 0; min-width: 0; height: auto; }
+.s5tp__times .s5k__mid { flex: 1 1 0; min-width: 80px; max-width: 120px; }
+.s5tp__times .s5k__stn { height: auto; max-width: none; width: 100%; margin-block: -4px 0; }
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class, .ds-next .pane--s5trip .s5k .s5-class { height: 92px; }
+.pane--s5res .s5k .s5-classes:has(.s5-class__price--disc) .s5-class, .pane--s5trip .s5k .s5-classes:has(.s5-class__price--disc) .s5-class { height: auto; }

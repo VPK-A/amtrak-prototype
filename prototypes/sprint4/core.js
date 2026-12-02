@@ -389,7 +389,7 @@ function renderSheet(sh, covered) {
   if (brand) cls += ' psheet--brand';
   if (n > 1) cls += ' psheet--pushed';
   // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
-  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum'].includes(top.s)) cls += ' psheet--full';
+  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
