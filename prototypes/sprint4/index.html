@@ -5038,6 +5038,13 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .pane--s5res .s5k__trip .s5k__col--z .s5k__time { justify-content: flex-end; }
 .pane--s5res .s5k .s5-classes:not(:has(.s5-class__left)):not(:has(.s5-class__price--disc)) .s5-class { height: 88px; }
 .pane--s5res .s5c.s5c--pay { margin-top: 5px; } /* 12px under the Compare classes band (Figma contentContainer y 12) */
+/* Figma 863:13407 header: one 1px border/subtle stroke (no extra inset shadow), 36px buttons centred in a 40px row
+   that starts 16px under the status bar, and 16px below it, so the navigation ends at 112px */
+.pane--s5res .ads-navbar, .ds-next .psheet .pane--s5res .ads-navbar { box-shadow: none; border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.device--iphone.device--portrait .psheet--full .pane--s5res .ads-navbar { padding-top: 8px; padding-bottom: 17px; }
+.pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title { gap: 3px; margin-top: -1px; } /* the title's line box isn't trimmed: these put its caps at 62px and the subtitle at 79px, as in Figma */
+.pane--s5res .s5fh__link, .ds-next .pane--s5res .s5fh__link { text-decoration-thickness: from-font; text-underline-offset: auto; text-underline-position: from-font; } /* Figma links: underline from the font */
+.pane--s5res .ads-navbar__sub, .ds-next .psheet .pane--s5res .ads-navbar__sub { padding-block: 4px; margin-block: -4px; } /* keep the trimmed cap box but stop overflow from clipping commas and descenders */
 
 </style>
 </head>
