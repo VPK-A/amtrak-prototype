@@ -5019,6 +5019,28 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { text-align: center; align-items: center; }
 .pane--s5trip .ads-navbar__trail { display: flex; width: 36px; }
 
+/* Concept 1 results (Figma 863:13407, 3 Dec 2026): New badge in the card header, the discount line beside the status,
+   flexible columns (middle 80–120px), solid arrow with transfers, and self-transfer under the transfer count */
+.pane--s5res .s5k__head { justify-content: flex-start; }
+.s5k__new { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; margin-inline-start: auto; padding: 4px 8px; box-sizing: border-box; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+[data-theme="dark"] .s5k__new { background: var(--ads-background-status-info, #8ec2ff); color: var(--ads-content-text-on-info, #051231); }
+div.s5k__tags { height: 22px; }
+div.s5k__tags .s5k__callout { flex: none; height: 14px; }
+.pane--s5res .s5k__trip .s5k__col { flex: 1 0 0; width: auto; min-width: 1px; }
+.pane--s5res .s5k__trip .s5k__mid { flex: 1 0 0; width: auto; min-width: 80px; max-width: 120px; }
+.s5k__self { display: block; text-box: trim-both cap alphabetic; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
+/* Class buttons (Figma 863:13407): 20px padding top and bottom, 88px with name and price; "N left at this price" sits
+   8px under the price and wraps in a narrow button, and buttons in a row share the tallest height */
+.pane--s5res .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class { height: auto; min-height: 88px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px); }
+.pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled { min-height: 88px; }
+.pane--s5res .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left { position: static; height: auto; white-space: normal; line-height: 1.5; text-box: trim-both cap alphabetic; }
+/* Figma rows: the status row is always 22px; times keep Figma's 12px cap box (the fallback font's caps are taller) */
+.pane--s5res .s5k__tags { height: 22px; }
+.pane--s5res .s5k__trip .s5k__time { height: 12px; display: flex; align-items: center; }
+.pane--s5res .s5k__trip .s5k__col--z .s5k__time { justify-content: flex-end; }
+.pane--s5res .s5k .s5-classes:not(:has(.s5-class__left)):not(:has(.s5-class__price--disc)) .s5-class { height: 88px; }
+.pane--s5res .s5c.s5c--pay { margin-top: 5px; } /* 12px under the Compare classes band (Figma contentContainer y 12) */
+
 /* =====================================================================
    Wireframe skin (branch figma-make/sprint5-wireframe)
    Reskins the whole prototype with the Paper Wireframe Kit (Figma sD504ztB6nKmv9v08NNBHz, node 5190:533):
@@ -10957,9 +10979,9 @@ function s5Trips(b, leg) {
     T({ id: 't1', num: '171', name: 'Northeast Regional', dep: 6 * 60 + 10, dur: base, cls: { Coach: fare, Business: fare + 38 }, left: { Coach: 2, Business: 4 }, add: ['Bike', 'Pet'] }),
     T({ id: 't2', num: '2151', name: 'Acela', dep: 7 * 60, dur: Math.round(base * 0.82), cls: { Business: fare + 86, First: fare + 210 } }),
     T({ id: 't3', num: '93', name: 'Northeast Regional', dep: 9 * 60 + 25, dur: base + 12, status: 'delayed', delay: 25, cls: { Coach: fare + 8, Business: fare + 46 }, sale: ['Business'], add: ['Pet'] }),
-    T({ id: 't4', num: '125', name: 'Northeast Regional', dep: 10 * 60 + 35, dur: base + 6, cls: { Coach: fare + 8, Business: null }, isNew: true, add: ['Bike', 'Pet'] }),
+    T({ id: 't4', num: '125', name: 'Northeast Regional', dep: 10 * 60 + 35, dur: base + 6, cls: { Coach: fare + 8, Business: null }, add: ['Bike', 'Pet'] }),
     T({ id: 't5', num: '79', name: 'Carolinian', dep: 11 * 60 + 15, dur: base + 20, status: 'canceled', cls: { Coach: fare + 4, Business: fare + 40 } }),
-    T({ id: 't6', num: '2165', name: 'Acela', dep: 13 * 60, dur: Math.round(base * 0.82), cls: { Business: null, First: null } }),
+    T({ id: 't6', num: '2165', name: 'Acela', dep: 13 * 60, dur: Math.round(base * 0.82), cls: { Business: null, First: null }, isNew: true }),
     T({ id: 't7', num: '19', name: 'Crescent', dep: 14 * 60 + 15, dur: base + 28, cls: { Coach: fare - 6, Business: fare + 34, Rooms: fare + 312 }, roomSold: ['family'], left: { Rooms: 1 }, add: ['Bike', 'Pet', 'Golf'] }),
     T({ id: 't8', num: '67', name: 'Northeast Regional', dep: 21 * 60 + 40, dur: base + 190, cls: { Coach: fare - 10, Business: fare + 30 }, add: ['Pet'] }),
     T({ id: 't9', svc: 'trains', segs: 2, num: '141 + 195', name: 'Northeast Regional, 2 trains', dep: 9 * 60 + 50, dur: base + 95, layover: 45, via, segNames: ['Northeast Regional', 'Northeast Regional'], cls: { Coach: fare + 14, Business: fare + 61 }, sale: ['Coach'], add: ['Bike'] }),
@@ -10975,7 +10997,7 @@ function s5Trips(b, leg) {
   ];
   if (date === TODAY_S) list = list.filter(t => t.status === 'canceled' ? t.dep > S5_NOW : t.dep + t.delay > S5_NOW); // NMA-748 AC#4: delayed trains stay until they actually leave; canceled stay by schedule
   if (out === 'soldout') list.forEach(t => Object.keys(t.cls).forEach(k => t.cls[k] = null));
-  if (out === 'single') list = list.filter(t => t.id === 't4').map(t => Object.assign(t, { cls: { Coach: fare + 8, Business: fare + 52 } }));
+  if (out === 'single') list = list.filter(t => t.id === 't4').map(t => Object.assign(t, { cls: { Coach: fare + 8, Business: fare + 52 }, isNew: true }));
   if (!S5_NEW_TRAIN_ON) list.forEach(t => { t.isNew = false; });
   // NMA-1140 AC#1: classes a Pass Rider can't book aren't returned (no Acela First on business travel)
   if (intentOf(b) === 'pr' && b.prType === 'business') list.forEach(t => { if (/Acela/.test(t.name)) delete t.cls.First; });
@@ -11209,7 +11231,7 @@ function s5FigMore(t, r) {
 // Class buttons as the Figma card draws them: "from" before each price, the Sale tag in the corner, seats left as sent
 function s5kClasses(x) {
   return x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
-    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<');
+    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+) (?:seat|room)s? left at this price</g, '>$1 left at this price<').replace(/(<span class="s5-class__name">)Private rooms</g, '$1Private room<');
 }
 // What every card on a results list shares (badges, sale, discounts)
 function s5Ctx(b, all) {
@@ -11286,7 +11308,7 @@ function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
+  const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}${exp && t.isNew ? '<span class="s5k__new">New<span class="ads-sr-only"> train</span></span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
   // Concept 1: the header opens the card in place. Concept 2: it opens the trip details sheet.
   const head = exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}" aria-label="${sr}. Trip details">${names}</button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
@@ -11294,17 +11316,19 @@ function s5C2Card(t, r, b, ctx, x) {
   // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
   const badges = exp ? [] : [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
   const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--error">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
-  const status = badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
+  const discRow = exp && x.disc && !x.canceled && !soldOut ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable at cart: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable at cart</span></button>` : '';
+  const status = discRow ? `<div class="s5k__tags">${discRow}${statusTxt}</div>` : badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${(exp ? s5tpDate : s5kDate)(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
-  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}</span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi && !exp ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}${exp && t.self ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
   const extra = x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight');
   // Class buttons: "from" before each price, the Sale tag in the corner, and the seats left as the back end sends them
   const classes = s5kClasses(x);
   const classes0 = x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
     .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<');
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
-  const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${open ? '<p class="s5k__cap">Starting fares, per traveler</p>' : ''}${disc}${classes}</div>`;
-  return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.map(esc).join('. ')}</p>` : ''}${open ? s5FigMore(t, r) : ''}${cos}</div></li>`;
+  const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${open ? '<p class="s5k__cap">Starting fares, per traveler</p>' : ''}${exp ? '' : disc}${classes}</div>`;
+
+  return `<li class="ads-card s5-trip s5k${x.canceled ? ' is-canceled' : ''}${acela ? ' is-acela' : ''}${open ? ' is-open' : ''}" data-trip="${t.id}">${head}<div class="s5k__main">${status}<div class="s5k__trip">${col(t.dep, ST[r.from], 'a')}${mid}${col(t.arr, ST[r.to], 'z')}</div>${extra.length ? `<p class="ads-sr-only">${extra.filter(l => !(exp && /^Self-transfer/.test(l))).map(esc).join('. ')}</p>` : ''}${open ? s5FigMore(t, r) : ''}${cos}</div></li>`;
 }
 function s5FigCard(t, r, b, ctx) {
   const x = s5Parts(t, r, b, ctx), v = s5v();
@@ -11442,7 +11466,7 @@ SCR.handoff = (r, ri) => {
     const many = all.length > 1, f = s5().filt, sortK = s5().sort;
     const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : 'Seat prices are per traveler, one way';
     const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
-    const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
+    const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${figV === 'f1' ? '' : noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
     const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? '12,450 points available' : 'Sign in after you choose a fare to use points.';
     const pay = s5PtsOk(b) ? `<div class="s5pw"><span class="s5pw__t"><span class="s5pw__l" id="s5pw-l">Pay with points</span><span class="s5pw__s" id="s5pw-s">${paySub}</span></span><label class="ads-switch s5pw__sw"><input type="checkbox" id="s5-points" data-a="s5-points" aria-labelledby="s5pw-l" aria-describedby="s5pw-s" ${b.pay === 'points' ? 'checked' : ''}><span class="ads-switch__track"></span></label></div>` : '';
     const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
@@ -11459,7 +11483,7 @@ SCR.handoff = (r, ri) => {
     }
   }
   // Concept 1 header (Figma): station codes only beside the Filter button; the count of trains moves to the results line
-  const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
+  const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV === 'f1' ? `${leg === 'ret' ? 'Return' : 'Departure'} · ${s5tpDate(res.date)} · ${s5Plural(travelerList(b).length, 'traveler')}<span class="ads-sr-only" id="s5-count"> · ${all.length} ${all.some(t => t.svc !== 'train' && t.svc !== 'trains') ? 'trip' : 'train'}${all.length === 1 ? '' : 's'}</span>` : figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
   return { title: figTitle, titleSub: figSub, trail, kind: 'push', backIcon: true, cls: figV === 'f1' ? 'pane--s5 pane--s5res' : 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
     body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${figV === 'f1' ? figTools.slice(0, figTools.indexOf('</div>') + 6) : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools.slice(figTools.indexOf('</div>') + 6) : figV ? '' : tools}${trips}${details}` };
 };
