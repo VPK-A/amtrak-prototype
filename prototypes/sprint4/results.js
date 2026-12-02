@@ -504,7 +504,7 @@ function s5TripAmenities(t, r) {
 }
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
-  const base = { title: 'Trip Details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', banner: false, footCls: 's5tp__foot' };
+  const base = { title: 'Trip details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', banner: false, footCls: 's5tp__foot' };
   snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 833:54129) shows for 1.7 seconds first. Route details and amenities come from the back end; sample content.');
   if (!r.u.ready || !t) {
     const bar = (w, c = '') => `<span class="s5sk s5sk--bar${c}" style="width:${w}px"></span>`;
