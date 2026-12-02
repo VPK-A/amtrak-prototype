@@ -834,3 +834,25 @@
 /* Trip Details: title centred on the screen; an empty 36px slot on the right balances the Back button */
 .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { text-align: center; align-items: center; }
 .pane--s5trip .ads-navbar__trail { display: flex; width: 36px; }
+
+/* Concept 1 results (Figma 863:13407, 3 Dec 2026): New badge in the card header, the discount line beside the status,
+   flexible columns (middle 80–120px), solid arrow with transfers, and self-transfer under the transfer count */
+.pane--s5res .s5k__head { justify-content: flex-start; }
+.s5k__new { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; margin-inline-start: auto; padding: 4px 8px; box-sizing: border-box; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+[data-theme="dark"] .s5k__new { background: var(--ads-background-status-info, #8ec2ff); color: var(--ads-content-text-on-info, #051231); }
+div.s5k__tags { height: 22px; }
+div.s5k__tags .s5k__callout { flex: none; height: 14px; }
+.pane--s5res .s5k__trip .s5k__col { flex: 1 0 0; width: auto; min-width: 1px; }
+.pane--s5res .s5k__trip .s5k__mid { flex: 1 0 0; width: auto; min-width: 80px; max-width: 120px; }
+.s5k__self { display: block; text-box: trim-both cap alphabetic; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
+/* Class buttons (Figma 863:13407): 20px padding top and bottom, 88px with name and price; "N left at this price" sits
+   8px under the price and wraps in a narrow button, and buttons in a row share the tallest height */
+.pane--s5res .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class { height: auto; min-height: 88px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px); }
+.pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled { min-height: 88px; }
+.pane--s5res .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left { position: static; height: auto; white-space: normal; line-height: 1.5; text-box: trim-both cap alphabetic; }
+/* Figma rows: the status row is always 22px; times keep Figma's 12px cap box (the fallback font's caps are taller) */
+.pane--s5res .s5k__tags { height: 22px; }
+.pane--s5res .s5k__trip .s5k__time { height: 12px; display: flex; align-items: center; }
+.pane--s5res .s5k__trip .s5k__col--z .s5k__time { justify-content: flex-end; }
+.pane--s5res .s5k .s5-classes:not(:has(.s5-class__left)):not(:has(.s5-class__price--disc)) .s5-class { height: 88px; }
+.pane--s5res .s5c.s5c--pay { margin-top: 5px; } /* 12px under the Compare classes band (Figma contentContainer y 12) */
