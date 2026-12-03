@@ -399,7 +399,10 @@ function ssShortMode(root, sc, st, sq, keep = 0) {
   const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
   const overflow = sc.scrollHeight - sc.clientHeight, collapse = top(sq) - st.offsetHeight;
   if (overflow <= 0 || overflow >= collapse) return; // fits already, or long enough to collapse From / To
-  const max = card.offsetHeight - overflow;
+  const room = card.offsetHeight - overflow + (parseFloat(getComputedStyle(card).marginBottom) || 0); // the most the card can show with the page still fitting (no bottom margin in this mode)
+  // Peek: end the card 25 to 40% of the way into a station row (the 4th when there's room), so it reads as scrollable
+  const cTop = card.getBoundingClientRect().top + card.clientTop, rows = [...card.querySelectorAll('.ads-stationrow')].slice(0, 4).map(li => { const b = li.getBoundingClientRect(); return [b.top - cTop, b.height]; });
+  const fit = rows.filter(([t, h]) => t + h * 0.25 <= room).pop(), max = Math.round(fit ? Math.min(fit[0] + fit[1] * 0.4, room) : room);
   if (max < 120) return; // too little room for a useful inner scroll: keep the page scroll
   root.style.setProperty('--ss-card-max', max + 'px'); root.classList.add('ss-short'); sc.scrollTop = 0; card.scrollTop = keep;
 }
@@ -433,7 +436,7 @@ A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = 
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
 A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
 A['ss-place-clear'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; pendingFocus = '#ss-q'; render(); };
-A['ss-full'] = (t, ri) => { routeAt(ri).u.full = true; pendingFocus = '.ss-allhead + .ads-stationrow__header + .stlist button'; render(); };
+A['ss-full'] = (t, ri) => { const r = routeAt(ri); r.u.full = true; const sc = t.closest('.pane') && t.closest('.pane').querySelector('[data-scroll]'); if (sc) sc.scrollTop = 0; forgetScroll(r, +ri); pendingFocus = 'title'; render(); }; // the full list starts at the top: scroll reset, focus on the screen title
 A.fav = t => {
   const d = D(), c = t.dataset.code;
   if (d.fav.includes(c)) { d.fav = d.fav.filter(x => x !== c); d.rec = [{ c, d: 0 }, ...d.rec.filter(x => x.c !== c)]; toast(`${ST[c].city} removed from Saved and returned to recents`, 'info'); }

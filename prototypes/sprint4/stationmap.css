@@ -383,5 +383,5 @@
 /* Inset design, short lists (Select station design › "short lists scroll inside the card"): when the page would scroll
    less than it takes to move From / To out of the way, nothing above the list moves and only the inset card scrolls;
    longer lists use the inset pattern above (From / To scrolls away, search docks). The mode is measured per render. */
-.ss-v3.ss-short .ss-card { max-height: var(--ss-card-max); overflow-y: auto; overscroll-behavior: contain; }
+.ss-v3.ss-short .ss-card { max-height: var(--ss-card-max); overflow-y: auto; overscroll-behavior: contain; margin-bottom: 0; }
 .ss-v3.ss-short .ss-card .ads-stationrow__header { top: 0; }
