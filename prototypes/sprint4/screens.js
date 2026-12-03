@@ -370,21 +370,39 @@ function stationSearch(r, ri, field, inline) {
 }
 // Prototype controls › Select station design: "current" (lists edge to edge) or "inset" (Figma 9064:213579: the
 // lists sit in one inset card, and the search field docks under the List / Map tabs once From / To scrolls away)
-const SS_DESIGNS = [['current', 'Current: lists edge to edge'], ['inset', 'Concept: inset list, search stays pinned']];
-const ssInset = () => typeof TB !== 'undefined' && TB.ssv === 'inset';
+// "inset-card": the same for long lists; when the list is too short to scroll From / To out of the way, everything
+// above the list stays put and only the inset card scrolls (measured after each render, see below)
+const SS_DESIGNS = [['current', 'Current: lists edge to edge'], ['inset', 'Concept: inset list, search stays pinned'], ['inset-card', 'Concept: inset list, short lists scroll inside the card']];
+const ssInset = () => typeof TB !== 'undefined' && (TB.ssv === 'inset' || TB.ssv === 'inset-card');
+const ssCardPin = () => typeof TB !== 'undefined' && TB.ssv === 'inset-card';
 // Pinning: the heading and tabs are sticky (.ss-stick); in the inset design the search field sticks right under them
 // and the section headers under the search, so measure the pinned heights after each render
 const renderBeforeSsPin = render;
 render = function () {
+  const oldCard = document.querySelector('#device .ss-v3.ss-short .ss-card'), keep = oldCard ? oldCard.scrollTop : 0; // the inner scroll survives re-renders (bookmarking, Clear recents)
   renderBeforeSsPin();
   document.querySelectorAll('#device .ss-v2:not(.ss-upd--map)').forEach(root => {
-    const st = root.querySelector('.ss-stick'), sq = root.querySelector('.ss-search--sq'), sc = root.closest('.pane__scroll') || root.parentElement.closest('.pane__scroll');
+    const st = root.querySelector('.ss-stick'), sq = root.querySelector('.ss-search--sq'), sc = root.querySelector('.pane__scroll') || root.closest('.pane__scroll');
     if (!st || !sq) return;
+    if (root.classList.contains('ss-v3') && sc) ssShortMode(root, sc, st, sq, keep);
     root.style.setProperty('--ss-stick-h', st.offsetHeight + 'px');
     root.style.setProperty('--ss-search-h', sq.offsetHeight + 'px');
-    if (sc && !sc.dataset.ssPin) { sc.dataset.ssPin = '1'; sc.addEventListener('scroll', () => { const q = sc.querySelector('.ss-v2 .ss-search--sq'), t = sc.querySelector('.ss-v2 .ss-stick'); if (q && t) q.classList.toggle('is-stuck', q.getBoundingClientRect().top - t.getBoundingClientRect().bottom < 1 && sc.scrollTop > 0); }, { passive: true }); }
+    if (sc && !sc.dataset.ssPin) { sc.dataset.ssPin = '1'; sc.addEventListener('scroll', () => { const q = sc.querySelector('.ss-v2 .ss-search--sq'), t = sc.querySelector('.ss-v2 .ss-stick'); if (q && t) { q.classList.toggle('is-stuck', q.getBoundingClientRect().top - t.getBoundingClientRect().bottom < 1 && sc.scrollTop > 0); q.classList.toggle('is-over', sc.scrollTop > 0); } }, { passive: true }); }
   });
 };
+// Short-list mode: measure with the normal layout, then decide. "Collapse" is how far the page must scroll for the
+// search field to reach the tabs; if the page can scroll less than that, the card gets a max height so the page
+// itself fits and the card scrolls instead.
+function ssShortMode(root, sc, st, sq, keep = 0) {
+  const card = root.querySelector('.ss-listpanel .ss-card'); root.classList.remove('ss-short');
+  if (!card) return;
+  const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  const overflow = sc.scrollHeight - sc.clientHeight, collapse = top(sq) - st.offsetHeight;
+  if (overflow <= 0 || overflow >= collapse) return; // fits already, or long enough to collapse From / To
+  const max = card.offsetHeight - overflow;
+  if (max < 120) return; // too little room for a useful inner scroll: keep the page scroll
+  root.style.setProperty('--ss-card-max', max + 'px'); root.classList.add('ss-short'); sc.scrollTop = 0; card.scrollTop = keep;
+}
 // Station search is a focused input state on iPhone; iPad keeps it beside the Fare Finder
 const stationFocus = () => !IPAD();
 // Prototype controls › Station selector: "pair" (From / To in the selector, stays open for the other station) or
@@ -399,7 +417,7 @@ SCR.stations = (r, ri) => {
   const why = (v1() || v2()) && D().booking.notice ? /* shown while station search continues to the other station */ `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${D().booking.notice}</p></div></div>` : '';
   const kbOk = stationFocus() && r.u.view !== 'map'; if (!kbOk) r.u.kb = false;
   const anim = kbOk && r.u.kbAnim ? ' kb-anim-' + r.u.kbAnim : ''; r.u.kbAnim = null; // one-shot: typing redraws don't replay it
-  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
+  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (ssCardPin() ? ' ss-v3' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
   const foot = (typeof mapFoot === 'function' ? mapFoot(r) : null) || (r.u.view !== 'map' && r.u.fullFoot ? `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="ss-full">View full list</button>` : null), fo = foot ? { foot, footCls: 'ads-actionfooter' } : {};
   return stationFocus() ? Object.assign({ title: heading, kind: 'focus', headInBody: true, cls: 'pane--focus ' + cls, body, banner: false }, fo) : Object.assign({ title: heading, kind: 'push', cls, body, banner: false }, fo);
 };
