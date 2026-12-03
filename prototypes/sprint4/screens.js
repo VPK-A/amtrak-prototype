@@ -372,9 +372,9 @@ function stationSearch(r, ri, field, inline) {
 // lists sit in one inset card, and the search field docks under the List / Map tabs once From / To scrolls away)
 // "inset-card": the same for long lists; when the list is too short to scroll From / To out of the way, everything
 // above the list stays put and only the inset card scrolls (measured after each render, see below)
-const SS_DESIGNS = [['current', 'Current: lists edge to edge'], ['inset', 'Concept: inset list, search stays pinned'], ['inset-card', 'Concept: inset list, short lists scroll inside the card']];
-const ssInset = () => typeof TB !== 'undefined' && (TB.ssv === 'inset' || TB.ssv === 'inset-card');
-const ssCardPin = () => typeof TB !== 'undefined' && TB.ssv === 'inset-card';
+const SS_DESIGNS = [['inset', 'Inset list, search stays pinned (default)'], ['inset-card', 'Inset list, short lists scroll inside the card']];
+const ssInset = () => typeof TB !== 'undefined' && !rich(); // the inset list is the default; the rich (v3+) selector keeps its own layout
+const ssCardPin = () => ssInset() && TB.ssv === 'inset-card';
 // Pinning: the heading and tabs are sticky (.ss-stick); in the inset design the search field sticks right under them
 // and the section headers under the search, so measure the pinned heights after each render
 const renderBeforeSsPin = render;
