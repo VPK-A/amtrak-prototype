@@ -11480,7 +11480,7 @@ SCR.handoff = (r, ri) => {
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
     if (figV === 'f1') {
       // Edit goes back to the completed Fare Finder; Compare classes and Sort & Filter sit in a band under the header
-      trail = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="back" aria-label="Edit search">${ic('edit')}</button>`;
+      trail = S5_EDIT_BTN;
       const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and filter${nf ? `, ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort &amp; Filter${nf ? ` (${nf})` : ''}</button>` : '';
       figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
@@ -11680,15 +11680,29 @@ SCR.s5combo = (r, ri) => {
       <ul class="s5-combo__segs">${c.segs.map(s => `<li>${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${s5SegQty(b, s.cls)}</li>`).join('')}</ul>
       <details class="ads-accordion ads-accordion--sm s5-combo__amen"><summary>Amenities by segment${ic('chevron-down')}</summary><div class="ads-accordion__panel">${c.segs.map(s => `<p><b>${s.from.code} → ${s.to.code}, ${s5ClsName(s.cls)}:</b> ${S5_EXP[s.cls].short}</p>`).join('')}</div></details>
       ${group('', [grow({ a: 's5-combo', data: `data-v="${c.id}" aria-label="Select a fare type for ${c.title}"`, label: 'Select a fare type' })])}</li>`;
-  return { title: 'Choose your classes', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these combinations. Choosing a fare needs a connection.',
-    body: `<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Class combinations')}</p>
+  return s5Hdr({ title: 'Choose your classes', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these combinations. Choosing a fare needs a connection.',
+    body: `<p class="s5-head__meta">${s5v() === 'f1' ? '' : `${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} `}${s5tag('Class combinations')}</p>
       <h3 class="ads-group__title s5-dsec">Your trip segments</h3><ol class="s5-segs">${segs.map(segCard).join('')}</ol>
       <h3 class="ads-group__title s5-dsec">Choose a ${room ? 'room' : s5ClsName(r.p.cls)} combination</h3>
-      ${combos.length ? `<ul class="s5-combos">${combos.map(comboCard).join('')}</ul>` : alertBox('info', 'No combinations available', 'Go back to choose another class.')}` };
+      ${combos.length ? `<ul class="s5-combos">${combos.map(comboCard).join('')}</ul>` : alertBox('info', 'No combinations available', 'Go back to choose another class.')}` }, b, res, leg, 'Choose your classes');
 };
 A['s5-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; r.u.fare = null; pendingFocus = `#s5c-${t.dataset.v}`; render(); };
 A['s5-pick'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.fare = t.dataset.v; render(); };
 A['s5-rtype'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.rtype = t.dataset.v; r.u.fare = null; pendingFocus = `#s5r-${t.dataset.v}`; render(); };
+// Concept 1 header, shared by search results and fare selection: route codes, leg, date and travelers, with Back and Edit.
+// Edit always returns to the filled Fare Finder (not one step back), so from the return leg or Choose a fare it skips the
+// screens in between. Find trains there starts a new search: sort, filters and the trips chosen so far are reset.
+const S5_EDIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s5-edit" aria-label="Edit search">${ic('edit')}</button>`;
+const s5HdrSub = (b, leg, date) => `${leg === 'ret' ? 'Return' : 'Departure'} · ${s5tpDate(date)} · ${s5Plural(travelerList(b).length, 'traveler')}`;
+function s5Hdr(base, b, res, leg, screen) {
+  if (s5v() !== 'f1') return base;
+  return Object.assign(base, { title: `${ST[res.from].code} → ${ST[res.to].code}`, titleSub: `<span class="ads-sr-only">${screen}: </span>${s5HdrSub(b, leg, res.date)}`, trail: S5_EDIT_BTN, cls: `${base.cls} pane--s5res pane--s5hdr` });
+}
+A['s5-edit'] = (t, ri) => {
+  const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1;
+  if (i < 0) return A.back(t, ri);
+  popTo(i); pendingFocus = '[data-a="find-trains"]'; render();
+};
 SCR.s5fare = (r, ri) => {
   const b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(x => x.id === r.p.trip), it = intentOf(b), pr = it === 'pr';
   const classes = S5_CLASS_ORDER.filter(k => k in tr.cls), cls = r.p.cls;
@@ -11735,9 +11749,15 @@ SCR.s5fare = (r, ri) => {
     const tripSv = s5dm() === 'cart' && sv, legNet = sv && sv.net < sv.full ? sv.net : total, legFull = sv ? sv.full : total, net = tripSv ? sv.net : s5R2((s5LegCost(b, 'dep') || 0) + legNet), fullT = tripSv ? sv.full : s5R2((s5LegCost(b, 'dep', null, true) || 0) + legFull), strike = s5dm() === 'static' && fullT > net;
     foot = foot.replace(/<span class="s5-ffoot__label">[\s\S]*?<\/span><b class="s5-ffoot__amt">[\s\S]*?<\/b><span class="s5-ffoot__sub">[\s\S]*?<\/span>/, `<span class="s5-ffoot__label">Trip total</span><b class="s5-ffoot__amt">${strike ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${money(fullT)}</s> <span class="ads-sr-only">Now </span>${ic('discount', 'ads-icon--sm s5-ffoot__ic')}` : ''}${money(net)}</b><span class="s5-ffoot__sub">round trip, ${s5PartyLine(b, 0)}${fullT > net ? ', savings applied' : ''}</span>`);
   }
+<<<<<<< HEAD
   return { title: 'Choose a fare', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these fares. Choosing one needs a connection.', foot, footCls: 'ads-actionfooter',
     body: `<p class="s5-head__meta">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} ${s5tag('Fare selection')}</p>${sum}${combo ? `<h3 class="ads-group__title s5-dsec">Classes</h3><div class="ads-summary s5-fsum"><p class="ads-summary__title">${combo.title}</p>${combo.segs.map(s => `<p class="s5-fsum__route">${s.from.code} → ${s.to.code}: ${s5SegQty(b, s.cls, rtype)}</p>`).join('')}</div>` : `<h3 class="ads-group__title s5-dsec">Class</h3>${tabs}`}<div id="s5c-panel" role="tabpanel" aria-labelledby="s5c-${cls}" class="s5-cpanel">${hasRooms ? s5RoomPicker(b, tr, res, cls, r.p.combo, rtypes, rtype, pr) : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`}
       <fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${brk}${infoLink('s5-fares', 'Understand fare types')}</div>` };
+=======
+  return s5Hdr({ title: 'Choose a fare', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these fares. Choosing one needs a connection.', foot, footCls: 'ads-actionfooter',
+    body: `<p class="s5-head__meta">${s5v() === 'f1' ? '' : `${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} `}${s5tag('Fare selection')}</p>${sum}${combo ? `<h3 class="ads-group__title s5-dsec">Classes</h3><div class="ads-summary s5-fsum"><p class="ads-summary__title">${combo.title}</p>${combo.segs.map(s => `<p class="s5-fsum__route">${s.from.code} → ${s.to.code}: ${s5SegQty(b, s.cls, rtype)}</p>`).join('')}</div>` : `<h3 class="ads-group__title s5-dsec">Class</h3>${tabs}`}<div id="s5c-panel" role="tabpanel" aria-labelledby="s5c-${cls}" class="s5-cpanel">${hasRooms ? s5RoomPicker(b, tr, res, cls, r.p.combo, rtypes, rtype, pr) : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`}
+      <fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${brk}${infoLink('s5-fares', 'Compare fare types')}</div>` }, b, res, leg, 'Choose a fare');
+>>>>>>> origin/figma-make/sprint5-search-results
 };
 
 // Room type choice: each type's total for the party (rooms needed × room price, or the combination total), its
