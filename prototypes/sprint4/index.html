@@ -4201,6 +4201,9 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ss-v2 .ss-card .ss-allhead { margin: 0; padding: var(--ads-space-12) var(--ads-space-20); }
 @media (prefers-reduced-motion: reduce) { .ss-v2 .ss-search--sq { transition: none; } }
 .ss-v2.is-kb .ss-search--sq { padding-top: 0; }
+/* Inset: end the scroll just below the last card, without extra page space */
+.ss-v2.ss-upd:not(.ss-upd--map) .pane__body { padding-bottom: var(--ads-space-16); }
+.ss-v2 .ss-listpanel > .ss-card:last-child { margin-bottom: 0; }
 /* Inset design, short lists (Select station design › "short lists scroll inside the card"): when the page would scroll
    less than it takes to move From / To out of the way, nothing above the list moves and only the inset card scrolls;
    longer lists use the inset pattern above (From / To scrolls away, search docks). The mode is measured per render. */
