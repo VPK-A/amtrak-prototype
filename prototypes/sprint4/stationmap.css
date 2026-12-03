@@ -358,3 +358,33 @@
 .ds-next .ss-map-wrap--upd .map-ctl .map-ctl__zoom .map-ctl__btn + .map-ctl__btn { box-shadow: inset 0 1px 0 var(--ads-border-subtle); }
 /* ST.11 / ST.15 preferences sheet: 56px title row */
 .native--prefs .native__title { padding: 17px 16px; } /* Figma ST.11, ST.15: title centred in its 56px row */
+
+/* Heading and List / Map tabs: pinned to the top of the sheet while the list scrolls. The block bleeds to the
+   sheet edges and carries the page surface so rows scroll under it; the gap below the tabs moves outside it. */
+.ss-stick { position: sticky; top: 0; z-index: 3; margin: -8px -20px 0; padding: 8px 20px 0; background: var(--ads-background-surface-page); }
+.ss-upd:not(.ss-upd--map) .ss-stick { margin-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-stick > .ss-views.ss-views { margin-bottom: 0; }
+/* Select station, inset design (Prototype controls › Select station design; Figma 9064:213579). The heading and tabs
+   stay pinned; From / To scrolls away and the search field docks under the tabs, so search is always one tap away
+   and says which end it searches; Saved / Recents headers then pin under the search while their rows scroll. */
+.ss-v2 .ss-top { display: contents; }
+.ss-v2 .ss-top > .ss-group, .ss-v2 .ss-top > .ss-collapse { margin-bottom: 0; }
+.ss-v2 .ss-search--sq { position: sticky; top: var(--ss-stick-h, 0px); z-index: 2; margin: 0 calc(-1 * var(--ads-space-20)); padding: var(--ads-space-16) var(--ads-space-20); background: var(--ads-background-surface-page); transition: box-shadow .15s; }
+.ss-v2 .ss-search--sq.is-stuck { box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ss-v2 .ss-sameerr { margin-top: var(--ads-space-8); }
+.ss-v2 .ss-listpanel { padding-top: var(--ads-space-4); }
+.ss-v2 .ss-card { border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: clip; background: var(--ads-background-surface-default); margin-bottom: var(--ads-space-24); }
+.ss-v2 .ss-card .stsection, .ss-v2 .ss-card .stlist { margin: 0; }
+.ss-v2 .ss-card .ads-stationrow__header { position: sticky; top: calc(var(--ss-stick-h, 0px) + var(--ss-search-h, 0px)); z-index: 1; margin: 0; }
+.ss-v2 .ss-card .ads-stationrow:last-child { border-bottom: 0; }
+.ss-v2 .ss-card .ss-allhead { margin: 0; padding: var(--ads-space-12) var(--ads-space-20); }
+@media (prefers-reduced-motion: reduce) { .ss-v2 .ss-search--sq { transition: none; } }
+.ss-v2.is-kb .ss-search--sq { padding-top: 0; }
+/* Inset: end the scroll just below the last card, without extra page space */
+.ss-v2.ss-upd:not(.ss-upd--map) .pane__body { padding-bottom: var(--ads-space-16); }
+.ss-v2 .ss-listpanel > .ss-card:last-child { margin-bottom: 0; }
+/* Inset design, short lists (Select station design › "short lists scroll inside the card"): when the page would scroll
+   less than it takes to move From / To out of the way, nothing above the list moves and only the inset card scrolls;
+   longer lists use the inset pattern above (From / To scrolls away, search docks). The mode is measured per render. */
+.ss-v3.ss-short .ss-card { max-height: var(--ss-card-max); overflow-y: auto; overscroll-behavior: contain; margin-bottom: 0; }
+.ss-v3.ss-short .ss-card .ads-stationrow__header { top: 0; }

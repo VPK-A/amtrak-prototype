@@ -295,6 +295,7 @@ function stationRow(s, field, sec, near) {
 function stationSearch(r, ri, field, inline) {
   const d = D(); r.u.d = r.u.d || {};
   const qv = r.u.d.q || '';
+  const card = x => ssInset() && x ? `<div class="ss-card">${x}</div>` : x; // inset list card (Figma 9064:213579)
   const favs = favList(d).map(c => ST[c]);
   const recs = recentList(d).map(x => ST[x.c]);
   ref('600', '118', '984');
@@ -309,7 +310,9 @@ function stationSearch(r, ri, field, inline) {
   const backBtn = root ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="close" aria-label="Close station search">${ic('chevron-left')}</button>` : `<button class="ads-icon-btn ss-head__back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('chevron-left')}</button>`;
   const head = focus ? `<div class="ss-head ss-head--c">${backBtn}<h2 class="ss-head__title" id="t-${ri}" tabindex="-1" data-title>${selHeading(field, r.p.ctx)}<span class="ads-sr-only">${r.p.ctx === 'ts' || !selPair() ? '' : field === 'from' ? ', departure' : ', arrival'}</span></h2><span aria-hidden="true"></span></div>` : '';
   const tabs = selViewTabs(qv.trim() && r.u.view !== 'map' ? Object.assign({}, r, { u: Object.assign({}, r.u, { view: 'list' }) }) : r);
-  if (r.u.view === 'map') return head + tabs + '<!--why-->' + `<p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>` + mapView(r, ri, field);
+  // Heading and List / Map tabs stay pinned to the top of the sheet while the list scrolls
+  const stick = `<div class="ss-stick">${head}${tabs}</div>`;
+  if (r.u.view === 'map') return stick + '<!--why-->' + `<p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>` + mapView(r, ri, field);
   const pairSearch = !(r.p.ctx === 'ts' || !selPair()), restPh = false; // the field always names the end being searched ("Search departure stations" / "Search arrival stations"), as Figma does in focus (ST.23); Figma's rest state reads "Search station"
   let sq = upSearch.replace('ads-control ads-control--pill', 'ads-control').replace(/placeholder="[^"]*"/, `placeholder="${!pairSearch ? 'Search stations' : restPh ? 'Search station' : field === 'from' ? 'Search departure stations' : 'Search arrival stations'}"`).replace('class="ss-search ss-search--upd', 'class="ss-search ss-search--upd ss-search--sq');
   // iPhone: the From / To card collapses while search is active (iOS keyboard up). Layout A: card above the field;
@@ -319,7 +322,7 @@ function stationSearch(r, ri, field, inline) {
   const sameErr = r.u.sameErr && grp ? `<p class="ss-sameerr" id="ss-sameerr" role="alert">${ic('alert-diamond', 'ads-icon--sm')}<span>Departure and arrival stations must be different.</span></p>` : '';
   if (focus && r.u.kb) { const at = sq.lastIndexOf('</div>'); sq = sq.slice(0, at) + '<button class="ads-btn ads-btn--tertiary ss-cancel" type="button" data-a="ss-cancel">Cancel</button>' + sq.slice(at); }
   if (focus) snote('iOS build: VoiceOver’s escape gesture (two-finger scrub) and Esc on a hardware keyboard end search, like Cancel. The card folds when the field has focus, so it also works with a hardware keyboard and no on-screen keyboard.');
-  let h = head + tabs + '<!--why-->' + `<div class="ss-top"><p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>${(sameErr ? grp.replace('ads-stationgroup ss-group', 'ads-stationgroup ss-group ss-group--error') : grp) + sameErr + sq}`;
+  let h = stick + '<!--why-->' + `<div class="ss-top"><p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>${(sameErr ? grp.replace('ads-stationgroup ss-group', 'ads-stationgroup ss-group ss-group--error') : grp) + sameErr + sq}`;
   const PANEL = '<div id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-list" class="ss-listpanel">';
   if (qv.trim()) h += '</div>' + PANEL; // the top block ends with the search field while results show
   r.u.fullFoot = false;
@@ -328,10 +331,10 @@ function stationSearch(r, ri, field, inline) {
     const offNote = offline && qt.length >= SS_PLACE_MIN ? `<p class="ads-helper ss-lm-off" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>Searching by landmark or ZIP code needs a connection. You can still search by station, city, state or province.</span></p>` : '';
     if (place) { // a place was chosen: stations closest to it
       const { list, far } = stationsNear(place);
-      h += `<div class="ss-place" role="status"><p class="ss-place__t" tabindex="-1">${ic(PLACE_ICON[place.kind], 'ads-icon--sm')}<span>Stations ${place.kind === 'state' ? 'in' : 'near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` <span class="ads-text-secondary">(${esc(place.sub.replace('ZIP code · ', ''))})</span>` : ''}, closest first</span></p><button class="ads-link ads-link--sm linkbtn ss-place__change" type="button" data-a="ss-place-clear">Change</button></div>${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}<ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>`;
+      h += `<div class="ss-place" role="status"><p class="ss-place__t" tabindex="-1">${ic(PLACE_ICON[place.kind], 'ads-icon--sm')}<span>Stations ${place.kind === 'state' ? 'in' : 'near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` <span class="ads-text-secondary">(${esc(place.sub.replace('ZIP code · ', ''))})</span>` : ''}, closest first</span></p><button class="ads-link ads-link--sm linkbtn ss-place__change" type="button" data-a="ss-place-clear">Change</button></div>${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>`)}`;
     } else if (qt.length < SS_PLACE_MIN) { // up to 3 characters: stations, as before
       const res = searchStations(qv);
-      if (res.length) h += `<p class="ads-sr-only" role="status">${res.length} result${res.length > 1 ? 's' : ''}</p><ul class="stlist" aria-label="Search results">${res.slice(0, 25).map(s => stationRow(s, field, 'res')).join('')}</ul>`;
+      if (res.length) h += `<p class="ads-sr-only" role="status">${res.length} result${res.length > 1 ? 's' : ''}</p>` + card(`<ul class="stlist" aria-label="Search results">${res.slice(0, 25).map(s => stationRow(s, field, 'res')).join('')}</ul>`);
       else if (qt.length > 2) h += `<div class="ss-empty" role="status"><b>No results for “${esc(qt)}”</b><span>Check the spelling, or search by city, station code or ZIP code.</span></div>`;
       else h += `<p class="ss-empty" role="status">Keep typing to search.</p>`;
     } else { // 4 or more: places to choose from, then stations whose own name matches
@@ -341,7 +344,7 @@ function stationSearch(r, ri, field, inline) {
       const n = places.length + named.length;
       const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => `<li><button class="ss-placerow" type="button" data-a="ss-place" data-i="${k}">${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span>${ic('chevron-right', 'ads-icon--sm')}</button></li>`).join('')}</ul></div>` : '';
       const namedH = named.length ? `<div class="stsection"><div class="ads-stationrow__header"><span>Stations</span></div><ul class="stlist" aria-label="Stations">${named.slice(0, 10).map(s => stationRow(s, field, 'res')).join('')}</ul></div>` : '';
-      if (n) h += `<p class="ads-sr-only" role="status">${named.length ? `${named.length} station${named.length > 1 ? 's' : ''}` : ''}${places.length && named.length ? ' and ' : ''}${places.length ? `${places.length} location${places.length > 1 ? 's' : ''}` : ''}</p>${namedH}${placeH}${offNote}`;
+      if (n) h += `<p class="ads-sr-only" role="status">${named.length ? `${named.length} station${named.length > 1 ? 's' : ''}` : ''}${places.length && named.length ? ' and ' : ''}${places.length ? `${places.length} location${places.length > 1 ? 's' : ''}` : ''}</p>${card(namedH + placeH)}${offNote}`;
       else h += `<div class="ss-empty" role="status"><b>No results for “${esc(qt)}”</b><span>Check the spelling, or search by city, station code or ZIP code.</span></div>${offNote}`;
     }
     return h + q(3) + '</div>';
@@ -349,19 +352,59 @@ function stationSearch(r, ri, field, inline) {
   selNotes(r.p.ctx || 'ff');
   const [nearTop, nearList] = nearSection(r, ri).split('<!--near-split-->');
   h += nearTop + '</div>' + PANEL + nearList; // top block: group, search, Nearby stations; then the lists
-  if (favs.length) h += `<div class="stsection"><div class="ads-stationrow__header"><span>Saved</span></div><ul class="stlist" aria-label="Saved stations">${favs.map(s => stationRow(s, field, 'fav')).join('')}</ul></div>`;
-  if (recs.length) h += `<div class="stsection"><div class="ads-stationrow__header"><span>Recents</span><button class="ads-link ads-link--sm ss-clearrec" type="button" data-a="clear-recents" data-ret="#ss-q" aria-label="Clear recent stations">Clear recents</button></div><ul class="stlist" aria-label="Recent stations">${recs.map(s => stationRow(s, field, 'rec')).join('')}</ul></div>`;
-  if (favs.length && !recs.length) h += `<p class="ss-savehint">Bookmark a station to save it.</p>`; // Figma ST.9
+  let L = '';
+  if (favs.length) L += `<div class="stsection"><div class="ads-stationrow__header"><span>Saved</span></div><ul class="stlist" aria-label="Saved stations">${favs.map(s => stationRow(s, field, 'fav')).join('')}</ul></div>`;
+  if (recs.length) L += `<div class="stsection"><div class="ads-stationrow__header"><span>Recents</span><button class="ads-link ads-link--sm ss-clearrec" type="button" data-a="clear-recents" data-ret="#ss-q" aria-label="Clear recent stations">Clear recents</button></div><ul class="stlist" aria-label="Recent stations">${recs.map(s => stationRow(s, field, 'rec')).join('')}</ul></div>`;
+  const hint = favs.length && !recs.length ? `<p class="ss-savehint">Bookmark a station to save it.</p>` : ''; // Figma ST.9
   if (d.rec.some(x => x.d > RECENT_DAYS)) tip(`BAL was chosen 12 days ago, so it has dropped out of recents (${RECENT_DAYS}-day retention, set by RECENT_DAYS).`);
   const showAll = (!favs.length && !recs.length) || r.u.full;
   if (showAll) {
     const byState = {}; STATIONS.forEach(s => (byState[s.state] ||= []).push(s));
-    h += `<div class="stsection"><p class="ss-allhead">All stations, by state</p>${Object.keys(byState).sort().map(stn => `<div class="ads-stationrow__header"><span>${stn}</span></div><ul class="stlist" aria-label="${stn}">${byState[stn].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)).map(s => stationRow(s, field, 'all')).join('')}</ul>`).join('')}</div>`;
+    L += `<div class="stsection"><p class="ss-allhead">All stations, by state</p>${Object.keys(byState).sort().map(stn => `<div class="ads-stationrow__header"><span>${stn}</span></div><ul class="stlist" aria-label="${stn}">${byState[stn].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)).map(s => stationRow(s, field, 'all')).join('')}</ul>`).join('')}</div>`;
   }
+  h += card(L) + hint;
   r.u.fullFoot = !showAll; // View full list is pinned in the footer (Figma 3295:51259)
   q(3); h += `</div>`;
   tip('Search “30th”, “Penn”, “Capitol”, “021” or “VA”, or a landmark: “Empire”, “Fenway”, “Space Needle”. Choose Lorton to see Auto Train pairing.');
   return h;
+}
+// Prototype controls › Select station design: "current" (lists edge to edge) or "inset" (Figma 9064:213579: the
+// lists sit in one inset card, and the search field docks under the List / Map tabs once From / To scrolls away)
+// "inset-card": the same for long lists; when the list is too short to scroll From / To out of the way, everything
+// above the list stays put and only the inset card scrolls (measured after each render, see below)
+const SS_DESIGNS = [['inset', 'Inset list, search stays pinned (default)'], ['inset-card', 'Inset list, short lists scroll inside the card']];
+const ssInset = () => typeof TB !== 'undefined' && !rich(); // the inset list is the default; the rich (v3+) selector keeps its own layout
+const ssCardPin = () => ssInset() && TB.ssv === 'inset-card';
+// Pinning: the heading and tabs are sticky (.ss-stick); in the inset design the search field sticks right under them
+// and the section headers under the search, so measure the pinned heights after each render
+const renderBeforeSsPin = render;
+render = function () {
+  const oldCard = document.querySelector('#device .ss-v3.ss-short .ss-card'), keep = oldCard ? oldCard.scrollTop : 0; // the inner scroll survives re-renders (bookmarking, Clear recents)
+  renderBeforeSsPin();
+  document.querySelectorAll('#device .ss-v2:not(.ss-upd--map)').forEach(root => {
+    const st = root.querySelector('.ss-stick'), sq = root.querySelector('.ss-search--sq'), sc = root.querySelector('.pane__scroll') || root.closest('.pane__scroll');
+    if (!st || !sq) return;
+    if (root.classList.contains('ss-v3') && sc) ssShortMode(root, sc, st, sq, keep);
+    root.style.setProperty('--ss-stick-h', st.offsetHeight + 'px');
+    root.style.setProperty('--ss-search-h', sq.offsetHeight + 'px');
+    if (sc && !sc.dataset.ssPin) { sc.dataset.ssPin = '1'; sc.addEventListener('scroll', () => { const q = sc.querySelector('.ss-v2 .ss-search--sq'), t = sc.querySelector('.ss-v2 .ss-stick'); if (q && t) { q.classList.toggle('is-stuck', q.getBoundingClientRect().top - t.getBoundingClientRect().bottom < 1 && sc.scrollTop > 0); q.classList.toggle('is-over', sc.scrollTop > 0); } }, { passive: true }); }
+  });
+};
+// Short-list mode: measure with the normal layout, then decide. "Collapse" is how far the page must scroll for the
+// search field to reach the tabs; if the page can scroll less than that, the card gets a max height so the page
+// itself fits and the card scrolls instead.
+function ssShortMode(root, sc, st, sq, keep = 0) {
+  const card = root.querySelector('.ss-listpanel .ss-card'); root.classList.remove('ss-short');
+  if (!card) return;
+  const top = el => el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  const overflow = sc.scrollHeight - sc.clientHeight, collapse = top(sq) - st.offsetHeight;
+  if (overflow <= 0 || overflow >= collapse) return; // fits already, or long enough to collapse From / To
+  const room = card.offsetHeight - overflow + (parseFloat(getComputedStyle(card).marginBottom) || 0); // the most the card can show with the page still fitting (no bottom margin in this mode)
+  // Peek: end the card 25 to 40% of the way into a station row (the 4th when there's room), so it reads as scrollable
+  const cTop = card.getBoundingClientRect().top + card.clientTop, rows = [...card.querySelectorAll('.ads-stationrow')].slice(0, 4).map(li => { const b = li.getBoundingClientRect(); return [b.top - cTop, b.height]; });
+  const fit = rows.filter(([t, h]) => t + h * 0.25 <= room).pop(), max = Math.round(fit ? Math.min(fit[0] + fit[1] * 0.4, room) : room);
+  if (max < 120) return; // too little room for a useful inner scroll: keep the page scroll
+  root.style.setProperty('--ss-card-max', max + 'px'); root.classList.add('ss-short'); sc.scrollTop = 0; card.scrollTop = keep;
 }
 // Station search is a focused input state on iPhone; iPad keeps it beside the Fare Finder
 const stationFocus = () => !IPAD();
@@ -377,7 +420,7 @@ SCR.stations = (r, ri) => {
   const why = (v1() || v2()) && D().booking.notice ? /* shown while station search continues to the other station */ `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${D().booking.notice}</p></div></div>` : '';
   const kbOk = stationFocus() && r.u.view !== 'map'; if (!kbOk) r.u.kb = false;
   const anim = kbOk && r.u.kbAnim ? ' kb-anim-' + r.u.kbAnim : ''; r.u.kbAnim = null; // one-shot: typing redraws don't replay it
-  const cls = 'ss-upd' + (r.u.view === 'map' ? ' ss-upd--map' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
+  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (ssCardPin() ? ' ss-v3' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
   const foot = (typeof mapFoot === 'function' ? mapFoot(r) : null) || (r.u.view !== 'map' && r.u.fullFoot ? `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="ss-full">View full list</button>` : null), fo = foot ? { foot, footCls: 'ads-actionfooter' } : {};
   return stationFocus() ? Object.assign({ title: heading, kind: 'focus', headInBody: true, cls: 'pane--focus ' + cls, body, banner: false }, fo) : Object.assign({ title: heading, kind: 'push', cls, body, banner: false }, fo);
 };
@@ -393,7 +436,7 @@ A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = 
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
 A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
 A['ss-place-clear'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; pendingFocus = '#ss-q'; render(); };
-A['ss-full'] = (t, ri) => { routeAt(ri).u.full = true; pendingFocus = '.ss-allhead + .ads-stationrow__header + .stlist button'; render(); };
+A['ss-full'] = (t, ri) => { const r = routeAt(ri); r.u.full = true; const sc = t.closest('.pane') && t.closest('.pane').querySelector('[data-scroll]'); if (sc) sc.scrollTop = 0; forgetScroll(r, +ri); pendingFocus = 'title'; render(); }; // the full list starts at the top: scroll reset, focus on the screen title
 A.fav = t => {
   const d = D(), c = t.dataset.code;
   if (d.fav.includes(c)) { d.fav = d.fav.filter(x => x !== c); d.rec = [{ c, d: 0 }, ...d.rec.filter(x => x.c !== c)]; toast(`${ST[c].city} removed from Saved and returned to recents`, 'info'); }
