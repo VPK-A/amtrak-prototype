@@ -14,8 +14,8 @@ function companionCandidates(b, forKey) {
     return !c || c === 'none';
   });
 }
-// Card title as in Figma TR.1 / TR.11: "Traveler 1: adult", "Traveler 1: Alex Rivera"
-const famTitle = t => `Traveler ${t.n}: ${t.type && t.type !== 'pr' && t.short === PAX_LABEL[t.type] ? t.short.toLowerCase() : /^pr-comp-/.test(t.key) ? t.short.replace('Companion Pass', 'Companion') : t.short}`; // Figma TR.6: "Traveler 1: Companion 1"
+// Card title as in the Figma master screen TR.12: "Traveler 1: Adult", "Traveler 1: Alex Rivera"
+const famTitle = t => `Traveler ${t.n}: ${t.type && t.type !== 'pr' && t.short === PAX_LABEL[t.type] ? t.short : /^pr-comp-/.test(t.key) ? t.short.replace('Companion Pass', 'Companion') : t.short}`; // Figma TR.6: "Traveler 1: Companion 1"
 function discountRow(b, t, fromProfile) {
   const it = intentOf(b);
   if (it === 'pr') { // Pass Rider: traveler type instead of a discount (NMA-1017 AC6, NMA-1018 AC7)

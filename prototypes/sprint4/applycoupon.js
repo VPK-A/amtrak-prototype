@@ -41,7 +41,7 @@ SCR.dcode = (r, ri) => {
   }
   tip('Choose a coupon or type a code, then Apply. 3 characters shows the format error; 60123456789012 has been used; 60555544443333 has expired.');
   const body = `${netAlert(r)}${loadErr}${field}<section class="apc-yours" aria-labelledby="apc-yours-h"><h3 class="apc-h" id="apc-yours-h">Your coupons</h3>${list}</section>`;
-  return { title: 'Apply code', kind: 'push', backIcon: true, noGrabber: true, cls: 'pane--apc', body, foot: '<button class="ads-btn ads-btn--block" type="button" data-a="apc-save">Apply</button>', footCls: 'ads-actionfooter', offlineText: 'You can enter a code. Your saved coupons need a connection to refresh.' };
+  return { title: 'Apply code', kind: 'push', backIcon: true, noGrabber: true, cls: 'pane--apc', body, foot: '<button class="ads-btn ads-btn--block" type="button" data-a="apc-save">Save</button>', footCls: 'ads-actionfooter', offlineText: 'You can enter a code. Your saved coupons need a connection to refresh.' };
 };
 HOOKS.apcin = (r, t) => { r.u.d.add = t.value; r.u.err = ''; };
 // Choosing a coupon puts its code in the field (replacing whatever was there, without asking)

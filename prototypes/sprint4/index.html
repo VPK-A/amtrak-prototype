@@ -5092,6 +5092,190 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-cmp__all { display: block; }
 .s5-cmp__all .ads-icon { vertical-align: -3px; }
 
+/* =====================================================================================================
+   Master Screens (Figma "NEW - Master Screens", page 9042:233343): iPhone, portrait.
+   Loaded last. Values come from the masters' Booking Template, Modal Header, .modalSubheader, Tabs and
+   Button Group instances. Styling only; no behaviour changes.
+   - Full-screen modal: no sheet offset, no radius, no scrim showing above it.
+   - Modal Header: surface-default, 112px including the status bar, border/subtle underneath; the 36px
+     controls sit at y=57; the title is centred between a 36px leading and a 36px trailing slot.
+     Root sheets use a 20px title, pushed pages a 17px title (both semibold).
+   - Icon buttons in the header: 36px circle, surface-default fill, 1px border/subtle, no shadow.
+   - Content: surface-page, 8px top padding.
+   - Button Group: surface-default, border/subtle on top, 20px padding, 16px gap.
+   ===================================================================================================== */
+
+.ds-next.device--iphone.device--portrait .psheet,
+.ds-next.device--iphone.device--portrait .psheet.psheet--brand { top: 0; border-radius: 0; box-shadow: none; }
+.ds-next.device--iphone.device--portrait .psheet .ads-sheet__grabber { display: none; }
+
+/* Modal Header (root sheet) */
+.ds-next.device--iphone.device--portrait .psheet .ads-sheet-header {
+  box-sizing: border-box; min-height: 112px; height: 112px; padding: 57px 20px 19px;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 0;
+  background: var(--ads-background-surface-default); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ds-next.device--iphone.device--portrait .psheet .ads-sheet-header__title {
+  grid-column: 2; grid-row: 1; order: 0; margin: 0; padding: 0 8px; text-align: center;
+  font-size: 20px; line-height: 1.2; font-weight: var(--ads-font-weight-semibold); position: relative; top: -2px; }
+.ds-next.device--iphone.device--portrait .psheet .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close {
+  grid-column: 3; grid-row: 1; order: 0; width: 36px; height: 36px; min-width: 36px;
+  background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); box-shadow: none; }
+
+/* Modal Header (pushed page): Back on the left, title centred, trailing slot on the right */
+.ds-next.device--iphone.device--portrait .psheet .ads-navbar {
+  box-sizing: border-box; min-height: 112px; height: 112px; padding: 58px 20px 18px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 0; align-items: center;
+  background: var(--ads-background-surface-default); border: 0; box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ds-next.device--iphone.device--portrait .psheet .ads-navbar__title {
+  padding: 0 8px; text-align: center; font-size: 17px; line-height: 1.5; font-weight: var(--ads-font-weight-semibold); position: relative; top: 1px; }
+.ds-next.device--iphone.device--portrait .psheet .ads-navbar__lead .ads-icon-btn,
+.ds-next.device--iphone.device--portrait .psheet .ads-navbar__trail .ads-icon-btn {
+  width: 36px; height: 36px; min-width: 36px; margin: 0; padding: 0;
+  background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); border-radius: 9999px; box-shadow: none;
+  color: var(--ads-content-icon-primary); }
+.ds-next.device--iphone.device--portrait .psheet .ads-navbar .ads-icon-btn::before { display: none; }
+
+/* Content and Button Group */
+.ds-next.device--iphone.device--portrait .psheet .pane__foot {
+  padding: 20px; gap: 16px; background: var(--ads-background-surface-default); border-top: 1px solid var(--ads-border-subtle); box-shadow: none; }
+.ds-next.device--iphone.device--portrait .psheet .pane__foot.ads-actionfooter { padding-bottom: 20px; }
+
+/* Fare Finder: Tabs sit 8px below the header and 16px above the Station Selector */
+.ds-next.device--iphone.device--portrait .psheet .ads-bookingsheet__form > .trip-tabs:first-child { margin-top: 8px; margin-bottom: -8px; }
+
+/* Pay with Points: Body Small title, Caption supporting text, 32px tall with the 44×32 Switch */
+.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow { min-height: 32px; align-items: center; gap: 12px; }
+.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow__text { gap: 2px; justify-content: center; }
+.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow__title { font-size: 13px; line-height: 16px; }
+.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow__sub { font-size: 11px; line-height: 14px; }
+.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow .ads-switch { height: 32px; }
+
+/* Button Group with a Link: Save is the Button; Clear is a centred Link (Body, link colour, underlined),
+   16px below it. Applies to the footer Clear actions (dates, assistance, billing address, results filters). */
+.ds-next.device--iphone.device--portrait .psheet .pane__foot .ads-btn--secondary:is([data-a="calx-clear"], [data-a="assist-clear-draft"], [data-a="addr-remove"], [data-a="s5-sf-clear"]) {
+  min-height: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none;
+  font-size: 17px; line-height: 12px; font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-link, #064cb0);
+  text-decoration: underline; text-underline-offset: 3px; justify-self: center; align-self: center; width: auto; margin: 0 auto; }
+
+/* Profile (List Container): 15px semibold label, 8px to the list, helper 8px under it, 20px between groups,
+   12px content padding at the top */
+.ds-next.device--iphone.device--portrait .psheet .pane.pane--profile > .pane__scroll > .pane__body.pane__body.pane__body { padding-top: 12px; gap: 20px; }
+.ds-next.device--iphone.device--portrait .psheet .pane.pane--profile .pane__body > .ads-group:first-child { margin-top: 0; }
+.ds-next.device--iphone.device--portrait .pane--profile .ads-group { gap: 8px; }
+.ds-next.device--iphone.device--portrait .pane--profile .ads-group__title { font-size: 15px; line-height: 12px; margin-bottom: 0; }
+.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__foot { height: 14px; line-height: 10px; margin: -5px 0 0; overflow: visible; }
+.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__body { border-radius: 8px; }
+/* Interactive List Row in a List Container: label and value sit 2px and 3px higher than the shared row */
+.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__text { position: relative; top: -1px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__value { position: relative; top: -1px; }
+
+/* Station search: its own sticky header gets the Modal Header treatment (112px, white, Back 36px circle) */
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c {
+  box-sizing: border-box; min-height: 112px; height: 112px; padding: 57px 20px 19px; gap: 0;
+  grid-template-columns: 36px minmax(0, 1fr) 36px; background: var(--ads-background-surface-default); }
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c .ss-head__back {
+  top: 0; width: 36px; height: 36px; min-width: 36px; padding: 0; border: 1px solid var(--ads-border-subtle); border-radius: 9999px;
+  background: var(--ads-background-surface-default); }
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c .ss-head__back::before { display: none; }
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c .ss-head__title { top: 1px; padding: 0 8px; font-size: 17px; line-height: 1.5; }
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-views { margin-top: 8px; margin-bottom: -4px; }
+/* Near you sits in the same inset List Container as Saved and Recents: border/subtle, radius/8, 16px below it */
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-listpanel > .stsection.ss-nearlist {
+  margin: 0 0 16px; border: 1px solid var(--ads-border-subtle); border-radius: 8px; overflow: clip; background: var(--ads-background-surface-default); }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow:last-child { border-bottom: 0; }
+/* List Item (station) in a List Container: 16px padding, code 50px wide, 8px to the text, the info and save
+   icons 16px apart and 16px from the right edge. Near you rows are 82px with name, station and distance. */
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__select.ads-stationrow__select { padding-left: 16px; padding-right: 0; gap: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__code { width: 50px; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { width: 40px; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__select.ads-stationrow__select { padding-top: 12px; padding-bottom: 12px; min-height: 81px; box-sizing: border-box; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__text { gap: 6px; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__name { line-height: 17px; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__detail { line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { position: relative; left: 4px; }
+.ds-next.device--iphone.device--portrait .psheet .ss-search input::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
+
+/* Field labels: required "*" and "(optional)" markers in Caption, 4px after the label (Text Input, Select) */
+.ds-next.device--iphone.device--portrait .psheet .pane--ed .ads-field__label:is([for^="ad-"], [for^="ee-"]) .ads-field__marker--required { display: inline; }
+.ds-next.device--iphone.device--portrait .psheet .ads-field__label .ads-field__marker { margin-left: 0; font-size: 11px; vertical-align: 2px; }
+
+/* Apply code: label-style list heading, 8px to the List Container; coupon List Items are 107px with a
+   17px title, 13px semibold code, 13px expiry and 11px benefit, 16px side padding */
+.ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body.pane__body { gap: 16px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-yours { gap: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-h { margin: 0; font-size: 15px; line-height: 12px; padding-top: 3px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-list { border-radius: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-pick { padding: 12px 0 10px 16px; gap: 6px; min-height: 0; }
+.ds-next.device--iphone.device--portrait .psheet .apc-row { min-height: 107px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-name { font-size: 17px; line-height: 20px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-code { font-size: 13px; line-height: 17px; font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
+.ds-next.device--iphone.device--portrait .psheet .apc-line { font-size: 13px; line-height: 17px; color: var(--ads-content-text-primary); }
+.ds-next.device--iphone.device--portrait .psheet .apc-benefit { line-height: 14px; margin-top: -1px; }
+
+/* ── Select travelers (master TR.12) ─────────────────────────────── */
+.psheet .travsel .ffc-counts:not(.ffc-counts--riders) { border-radius: 8px; }
+.psheet .travsel .ffc-counts .ffc-count { padding: 16px; }
+.psheet .travsel .ffc-counts .ffc-count:not(:has(.fam-counterr)) { padding-bottom: 16px; }
+.psheet .travsel .ffc-count .ads-counter { width: 108px; height: 36px; }
+.psheet .travsel .ffc-count__text { position: relative; top: 1px; }
+.psheet .travsel .ffc-counts .ffc-kids[aria-expanded="true"]:not(:has(.fam-counterr)) { padding-bottom: 16px; }
+/* Child rows: no top padding, 16 below, full-width divider under each row */
+.psheet .travsel .ffc-kids__rows > .ffc-count { padding: 0 16px 16px; border-bottom: 1px solid var(--ads-border-subtle); }
+.psheet .travsel .ffc-kids__rows > .ffc-count + .ffc-count { padding-top: 16px; }
+.psheet .travsel .ffc-kids__rows > .ffc-count + .ffc-count::before { content: none; }
+.psheet .travsel .ffc-kids__rows > .ffc-count:last-child { border-bottom: 0; }
+/* Traveler cards: 40px header, full-width section dividers, 16/12 rhythm */
+.psheet .travsel .fam-card__title { padding: 14px 16px; }
+.psheet .travsel .fam-row { margin: 0; padding: 16px; border-bottom: 1px solid var(--ads-border-subtle); }
+.psheet .travsel .fam-row + .fam-row { margin-top: 0; }
+.psheet .travsel .fam-row.fam-row--assist { margin: 0; padding: 16px; border: 0; }
+.psheet .travsel .tassist__label { margin-top: 12px; }
+.psheet .travsel .tassist__saved, .psheet .travsel .tassist__acts { margin-top: 16px; }
+.psheet .travsel .tassist--saved > .tassist__head { margin-top: 0; }
+.psheet .travsel .ffc-kids > .ffc-count__text { top: 0; }
+.psheet .travsel .ffc-counts .ffc-kids:not(:has(.fam-counterr)) { padding-bottom: 15px; }
+.psheet .travsel .tassist__head:not(:has(.ads-lock)) { min-height: 0; }
+.psheet .travsel .tassist__cardlines { gap: 10px; }
+
+/* ── Select travelers, Pass Rider (master TR.3) ──────────────────── */
+.psheet .travsel:has(.pr-tabs__help) { gap: 16px; }
+.psheet .travsel > section:has(.pr-tabs__help) { gap: 16px; padding-top: 8px; }
+.psheet .travsel > section:has(.pr-tabs__help) > div:not([class]) { gap: 8px; }
+.psheet .travsel .ffc-h { font-size: 15px; line-height: 12px; }
+.psheet .travsel .ffc-counts--riders { border-radius: 8px; }
+.psheet .travsel > section:has(.pr-tabs__help) .info-entry { margin: 0; padding-bottom: 4px; }
+.psheet .travsel .ffc-h:not(.ads-sr-only) { position: relative; top: 1px; }
+.psheet .travsel > section:has(.pr-tabs__help) .pr-onpass { margin-top: 1px; }
+.psheet .travsel .fam-travelers { gap: 8px; }
+.psheet .travsel .fam-travelers > .ffc-h { top: 0; margin-top: 1px; }
+.psheet .travsel .fam-cards { gap: 16px; }
+.psheet .pane__body:has(> .travsel) { padding-bottom: 12px; }
+.psheet .pane__body:has(> .travsel .pr-tabs__help) { padding-bottom: 8px; }
+
+/* Station search (masters 2 and 11): tertiary placeholder, shadowed swap button */
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-search #ss-q::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
+.ds-next.device--iphone.device--portrait .psheet .ss-upd .ads-swap-btn.ads-swap-btn { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+
+/* Station map (masters 3 and 4): tabs inset 20 on a full-width band; controls 20 from the map's corner */
+.ds-next.device--iphone.device--portrait .psheet .ss-upd--map .ss-views { padding: 0 20px; margin-bottom: 0; }
+.ds-next.device--iphone.device--portrait .psheet .ss-map-wrap--upd .map-ctl .map-ctl__locate.map-ctl__btn { margin-right: 1px; }
+/* Map group card (master 4) */
+.ds-next.device--iphone.device--portrait .psheet .map-card__head { box-sizing: border-box; min-height: 69px; padding: 20px 14px 21px 24px; align-items: flex-start; gap: 16px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card__text { gap: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card__title { margin: 0; font-size: 17px; line-height: 12px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card__name { margin: 0; font-size: 11px; line-height: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card__head .ads-icon-btn { width: 36px; height: 36px; min-width: 0; min-height: 0; margin-top: -4px; border: 1px solid var(--ads-border-subtle); border-radius: 50%; background: var(--ads-background-surface-default); }
+.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__select.ads-stationrow__select { padding-left: 20px; gap: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__code { width: 50px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__star { position: relative; left: -4px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__text { position: relative; top: -1px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card__name { margin-top: 8px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card__head .ads-icon-btn { margin-bottom: -8px; }
+.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__detail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Fare Finder, maximal (master 1b): alert sits 16 under the Pass Rider row and 15 above the station card */
+.ds-next.device--iphone.device--portrait .psheet .ads-bookingsheet__form > .ads-alert { margin-top: -5px; margin-bottom: -9px; }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -6800,7 +6984,7 @@ const rich = () => TB.v >= 3;
 // ---------- Small renderers ----------
 function fieldHtml(o) {
   const id = o.id, err = o.err;
-  const marker = o.req ? '<span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span>' : o.opt ? '<span class="ads-field__marker ads-field__marker--optional">Optional</span>' : '';
+  const marker = o.req ? '<span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span>' : o.opt ? '<span class="ads-field__marker ads-field__marker--optional">(optional)</span>' : '';
   const attrs = [o.type === 'tel' || o.inputmode ? `inputmode="${o.inputmode || 'numeric'}"` : '', o.autocomplete ? `autocomplete="${o.autocomplete}"` : '', o.max ? `maxlength="${o.max}"` : '', o.placeholder ? `placeholder="${esc(o.placeholder)}"` : '', o.digits != null ? `data-digits="${o.digits}"` : '', o.alpha ? 'data-alpha' : '', o.live ? 'data-live' : '', o.readonly ? 'readonly' : '', err ? 'aria-invalid="true"' : '', o.req ? 'aria-required="true"' : ''].filter(Boolean).join(' ');
   const control = o.select
     ? `<div class="ads-control ads-control--select${err ? ' ads-control--error' : ''}"><select id="${id}" data-f="${o.f}" ${o.hook ? `data-hook="${o.hook}"` : ''} ${err || o.help ? `aria-describedby="${id}-h"` : ''} ${err ? 'aria-invalid="true"' : ''} ${o.req ? 'aria-required="true"' : ''}>${o.select.map(([v, l]) => `<option value="${esc(v)}" ${String(o.value) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${ic('chevron-down')}</div>`
@@ -7095,10 +7279,10 @@ function stationSearch(r, ri, field, inline) {
   ref('600', '118', '984');
   const focus = stationFocus() && !inline;
   const root = +ri === 0, lead = focus ? (root ? `<button class="ss-back" type="button" data-a="close" aria-label="Close station search">${ic('arrow-left')}</button>` : `<button class="ss-back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('arrow-left')}</button>`) : ic('search');
-  const search = `<div class="ss-search${focus ? ' ss-search--focus' : ''}"><label class="ads-sr-only" for="ss-q">Search ${r.p.ctx === 'ts' || !selPair() ? '' : field === 'from' ? 'departure ' : 'arrival '}stations</label><div class="ads-control ads-control--pill">${lead}<input id="ss-q" type="search" data-f="q" data-live data-nodirty value="${esc(qv)}" placeholder="${focus ? (r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure stations' : 'Search arrival stations') : 'City, station, code or ZIP'}" autocomplete="off">${qv ? `<button class="ads-control__clear" type="button" data-a="ss-clear" aria-label="Clear search">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>${q(1)}${q(2)}</div>`;
+  const search = `<div class="ss-search${focus ? ' ss-search--focus' : ''}"><label class="ads-sr-only" for="ss-q">Search ${r.p.ctx === 'ts' || !selPair() ? '' : field === 'from' ? 'departure ' : 'arrival '}stations</label><div class="ads-control ads-control--pill">${lead}<input id="ss-q" type="search" data-f="q" data-live data-nodirty value="${esc(qv)}" placeholder="${focus ? (r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station') : 'City, station, code or ZIP'}" autocomplete="off">${qv ? `<button class="ads-control__clear" type="button" data-a="ss-clear" aria-label="Clear search">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>${q(1)}${q(2)}</div>`;
   // Heading with Back above the List / Map tabs (iPhone; iPad uses the navigation bar), then the search field in
   // List view only, then Nearby stations, Saved and recents. Map view: heading, tabs and the map.
-  const upSearch = search.replace(' ss-search--focus', '').replace('class="ss-search', 'class="ss-search ss-search--upd').replace(lead, ic('search')).replace('placeholder="City, station, code or ZIP"', `placeholder="${r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure stations' : 'Search arrival stations'}"`);
+  const upSearch = search.replace(' ss-search--focus', '').replace('class="ss-search', 'class="ss-search ss-search--upd').replace(lead, ic('search')).replace('placeholder="City, station, code or ZIP"', `placeholder="${r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station'}"`);
   // Figma Sprint 4 node 3295:51259: chevron Back, centered "Select station" (the field being edited is named for
   // screen readers and shown in the From / To group below)
   const backBtn = root ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="close" aria-label="Close station search">${ic('chevron-left')}</button>` : `<button class="ads-icon-btn ss-head__back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('chevron-left')}</button>`;
@@ -7107,8 +7291,8 @@ function stationSearch(r, ri, field, inline) {
   // Heading and List / Map tabs stay pinned to the top of the sheet while the list scrolls
   const stick = `<div class="ss-stick">${head}${tabs}</div>`;
   if (r.u.view === 'map') return stick + '<!--why-->' + `<p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>` + mapView(r, ri, field);
-  const pairSearch = !(r.p.ctx === 'ts' || !selPair()), restPh = false; // the field always names the end being searched ("Search departure stations" / "Search arrival stations"), as Figma does in focus (ST.23); Figma's rest state reads "Search station"
-  let sq = upSearch.replace('ads-control ads-control--pill', 'ads-control').replace(/placeholder="[^"]*"/, `placeholder="${!pairSearch ? 'Search stations' : restPh ? 'Search station' : field === 'from' ? 'Search departure stations' : 'Search arrival stations'}"`).replace('class="ss-search ss-search--upd', 'class="ss-search ss-search--upd ss-search--sq');
+  const pairSearch = !(r.p.ctx === 'ts' || !selPair()), restPh = false; // the field always names the end being searched ("Search departure station" / "Search arrival station"), as Figma does in focus (ST.23); Figma's rest state reads "Search station"
+  let sq = upSearch.replace('ads-control ads-control--pill', 'ads-control').replace(/placeholder="[^"]*"/, `placeholder="${!pairSearch ? 'Search stations' : restPh ? 'Search station' : field === 'from' ? 'Search departure station' : 'Search arrival station'}"`).replace('class="ss-search ss-search--upd', 'class="ss-search ss-search--upd ss-search--sq');
   // iPhone: the From / To card collapses while search is active (iOS keyboard up). Layout A: card above the field;
   // layout B: field above the card (Prototype controls › Station search layout).
   const grp = r.p.ctx === 'ts' || !selPair() ? '' : focus ? `<div class="ss-collapse"${r.u.kb ? ' inert' : ''}><div>${selGroup(r, field)}</div></div>` : selGroup(r, field);
@@ -7365,7 +7549,7 @@ SCR.calendar = (r, ri) => {
   if (v1()) {
     const c = calDraft(r), rt = c.trip === 'rt', needDep = !c.dep, needRet = rt && !needDep && !c.ret, need = needDep || needRet;
     const msg = needDep ? (rt ? 'Choose your departure and return dates.' : 'Choose a departure date.') : 'Choose a return date.';
-    const foot = `${need ? `<p class="ads-helper" id="calx-done-why">${msg}</p>` : ''}<button class="ads-btn ads-btn--block" type="button" data-a="calx-done"${need ? ' disabled aria-describedby="calx-done-why"' : ''}>Save selection</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="calx-clear">Clear</button>`;
+    const foot = `${need ? `<p class="ads-helper" id="calx-done-why">${msg}</p>` : ''}<button class="ads-btn ads-btn--block" type="button" data-a="calx-done"${need ? ' disabled aria-describedby="calx-done-why"' : ''}>Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="calx-clear">Clear</button>`;
     return { title: rt ? 'Select dates' : 'Select date', kind: 'push', backIcon: true, noClose: true, cls: 'pane--calx', body: calScroll(r, ri), foot, footCls: 'ads-actionfooter', banner: false };
   }
   const foot = `<div class="calfoot"><span class="ads-body-small"><b>Depart</b> ${fmtShortY(b.dep)}${b.trip === 'rt' ? ` · <b>Return</b> ${b.ret ? fmtShortY(b.ret) : 'not set'}` : ''}</span><button class="ads-btn" type="button" data-a="cal-done">Done</button></div>`;
@@ -8399,12 +8583,12 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
     const help = elig && inDd ? `<p class="ads-helper pr-tabs__help" id="prt-h">${t0 ? `${t0 === 'business' ? 'Business' : 'Leisure'} travel. ` : ''}${prTypeHelp(b)} To change it, use Booking type on New booking.</p>`
       : elig ? `<p class="ads-helper pr-tabs__help" id="prt-h">${prTypeHelp(b)}</p>` : `<p class="ads-helper pr-tabs__help ads-sr-only" id="prt-h">Leisure travel. ${prLeisureWhy(d)}</p>`; // Figma TR.22–TR.27: no tabs, the screen starts at "Travelers on your pass" (the line stays for assistive tech)
     let panel;
-    if (t0 === 'business') panel = `<fieldset class="ffc-riders"><legend class="ffc-riders__legend">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', true, false, 'prt-h')}</fieldset>`; // Business: you alone
+    if (t0 === 'business') panel = `<fieldset class="ffc-riders"><legend class="ffc-riders__legend">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (you)`, '', true, false, 'prt-h')}</fieldset>`; // Business: you alone
     else {
       const probs = prProblems(b); ok = !probs.length; why = probs.join(' ');
       const compMax = prCompMax(b, d);
       const comp = prCanComp(d) ? counter('comp', 'Companions', `${left} of 16 passes left this year.`, f.comp, f.comp > 0, f.comp < compMax && room, 'pr', left ? '' : 'No companion passes left this year.') : '';
-      panel = `${!room ? `<div class="ads-alert ads-alert--warning trav-limit" role="status" id="prr-limit">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div></div>` : ''}<h4 class="ffc-h pr-onpass" aria-hidden="true">Travelers on your pass</h4><div class="ffc-counts ffc-counts--riders pr-card"><fieldset class="ffc-riders"><legend class="ads-sr-only">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (You)`, '', prMe(b), prMe(b) || room)}${prPeople(d).map(p => riderCheck(p.id, p.name, '', !!picked[p.id], !!picked[p.id] || room)).join('')}</fieldset>${comp}</div>
+      panel = `${!room ? `<div class="ads-alert ads-alert--warning trav-limit" role="status" id="prr-limit">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div></div>` : ''}<h4 class="ffc-h pr-onpass" aria-hidden="true">Travelers on your pass</h4><div class="ffc-counts ffc-counts--riders pr-card"><fieldset class="ffc-riders"><legend class="ads-sr-only">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (you)`, '', prMe(b), prMe(b) || room)}${prPeople(d).map(p => riderCheck(p.id, p.name, '', !!picked[p.id], !!picked[p.id] || room)).join('')}</fieldset>${comp}</div>
         ${probs.length ? `<div class="ffc-problems${probs[0] === PR_CHILD_SELF ? ' ffc-problems--self' : ''}" role="alert" id="pr-problems" tabindex="-1">${probs.map(x => `<p class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(x)}</span></p>`).join('')}</div>` : ''}`;
       soft = probs.length === 1 && probs[0] === PR_CHILD_SELF; // Figma TR.26: Save stays enabled; pressing it points back to the error
     }
@@ -9031,7 +9215,7 @@ function assistAsk(b, t, r, summary = '', card = null) {
   // Figma TR.17–TR.20 (regular and TripLink): the question and its help stay above the saved card; Figma TR.8 (Pass
   // Rider) starts at the "Assistance" label. The traveler's error sits under the card, the extra details under that.
   const ask = intentOf(b) === 'pr' ? '' : `<p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>`;
-  if (saved && card && !busy) return `<div class="tassist tassist--saved${ask ? ' tassist--asked' : ''}">${ask}<div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}${card.err || ''}${card.more || ''}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
+  if (saved && card && !busy) return `<div class="tassist tassist--saved"><div class="tassist__head"><p class="tassist__field">Assistance</p>${card.tag}</div>${card.html}${card.err || ''}${card.more || ''}<div class="tassist__acts"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}">${ic('minus', 'ads-icon--sm')}Remove assistance<span class="ads-sr-only"> for ${esc(t.label)}</span></button></div></div>`;
   return `<div class="tassist"><p class="tassist__field" aria-hidden="true">Assistance</p><p class="tassist__label">${C.entryLabel}</p><p class="tassist__help" id="${id}-h">${C.entryHelp}</p>${saved ? summary : ''}<div class="tassist__acts">${acts}</div></div>`;
 }
 // Network problems opening a traveler's questions show once, above the travelers
@@ -9772,7 +9956,7 @@ SCR.dcode = (r, ri) => {
   }
   tip('Choose a coupon or type a code, then Apply. 3 characters shows the format error; 60123456789012 has been used; 60555544443333 has expired.');
   const body = `${netAlert(r)}${loadErr}${field}<section class="apc-yours" aria-labelledby="apc-yours-h"><h3 class="apc-h" id="apc-yours-h">Your coupons</h3>${list}</section>`;
-  return { title: 'Apply code', kind: 'push', backIcon: true, noGrabber: true, cls: 'pane--apc', body, foot: '<button class="ads-btn ads-btn--block" type="button" data-a="apc-save">Apply</button>', footCls: 'ads-actionfooter', offlineText: 'You can enter a code. Your saved coupons need a connection to refresh.' };
+  return { title: 'Apply code', kind: 'push', backIcon: true, noGrabber: true, cls: 'pane--apc', body, foot: '<button class="ads-btn ads-btn--block" type="button" data-a="apc-save">Save</button>', footCls: 'ads-actionfooter', offlineText: 'You can enter a code. Your saved coupons need a connection to refresh.' };
 };
 HOOKS.apcin = (r, t) => { r.u.d.add = t.value; r.u.err = ''; };
 // Choosing a coupon puts its code in the field (replacing whatever was there, without asking)
@@ -9814,8 +9998,8 @@ function companionCandidates(b, forKey) {
     return !c || c === 'none';
   });
 }
-// Card title as in Figma TR.1 / TR.11: "Traveler 1: adult", "Traveler 1: Alex Rivera"
-const famTitle = t => `Traveler ${t.n}: ${t.type && t.type !== 'pr' && t.short === PAX_LABEL[t.type] ? t.short.toLowerCase() : /^pr-comp-/.test(t.key) ? t.short.replace('Companion Pass', 'Companion') : t.short}`; // Figma TR.6: "Traveler 1: Companion 1"
+// Card title as in the Figma master screen TR.12: "Traveler 1: Adult", "Traveler 1: Alex Rivera"
+const famTitle = t => `Traveler ${t.n}: ${t.type && t.type !== 'pr' && t.short === PAX_LABEL[t.type] ? t.short : /^pr-comp-/.test(t.key) ? t.short.replace('Companion Pass', 'Companion') : t.short}`; // Figma TR.6: "Traveler 1: Companion 1"
 function discountRow(b, t, fromProfile) {
   const it = intentOf(b);
   if (it === 'pr') { // Pass Rider: traveler type instead of a discount (NMA-1017 AC6, NMA-1018 AC7)

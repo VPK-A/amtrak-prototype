@@ -2,6 +2,29 @@
 
 ## Review scope (current)
 
+**Master screens (Figma "NEW - Master Screens", node 9042:233343).** On iPhone portrait, the prototype follows the maximal master screens. The overrides are in `masters.css`, which loads last and is scoped to `.psheet` on iPhone portrait, so iPad, landscape and the other versions keep their layouts.
+- **Modals:** every modal is full screen with no sheet or grabber. The header is 112px tall with 36px outlined circular buttons. The title is 20/600 on root screens and 17/600 on pushed screens. Footers have a 20px inset, a top border, and Clear as a centered link.
+- **Fare Finder (1a, 1b):** the trip tabs sit 8px under the header. Pay with points uses a 32px row. The Auto Train alert sits 16px below the Pass Rider row and 15px above the station card.
+- **Station list and map (2, 3, 4, 11):**
+  - The station list matches the master: the Near you list is an inset card, rows are 82px tall, the search placeholder is tertiary, and the swap button has a shadow.
+  - The map tabs are inset 20px, and the zoom and locate controls sit 20px in from the map's top-right corner.
+  - The station cluster card matches the master's header (title 17/600, subtitle 11px, 36px circular close) and row insets.
+  - The map itself stays schematic because the build uses no Maps API key, so the master's map tiles can't be matched.
+- **Dates (5a):** the footer button reads **Save** (was "Save selection").
+- **Travelers (TR.12) and Pass Rider (TR.3):**
+  - Counts list: radius 8, 16px insets, 108×36 counters, and full-width dividers in the children group.
+  - Traveler cards: 40px header, full-width divider between Discount and Assistance, 16/12 spacing, and 16px between cards.
+  - Card titles are capitalized ("Traveler 1: Adult"). A saved assistance card shows only the Assistance label, the summary card and Remove assistance (it no longer repeats the question).
+  - The signed-in Pass Rider is "Alex Rivera (you)".
+  - Pass Rider section labels are 15/600.
+- **Apply code (8):** coupon rows match the master, and the footer reads **Save** (was "Apply").
+- **Profile (9) and Billing address (10):** groups are 20px apart, field labels are 15px, and "(optional)" and "*" markers are 11px.
+- **Search:** placeholders are singular ("Search arrival station").
+- **Not built (flagged):**
+  - Master 5b shows the date picker as a partial bottom sheet over a dimmed screen. That conflicts with the full-screen rule the other masters follow (5a included), so the prototype keeps 5a's full-screen version.
+  - Master 3 puts the map under the New booking header and trip tabs. In the prototype, the map stays under Select station › Map, so the flow doesn't change.
+  - The maximal Travelers master shows the 8-seat banner and a child error together with two adults. No real booking produces that combination, so the prototype shows each only when its rule applies.
+
 One New booking design is in review: the modal from Figma Sprint 4 (node 3295:51258). The Familiar / Brand forward switch was removed, along with Concept 3's booking screens; there's no concept toggle in the prototype controls. **2 · Guided** and **4 · Compact** stay archived (reachable only from their demo entries).
 
 **New booking modal (Figma 3295:51258)**
