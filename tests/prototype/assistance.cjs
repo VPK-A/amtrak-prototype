@@ -85,7 +85,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(await top() === 'assist-mob', 'choosing Accessible seat continues to the questionnaire');
   await finishMob();
   ok(await top() === 'assist' && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:checked').count() === 0 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 1 && /Large service animal was removed/.test(await txt()), 'keep seat: wheelchair Yes, large service animal removed and disabled, explained');
-  ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0 && await p.locator(D_ + '.assist-conflict').count() === 0, 'seat with wheelchair space, no conflict');
+  ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0 && await p.locator(D_ + '[data-a="assist-keep"]').count() === 0, 'seat with wheelchair space, no conflict, no inline choice');
   ok(await p.locator(D_ + 'input[value="seat"]:checked').count() === 1, 'seat kept');
   await pick('needs', 'seat'); ok(await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 0, 'deselecting seat enables Large service animal');
   await pick('needs', 'animal'); ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 1 && /Clear Large service animal to choose this/.test(await txt()), 'animal disables seat, explained');

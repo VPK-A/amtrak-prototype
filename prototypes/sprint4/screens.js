@@ -714,13 +714,15 @@ HOOKS.assist = (r, t) => {
   const before = r.u.snap ? JSON.parse(r.u.snap) : null, q = mobQ(x), fill = (t.type === 'checkbox' && t.checked) || t.type === 'radio';
   // Wheelchair space Yes with an accessible seat and a large service animal both selected: a modal asks which to
   // keep before anything changes. A choice continues to the questionnaire; closing it keeps the previous answers.
-  if (!v2() && before && t.dataset.f === 'wc' && t.value === 'yes' && before.wc !== 'yes' && assistConflict(x)) {
+  if (before && t.dataset.f === 'wc' && t.value === 'yes' && before.wc !== 'yes' && assistConflict(x)) {
     r.u.d = before; r.u.assistNote = null;
     const pri = +riOf(t), focus = '[data-f="wc"][value="yes"]';
     const pick = keep => () => {
       const drop = keep === 'seat' ? 'animal' : 'seat', after = JSON.parse(JSON.stringify(before));
       Object.assign(after, { wc: 'yes', needs: after.needs.filter(n => n !== drop) }); if (drop === 'animal') after.animal = '';
-      r.u.mobPending = { after, q: mobQ(after), label: `${AC.wcQuestion} Yes`, removed: AC.removed.needs(drop === 'seat' ? needLabel('seat') : AC.largeAnimal, AC.why.wcChoice) };
+      const removed = AC.removed.needs(drop === 'seat' ? needLabel('seat') : AC.largeAnimal, AC.why.wcChoice); r.u.dirty = true;
+      if (v2()) { r.u.d = after; r.u.assistNote = removed; if (r.u.err) r.u.err = assistErrors(after, r.u.mode, assistWho(r).label); pendingFocus = focus; render(); return; } // the stepped variant has no follow-up page
+      r.u.mobPending = { after, q: mobQ(after), label: `${AC.wcQuestion} Yes`, removed };
       push('assist-mob', { pri, q: mobQ(after) }, pri); sheet().stack[sheet().stack.length - 1].opener = focus;
     };
     setTimeout(() => dialog({ x: true, title: AC.conflictTitle, body: esc(AC.wcPickBody), returnFocus: focus,
@@ -740,15 +742,6 @@ HOOKS.assist = (r, t) => {
   }
   if (r.u.err) r.u.err = assistErrors(r.u.d, r.u.mode, assistWho(r).label);
 };
-// Inline choice when wheelchair space makes an accessible seat and a large service animal conflict
-A['assist-keep'] = (t, ri) => {
-  const r = routeAt(ri), x = r.u.d, keep = t.dataset.v; r.u.dirty = true;
-  if (keep === 'seat' && r.u.mode === 'booking') { x.needs = x.needs.filter(n => n !== 'animal'); x.animal = ''; r.u.assistNote = AC.removed.needs(AC.largeAnimal, AC.why.wcChoice); }
-  else if (keep === 'seat') { x.animal = ''; r.u.assistNote = AC.sizeCleared; } // the animal can stay at a smaller size
-  else { x.needs = x.needs.filter(n => n !== 'seat'); r.u.assistNote = AC.removed.needs(needLabel('seat'), AC.why.wcChoice); }
-  if (r.u.err) r.u.err = assistErrors(x, r.u.mode, assistWho(r).label);
-  pendingFocus = keep === 'seat' ? (r.u.mode === 'booking' ? '[data-f="needs"][value="seat"]' : '[data-f="animal"][value="small"]') : '[data-f="needs"][value="animal"]'; render();
-};
 function needsBlock(r, x, idp, explain, e = {}) {
   const bookingMode = r.u.mode === 'booking', pa = paFigma(r);
   const wcYes = x.wc === 'yes', comp = x.cat === 'companion', st = x.cat === 'station';
@@ -764,7 +757,7 @@ function needsBlock(r, x, idp, explain, e = {}) {
     return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (pa && k !== 'animal' ? '' : `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>`); // Figma PA.2: only About service animals in Profile
   }).join('');
   const help = locked ? AC.needsLocked : st ? AC.stationIncluded : x.cat === 'disability' && wcYes ? AC.wcRule : '';
-  const fix = conflict ? `<div class="ads-alert ads-alert--error assist-conflict" role="alert" id="${idp}-needs-err">${ic('alert-diamond', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${AC.conflictTitle}</p><p class="ads-alert__description ads-body-small">${AC.conflictBody}</p><div class="ads-row" style="--ads-row-gap:8px"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="seat">${AC.keepSeat}</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="assist-keep" data-v="animal">${AC.keepAnimal}</button></div></div></div>` : '';
+  const fix = conflict ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-err">${ic('alert-diamond')}<span>${e.needs || AC.err.conflict}</span></p>` : ''; // only from saved answers: the modal resolves it when Yes is tapped
   return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? AC.compLegend : pa ? AC.needsLegendProfile : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked || pa ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked || pa ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
 }
 // Figma 4734:249198: an About link under each other need (content: NMA-621). Figma AS.7: the station note is plain text at the bottom of the card.
@@ -880,7 +873,7 @@ const STEP_NAMES = { cat: 'Type of help', dis: 'Disabilities', wc: 'Wheelchair',
 function wizard(r, ri, mode, title) {
   const src = mode === 'booking' ? assistRec(D().booking, assistWho(r).key).m : D().assist;
   if (!r.u.d || r.u.d.cat === undefined) { r.u.d = toDraft(src, mode); r.u.mode = mode; r.u.step = r.u.step || (src.cat ? 'review' : 'cat'); }
-  const x = r.u.d, steps = wizSteps(x, mode); if (!steps.includes(r.u.step)) r.u.step = 'cat';
+  const x = r.u.d, steps = wizSteps(x, mode); if (!steps.includes(r.u.step)) r.u.step = 'cat'; r.u.snap = JSON.stringify(x); // previous answers for the wheelchair choice modal
   const i = steps.indexOf(r.u.step), e = r.u.err || {}, idp = 'wz';
   ref(mode === 'booking' ? '615' : '26', '27', '28', '995', '996');
   let content = '';
