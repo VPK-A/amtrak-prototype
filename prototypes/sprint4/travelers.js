@@ -306,12 +306,12 @@ SCR['assist-mob'] = (r, ri) => {
 A['mob-next'] = (t, ri) => {
   const r = routeAt(ri), a = r.u.d, q = r.p.q;
   if (q === 'needs' && (r.u.step || 1) === 1 && (a.mob === 'amtrak' || a.mob === 'own')) { r.u.step = 2; pendingFocus = '#mobq-legend'; render(); return; }
-  const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null;
+  const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null, removed = par.u.mobPending && !r.p.edit ? par.u.mobPending.removed : null;
   if (q === 'needs') Object.assign(base, { mob: a.mob, mobHelp: a.mob === 'amtrak' ? a.mobHelp : '', mobType: a.mob === 'own' ? a.mobType : '' });
   else if (q === 'large') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; }
   else base.dev = a.dev;
   par.u.d = base; par.u.mobPending = null; par.u.dirty = true;
-  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.` : 'Mobility needs updated.';
+  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.${removed ? ` ${removed}` : ''}` : 'Mobility needs updated.';
   par.u.assistNoteQuiet = paFigma(par); // Figma PA.2: in Profile the confirmation is announced, not shown
   if (par.u.err) par.u.err = assistErrors(base, par.u.mode, assistWho(par).label);
   popTo(+r.p.pri);

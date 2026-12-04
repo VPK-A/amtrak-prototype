@@ -739,6 +739,8 @@ const ASSIST_COPY = {
   conflictTitle: 'Choose an accessible seat or a large service animal',
   conflictBody: 'With wheelchair space you can have one of them, not both. Which do you want to keep?',
   keepSeat: 'Keep accessible seat', keepAnimal: 'Keep large service animal',
+  wcPickBody: 'With wheelchair space you can have an accessible seat or a large service animal, not both. Which one do you want?',
+  pickSeat: 'Accessible seat', pickAnimal: 'Large service animal',
   sizeCleared: 'The large size was cleared: choose small or medium, or clear Service animal.',
   stationIncluded: 'Station assistance is included with this answer.', stationSeatLegend: 'Do you need an accessible seat?',
   compLegend: 'Do you need help as a personal companion?', compSeatAfter: 'Available after you choose Station assistance.',

@@ -72,12 +72,19 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(await p.locator(D_ + 'input[data-f="animal"]').count() === 0 && /Large service animal/.test(await txt()) && /add small or medium service animals in Traveler information/.test(await txt()), 'before search: only a large service animal, no size question');
   await pick('needs', 'station');
   ok(await p.locator(D_ + 'input[data-f="needs"]:checked').count() === 3, 'wheelchair No: any combination');
-  await pick('wc', 'yes');
-  ok(await p.locator(D_ + '.assist-conflict').count() === 1 && await p.locator(D_ + 'input[value="seat"]:checked').count() === 1 && await p.locator(D_ + 'input[value="animal"]:checked').count() === 1, 'wheelchair Yes with both: inline choice, nothing removed silently');
-  await confirm(); ok(await top() === 'assist' && /Choose an accessible seat or a large service animal to keep\./.test(await txt()), 'conflict blocks confirmation');
-  await axe('conflict');
-  await p.click(D_ + '[data-a="assist-keep"][data-v="seat"]'); await w();
-  ok(await p.locator(D_ + 'input[data-f="needs"][value="animal"]:checked').count() === 0 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 1 && /Large service animal was removed/.test(await txt()), 'keep seat: large service animal removed and disabled, explained');
+  // Wheelchair Yes with both selected: a modal asks which to keep before anything changes
+  const both = async () => await p.locator(D_ + 'input[value="seat"]:checked').count() === 1 && await p.locator(D_ + 'input[value="animal"]:checked').count() === 1;
+  await p.click(`${D_}label:has(input[name$="-wc"][value="yes"])`); await w(400);
+  ok(await p.locator(D_ + '.pdialog').count() === 1 && /Choose an accessible seat or a large service animal/.test(await ev(() => document.querySelector('#device .pdialog').innerText)) && await p.locator(D_ + '.pdialog [data-dlg]').count() === 2, 'wheelchair Yes with both: modal asks to pick one');
+  ok(await both() && await p.locator(D_ + 'input[data-f="wc"][value="no"]:checked').count() === 1, 'while the modal is open nothing has changed');
+  await axe('wheelchair choice modal');
+  await p.click(D_ + '.pdialog__close'); await w(400);
+  ok(await p.locator(D_ + '.pdialog').count() === 0 && await top() === 'assist' && await both() && await p.locator(D_ + 'input[data-f="wc"][value="no"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 0, 'closing the modal: no selection, previous answers kept');
+  await p.click(`${D_}label:has(input[name$="-wc"][value="yes"])`); await w(400);
+  await p.click(D_ + '.pdialog [data-dlg="0"]'); await w(600);
+  ok(await top() === 'assist-mob', 'choosing Accessible seat continues to the questionnaire');
+  await finishMob();
+  ok(await top() === 'assist' && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:checked').count() === 0 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 1 && /Large service animal was removed/.test(await txt()), 'keep seat: wheelchair Yes, large service animal removed and disabled, explained');
   ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0 && await p.locator(D_ + '.assist-conflict').count() === 0, 'seat with wheelchair space, no conflict');
   ok(await p.locator(D_ + 'input[value="seat"]:checked').count() === 1, 'seat kept');
   await pick('needs', 'seat'); ok(await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 0, 'deselecting seat enables Large service animal');

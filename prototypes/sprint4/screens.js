@@ -712,6 +712,21 @@ HOOKS.assist = (r, t) => {
   else x.animal = 'large'; // the checkbox is Large service animal; small and medium animals are asked about separately (NMA-628, NMA-616)
   r.u.assistNote = notes.join(' ') || null; r.u.assistNoteQuiet = false;
   const before = r.u.snap ? JSON.parse(r.u.snap) : null, q = mobQ(x), fill = (t.type === 'checkbox' && t.checked) || t.type === 'radio';
+  // Wheelchair space Yes with an accessible seat and a large service animal both selected: a modal asks which to
+  // keep before anything changes. A choice continues to the questionnaire; closing it keeps the previous answers.
+  if (!v2() && before && t.dataset.f === 'wc' && t.value === 'yes' && before.wc !== 'yes' && assistConflict(x)) {
+    r.u.d = before; r.u.assistNote = null;
+    const pri = +riOf(t), focus = '[data-f="wc"][value="yes"]';
+    const pick = keep => () => {
+      const drop = keep === 'seat' ? 'animal' : 'seat', after = JSON.parse(JSON.stringify(before));
+      Object.assign(after, { wc: 'yes', needs: after.needs.filter(n => n !== drop) }); if (drop === 'animal') after.animal = '';
+      r.u.mobPending = { after, q: mobQ(after), label: `${AC.wcQuestion} Yes`, removed: AC.removed.needs(drop === 'seat' ? needLabel('seat') : AC.largeAnimal, AC.why.wcChoice) };
+      push('assist-mob', { pri, q: mobQ(after) }, pri); sheet().stack[sheet().stack.length - 1].opener = focus;
+    };
+    setTimeout(() => dialog({ x: true, title: AC.conflictTitle, body: esc(AC.wcPickBody), returnFocus: focus,
+      actions: [[AC.pickSeat, 'secondary', pick('seat')], [AC.pickAnimal, 'secondary', pick('animal')]] }), 0);
+    return;
+  }
   if (!v2() && before && t.dataset.f === 'needs' && t.value === 'animal' && t.checked && x.needs.includes('animal')) {
     const pri = +riOf(t), focus = '[data-f="needs"][value="animal"]';
     r.u.mobPending = { after: JSON.parse(JSON.stringify(x)), q: 'large', label: AC.largeAnimal };
