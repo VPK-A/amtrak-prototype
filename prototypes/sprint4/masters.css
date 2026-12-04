@@ -33,7 +33,7 @@
   grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 0; align-items: center;
   background: var(--ads-background-surface-default); border: 0; box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
 .ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__title {
-  padding: 0 8px; text-align: center; font-size: 17px; line-height: 1.5; font-weight: var(--ads-font-weight-semibold); position: relative; top: 1px; }
+  padding: 0 8px; text-align: center; font-size: 17px; line-height: 1.5; font-weight: var(--ads-font-weight-semibold); position: relative; top: 0; }
 .ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__lead .ads-icon-btn,
 .ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__trail .ads-icon-btn {
   width: 36px; height: 36px; min-width: 36px; margin: 0; padding: 0;
@@ -124,8 +124,10 @@
 .psheet .travsel .ffc-counts .ffc-count:not(:has(.fam-counterr)) { padding-bottom: 16px; }
 .psheet .travsel .ffc-count .ads-counter { width: 108px; height: 36px; }
 .psheet .travsel .ffc-count__text { position: relative; top: 1px; }
+.psheet .travsel .ffc-count:has(.fam-counterr) > .ffc-count__text { position: static; }
 .psheet .travsel .ffc-counts .ffc-kids[aria-expanded="true"]:not(:has(.fam-counterr)) { padding-bottom: 16px; }
 /* Child rows: no top padding, 16 below, full-width divider under each row */
+.psheet .travsel .ffc-kids__rows { padding-bottom: 0; }
 .psheet .travsel .ffc-kids__rows > .ffc-count { padding: 0 16px 16px; border-bottom: 1px solid var(--ads-border-subtle); }
 .psheet .travsel .ffc-kids__rows > .ffc-count + .ffc-count { padding-top: 16px; }
 .psheet .travsel .ffc-kids__rows > .ffc-count + .ffc-count::before { content: none; }
@@ -144,7 +146,7 @@
 .psheet .travsel .tassist__cardlines { gap: 10px; }
 
 /* ── Select travelers, Pass Rider (master TR.3) ──────────────────── */
-.psheet .travsel:has(.pr-tabs__help) { gap: 16px; }
+.psheet .travsel { gap: 16px; }
 .psheet .travsel > section:has(.pr-tabs__help) { gap: 16px; padding-top: 8px; }
 .psheet .travsel > section:has(.pr-tabs__help) > div:not([class]) { gap: 8px; }
 .psheet .travsel .ffc-h { font-size: 15px; line-height: 12px; }
