@@ -198,3 +198,5 @@
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body > .ads-alert.ads-alert { margin-bottom: 0; }
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-field.apc-field > .apc-label { height: 12px; margin-bottom: 0; align-items: center; overflow: visible; }
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-label .ads-field__label { line-height: 12px; }
+/* TR.0 Select travelers: Clear is a centered body-size text link under Save (Standard and Pass Rider) */
+.psheet .pane__foot .trav-clearlink { align-self: center; min-height: 24px; margin: -6px auto; font-size: var(--ads-type-body-size); line-height: 24px; }

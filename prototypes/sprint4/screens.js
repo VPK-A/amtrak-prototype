@@ -236,6 +236,15 @@ A['pick-travelers-done'] = (t, ri) => {
   pop();
 };
 
+// Clear (Figma TR.0, owner decision 4 Dec 2026): put the Travelers screen back to its defaults, the same values a new
+// booking starts with (1 adult, profile discount and assistance for a signed-in member, Leisure for a Pass Rider).
+// Stations, dates, booking type and codes are not on this screen and stay as they are. Back still undoes it.
+A['trav-clear'] = () => {
+  const b = D().booking, f = freshBooking(D());
+  for (const k of ['pax', 'tdisc', 'disc', 'assistOn', 'ask', 'assist', 'assistDone', 'assistFromProfile', 'prType', 'prPax', 'prKinds']) b[k] = clone(f[k]);
+  b.ta = {}; b.discReplaced = null; b.paxSaved = null; b.assistOffline = null; b.prSeen = false;
+  pendingFocus = '[data-a="trav-clear"]'; render();
+};
 // =====================================================================
 // Station search (NMA-600, 118, 984)
 // =====================================================================

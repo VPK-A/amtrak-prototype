@@ -5288,6 +5288,8 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body > .ads-alert.ads-alert { margin-bottom: 0; }
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-field.apc-field > .apc-label { height: 12px; margin-bottom: 0; align-items: center; overflow: visible; }
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-label .ads-field__label { line-height: 12px; }
+/* TR.0 Select travelers: Clear is a centered body-size text link under Save (Standard and Pass Rider) */
+.psheet .pane__foot .trav-clearlink { align-self: center; min-height: 24px; margin: -6px auto; font-size: var(--ads-type-body-size); line-height: 24px; }
 
 </style>
 </head>
@@ -7226,6 +7228,15 @@ A['pick-travelers-done'] = (t, ri) => {
   pop();
 };
 
+// Clear (Figma TR.0, owner decision 4 Dec 2026): put the Travelers screen back to its defaults, the same values a new
+// booking starts with (1 adult, profile discount and assistance for a signed-in member, Leisure for a Pass Rider).
+// Stations, dates, booking type and codes are not on this screen and stay as they are. Back still undoes it.
+A['trav-clear'] = () => {
+  const b = D().booking, f = freshBooking(D());
+  for (const k of ['pax', 'tdisc', 'disc', 'assistOn', 'ask', 'assist', 'assistDone', 'assistFromProfile', 'prType', 'prPax', 'prKinds']) b[k] = clone(f[k]);
+  b.ta = {}; b.discReplaced = null; b.paxSaved = null; b.assistOffline = null; b.prSeen = false;
+  pendingFocus = '[data-a="trav-clear"]'; render();
+};
 // =====================================================================
 // Station search (NMA-600, 118, 984)
 // =====================================================================
@@ -8639,7 +8650,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
       ${fam ? '' : paxAll(p) ? `<section aria-labelledby="ffc-disc"><h4 class="ffc-h" id="ffc-disc">Traveler discounts</h4><div class="ffc-discs">${discs}</div><p class="ss-note">One discount per traveler. Eligibility information doesn’t block your choice. Changes here don’t change your profile.</p></section>` : ''}`;
   }
   if (corp || pr) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
-  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button>`;
+  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="trav-clear">Clear</button>`; // Figma TR.0: Save, then Clear (owner decision: Clear on Standard and Pass Rider)
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content
   if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot }; // Back undoes unsaved changes; Save saves

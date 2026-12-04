@@ -300,7 +300,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
       ${fam ? '' : paxAll(p) ? `<section aria-labelledby="ffc-disc"><h4 class="ffc-h" id="ffc-disc">Traveler discounts</h4><div class="ffc-discs">${discs}</div><p class="ss-note">One discount per traveler. Eligibility information doesn’t block your choice. Changes here don’t change your profile.</p></section>` : ''}`;
   }
   if (corp || pr) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
-  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button>`;
+  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="trav-clear">Clear</button>`; // Figma TR.0: Save, then Clear (owner decision: Clear on Standard and Pass Rider)
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content
   if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot }; // Back undoes unsaved changes; Save saves
