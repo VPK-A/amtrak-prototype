@@ -56,7 +56,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '[data-topic="s5-pricing"]').click(); await w(400);
   ok(/Seats/.test(await txt()) && /Rooms/.test(await txt()) && /total for all travelers/.test(await txt()), 'pricing sheet explains seat and room prices'); await axe('pricing sheet');
   await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);
-  ok(await ev(() => TB.s5c == null) && await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1 && await p.locator(D_ + '.s5-tools [data-topic="s5-fares"]').count() === 1, 'Concept Update 1 is the default: Compare classes on results, with the fare comparison beside it (NMA-1097)');
+  ok(await ev(() => TB.s5c == null) && await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1 && await p.locator(D_ + '[data-topic="s5-fares"]').count() === 0, 'Concept Update 1 is the default: Compare classes on results (NMA-756); fare types are on Choose a fare, not results (NMA-1097)');
   ok(!/crosses the U.S.–Canada border/.test(await txt()), 'no border information on a domestic trip');
   await open('returning', "s5().outcome = 'border'"); await find();
   ok(/This trip crosses the U.S.–Canada border/.test(await txt()), 'border information on a cross-border trip');
@@ -167,7 +167,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- Results concepts (design exploration): compare the experience of each class ----
   ok(await ev(() => [...document.querySelector('#tbS5c').options].map(o => o.text.split(':')[0]).join()) === 'Concept Update 1,Concept Update 3,Concept Update 4' && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5c"]').textContent)), 'concept switcher: Current, Concept Update 1, Concept Update 2 (labelled Sprint 5)');
   await open('returning', "TB.s5c = 'c1'"); await find();
-  ok(await p.locator(D_ + '[data-topic="s5-fares"]').count() === 1 && await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1 && /Proposed · Concept Update 1/.test(await tags()), 'Concept 1: Compare classes and Compare fares on results; tagged Proposed');
+  ok(await p.locator(D_ + '[data-topic="s5-fares"]').count() === 0 && await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1 && /Proposed · Concept Update 1/.test(await tags()), 'Concept 1: Compare classes on results, no fare comparison (NMA-1097 moved to Choose a fare); tagged Proposed');
   await p.locator(D_ + '[data-topic="s5-classes"]').click(); await w(400);
   t = await txt();
   ok(/Compare classes/.test(t) && /Seat/.test(t) && /Lounge/.test(t) && await ev(() => [...document.querySelectorAll('#device .s5-cmp__col')].map(e => e.textContent).join()) === 'Coach,Business,First,Private rooms' && await stack() === 'ff>handoff', 'Concept 1: Compare classes sheet compares each class on these trains without leaving results'); await axe('compare classes');
@@ -513,8 +513,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await stack() === 'ff>handoff' && await ev(() => s5().sort === 'direct' && !Object.keys(D().s5sel || {}).length && !(D().cart || []).length) && /^NYP → WAS Departure/.test(await ev(() => document.querySelector('#device .pane:last-child .ads-navbar').innerText.replace(/\s+/g, ' '))), 'Find trains starts a new search: new results, default sort, no trips chosen');
   await ev(() => { s5().filt.tod = ['morning']; render(); }); ok(/Sort & Filter \(1\)/.test(await p.locator(D_ + '.s5fh [data-a="s5-sf-open"]').innerText()), 'Concept 1: Sort & Filter carries the count of filters'); await ev(() => { s5().filt = s5NoFilt(); render(); });
   await p.locator(D_ + '.s5fh [data-a="s5-sf-open"]').click(); await w(400); ok(/Sort by/.test(await txt()) && /Time of day/.test(await txt()), 'Sort & Filter opens one sheet with sort and filters (NMA-758)'); await ev(() => { nav().info = null; render(); });
-  await p.locator(D_ + '.s5fh [data-topic="s5-classes"]').click(); await w(400); ok(/Compare fares/.test(await txt()), 'Compare classes opens, with Compare fares inside it (NMA-1097)');
-  await p.locator(D_ + '.s5-cmp__more button, ' + D_ + '.s5-cmp__more a').first().click(); await w(400); ok(/Refundability/.test(await txt()), 'Compare fares opens from Compare classes');
+  await p.locator(D_ + '.s5fh [data-topic="s5-classes"]').click(); await w(400); t = await txt();
+  ok(/Compare classes/.test(t) && /Boarding/.test(t) && /Roomette/.test(t) && /Family Room/.test(t) && !/Compare fares/.test(t) && /Sprint 6 · NMA-756/.test(await tags()), 'Compare classes (NMA-756): boarding and room types, no fare comparison inside it, tagged Sprint 6');
   await ev(() => { nav().info = null; render(); });
   ok(await p.locator(D_ + '.s5k__chev').count() === 0 && await p.locator(D_ + '.s5k__head--page[data-a="s5-trip-open"]').count() === 11 && !/Direct trip/.test(await p.locator(D_ + '[data-trip="t4"] .s5k__mid').evaluate(e => [...e.querySelectorAll(':scope > :not(.ads-sr-only)')].map(x => x.textContent).join(' '))), 'Concept 1: card headers have no chevron and open Trip Details; a direct trip shows no label under the arrow');
   // Trip Details (Figma 723:33638) after a 1.7 second loading skeleton (Figma 833:54129)
@@ -533,6 +533,31 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await stack() === 'ff' && await ev(() => D().booking.from === 'NYP' && D().booking.to === 'WAS'), 'Edit goes back to the completed Fare Finder');
   await ev(() => { nav().info = null; s5().fopen = null; render(); });
   await ev(() => { delete TB.s5vNext; TB.s5v = 'legacy'; });
+  // ---- Sprint 6 stories assigned to VK (2026-12-04): NMA-1109 same-day round trip, NMA-1097, NMA-975 ----
+  const pickOut = async id => { await p.locator(D_ + `.s5-trip[data-trip="${id}"] [data-a="s5-fare"]:not([disabled])`).first().click(); await w(500); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700); };
+  await open('returning', "const b = D().booking; b.trip = 'rt'; b.ret = b.dep"); await find(); await pickOut('t1');
+  let sd = await ev(() => { const b = D().booking, r = s5Trips(b, 'ret'), o = s5Trips(b, 'dep').list.find(x => x.id === 't1'); return { n: r.list.length, total: r.sameDay && r.sameDay.total, ok: r.list.every(t => t.dep >= o.arr + o.delay + 45) }; });
+  t = await txt();
+  ok(/handoffret$/.test(await stack()) && sd.ok && sd.n < sd.total && /Same-day return: showing trains that leave at least 45 minutes after your departure arrives/.test(t), `NMA-1109 AC#3: same-day return lists only trains leaving 45+ minutes after the departure arrives (${sd.n} of ${sd.total})`);
+  ok((await cards()).length === sd.n, 'NMA-1109: the return list shows exactly those trains');
+  await open('returning', "const b = D().booking; b.trip = 'rt'; b.ret = b.dep"); await find(); await pickOut('t8');
+  t = await txt();
+  ok(/No return trains after your departure arrives/.test(t) && await p.locator(D_ + '.pane:last-child [data-a="s5-outagain"]').count() === 1 && await p.locator(D_ + '.pane:last-child .s5-noret [data-a="s5-edit"]').count() === 1, 'NMA-1109: a late departure that leaves no same-day return says so, with Choose another departure and Change return date'); await axe('no same-day return');
+  await p.locator(D_ + '.pane:last-child [data-a="s5-outagain"]').click(); await w(500);
+  ok(await stack() === 'ff>handoff', 'Choose another departure goes back to the Departure results');
+  await open('returning', "const b = D().booking; b.trip = 'rt'; b.ret = '2026-11-08'"); await find(); await pickOut('t8');
+  ok(!/Same-day return/.test(await txt()) && (await cards()).length === 11, 'NMA-1109: returns on a later date aren’t narrowed');
+  await open('passrider', "const b = D().booking; b.intent = 'pr'; b.prType = 'leisure'"); await find();
+  await p.locator(D_ + '[data-a="s5-fare"]:not([disabled])').first().click(); await w(500);
+  ok(await p.locator(D_ + '.pane:last-child [data-topic="s5-fares"]').count() === 0 && await p.locator(D_ + '[data-topic="s5-classes"]').count() >= 0, 'NMA-1097: Pass Rider doesn’t see Compare fare types on Choose a fare');
+  await open(); await find(); await p.locator(D_ + '[data-a="s5-fare"]:not([disabled])').first().click(); await w(500);
+  ok(await p.locator(D_ + '.pane:last-child [data-topic="s5-fares"]').count() === 1, 'NMA-1097: regular travelers find Compare fare types on Choose a fare');
+  await open('guest'); await find();
+  ok(await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1, 'NMA-756: Compare classes is on results for a guest too');
+  await ev(() => { V().net = 'offline'; render(); }); await w(200);
+  await p.locator(D_ + '[data-k="s5-signin"]').click(); await w(400);
+  ok(await ev(() => !D().signedIn) && /offline/i.test(await ev(() => document.body.innerText)) && /handoff$/.test(await stack()), 'NMA-975: signing in offline shows a no-connection message and stays on results');
+  await ev(() => { V().net = 'online'; render(); });
   ok(!errs.length, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
   await br.close(); process.exit(res.every(r => r[0]) ? 0 : 1);

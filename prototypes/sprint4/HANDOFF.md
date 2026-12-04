@@ -918,10 +918,25 @@ Checked against Jira on 2026-11-19. Sprint 5 now has 13 stories Ready for Design
 | NMA-1140 Pass Rider classes and policy | Classes offered come from the back end. Business travel shows $0 on every class offered. Leisure shows retail fares ("Retail fares, before your Pass Rider discount"); within 1 hour of departure the back end returns the discounted fare. An info button opens the Pass Rider pricing policy (sample text, from AEM). Discount details on results are NMA-764. |
 | NMA-1095 Border crossing | An alert and a card flag on cross-border trips only, with a "What to expect" sheet. |
 
+**Sprint 6 stories assigned to VK, checked against Jira on 2026-12-04**
+
+The four Sprint 6 stories most recently assigned to VK, built into the Sprint 5 results. Search results card layout is unchanged.
+
+| Story | Jira status | What changed in the prototype |
+|---|---|---|
+| NMA-1109 Round-trip results (approved 2026-11-30) | Departure list, then the return list once a fare is chosen (BR#1.4, BR#2.1); "Step 1 of 2" and "Step 2 of 2" name the leg (BR#1.2, BR#2.3). | **New, AC#3 same-day round trip:** when the return date is the departure date, the return list keeps only trains that leave at least 45 minutes after the chosen departure arrives (delay included). The buffer is one constant (`S5_RT_BUFFER`), configurable in AEM per the story. The app filters the full set the back end already sent; no new call. The return list says so ("Same-day return: showing trains that leave at least 45 minutes after your departure arrives at 8:44 AM. 3 earlier trains aren't shown."). When no return train is left, the list is replaced by "No return trains after your departure arrives" with **Choose another departure** (back to the Departure results, search and filters kept) and **Change return date** (Fare Finder). Returns on a later date aren't narrowed. |
+| NMA-756 Service class comparison (approved 2026-12-03) | Replaces the cancelled NMA-1169, so Concept Update 1's "Compare classes" now has a story. | "Compare classes" is on results in every concept (Concepts 3 and 4 had "Fare types" there), for every traveler type including Pass Rider and guests, in dollars or points, and offline. The sheet is tagged Sprint 6 · NMA-756. It now lists every class Amtrak offers (Coach, Business, First, Private rooms), with classes not on these trains marked "Not on these trains"; adds a **Boarding** row (priority boarding for First and rooms, from AC2); and adds a **Private rooms** section comparing Roomette, Bedroom and Family Room, plus what every room includes. The "Compare fares" link inside it was removed (see NMA-1097). |
+| NMA-1097 Fare types awareness (updated 2026-12-03) | Entry point is now the Accommodations screen, not results. Pass Rider fares are unique, so Pass Riders don't need it. Content is static and offline. | Results no longer link to the fare comparison (the Concept 1 legacy links, the Options menu and the Compare classes sheet). "Compare fare types" stays on Choose a fare and is hidden for Pass Rider. |
+| NMA-975 Sign in while in the app (updated 2026-12-03) | AC#3 keep the in-app context; offline shows a no-connectivity message and the user can't proceed. | Already built: "Sign in" on results keeps the search, filters and selections. Offline, it shows "You're offline. Connect to sign in." and stays on results. Now covered by a test. |
+
+**Flags from this pass**
+
+- NMA-756: static comparison of every class (as NMA-1097 decided for fares) or only the classes on the route? Where do Bundles fit? The story says they combine classes and aren't a class. Photos or seat layouts are allowed by the story but not in the content yet.
+- NMA-1097: the 2026-12-02 comment asks whether fare comparison changes with the new Bundles approach. Unanswered.
+- NMA-1109: same-day filtering uses the departure's expected arrival (scheduled plus delay). Confirm whether it should be the scheduled arrival. The dollars and points switch shows on both legs here; today's app shows it on the outbound list only.
+
 **Moved to Sprint 6 (shown with a "Sprint 6 · NMA-…" tag)**
 
-- NMA-1097 now "Fare comparison table" (Ready for Design in Sprint 6): "Compare fare types" still opens its sheet, tagged Sprint 6.
-- NMA-1109 Round-trip (Tech feasibility TBC): the Return step ("Step 2 of 2") stays, tagged Sprint 6.
 - NMA-1092 Available services: the Services tab in Trip details, tagged Sprint 6. Route is now the default tab.
 - NMA-757 Fare hold: the "Fare hold expired after 30 minutes (Sprint 6)" outcome and its dialog, tagged Sprint 6.
 - NMA-705 Buy Points: nothing designed yet.
