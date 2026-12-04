@@ -5163,7 +5163,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .ds-next.device--iphone.device--portrait .psheet .pane.pane--profile .pane__body > .ads-group:first-child { margin-top: 0; }
 .ds-next.device--iphone.device--portrait .pane--profile .ads-group { gap: 8px; }
 .ds-next.device--iphone.device--portrait .pane--profile .ads-group__title { font-size: 15px; line-height: 12px; margin-bottom: 0; }
-.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__foot { height: 14px; line-height: 10px; margin: -5px 0 0; overflow: visible; }
+.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__foot { height: auto; font-size: 13px; line-height: 1.5; margin: 0; text-box: trim-both cap alphabetic; }
 .ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__body { border-radius: 8px; }
 /* Interactive List Row in a List Container: label and value sit 2px and 3px higher than the shared row */
 .ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__text { position: relative; top: -1px; }
@@ -5203,7 +5203,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
    17px title, 13px semibold code, 13px expiry and 11px benefit, 16px side padding */
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body.pane__body { gap: 16px; }
 .ds-next.device--iphone.device--portrait .psheet .apc-yours { gap: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-h { margin: 0; font-size: 15px; line-height: 12px; padding-top: 3px; }
+.ds-next.device--iphone.device--portrait .psheet .apc-h { margin: 0; font-size: 15px; line-height: 12px; padding-top: 1px; }
 .ds-next.device--iphone.device--portrait .psheet .apc-list { border-radius: 8px; }
 .ds-next.device--iphone.device--portrait .psheet .apc-pick { padding: 12px 0 10px 16px; gap: 6px; min-height: 0; }
 .ds-next.device--iphone.device--portrait .psheet .apc-row { min-height: 107px; }
@@ -5275,6 +5275,15 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 
 /* Fare Finder, maximal (master 1b): alert sits 16 under the Pass Rider row and 15 above the station card */
 .ds-next.device--iphone.device--portrait .psheet .ads-bookingsheet__form > .ads-alert { margin-top: -5px; margin-bottom: -9px; }
+
+/* The header and card buttons draw a 36px circle but keep a 44px touch target */
+.ds-next.device--iphone.device--portrait .psheet :is(.ads-sheet-header__close, .ads-navbar__lead .ads-icon-btn, .ads-navbar__trail .ads-icon-btn, .ss-head--c .ss-head__back, .map-card__head .ads-icon-btn) { position: relative; overflow: visible; }
+.ds-next.device--iphone.device--portrait .psheet :is(.ads-sheet-header__close, .ads-navbar__lead .ads-icon-btn, .ads-navbar__trail .ads-icon-btn, .ss-head--c .ss-head__back, .map-card__head .ads-icon-btn)::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; }
+/* Apply code: field label 12px tall, 8 above the input; the alert sits 16 above the field */
+.ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body > .ads-alert.ads-alert { margin-bottom: 0; }
+.ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-field.apc-field > .apc-label { height: 12px; margin-bottom: 0; align-items: center; overflow: visible; }
+.ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-label .ads-field__label { line-height: 12px; }
 
 </style>
 </head>
