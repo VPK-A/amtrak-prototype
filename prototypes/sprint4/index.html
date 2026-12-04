@@ -5122,18 +5122,18 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
   background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); box-shadow: none; }
 
 /* Modal Header (pushed page): Back on the left, title centred, trailing slot on the right */
-.ds-next.device--iphone.device--portrait .psheet .ads-navbar {
+.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar {
   box-sizing: border-box; min-height: 112px; height: 112px; padding: 58px 20px 18px;
   grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 0; align-items: center;
   background: var(--ads-background-surface-default); border: 0; box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
-.ds-next.device--iphone.device--portrait .psheet .ads-navbar__title {
+.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__title {
   padding: 0 8px; text-align: center; font-size: 17px; line-height: 1.5; font-weight: var(--ads-font-weight-semibold); position: relative; top: 1px; }
-.ds-next.device--iphone.device--portrait .psheet .ads-navbar__lead .ads-icon-btn,
-.ds-next.device--iphone.device--portrait .psheet .ads-navbar__trail .ads-icon-btn {
+.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__lead .ads-icon-btn,
+.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__trail .ads-icon-btn {
   width: 36px; height: 36px; min-width: 36px; margin: 0; padding: 0;
   background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); border-radius: 9999px; box-shadow: none;
   color: var(--ads-content-icon-primary); }
-.ds-next.device--iphone.device--portrait .psheet .ads-navbar .ads-icon-btn::before { display: none; }
+.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar .ads-icon-btn::before { display: none; }
 
 /* Content and Button Group */
 .ds-next.device--iphone.device--portrait .psheet .pane__foot {
@@ -7288,7 +7288,7 @@ function stationSearch(r, ri, field, inline) {
   ref('600', '118', '984');
   const focus = stationFocus() && !inline;
   const root = +ri === 0, lead = focus ? (root ? `<button class="ss-back" type="button" data-a="close" aria-label="Close station search">${ic('arrow-left')}</button>` : `<button class="ss-back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('arrow-left')}</button>`) : ic('search');
-  const search = `<div class="ss-search${focus ? ' ss-search--focus' : ''}"><label class="ads-sr-only" for="ss-q">Search ${r.p.ctx === 'ts' || !selPair() ? '' : field === 'from' ? 'departure ' : 'arrival '}stations</label><div class="ads-control ads-control--pill">${lead}<input id="ss-q" type="search" data-f="q" data-live data-nodirty value="${esc(qv)}" placeholder="${focus ? (r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station') : 'City, station, code or ZIP'}" autocomplete="off">${qv ? `<button class="ads-control__clear" type="button" data-a="ss-clear" aria-label="Clear search">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>${q(1)}${q(2)}</div>`;
+  const search = `<div class="ss-search${focus ? ' ss-search--focus' : ''}"><label class="ads-sr-only" for="ss-q">Search ${r.p.ctx === 'ts' || !selPair() ? 'stations' : field === 'from' ? 'departure station' : 'arrival station'}</label><div class="ads-control ads-control--pill">${lead}<input id="ss-q" type="search" data-f="q" data-live data-nodirty value="${esc(qv)}" placeholder="${focus ? (r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station') : 'City, station, code or ZIP'}" autocomplete="off">${qv ? `<button class="ads-control__clear" type="button" data-a="ss-clear" aria-label="Clear search">${ic('close', 'ads-icon--sm')}</button>` : ''}</div>${q(1)}${q(2)}</div>`;
   // Heading with Back above the List / Map tabs (iPhone; iPad uses the navigation bar), then the search field in
   // List view only, then Nearby stations, Saved and recents. Map view: heading, tabs and the map.
   const upSearch = search.replace(' ss-search--focus', '').replace('class="ss-search', 'class="ss-search ss-search--upd').replace(lead, ic('search')).replace('placeholder="City, station, code or ZIP"', `placeholder="${r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station'}"`);
