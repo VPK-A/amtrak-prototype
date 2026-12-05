@@ -1117,5 +1117,6 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 ## Scroll position between screens
 
 - Going forward starts the next screen at the top: opening a screen, Save, Done, choosing a value (a station, a date), Find trains. This includes the screen a Save returns to.
-- Back, Close, Cancel and Escape keep the previous screen where it was, including when leaving through the "Discard changes?" dialog.
+- Back, Close, Cancel and Escape keep the previous screen where it was.
+- Choosing Discard in the "Discard changes?" dialog counts as going forward: the screen it lands on starts at the top. Keep editing stays on the editor.
 - After a Save, keyboard focus still returns to the row that opened the editor; that row can now be below the visible area until the user scrolls.

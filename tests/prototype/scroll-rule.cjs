@@ -33,13 +33,17 @@ const path = require('path');
   await click('.pane__foot [data-a="edit-save"]', 1600);
   ok(await ev(() => D().profile.dob) && await top() === 0, `Save: back on Profile at the top (${await top()})`);
 
-  // Leaving a changed editor through Back and "Discard" is still a Back
+  // Leaving a changed editor through Back and "Discard" moves on: Profile starts at the top. "Keep editing" stays put.
   await profile(); const y1 = await setTop(260);
   await click('[data-k="row-dob"]');
   await p.fill(D + 'input[data-f="dob"]', '02/14/1990'); await p.locator(D + 'input[data-f="dob"]').dispatchEvent('change'); await w(100);
   await click('.ads-navbar__lead .ads-icon-btn');
-  if (await p.locator(D + '.pdialog').count()) { await p.locator(D + '.pdialog button:has-text("Discard")').click(); await w(700); }
-  ok(Math.abs(await top() - y1) <= 2, `Back, then Discard: Profile keeps its position (${await top()} vs ${y1})`);
+  ok(await p.locator(D + '.pdialog').count() === 1, 'Back from a changed editor asks "Discard changes?"');
+  await p.locator(D + '.pdialog button:has-text("Keep editing")').click(); await w(500);
+  ok(await p.locator(D + 'input[data-f="dob"]').count() === 1, 'Keep editing: still on the editor');
+  await click('.ads-navbar__lead .ads-icon-btn');
+  await p.locator(D + '.pdialog button:has-text("Discard")').click(); await w(700);
+  ok(y1 > 100 && await top() === 0 && await p.locator(D + 'input[data-f="dob"]').count() === 0, `Back, then Discard: Profile starts at the top (${await top()})`);
 
   // Closing a sheet keeps the screen underneath where it was; opening it again starts at the top
   await ev(() => { VS[1] = makeVS('returning'); goLoc('tab:book'); }); await w(400);

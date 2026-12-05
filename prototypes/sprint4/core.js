@@ -112,7 +112,8 @@ function openSheet(id, stack, opener) { nav().sheet = { id, stack: stack.map(x =
 let LAST_TRIGGER = null;
 const SCROLL_MEM = {};
 // Scroll rule: arriving on a screen by going forward (opening it, Save, Done, choosing a value, Find trains) starts it at
-// the top; arriving by Back, Close, Cancel or Escape keeps the position it had. NAV_BACK holds which kind the last user
+// the top; arriving by Back, Close, Cancel or Escape keeps the position it had. Choosing Discard in "Discard changes?"
+// counts as going forward. NAV_BACK holds which kind the last user
 // action was, so it also covers saves that finish after a delay and choices made in a confirmation dialog.
 let NAV_BACK = false, LAST_SCREEN;
 const isBackAction = a => a === 'back' || a === 'close' || a === 'scrim' || /cancel/.test(a || '');
@@ -135,7 +136,7 @@ function closeSheet(force) {
   nav().sheet = null; pendingFocus = sh.opener || null; render();
 }
 function confirmDiscard(go) {
-  dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', go]] });
+  dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', () => { NAV_BACK = false; go(); }]] }); // Discard is a decision that moves on: the screen it lands on starts at the top
 }
 function dialog(o) { o.back = NAV_BACK; nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
 function closeDialog(then) { const o = nav().dialog; nav().dialog = null; pendingFocus = o && o.returnFocus || 'title'; render(); if (then) then(); }

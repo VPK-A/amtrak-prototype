@@ -30,7 +30,7 @@ Browser checks for the Sprint 4 prototype (`prototypes/sprint4/index.html`). The
 | `passrider-select.cjs` | Pass Rider traveler selection proposal: each eligible rider by name with a checkbox, no 0–1 counters, a rider can't be added twice, Companions keep the counter, the 8-traveler limit, selections and counts kept after Done and reopening, axe light and dark |
 | `passrider-names.cjs` | Pass Rider travelers by name in every Pass Rider scenario: signed-in checkbox, 0/1 per person, Companions above 1, no relationship labels, saved details prefill, answers kept across changes, Business and Leisure |
 | `booking-modes.cjs` | Booking type switch on the Fare Finder, styled like Pay with points (TripLink corporate booking or Pass Rider booking; on by default, off is regular; no dual scenario), Business / Leisure tabs in Traveler selection (neither preselected for Business Pass holders, Done and Find trains wait; no Pass Rider travel type control), Leisure checkboxes, Business you alone and clears Auto Train, Back undoes the choice, no-Business-Pass and 15-or-younger rules; axe light and dark |
-| `scroll-rule.cjs` | Scroll rule: a screen reached by going forward (open, Save) starts at the top; Back, Escape, Close and Back then Discard keep the previous screen's position |
+| `scroll-rule.cjs` | Scroll rule: a screen reached by going forward (open, Save) starts at the top; Back, Escape and Close keep the previous screen's position; Discard in "Discard changes?" starts it at the top |
 | `sweep.cjs` | axe accessibility and horizontal-overflow sweep across devices, orientations, themes and text sizes |
 
 Run from the repository root after `npm run build:standalone`:
