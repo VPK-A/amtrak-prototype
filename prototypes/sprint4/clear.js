@@ -305,8 +305,8 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
   const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="trav-clear">Clear</button>`; // Figma TR.0: Save, then Clear (owner decision: Clear on Standard and Pass Rider)
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content
-  if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot }; // Back undoes unsaved changes; Save saves
-  if (std) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot };
+  if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${assistNetAlert(r)}${body}</div>`, foot }; // Back undoes unsaved changes; Save saves
+  if (std) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${assistNetAlert(r)}${body}</div>`, foot };
   body = `<div class="ffc-sheethead"><h3 class="ffc-sheettitle" tabindex="-1" data-title>Travelers</h3><p class="ffc-sheetsub">${corp ? 'Corporate booking' : pr ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'} travel` : 'Choose who’s traveling, then each traveler’s discount and assistance.'}</p></div>` + body;
   return { title: 'Travelers', srTitle: true, cls: 'pane--sheet', kind: 'push', banner: false, body, foot };
 }

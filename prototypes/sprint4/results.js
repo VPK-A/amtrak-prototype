@@ -741,7 +741,7 @@ SCR.handoff = (r, ri) => {
 { const add = A['cart-add'];
   A['cart-add'] = (t, ri) => {
     if (!t.dataset.trip) return add(t, ri);
-    if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+    if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
     // NMA-757 (proposed): fares are held for 30 minutes with no visible timer; the hold resets when the booking changes.
     // When it has run out, Continue refreshes prices and seats before anything goes in the cart.
     if (s5().outcome === 'hold' && !s5().holdDone) { s5().holdDone = true; dialog({ title: 'Prices have been refreshed', body: `We hold a fare for 30 minutes. It’s been longer than that, so we checked this trip again. Review the price before you continue. ${s5s6('NMA-757')}`, returnFocus: '.pane:last-child [data-a="cart-add"]', actions: [['Review price', 'primary', () => render()]] }); return; }
@@ -820,7 +820,7 @@ const s5ClsName = k => k === 'Rooms' ? 'Private rooms' : k;
 // NMA-762: the urgency message and count come from the back end, for one class at its displayed fare (seats or rooms)
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
-  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
   const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
   // Multi-segment trips: see the segments and pick a class combination first, then the fare type
@@ -899,7 +899,7 @@ function s5FareSet(b, tr, res, cls, combo, rtype) {
   return { unit: room ? 'room' : 'traveler', rooms: room ? rooms : 0, fares: s5Fares(cls, room ? s5RoomUnit(tr, rtype) : tr.cls[cls], s5SaleOn(b, tr, cls), s5Kind(tr)), total: v => v * (room ? rooms : n) };
 }
 A['s5-combo'] = (t, ri) => {
-  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const r = sheet().stack[+ri]; push('s5fare', { leg: r.p.leg, trip: r.p.trip, cls: r.p.cls, combo: +t.dataset.v }, +ri);
 };
 const s5Plural = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;

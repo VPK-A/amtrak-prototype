@@ -202,8 +202,9 @@
 .psheet .pane__foot .trav-clearlink { align-self: center; min-height: 24px; margin: -6px auto; font-size: var(--ads-type-body-size); line-height: 24px; }
 /* FF.0 New booking - Errors and offline: the Auto Train notice sits above the trip tabs; offline is a red toast above the footer */
 .ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child { margin-top: -4px; margin-bottom: -8px; }
-.ds-next.device.device--m .toast-wrap:has(.ads-toast--error) { bottom: 157px; padding: 0 20px; }
-.ds-next.device.device--m .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
+.ds-next.device.device--m .toast-wrap { bottom: 157px; padding: 0 20px; }
+.ds-next.device.device--m .ads-toast { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; text-align: left; }
+.ds-next.device.device--m .ads-toast--error { background: #b20609; }
 .ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
 
 /* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
@@ -245,7 +246,7 @@
 /* Select station draws its own header inside the column: stretch it to the page width */
 .ds-next.device.device--m .psheet--page .ss-stick > .ss-head { box-sizing: border-box; width: 100cqw; max-width: none; margin-left: calc((var(--m-col) - 100cqw) / 2); background: var(--ads-background-surface-default); }
 /* the error bar sits in the content column */
-.ds-next.device.device--m:has(.psheet--page) .toast-wrap:has(.ads-toast--error) { padding-inline: max(20px, calc((100% - var(--m-col)) / 2)); }
+.ds-next.device.device--m:has(.psheet--page) .toast-wrap, .ds-next.device.device--m.device--ipad .toast-wrap, .ds-next.device.device--m.device--landscape .toast-wrap { padding-inline: max(20px, calc((100% - var(--m-col)) / 2)); }
 /* map and view tabs stay inside the content column */
 .ds-next.device.device--m .psheet--page .ss-views,
 .ds-next.device.device--m .psheet--page .ss-map-wrap { margin-inline: 0; }
@@ -255,3 +256,16 @@
 /* the master switch is 32px tall: extend its touch area to 44px without changing its look */
 .ds-next.device.device--m .psheet .ads-pointsrow > label.ads-switch { position: relative; }
 .ds-next.device.device--m .psheet .ads-pointsrow > label.ads-switch::after { content: ""; position: absolute; inset: -6px 0; }
+/* Alerts and toasts follow the masters everywhere in Version 1.
+   Alert: column width at the top of the content, 4px status rule on top. Toast: one bar, 24px above the footer. */
+.ds-next.device.device--m .psheet .pane__body > .pane-offline { margin-bottom: var(--ads-space-16); }
+/* iPad masters: the bar hugs its text, centered */
+.ds-next.device.device--m.device--ipad .toast-wrap { justify-content: center; }
+.ds-next.device.device--m.device--ipad .ads-toast { flex: 0 1 auto; padding-right: 19px; }
+/* Map messages are the same bar, at the bottom of the map (master 3) */
+.ds-next.device.device--m .ss-map-wrap--upd :is(.ss-map__empty, .ss-map__offline) { top: auto; bottom: 24px; left: 20px; right: 20px; display: flex; align-items: center; gap: 9px; min-height: 45px; margin: 0; padding: 3px 19px 2px; border: 0; border-radius: 4px; background: var(--ads-color-blue-700); color: var(--ads-content-text-on-brand); font-size: var(--ads-type-body-small-size); line-height: 20px; box-shadow: var(--ads-shadow-elevation-sm); box-sizing: border-box; }
+.ds-next.device.device--m .ss-map-wrap--upd .ss-map__offline .ads-icon { margin: 0; color: var(--ads-content-icon-on-brand); }
+.ds-next.device.device--m .psheet--page .ss-map-wrap--upd :is(.ss-map__empty, .ss-map__offline) { left: 0; right: 0; }
+/* with a station card open at the bottom of the map, the message moves to the top so they never overlap */
+.ds-next.device.device--m .ss-map-wrap--upd:has(.ss-mapcard) :is(.ss-map__empty, .ss-map__offline) { top: 12px; bottom: auto; right: calc(var(--ads-size-interactive-md) + var(--ads-space-24)); }
+.ds-next.device.device--m .ss-map-wrap--upd .ss-map__empty + .ss-map__offline, .ds-next.device.device--m .ss-map-wrap--upd .ss-map__offline:has(~ .ss-map__empty) { bottom: 77px; }

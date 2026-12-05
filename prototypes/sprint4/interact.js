@@ -83,10 +83,12 @@ A['pick-station'] = (t, ri) => {
 function placeToast() {
   const dev = $('#device'), wrap = dev && $('.toast-wrap', dev); if (!wrap) return;
   let gap = 24;
-  if (wrap.firstElementChild && document.elementFromPoint) {
+  if (wrap.firstElementChild) {
     const d = dev.getBoundingClientRect(), z = d.height / dev.offsetHeight || 1; // the device can be scaled to fit the window
-    const hit = document.elementFromPoint(d.left + d.width / 2, d.bottom - 36 * z);
-    const foot = hit && dev.contains(hit) && hit.closest('.pane__foot, .ads-actionfooter, .ads-tabbar');
+    // the footer of the screen on top (not one sliding away underneath), else the tab bar
+    const panes = $$('.psheet .pane', dev).filter(e => !e.closest('.navstage__under')), top = panes[panes.length - 1];
+    const cands = top ? $$('.pane__foot, .ads-actionfooter', top) : nav().sheet ? [] : $$('.ads-tabbar', dev);
+    const foot = cands.filter(e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > d.bottom - 8 * z && b.top > d.top + d.height / 2; })[0];
     if (foot) gap = Math.round((d.bottom - foot.getBoundingClientRect().top) / z) + 24;
   }
   wrap.style.bottom = gap + 'px';

@@ -1120,3 +1120,11 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - Back, Close, Cancel and Escape keep the previous screen where it was.
 - Choosing Discard in the "Discard changes?" dialog counts as going forward: the screen it lands on starts at the top. Keep editing stays on the editor.
 - After a Save, keyboard focus still returns to the row that opened the editor; that row can now be below the visible area until the user scrolls.
+
+## Alerts and toasts follow the masters
+
+- **Alerts** (info, warning, error, success) are the master alert: content-column width with a 4px status rule on top, at the top of the screen's content. Moved to the top: the search error and "taking longer" alerts on New booking (they share the Auto Train notice slot above the trip tabs) and the offline alert on Select travelers. A new alert scrolls the screen to the top so it is seen.
+- **Offline note on a screen** (search results and others) is now that same warning alert at the top of the content, not a separate strip under the header.
+- **Toasts** are one bar everywhere: content-column width on iPhone (left-aligned text, icon on the left), hugging its text and centered on iPad, 24px above the footer or tab bar of the screen on top, or 24px above the bottom edge when there is neither. Red for errors, including every "You're offline. Connect to…" message; dark blue for the rest.
+- **Map messages** ("No stations in this area…", the offline note) are the same bar at the bottom of the map, as in master 3. With a station card open they move to the top of the map so the two never overlap.
+- Left where they are, because they stand in for a section's content: the location and nearby-stations messages inside the station list, and "The map couldn't load" inside the map area.

@@ -217,7 +217,7 @@ SCR.ff = (r, ri) => {
   // Figma FF.10, FF.11, FF.30, FF.32 draw the station-name and Travelers supporting lines at body-small size on a Pass
   // Rider booking with stations or several travelers (FF.27, one traveler and no stations, keeps the caption size)
   const prLg = intentOf(b) === 'pr' && (b.from || b.to || travelerList(b).length > 1);
-  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${ffNotice(b)}${tripSeg()}${modesV1(r, b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}${netAlert(r)}</div>`;
+  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${ffNotice(b)}${netAlert(r)}${tripSeg()}${modesV1(r, b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}</div>`;
   return { title: 'New booking', header: 'brand', cls: 'pane--nb', kind: 'root', body, foot: (std ? payV1(b) : '') + findBtn(r), footCls: 'ads-actionfooter', banner: false }; // Figma FF.0 (errors and offline): no standing offline banner; Find trains says it in a toast
 };
 // Fare Finder actions
@@ -990,7 +990,7 @@ A['sign-out'] = () => dialog({ title: 'Sign out?', body: 'Recent stations will b
     toast('Signed out. Recent stations were cleared.');
   }]] });
 A.dark = t => { TB.theme = t.checked ? 'dark' : 'light'; pendingFocus = '[data-a="dark"]'; render(); };
-A['sign-in'] = () => { if (V().net === 'offline') { toast('You’re offline. Connect to sign in.', 'info'); return; } startVerify('sign-in'); }; // NMA-975: no sign-in without a connection
+A['sign-in'] = () => { if (V().net === 'offline') { toast('You’re offline. Connect to sign in.', 'error'); return; } startVerify('sign-in'); }; // NMA-975: no sign-in without a connection
 A['open-inbox-from-account'] = (t, ri) => push('inbox', {}, +ri);
 SCR.stub = r => ({ title: r.p.t, kind: 'push', banner: false, body: `<div class="ads-summary ads-summary--empty"><p class="ads-summary__title">${esc(r.p.t)} isn’t part of Sprint 4</p><p class="ads-body-small">This row keeps its place from the App Shell IA.</p></div>` });
 SCR.inbox = () => ({ title: 'Notification inbox', kind: 'root', banner: false, body: group('', [grow({ label: 'Fall fares are here', value: 'Save up to 25% on Northeast Regional trips booked by Oct 31.' }), grow({ label: 'You’re close to Select Executive', value: 'Earn 2,550 more tier qualifying points this year.' })], 'The inbox isn’t part of Sprint 4.') });

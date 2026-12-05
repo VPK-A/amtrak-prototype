@@ -5329,8 +5329,9 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .psheet .pane__foot .trav-clearlink { align-self: center; min-height: 24px; margin: -6px auto; font-size: var(--ads-type-body-size); line-height: 24px; }
 /* FF.0 New booking - Errors and offline: the Auto Train notice sits above the trip tabs; offline is a red toast above the footer */
 .ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child { margin-top: -4px; margin-bottom: -8px; }
-.ds-next.device.device--m .toast-wrap:has(.ads-toast--error) { bottom: 157px; padding: 0 20px; }
-.ds-next.device.device--m .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
+.ds-next.device.device--m .toast-wrap { bottom: 157px; padding: 0 20px; }
+.ds-next.device.device--m .ads-toast { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; text-align: left; }
+.ds-next.device.device--m .ads-toast--error { background: #b20609; }
 .ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
 
 /* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
@@ -5372,7 +5373,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 /* Select station draws its own header inside the column: stretch it to the page width */
 .ds-next.device.device--m .psheet--page .ss-stick > .ss-head { box-sizing: border-box; width: 100cqw; max-width: none; margin-left: calc((var(--m-col) - 100cqw) / 2); background: var(--ads-background-surface-default); }
 /* the error bar sits in the content column */
-.ds-next.device.device--m:has(.psheet--page) .toast-wrap:has(.ads-toast--error) { padding-inline: max(20px, calc((100% - var(--m-col)) / 2)); }
+.ds-next.device.device--m:has(.psheet--page) .toast-wrap, .ds-next.device.device--m.device--ipad .toast-wrap, .ds-next.device.device--m.device--landscape .toast-wrap { padding-inline: max(20px, calc((100% - var(--m-col)) / 2)); }
 /* map and view tabs stay inside the content column */
 .ds-next.device.device--m .psheet--page .ss-views,
 .ds-next.device.device--m .psheet--page .ss-map-wrap { margin-inline: 0; }
@@ -5382,6 +5383,19 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 /* the master switch is 32px tall: extend its touch area to 44px without changing its look */
 .ds-next.device.device--m .psheet .ads-pointsrow > label.ads-switch { position: relative; }
 .ds-next.device.device--m .psheet .ads-pointsrow > label.ads-switch::after { content: ""; position: absolute; inset: -6px 0; }
+/* Alerts and toasts follow the masters everywhere in Version 1.
+   Alert: column width at the top of the content, 4px status rule on top. Toast: one bar, 24px above the footer. */
+.ds-next.device.device--m .psheet .pane__body > .pane-offline { margin-bottom: var(--ads-space-16); }
+/* iPad masters: the bar hugs its text, centered */
+.ds-next.device.device--m.device--ipad .toast-wrap { justify-content: center; }
+.ds-next.device.device--m.device--ipad .ads-toast { flex: 0 1 auto; padding-right: 19px; }
+/* Map messages are the same bar, at the bottom of the map (master 3) */
+.ds-next.device.device--m .ss-map-wrap--upd :is(.ss-map__empty, .ss-map__offline) { top: auto; bottom: 24px; left: 20px; right: 20px; display: flex; align-items: center; gap: 9px; min-height: 45px; margin: 0; padding: 3px 19px 2px; border: 0; border-radius: 4px; background: var(--ads-color-blue-700); color: var(--ads-content-text-on-brand); font-size: var(--ads-type-body-small-size); line-height: 20px; box-shadow: var(--ads-shadow-elevation-sm); box-sizing: border-box; }
+.ds-next.device.device--m .ss-map-wrap--upd .ss-map__offline .ads-icon { margin: 0; color: var(--ads-content-icon-on-brand); }
+.ds-next.device.device--m .psheet--page .ss-map-wrap--upd :is(.ss-map__empty, .ss-map__offline) { left: 0; right: 0; }
+/* with a station card open at the bottom of the map, the message moves to the top so they never overlap */
+.ds-next.device.device--m .ss-map-wrap--upd:has(.ss-mapcard) :is(.ss-map__empty, .ss-map__offline) { top: 12px; bottom: auto; right: calc(var(--ads-size-interactive-md) + var(--ads-space-24)); }
+.ds-next.device.device--m .ss-map-wrap--upd .ss-map__empty + .ss-map__offline, .ds-next.device.device--m .ss-map-wrap--upd .ss-map__offline:has(~ .ss-map__empty) { bottom: 77px; }
 
 </style>
 </head>
@@ -6620,7 +6634,7 @@ const SCROLL_MEM = {};
 // the top; arriving by Back, Close, Cancel or Escape keeps the position it had. Choosing Discard in "Discard changes?"
 // counts as going forward. NAV_BACK holds which kind the last user
 // action was, so it also covers saves that finish after a delay and choices made in a confirmation dialog.
-let NAV_BACK = false, LAST_SCREEN;
+let NAV_BACK = false, LAST_SCREEN, LAST_ALERT = null;
 const isBackAction = a => a === 'back' || a === 'close' || a === 'scrim' || /cancel/.test(a || '');
 function openerSel(el) {
   if (!el || !el.isConnected || !el.closest('#device')) return null;
@@ -6830,6 +6844,9 @@ var render = function () {
   if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
   // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
+  const alertNow = n0.sheet && topR() ? topR().u.alert || null : null;
+  if (alertNow && alertNow !== LAST_ALERT && TB.v === 1) { const sc = $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop(); if (sc && sc.querySelector('.ads-alert')) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; } }
+  LAST_ALERT = alertNow;
   const screenNow = n0.sheet ? topR() : 'tab:' + n0.tab;
   if (screenNow !== LAST_SCREEN) {
     if (LAST_SCREEN !== undefined && !NAV_BACK && !n0.cover) {
@@ -6895,10 +6912,11 @@ function navbar(o, ri, ctx) {
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
+const offlineAlert = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
 function paneHtml(r, ri, ctx) {
   const o = SCR[r.s](r, ri);
   const body = typeof o.body === 'string' ? o.body : '';
-  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
+  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false || TB.v === 1 ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${o.banner === false || TB.v !== 1 ? '' : offlineAlert(o.offlineText || 'You can view everything here. Saving needs a connection.')}${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
@@ -7324,7 +7342,7 @@ SCR.ff = (r, ri) => {
   // Figma FF.10, FF.11, FF.30, FF.32 draw the station-name and Travelers supporting lines at body-small size on a Pass
   // Rider booking with stations or several travelers (FF.27, one traveler and no stations, keeps the caption size)
   const prLg = intentOf(b) === 'pr' && (b.from || b.to || travelerList(b).length > 1);
-  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${ffNotice(b)}${tripSeg()}${modesV1(r, b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}${netAlert(r)}</div>`;
+  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${ffNotice(b)}${netAlert(r)}${tripSeg()}${modesV1(r, b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}</div>`;
   return { title: 'New booking', header: 'brand', cls: 'pane--nb', kind: 'root', body, foot: (std ? payV1(b) : '') + findBtn(r), footCls: 'ads-actionfooter', banner: false }; // Figma FF.0 (errors and offline): no standing offline banner; Find trains says it in a toast
 };
 // Fare Finder actions
@@ -8097,7 +8115,7 @@ A['sign-out'] = () => dialog({ title: 'Sign out?', body: 'Recent stations will b
     toast('Signed out. Recent stations were cleared.');
   }]] });
 A.dark = t => { TB.theme = t.checked ? 'dark' : 'light'; pendingFocus = '[data-a="dark"]'; render(); };
-A['sign-in'] = () => { if (V().net === 'offline') { toast('You’re offline. Connect to sign in.', 'info'); return; } startVerify('sign-in'); }; // NMA-975: no sign-in without a connection
+A['sign-in'] = () => { if (V().net === 'offline') { toast('You’re offline. Connect to sign in.', 'error'); return; } startVerify('sign-in'); }; // NMA-975: no sign-in without a connection
 A['open-inbox-from-account'] = (t, ri) => push('inbox', {}, +ri);
 SCR.stub = r => ({ title: r.p.t, kind: 'push', banner: false, body: `<div class="ads-summary ads-summary--empty"><p class="ads-summary__title">${esc(r.p.t)} isn’t part of Sprint 4</p><p class="ads-body-small">This row keeps its place from the App Shell IA.</p></div>` });
 SCR.inbox = () => ({ title: 'Notification inbox', kind: 'root', banner: false, body: group('', [grow({ label: 'Fall fares are here', value: 'Save up to 25% on Northeast Regional trips booked by Oct 31.' }), grow({ label: 'You’re close to Select Executive', value: 'Earn 2,550 more tier qualifying points this year.' })], 'The inbox isn’t part of Sprint 4.') });
@@ -8776,8 +8794,8 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
   const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="trav-clear">Clear</button>`; // Figma TR.0: Save, then Clear (owner decision: Clear on Standard and Pass Rider)
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content
-  if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot }; // Back undoes unsaved changes; Save saves
-  if (std) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${body}</div>`, foot };
+  if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${assistNetAlert(r)}${body}</div>`, foot }; // Back undoes unsaved changes; Save saves
+  if (std) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${assistNetAlert(r)}${body}</div>`, foot };
   body = `<div class="ffc-sheethead"><h3 class="ffc-sheettitle" tabindex="-1" data-title>Travelers</h3><p class="ffc-sheetsub">${corp ? 'Corporate booking' : pr ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'} travel` : 'Choose who’s traveling, then each traveler’s discount and assistance.'}</p></div>` + body;
   return { title: 'Travelers', srTitle: true, cls: 'pane--sheet', kind: 'push', banner: false, body, foot };
 }
@@ -9748,10 +9766,12 @@ A['pick-station'] = (t, ri) => {
 function placeToast() {
   const dev = $('#device'), wrap = dev && $('.toast-wrap', dev); if (!wrap) return;
   let gap = 24;
-  if (wrap.firstElementChild && document.elementFromPoint) {
+  if (wrap.firstElementChild) {
     const d = dev.getBoundingClientRect(), z = d.height / dev.offsetHeight || 1; // the device can be scaled to fit the window
-    const hit = document.elementFromPoint(d.left + d.width / 2, d.bottom - 36 * z);
-    const foot = hit && dev.contains(hit) && hit.closest('.pane__foot, .ads-actionfooter, .ads-tabbar');
+    // the footer of the screen on top (not one sliding away underneath), else the tab bar
+    const panes = $$('.psheet .pane', dev).filter(e => !e.closest('.navstage__under')), top = panes[panes.length - 1];
+    const cands = top ? $$('.pane__foot, .ads-actionfooter', top) : nav().sheet ? [] : $$('.ads-tabbar', dev);
+    const foot = cands.filter(e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > d.bottom - 8 * z && b.top > d.top + d.height / 2; })[0];
     if (foot) gap = Math.round((d.bottom - foot.getBoundingClientRect().top) / z) + 24;
   }
   wrap.style.bottom = gap + 'px';
@@ -10231,7 +10251,7 @@ function travelerCards(b, r) {
     const arow = assistanceRow(b, t, r, err), onCard = arow.includes(`id="${id}-err"`); // the error is on the saved card; if that card isn't shown it falls back to the bottom of the traveler card
     return `<li class="fam-card${err ? ' has-error' : ''}${onCard ? ' has-error--oncard' : ''}" id="${id}" aria-labelledby="${id}-h"${err ? ` aria-describedby="${id}-err"` : ''}><h4 class="fam-card__title" id="${id}-h">${esc(famTitle(t))}</h4>${discountRow(b, t, fromProfile)}${arow}${err && !onCard ? `<p class="ads-helper ads-helper--error" id="${id}-err">${ic('alert-diamond')}<span>${esc(err)}</span></p>` : ''}</li>`;
   }).join('');
-  return `${assistIntro()}<section class="fam-travelers" aria-labelledby="fam-h"><h3 class="ffc-h" id="fam-h">Traveler details</h3>${assistNetAlert(r)}<ul class="fam-cards">${cards}</ul>${q(7)}</section>`;
+  return `${assistIntro()}<section class="fam-travelers" aria-labelledby="fam-h"><h3 class="ffc-h" id="fam-h">Traveler details</h3>${v1() ? '' : assistNetAlert(r)}<ul class="fam-cards">${cards}</ul>${q(7)}</section>`;
 }
 // Choosing a companion on the traveler with a disability's card
 HOOKS.famcomp = (r, t) => {
@@ -11955,7 +11975,7 @@ SCR.handoff = (r, ri) => {
 { const add = A['cart-add'];
   A['cart-add'] = (t, ri) => {
     if (!t.dataset.trip) return add(t, ri);
-    if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+    if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
     // NMA-757 (proposed): fares are held for 30 minutes with no visible timer; the hold resets when the booking changes.
     // When it has run out, Continue refreshes prices and seats before anything goes in the cart.
     if (s5().outcome === 'hold' && !s5().holdDone) { s5().holdDone = true; dialog({ title: 'Prices have been refreshed', body: `We hold a fare for 30 minutes. It’s been longer than that, so we checked this trip again. Review the price before you continue. ${s5s6('NMA-757')}`, returnFocus: '.pane:last-child [data-a="cart-add"]', actions: [['Review price', 'primary', () => render()]] }); return; }
@@ -12034,7 +12054,7 @@ const s5ClsName = k => k === 'Rooms' ? 'Private rooms' : k;
 // NMA-762: the urgency message and count come from the back end, for one class at its displayed fare (seats or rooms)
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
-  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
   const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
   // Multi-segment trips: see the segments and pick a class combination first, then the fare type
@@ -12113,7 +12133,7 @@ function s5FareSet(b, tr, res, cls, combo, rtype) {
   return { unit: room ? 'room' : 'traveler', rooms: room ? rooms : 0, fares: s5Fares(cls, room ? s5RoomUnit(tr, rtype) : tr.cls[cls], s5SaleOn(b, tr, cls), s5Kind(tr)), total: v => v * (room ? rooms : n) };
 }
 A['s5-combo'] = (t, ri) => {
-  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const r = sheet().stack[+ri]; push('s5fare', { leg: r.p.leg, trip: r.p.trip, cls: r.p.cls, combo: +t.dataset.v }, +ri);
 };
 const s5Plural = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;

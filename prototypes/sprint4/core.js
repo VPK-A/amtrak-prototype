@@ -115,7 +115,7 @@ const SCROLL_MEM = {};
 // the top; arriving by Back, Close, Cancel or Escape keeps the position it had. Choosing Discard in "Discard changes?"
 // counts as going forward. NAV_BACK holds which kind the last user
 // action was, so it also covers saves that finish after a delay and choices made in a confirmation dialog.
-let NAV_BACK = false, LAST_SCREEN;
+let NAV_BACK = false, LAST_SCREEN, LAST_ALERT = null;
 const isBackAction = a => a === 'back' || a === 'close' || a === 'scrim' || /cancel/.test(a || '');
 function openerSel(el) {
   if (!el || !el.isConnected || !el.closest('#device')) return null;
@@ -325,6 +325,9 @@ var render = function () {
   if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
   // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
+  const alertNow = n0.sheet && topR() ? topR().u.alert || null : null;
+  if (alertNow && alertNow !== LAST_ALERT && TB.v === 1) { const sc = $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop(); if (sc && sc.querySelector('.ads-alert')) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; } }
+  LAST_ALERT = alertNow;
   const screenNow = n0.sheet ? topR() : 'tab:' + n0.tab;
   if (screenNow !== LAST_SCREEN) {
     if (LAST_SCREEN !== undefined && !NAV_BACK && !n0.cover) {
@@ -390,10 +393,11 @@ function navbar(o, ri, ctx) {
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
+const offlineAlert = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
 function paneHtml(r, ri, ctx) {
   const o = SCR[r.s](r, ri);
   const body = typeof o.body === 'string' ? o.body : '';
-  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
+  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false || TB.v === 1 ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${o.banner === false || TB.v !== 1 ? '' : offlineAlert(o.offlineText || 'You can view everything here. Saving needs a connection.')}${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
