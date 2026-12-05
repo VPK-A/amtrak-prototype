@@ -224,7 +224,6 @@
 .ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who > span:first-child { font-size: 14px; color: var(--ads-color-neutral-700); }
 .ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -15px; line-height: 20px; }
 .ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set { margin-top: -6px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set > legend .ads-field__marker { display: none; }
 .ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__opts { margin-top: 2px; }
 .ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
 .ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__call { margin-top: -7px; }
