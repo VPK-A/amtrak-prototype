@@ -86,6 +86,7 @@ const nav = () => V().nav;
 const R = (s, p = {}) => ({ s, p, u: {} });
 const IPAD = () => TB.dev === 'ipad';
 const WIDE = () => IPAD() && TB.orient === 'landscape';
+const PAGE_MODE = () => TB.v === 1 && !(TB.dev === 'iphone' && TB.orient === 'portrait');
 
 // ---------- Notes collected while rendering (shown in the side panel) ----------
 let NOTES;
@@ -297,7 +298,7 @@ var render = function () {
   const keepTitle = !!(ae && dev.contains(ae) && ae.matches('[data-title], .ads-navbar__title, .info-title'));
   const sel = ae && ae.id && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   $$('[data-scroll]', dev).forEach(e => { if (!e.closest('.navstage__under')) SCROLL_MEM[e.dataset.scroll] = e.scrollTop; });
-  dev.className = `device device--${TB.dev} device--${TB.orient} ver-${TB.v}${TB.text > 100 ? ' text-large' : ''} ds-next notes-off`; // ADS Next is this branch's only design system
+  dev.className = `device device--${TB.dev} device--${TB.orient} ver-${TB.v}${TB.v === 1 ? ' device--m' : ''}${TB.text > 100 ? ' text-large' : ''} ds-next notes-off`; // ADS Next is this branch's only design system
   dev.dataset.theme = TB.theme;
   if (TB.dev === 'iphone') dev.dataset.platform = 'ios'; else delete dev.dataset.platform; // Figma's iPhone screens use the iOS type scale throughout
   // Booking is a modal flow: the app's bottom navigation is hidden while it's open
@@ -388,6 +389,9 @@ function renderSheet(sh, covered) {
   const brand = sh.id === 'booking' && n === 1 && st[0].s === 'ff' && TB.v === 1; // New booking root: navy header, no grabber
   if (brand) cls += ' psheet--brand';
   if (n > 1) cls += ' psheet--pushed';
+  // Master Screens: outside iPhone portrait every sheet is a full-screen page with a centered content column
+  const page = PAGE_MODE();
+  if (page) cls += ' psheet--page';
   // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
   if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
@@ -413,7 +417,7 @@ function renderSheet(sh, covered) {
     } else panes = current;
   }
   const label = sh.id === 'booking' ? 'New booking' : sh.id === 'inbox' ? 'Notification inbox' : 'Account';
-  return `<div class="sheet-layer" ${covered ? 'inert' : ''}><div class="sheet-scrim" data-a="scrim" aria-hidden="true"></div><div class="${cls}" role="dialog" aria-modal="true" aria-label="${label}"${brand || (sh.id === 'booking' && top.s === 'dcode') || (top.s === 'stations' && !ipad) ? ' data-platform="ios"' : ''}>${ipad || brand || top.s === 'dcode' || top.s === 'stations' || ['profile', 'edit', 'discounts', 'assist-profile', 'coupons', 'assist', 'calendar'].includes(top.s) ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="psheet__panes">${panes}</div></div></div>`;
+  return `<div class="sheet-layer" ${covered ? 'inert' : ''}><div class="sheet-scrim" data-a="scrim" aria-hidden="true"></div><div class="${cls}" role="dialog" aria-modal="true" aria-label="${label}"${page || brand || (sh.id === 'booking' && top.s === 'dcode') || (top.s === 'stations' && !ipad) ? ' data-platform="ios"' : ''}>${ipad || brand || top.s === 'dcode' || top.s === 'stations' || ['profile', 'edit', 'discounts', 'assist-profile', 'coupons', 'assist', 'calendar'].includes(top.s) ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="psheet__panes">${panes}</div></div></div>`;
 }
 function titleOf(r, ri) { const save = NOTES; resetNotes(); const t = SCR[r.s](r, ri).title; NOTES = save; return t; }
 function renderCover(c, covered) {

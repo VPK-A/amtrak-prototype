@@ -756,7 +756,7 @@ const ASSIST_COPY = {
   // NMA-29 mobility questions open on their own page (Amtrak.com "Assistance Requests" pattern): intro, one choice
   // per step on cards, a call-us note, and Next. Device wording follows the Amtrak.com screens; the rest is a draft.
   mobTitle: 'Mobility needs',
-  mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making reservations. If traveling without a wheelchair but need an accessible seat, contact us at <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a>.',
+  mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making reservations. If you’re traveling without a wheelchair but need an accessible seat, contact us at <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a>.',
   mobCall: 'Call <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a> to share additional information or discuss specific assistance requests.', // Figma AS.15, AS.16: the phone number is the link
   mobLegend: 'Which of these do you need?',
   mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid', 'Like a cane, crutches or a walker.']],

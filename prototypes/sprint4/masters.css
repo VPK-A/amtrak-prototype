@@ -11,112 +11,112 @@
    - Button Group: surface-default, border/subtle on top, 20px padding, 16px gap.
    ===================================================================================================== */
 
-.ds-next.device--iphone.device--portrait .psheet,
-.ds-next.device--iphone.device--portrait .psheet.psheet--brand { top: 0; border-radius: 0; box-shadow: none; }
-.ds-next.device--iphone.device--portrait .psheet .ads-sheet__grabber { display: none; }
+.ds-next.device.device--m .psheet,
+.ds-next.device.device--m .psheet.psheet--brand { top: 0; border-radius: 0; box-shadow: none; }
+.ds-next.device.device--m .psheet .ads-sheet__grabber { display: none; }
 
 /* Modal Header (root sheet) */
-.ds-next.device--iphone.device--portrait .psheet .ads-sheet-header {
+.ds-next.device.device--m .psheet .ads-sheet-header {
   box-sizing: border-box; min-height: 112px; height: 112px; padding: 57px 20px 19px;
   display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 0;
   background: var(--ads-background-surface-default); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
-.ds-next.device--iphone.device--portrait .psheet .ads-sheet-header__title {
+.ds-next.device.device--m .psheet .ads-sheet-header__title {
   grid-column: 2; grid-row: 1; order: 0; margin: 0; padding: 0 8px; text-align: center;
   font-size: 20px; line-height: 1.2; font-weight: var(--ads-font-weight-semibold); position: relative; top: -2px; }
-.ds-next.device--iphone.device--portrait .psheet .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close {
+.ds-next.device.device--m .psheet .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close {
   grid-column: 3; grid-row: 1; order: 0; width: 36px; height: 36px; min-width: 36px;
   background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); box-shadow: none; }
 
 /* Modal Header (pushed page): Back on the left, title centred, trailing slot on the right */
-.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar {
+.ds-next.device.device--m .psheet :not(.pane--s5) > .ads-navbar {
   box-sizing: border-box; min-height: 112px; height: 112px; padding: 58px 20px 18px;
   grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 0; align-items: center;
   background: var(--ads-background-surface-default); border: 0; box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
-.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__title {
+.ds-next.device.device--m .psheet :not(.pane--s5) > .ads-navbar__title {
   padding: 0 8px; text-align: center; font-size: 17px; line-height: 1.5; font-weight: var(--ads-font-weight-semibold); position: relative; top: 0; }
-.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__lead .ads-icon-btn,
-.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar__trail .ads-icon-btn {
+.ds-next.device.device--m .psheet :not(.pane--s5) > .ads-navbar__lead .ads-icon-btn,
+.ds-next.device.device--m .psheet :not(.pane--s5) > .ads-navbar__trail .ads-icon-btn {
   width: 36px; height: 36px; min-width: 36px; margin: 0; padding: 0;
   background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); border-radius: 9999px; box-shadow: none;
   color: var(--ads-content-icon-primary); }
-.ds-next.device--iphone.device--portrait .psheet :not(.pane--s5) > .ads-navbar .ads-icon-btn::before { display: none; }
+.ds-next.device.device--m .psheet :not(.pane--s5) > .ads-navbar .ads-icon-btn::before { display: none; }
 
 /* Content and Button Group */
-.ds-next.device--iphone.device--portrait .psheet .pane__foot {
+.ds-next.device.device--m .psheet .pane__foot {
   padding: 20px; gap: 16px; background: var(--ads-background-surface-default); border-top: 1px solid var(--ads-border-subtle); box-shadow: none; }
-.ds-next.device--iphone.device--portrait .psheet .pane__foot.ads-actionfooter { padding-bottom: 20px; }
+.ds-next.device.device--m .psheet .pane__foot.ads-actionfooter { padding-bottom: 20px; }
 
 /* Fare Finder: Tabs sit 8px below the header and 16px above the Station Selector */
-.ds-next.device--iphone.device--portrait .psheet .ads-bookingsheet__form > .trip-tabs:first-child { margin-top: 8px; margin-bottom: -8px; }
+.ds-next.device.device--m .psheet .ads-bookingsheet__form > .trip-tabs:first-child { margin-top: 8px; margin-bottom: -8px; }
 
 /* Pay with Points: Body Small title, Caption supporting text, 32px tall with the 44×32 Switch */
-.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow { min-height: 32px; align-items: center; gap: 12px; }
-.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow__text { gap: 2px; justify-content: center; }
-.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow__title { font-size: 13px; line-height: 16px; }
-.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow__sub { font-size: 11px; line-height: 14px; }
-.ds-next.device--iphone.device--portrait .psheet .ads-pointsrow .ads-switch { height: 32px; }
+.ds-next.device.device--m .psheet .ads-pointsrow { min-height: 32px; align-items: center; gap: 12px; }
+.ds-next.device.device--m .psheet .ads-pointsrow__text { gap: 2px; justify-content: center; }
+.ds-next.device.device--m .psheet .ads-pointsrow__title { font-size: 13px; line-height: 16px; }
+.ds-next.device.device--m .psheet .ads-pointsrow__sub { font-size: 11px; line-height: 14px; }
+.ds-next.device.device--m .psheet .ads-pointsrow .ads-switch { height: 32px; }
 
 /* Button Group with a Link: Save is the Button; Clear is a centred Link (Body, link colour, underlined),
    16px below it. Applies to the footer Clear actions (dates, assistance, billing address, results filters). */
-.ds-next.device--iphone.device--portrait .psheet .pane__foot .ads-btn--secondary:is([data-a="calx-clear"], [data-a="assist-clear-draft"], [data-a="addr-remove"], [data-a="s5-sf-clear"]) {
+.ds-next.device.device--m .psheet .pane__foot .ads-btn--secondary:is([data-a="calx-clear"], [data-a="assist-clear-draft"], [data-a="addr-remove"], [data-a="s5-sf-clear"]) {
   min-height: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none;
   font-size: 17px; line-height: 12px; font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-link, #064cb0);
   text-decoration: underline; text-underline-offset: 3px; justify-self: center; align-self: center; width: auto; margin: 0 auto; }
 
 /* Profile (List Container): 15px semibold label, 8px to the list, helper 8px under it, 20px between groups,
    12px content padding at the top */
-.ds-next.device--iphone.device--portrait .psheet .pane.pane--profile > .pane__scroll > .pane__body.pane__body.pane__body { padding-top: 12px; gap: 20px; }
-.ds-next.device--iphone.device--portrait .psheet .pane.pane--profile .pane__body > .ads-group:first-child { margin-top: 0; }
-.ds-next.device--iphone.device--portrait .pane--profile .ads-group { gap: 8px; }
-.ds-next.device--iphone.device--portrait .pane--profile .ads-group__title { font-size: 15px; line-height: 12px; margin-bottom: 0; }
-.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__foot { height: auto; font-size: 13px; line-height: 1.5; margin: 0; text-box: trim-both cap alphabetic; }
-.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__body { border-radius: 8px; }
+.ds-next.device.device--m .psheet .pane.pane--profile > .pane__scroll > .pane__body.pane__body.pane__body { padding-top: 12px; gap: 20px; }
+.ds-next.device.device--m .psheet .pane.pane--profile .pane__body > .ads-group:first-child { margin-top: 0; }
+.ds-next.device.device--m .pane--profile .ads-group { gap: 8px; }
+.ds-next.device.device--m .pane--profile .ads-group__title { font-size: 15px; line-height: 12px; margin-bottom: 0; }
+.ds-next.device.device--m .psheet .pane--profile .ads-group__foot { height: auto; font-size: 13px; line-height: 1.5; margin: 0; text-box: trim-both cap alphabetic; }
+.ds-next.device.device--m .psheet .pane--profile .ads-group__body { border-radius: 8px; }
 /* Interactive List Row in a List Container: label and value sit 2px and 3px higher than the shared row */
-.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__text { position: relative; top: -1px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--profile .ads-group__value { position: relative; top: -1px; }
+.ds-next.device.device--m .psheet .pane--profile .ads-group__text { position: relative; top: -1px; }
+.ds-next.device.device--m .psheet .pane--profile .ads-group__value { position: relative; top: -1px; }
 
 /* Station search: its own sticky header gets the Modal Header treatment (112px, white, Back 36px circle) */
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c {
+.ds-next.device.device--m .psheet .ss-upd .ss-head--c {
   box-sizing: border-box; min-height: 112px; height: 112px; padding: 57px 20px 19px; gap: 0;
   grid-template-columns: 36px minmax(0, 1fr) 36px; background: var(--ads-background-surface-default); }
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c .ss-head__back {
+.ds-next.device.device--m .psheet .ss-upd .ss-head--c .ss-head__back {
   top: 0; width: 36px; height: 36px; min-width: 36px; padding: 0; border: 1px solid var(--ads-border-subtle); border-radius: 9999px;
   background: var(--ads-background-surface-default); }
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c .ss-head__back::before { display: none; }
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-head--c .ss-head__title { top: 1px; padding: 0 8px; font-size: 17px; line-height: 1.5; }
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-views { margin-top: 8px; margin-bottom: -4px; }
+.ds-next.device.device--m .psheet .ss-upd .ss-head--c .ss-head__back::before { display: none; }
+.ds-next.device.device--m .psheet .ss-upd .ss-head--c .ss-head__title { top: 1px; padding: 0 8px; font-size: 17px; line-height: 1.5; }
+.ds-next.device.device--m .psheet .ss-upd .ss-views { margin-top: 8px; margin-bottom: -4px; }
 /* Near you sits in the same inset List Container as Saved and Recents: border/subtle, radius/8, 16px below it */
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-listpanel > .stsection.ss-nearlist {
+.ds-next.device.device--m .psheet .ss-v2 .ss-listpanel > .stsection.ss-nearlist {
   margin: 0 0 16px; border: 1px solid var(--ads-border-subtle); border-radius: 8px; overflow: clip; background: var(--ads-background-surface-default); }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow:last-child { border-bottom: 0; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow:last-child { border-bottom: 0; }
 /* List Item (station) in a List Container: 16px padding, code 50px wide, 8px to the text, the info and save
    icons 16px apart and 16px from the right edge. Near you rows are 82px with name, station and distance. */
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__select.ads-stationrow__select { padding-left: 16px; padding-right: 0; gap: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__code { width: 50px; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { width: 40px; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__select.ads-stationrow__select { padding-top: 12px; padding-bottom: 12px; min-height: 81px; box-sizing: border-box; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__text { gap: 6px; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__name { line-height: 17px; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 .ss-nearlist .ads-stationrow__detail { line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ds-next.device--iphone.device--portrait .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { position: relative; left: 4px; }
-.ds-next.device--iphone.device--portrait .psheet .ss-search input::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
+.ds-next.device.device--m .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__select.ads-stationrow__select { padding-left: 16px; padding-right: 0; gap: 8px; }
+.ds-next.device.device--m .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__code { width: 50px; }
+.ds-next.device.device--m .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { width: 40px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow__select.ads-stationrow__select { padding-top: 12px; padding-bottom: 12px; min-height: 81px; box-sizing: border-box; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow__text { gap: 6px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow__name { line-height: 17px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow__detail { line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-next.device.device--m .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { position: relative; left: 4px; }
+.ds-next.device.device--m .psheet .ss-search input::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
 
 /* Field labels: required "*" and "(optional)" markers in Caption, 4px after the label (Text Input, Select) */
-.ds-next.device--iphone.device--portrait .psheet .pane--ed .ads-field__label:is([for^="ad-"], [for^="ee-"]) .ads-field__marker--required { display: inline; }
-.ds-next.device--iphone.device--portrait .psheet .ads-field__label .ads-field__marker { margin-left: 0; font-size: 11px; vertical-align: 2px; }
+.ds-next.device.device--m .psheet .pane--ed .ads-field__label:is([for^="ad-"], [for^="ee-"]) .ads-field__marker--required { display: inline; }
+.ds-next.device.device--m .psheet .ads-field__label .ads-field__marker { margin-left: 0; font-size: 11px; vertical-align: 2px; }
 
 /* Apply code: label-style list heading, 8px to the List Container; coupon List Items are 107px with a
    17px title, 13px semibold code, 13px expiry and 11px benefit, 16px side padding */
-.ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body.pane__body { gap: 16px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-yours { gap: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-h { margin: 0; font-size: 15px; line-height: 12px; padding-top: 1px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-list { border-radius: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-pick { padding: 12px 0 10px 16px; gap: 6px; min-height: 0; }
-.ds-next.device--iphone.device--portrait .psheet .apc-row { min-height: 107px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-name { font-size: 17px; line-height: 20px; }
-.ds-next.device--iphone.device--portrait .psheet .apc-code { font-size: 13px; line-height: 17px; font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
-.ds-next.device--iphone.device--portrait .psheet .apc-line { font-size: 13px; line-height: 17px; color: var(--ads-content-text-primary); }
-.ds-next.device--iphone.device--portrait .psheet .apc-benefit { line-height: 14px; margin-top: -1px; }
+.ds-next.device.device--m .psheet .pane--apc .pane__body.pane__body { gap: 16px; }
+.ds-next.device.device--m .psheet .apc-yours { gap: 8px; }
+.ds-next.device.device--m .psheet .apc-h { margin: 0; font-size: 15px; line-height: 12px; padding-top: 1px; }
+.ds-next.device.device--m .psheet .apc-list { border-radius: 8px; }
+.ds-next.device.device--m .psheet .apc-pick { padding: 12px 0 10px 16px; gap: 6px; min-height: 0; }
+.ds-next.device.device--m .psheet .apc-row { min-height: 107px; }
+.ds-next.device.device--m .psheet .apc-name { font-size: 17px; line-height: 20px; }
+.ds-next.device.device--m .psheet .apc-code { font-size: 13px; line-height: 17px; font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
+.ds-next.device.device--m .psheet .apc-line { font-size: 13px; line-height: 17px; color: var(--ads-content-text-primary); }
+.ds-next.device.device--m .psheet .apc-benefit { line-height: 14px; margin-top: -1px; }
 
 /* ── Select travelers (master TR.12) ─────────────────────────────── */
 .psheet .travsel .ffc-counts:not(.ffc-counts--riders) { border-radius: 8px; }
@@ -167,63 +167,91 @@
 .psheet .pane__body:has(> .travsel .pr-tabs__help) { padding-bottom: 8px; }
 
 /* Station search (masters 2 and 11): tertiary placeholder, shadowed swap button */
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ss-search #ss-q::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
-.ds-next.device--iphone.device--portrait .psheet .ss-upd .ads-swap-btn.ads-swap-btn { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+.ds-next.device.device--m .psheet .ss-upd .ss-search #ss-q::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
+.ds-next.device.device--m .psheet .ss-upd .ads-swap-btn.ads-swap-btn { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
 
 /* Station map (masters 3 and 4): tabs inset 20 on a full-width band; controls 20 from the map's corner */
-.ds-next.device--iphone.device--portrait .psheet .ss-upd--map .ss-views { padding: 0 20px; margin-bottom: 0; }
-.ds-next.device--iphone.device--portrait .psheet .ss-map-wrap--upd .map-ctl .map-ctl__locate.map-ctl__btn { margin-right: 1px; }
+.ds-next.device.device--m .psheet .ss-upd--map .ss-views { padding: 0 20px; margin-bottom: 0; }
+.ds-next.device.device--m .psheet .ss-map-wrap--upd .map-ctl .map-ctl__locate.map-ctl__btn { margin-right: 1px; }
 /* Map group card (master 4) */
-.ds-next.device--iphone.device--portrait .psheet .map-card__head { box-sizing: border-box; min-height: 69px; padding: 20px 14px 21px 24px; align-items: flex-start; gap: 16px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card__text { gap: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card__title { margin: 0; font-size: 17px; line-height: 12px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card__name { margin: 0; font-size: 11px; line-height: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card__head .ads-icon-btn { width: 36px; height: 36px; min-width: 0; min-height: 0; margin-top: -4px; border: 1px solid var(--ads-border-subtle); border-radius: 50%; background: var(--ads-background-surface-default); }
-.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__select.ads-stationrow__select { padding-left: 20px; gap: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__code { width: 50px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__star { position: relative; left: -4px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__text { position: relative; top: -1px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card__name { margin-top: 8px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card__head .ads-icon-btn { margin-bottom: -8px; }
-.ds-next.device--iphone.device--portrait .psheet .map-card .ads-stationrow__detail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-next.device.device--m .psheet .map-card__head { box-sizing: border-box; min-height: 69px; padding: 20px 14px 21px 24px; align-items: flex-start; gap: 16px; }
+.ds-next.device.device--m .psheet .map-card__text { gap: 8px; }
+.ds-next.device.device--m .psheet .map-card__title { margin: 0; font-size: 17px; line-height: 12px; }
+.ds-next.device.device--m .psheet .map-card__name { margin: 0; font-size: 11px; line-height: 8px; }
+.ds-next.device.device--m .psheet .map-card__head .ads-icon-btn { width: 36px; height: 36px; min-width: 0; min-height: 0; margin-top: -4px; border: 1px solid var(--ads-border-subtle); border-radius: 50%; background: var(--ads-background-surface-default); }
+.ds-next.device.device--m .psheet .map-card .ads-stationrow__select.ads-stationrow__select { padding-left: 20px; gap: 8px; }
+.ds-next.device.device--m .psheet .map-card .ads-stationrow__code { width: 50px; }
+.ds-next.device.device--m .psheet .map-card .ads-stationrow__star { position: relative; left: -4px; }
+.ds-next.device.device--m .psheet .map-card .ads-stationrow__text { position: relative; top: -1px; }
+.ds-next.device.device--m .psheet .map-card__name { margin-top: 8px; }
+.ds-next.device.device--m .psheet .map-card__head .ads-icon-btn { margin-bottom: -8px; }
+.ds-next.device.device--m .psheet .map-card .ads-stationrow__detail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Fare Finder, maximal (master 1b): alert sits 16 under the Pass Rider row and 15 above the station card */
-.ds-next.device--iphone.device--portrait .psheet .ads-bookingsheet__form > .ads-alert { margin-top: -5px; margin-bottom: -9px; }
+.ds-next.device.device--m .psheet .ads-bookingsheet__form > .ads-alert { margin-top: -5px; margin-bottom: -9px; }
 
 /* The header and card buttons draw a 36px circle but keep a 44px touch target */
-.ds-next.device--iphone.device--portrait .psheet :is(.ads-sheet-header__close, .ads-navbar__lead .ads-icon-btn, .ads-navbar__trail .ads-icon-btn, .ss-head--c .ss-head__back, .map-card__head .ads-icon-btn) { position: relative; overflow: visible; }
-.ds-next.device--iphone.device--portrait .psheet :is(.ads-sheet-header__close, .ads-navbar__lead .ads-icon-btn, .ads-navbar__trail .ads-icon-btn, .ss-head--c .ss-head__back, .map-card__head .ads-icon-btn)::after {
+.ds-next.device.device--m .psheet :is(.ads-sheet-header__close, .ads-navbar__lead .ads-icon-btn, .ads-navbar__trail .ads-icon-btn, .ss-head--c .ss-head__back, .map-card__head .ads-icon-btn) { position: relative; overflow: visible; }
+.ds-next.device.device--m .psheet :is(.ads-sheet-header__close, .ads-navbar__lead .ads-icon-btn, .ads-navbar__trail .ads-icon-btn, .ss-head--c .ss-head__back, .map-card__head .ads-icon-btn)::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; }
 /* Apply code: field label 12px tall, 8 above the input; the alert sits 16 above the field */
-.ds-next.device--iphone.device--portrait .psheet .pane--apc .pane__body > .ads-alert.ads-alert { margin-bottom: 0; }
-.ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-field.apc-field > .apc-label { height: 12px; margin-bottom: 0; align-items: center; overflow: visible; }
-.ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-label .ads-field__label { line-height: 12px; }
+.ds-next.device.device--m .psheet .pane--apc .pane__body > .ads-alert.ads-alert { margin-bottom: 0; }
+.ds-next.device.device--m .psheet .pane--apc .apc-field.apc-field > .apc-label { height: 12px; margin-bottom: 0; align-items: center; overflow: visible; }
+.ds-next.device.device--m .psheet .pane--apc .apc-label .ads-field__label { line-height: 12px; }
 /* TR.0 Select travelers: Clear is a centered body-size text link under Save (Standard and Pass Rider) */
 .psheet .pane__foot .trav-clearlink { align-self: center; min-height: 24px; margin: -6px auto; font-size: var(--ads-type-body-size); line-height: 24px; }
 /* FF.0 New booking - Errors and offline: the Auto Train notice sits above the trip tabs; offline is a red toast above the footer */
-.ds-next.device--iphone.device--portrait .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child { margin-top: -4px; margin-bottom: -8px; }
-.ds-next.device--iphone.device--portrait .toast-wrap:has(.ads-toast--error) { bottom: 157px; padding: 0 20px; }
-.ds-next.device--iphone.device--portrait .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
-.ds-next.device--iphone.device--portrait .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child { margin-top: -4px; margin-bottom: -8px; }
+.ds-next.device.device--m .toast-wrap:has(.ads-toast--error) { bottom: 157px; padding: 0 20px; }
+.ds-next.device.device--m .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
+.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
 
 /* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-who--solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assistform .ads-fieldset > p.ads-helper[id$="-needs-why"]:not(.assist-note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .wcq .ads-fieldset__options > * { flex: 1 1 0; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assistform > .ads-fieldset { margin-top: 2px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-opt > .assist-branch { margin-top: 7px; margin-left: -4px; padding-bottom: 2px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq > .ads-fieldset__options { margin-top: -1px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq > .ads-field-label { line-height: 23px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq .assist-about { margin-top: -3px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq + .ads-fieldset { margin-top: 13px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: 3px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__chev { width: 24px; height: 24px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
-.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow + .assist-mobrow { margin-top: -4px; gap: 0; }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who > span:first-child { font-size: 14px; color: var(--ads-color-neutral-700); }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -15px; line-height: 20px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set { margin-top: -6px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__opts { margin-top: 2px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
-.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__call { margin-top: -7px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-who--solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-next.device.device--m .psheet .pane--assist .assistform .ads-fieldset > p.ads-helper[id$="-needs-why"]:not(.assist-note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ds-next.device.device--m .psheet .pane--assist .wcq .ads-fieldset__options > * { flex: 1 1 0; }
+.ds-next.device.device--m .psheet .pane--assist .assistform > .ads-fieldset { margin-top: 2px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-opt > .assist-branch { margin-top: 7px; margin-left: -4px; padding-bottom: 2px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-branch > .wcq > .ads-fieldset__options { margin-top: -1px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-branch > .wcq > .ads-field-label { line-height: 23px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-branch > .wcq .assist-about { margin-top: -3px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-branch > .wcq + .ads-fieldset { margin-top: 13px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: 3px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-mobrow__chev { width: 24px; height: 24px; }
+.ds-next.device.device--m .psheet .pane--assist .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
+.ds-next.device.device--m .psheet .pane--assist .assist-mobrow + .assist-mobrow { margin-top: -4px; gap: 0; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who > span:first-child { font-size: 14px; color: var(--ads-color-neutral-700); }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -15px; line-height: 20px; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set { margin-top: -6px; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__opts { margin-top: 2px; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__call { margin-top: -7px; }
+
+/* ---- Master Screens, iPhone landscape and iPad: every sheet is a full-screen page ----
+   Status bar and header on white, a centered content column (350px iPhone landscape, 572px iPad portrait,
+   544px iPad landscape) on the page color, and a full-width white footer whose buttons sit in the same column. */
+.ds-next.device.device--m { --m-col: 350px; }
+.ds-next.device.device--m.device--ipad { --m-col: 572px; }
+.ds-next.device.device--m.device--ipad.device--landscape { --m-col: 544px; }
+.ds-next.device.device--m .psheet.psheet--page { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; border-radius: 0 !important; box-shadow: none; background-color: var(--ads-background-surface-page); }
+/* the status bar over a page is the iOS one the masters draw: 17px, 20px from the edges, centered on y=32 */
+.ds-next.device.device--m:has(.psheet--page) .dev-status { height: 64px; padding: 0 20px; font-size: 17px; }
+.ds-next.device.device--m .sheet-layer:has(> .psheet--page) > .sheet-scrim { display: none; }
+.ds-next.device.device--m .psheet--page .pane > .ads-navbar { background: var(--ads-background-surface-default); }
+.ds-next.device.device--m .psheet--page .pane > .pane__scroll > .pane__body { box-sizing: border-box; width: 100%; max-width: calc(var(--m-col) + 40px); margin-inline: auto; }
+.ds-next.device.device--m .psheet--page .pane > .pane__foot { padding-inline: max(20px, calc((100% - var(--m-col)) / 2)); }
+.ds-next.device.device--m .psheet.psheet--page { container-type: inline-size; }
+/* Select station draws its own header inside the column: stretch it to the page width */
+.ds-next.device.device--m .psheet--page .ss-stick > .ss-head { box-sizing: border-box; width: 100cqw; max-width: none; margin-left: calc((var(--m-col) - 100cqw) / 2); background: var(--ads-background-surface-default); }
+/* the error bar sits in the content column */
+.ds-next.device.device--m:has(.psheet--page) .toast-wrap:has(.ads-toast--error) { padding-inline: max(20px, calc((100% - var(--m-col)) / 2)); }
+/* map and view tabs stay inside the content column */
+.ds-next.device.device--m .psheet--page .ss-views,
+.ds-next.device.device--m .psheet--page .ss-map-wrap { margin-inline: 0; }
+/* station cards on the map span the map, as on phone */
+.ds-next.device.device--m.device--ipad .psheet--page .ss-mapcard { left: var(--ads-space-12); right: var(--ads-space-12); width: auto; }
+.ds-next.device.device--m.device--ipad .psheet--page .ss-upd .ss-mapcard--listing { left: var(--ads-space-20); right: var(--ads-space-20); width: auto; }
+/* the master switch is 32px tall: extend its touch area to 44px without changing its look */
+.ds-next.device.device--m .psheet .ads-pointsrow > label.ads-switch { position: relative; }
+.ds-next.device.device--m .psheet .ads-pointsrow > label.ads-switch::after { content: ""; position: absolute; inset: -6px 0; }

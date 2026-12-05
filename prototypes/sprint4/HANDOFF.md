@@ -1091,3 +1091,12 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - **Mobility needs:** Save is always available and shows "Choose an option to continue." when nothing is chosen. Clear resets the page's answers.
 - **Station map:** without a Google key the map is an offline stand-in built from Natural Earth data. See GOOGLE-MAPS.md.
 
+
+## Full-screen pages on iPhone landscape and iPad (master layouts)
+
+- On iPhone landscape, iPad portrait and iPad landscape, booking screens are full-screen pages instead of a sheet or centered card: status bar, white header with a centered title, a centered content column (350px iPhone landscape, 572px iPad portrait, 544px iPad landscape) and a full-width white footer with the buttons in the column. iPhone portrait is unchanged.
+- The portrait master tuning (iOS station codes, text-link Clear, red offline bar, field sizes) now applies in every layout.
+- Select station: the header spans the page; the tabs and map stay in the column. On iPad the map's station cards span the map.
+- The Pay with points switch keeps its 32px master height with a 44px touch area.
+- Mobility needs intro reads "If you’re traveling without a wheelchair…", as in the master.
+- Not changed (on hold): Station details.
