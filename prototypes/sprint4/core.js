@@ -225,7 +225,7 @@ const NET_TIMEOUT_MS = 120000; // Mobile App Global Standard: a request times ou
 function runNet(r, work, done, opts = {}) {
   const v = V(), net = v.net;
   r.u.alert = null; r.u.retry = () => runNet(r, work, done, opts);
-  if (net === 'offline') { r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
+  if (net === 'offline') { if (opts.offlineToast) { toast(opts.offlineToast, 'error'); return; } r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
   const token = r.u.busy = Math.random(); render();
   if (net === 'slow' || net === 'slow6') { setTimeout(() => { if (r.u.busy !== token) return; r.u.busy = null; r.u.alert = { kind: 'timeout' }; render(); }, net === 'slow' ? NET_TIMEOUT_MS : 6000); return; }
   setTimeout(() => {
@@ -327,7 +327,7 @@ function renderDevice() {
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
   const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null);
-  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
+  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
 const tabLabel = t => ({ book: 'Book', trips: 'Trips', 'train-status': 'Train status', support: 'Support' }[t]);

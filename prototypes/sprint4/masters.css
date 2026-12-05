@@ -200,3 +200,8 @@
 .ds-next.device--iphone.device--portrait .psheet .pane--apc .apc-label .ads-field__label { line-height: 12px; }
 /* TR.0 Select travelers: Clear is a centered body-size text link under Save (Standard and Pass Rider) */
 .psheet .pane__foot .trav-clearlink { align-self: center; min-height: 24px; margin: -6px auto; font-size: var(--ads-type-body-size); line-height: 24px; }
+/* FF.0 New booking - Errors and offline: the Auto Train notice sits above the trip tabs; offline is a red toast above the footer */
+.ds-next.device--iphone.device--portrait .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child { margin-top: -4px; margin-bottom: -8px; }
+.ds-next.device--iphone.device--portrait .toast-wrap:has(.ads-toast--error) { bottom: 157px; padding: 0 20px; }
+.ds-next.device--iphone.device--portrait .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
+.ds-next.device--iphone.device--portrait .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
