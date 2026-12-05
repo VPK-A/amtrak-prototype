@@ -20,9 +20,40 @@
 .ds-next.device--ipad .ss-map { height: 480px; }
 .ss-map:focus-visible { outline: none; border-color: var(--ads-border-focus); box-shadow: inset 0 0 0 1px var(--ads-border-focus); }
 .map-layer { position: absolute; inset: 0; }
-.map-art { position: absolute; inset: 0; }
-.map-art pattern path { fill: none; stroke: var(--ads-border-subtle); stroke-width: 1; }
-.map-rail polyline { fill: none; stroke: var(--ads-content-icon-tertiary); stroke-width: 2; stroke-linejoin: round; opacity: 0.55; }
+/* Placeholder basemap (basemap.js): an offline stand-in for Google Maps. Colors are the map's own, like a map tile. */
+.ss-map:not(.ss-map--google) { --pm-water: #a8d4f0; --pm-land: #f4f2ee; --pm-urban: #e9e6e0; --pm-park: #cde7c5; --pm-border: #9a93a8; --pm-hwy: #fbe196; --pm-hwy-case: #e9b65a; --pm-roadc: #ffffff; --pm-road-case: #d5d1ca; --pm-rail: #a9a6a1; --pm-text: #4a4f57; --pm-text-water: #3f7fb5; --pm-halo: #ffffff; background: var(--pm-water); }
+[data-theme="dark"] .ss-map:not(.ss-map--google) { --pm-water: #17263c; --pm-land: #242f3e; --pm-urban: #2b3848; --pm-park: #1f3b33; --pm-border: #6f7f96; --pm-hwy: #8a6f3a; --pm-hwy-case: #1f2835; --pm-roadc: #3b4858; --pm-road-case: #1f2835; --pm-rail: #55606e; --pm-text: #c9d1dc; --pm-text-water: #6ea6d8; --pm-halo: #1b2430; }
+.pmap-slot { position: absolute; inset: 0; }
+.pmap { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.pmap path, .pmap use { vector-effect: non-scaling-stroke; fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+.pmap defs path { vector-effect: non-scaling-stroke; }
+.pmap .pm-world, .pmap .pm-land { fill: var(--pm-land); }
+.pmap .pm-urban { fill: var(--pm-urban); }
+.pmap .pm-parks { fill: var(--pm-park); }
+.pmap .pm-lakes { fill: var(--pm-water); }
+.pmap .pm-rivers { stroke: var(--pm-water); stroke-width: var(--pm-w-river); }
+.pmap .pm-states { stroke: var(--pm-border); stroke-width: 1px; stroke-dasharray: 5 4; stroke-linecap: butt; opacity: 0.75; }
+.pmap .pm-countries { stroke: var(--pm-border); stroke-width: 1.6px; }
+.pmap .pm-rail { stroke: var(--pm-rail); stroke-width: 1.4px; }
+.pmap .pm-rail--ties { stroke: var(--pm-land); stroke-width: 0.8px; stroke-dasharray: 5 5; stroke-linecap: butt; }
+.pmap .pm-road-case { stroke: var(--pm-road-case); stroke-width: calc(var(--pm-w-road) + 1.6px); }
+.pmap .pm-road { stroke: var(--pm-roadc); stroke-width: var(--pm-w-road); }
+.pmap .pm-hwy-case { stroke: var(--pm-hwy-case); stroke-width: calc(var(--pm-w-hwy) + 1.2px); }
+.pmap .pm-hwy { stroke: var(--pm-hwy); stroke-width: var(--pm-w-hwy); }
+.pmap .pm-st { stroke: var(--pm-roadc); stroke-linecap: butt; }
+.pmap .pm-st--minor { stroke-width: var(--pm-w-st); }
+.pmap .pm-st--main { stroke-width: var(--pm-w-main); }
+/* What each zoom shows */
+.pmap:is([data-z="3"], [data-z="4"]) :is(.pm-hwy, .pm-hwy-case, .pm-rivers, .pm-parks), .pmap:is([data-z="3"], [data-z="4"], [data-z="5"]) :is(.pm-lakes2, .pm-urban), .pmap:is([data-z="3"], [data-z="4"], [data-z="5"], [data-z="6"]) .pm-hwy2, .pmap:is([data-z="3"], [data-z="4"], [data-z="5"], [data-z="6"], [data-z="7"]) :is(.pm-road, .pm-road-case, .pm-rail) { display: none; }
+.pmap[data-z="3"] .pm-states { display: none; }
+.pm-labels { position: absolute; inset: 0; pointer-events: none; }
+.pm-l { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1; color: var(--pm-text); text-shadow: 0 0 2px var(--pm-halo), 0 0 2px var(--pm-halo), 0 0 3px var(--pm-halo), 0 0 3px var(--pm-halo); }
+.pm-l--n { font-weight: 500; letter-spacing: 0.04em; color: color-mix(in srgb, var(--pm-text) 80%, transparent); }
+.pm-l--s { text-transform: uppercase; letter-spacing: 0.06em; color: color-mix(in srgb, var(--pm-text) 62%, transparent); }
+.pm-l--w { font-style: italic; color: var(--pm-text-water); text-shadow: none; }
+.pm-l--dot { transform: translate(0, -50%); padding-left: 9px; }
+.pm-l--dot::before { content: ""; position: absolute; left: -3px; top: 50%; width: 5px; height: 5px; margin-top: -3.5px; border: 1px solid var(--pm-text); border-radius: 50%; background: var(--pm-halo); }
+.pmap-credit { position: absolute; left: 6px; bottom: 4px; margin: 0; padding: 1px 5px; border-radius: 2px; background: color-mix(in srgb, var(--pm-halo) 72%, transparent); color: var(--pm-text); font-size: 10px; line-height: 14px; pointer-events: none; }
 .map-pin, .map-group { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: var(--ads-size-interactive-md); height: var(--ads-size-interactive-md); padding: 0; border: 0; background: none; color: var(--ads-content-icon-primary); cursor: pointer; z-index: 1; isolation: isolate; }
 .map-pin::before, .map-group::before { z-index: -1; }
 .map-pin::before { content: ""; position: absolute; width: 32px; height: 32px; border-radius: var(--ads-radius-full); background: var(--ads-background-surface-default); box-shadow: inset 0 0 0 1px var(--ads-border-default), var(--ads-shadow-elevation-xs); }

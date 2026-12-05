@@ -1083,3 +1083,11 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - "Add to cart" is still simulated, with the same cart label, so the abandon-booking confirmation behaves as before.
 - Continuing without assistance doesn't delete the traveler's saved answers; it only leaves them out of that search.
 - No new components: the screen uses Card, Badge, Alert, Button, Link, Accordion, Radio, the info sheet and the dialog.
+
+## Master alignment and placeholder map
+
+- **New booking errors:** the Auto Train notice sits above the trip tabs, and being offline at Find trains shows a red toast instead of a banner.
+- **Assistance:** follow-up answers (Mobility needs, Large service animal) are labelled select rows with a chevron; "From profile" shows while the answer still matches the profile. The traveler heading shows only when there's more than one traveler. The accessible seat or large service animal rule is unchanged.
+- **Mobility needs:** Save is always available and shows "Choose an option to continue." when nothing is chosen. Clear resets the page's answers.
+- **Station map:** without a Google key the map is an offline stand-in built from Natural Earth data. See GOOGLE-MAPS.md.
+

@@ -53,7 +53,7 @@ function gmNotes() {
   if (bad.length) { snote(`Not on the map (missing or invalid coordinates): ${bad.join(', ')}. They stay available in search and the list.`); if (!GM.warned) { GM.warned = true; console.warn('[station map] stations without valid coordinates:', bad.join(', ')); } }
   if (GM.state === 'ready') snote('Map: Google Maps JavaScript API. Markers come from the prototype’s station data for the visible area.');
   else if (GM.state === 'loading') snote('Map: loading Google Maps; the placeholder map is shown until it’s ready.');
-  else snote(`Map: placeholder drawing (Google Maps ${GM.reason === 'no-key' ? 'has no API key configured' : `didn’t load: ${GM.reason}`}). Markers, gestures and selection work the same. See GOOGLE-MAPS.md.`);
+  else snote(`Map: placeholder drawing (Google Maps ${GM.reason === 'no-key' ? 'has no API key configured' : `didn’t load: ${GM.reason}`}). It’s an offline stand-in built from Natural Earth public-domain data: coastlines, lakes, rivers, borders, highways, railroads and place names are real; city streets at close zoom are illustrative. Markers, gestures and selection work the same as on Google Maps. See GOOGLE-MAPS.md.`);
 }
 
 // ---------- The surface: one Google map that survives the prototype's re-renders ----------
