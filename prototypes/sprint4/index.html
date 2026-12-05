@@ -2649,10 +2649,16 @@ button.ss-route__item:focus-visible { outline: var(--ads-focus-ring-width) solid
 .mobq__opts { display: flex; flex-direction: column; gap: var(--ads-space-12); }
 .mobq__card { padding: var(--ads-space-12) var(--ads-space-16); background: var(--ads-background-status-info-subtle); border: 1px solid transparent; border-radius: var(--ads-radius-4); }
 .mobq__card.is-selected { border-color: var(--ads-border-brand); }
-.assist-mobrow { display: flex; align-items: flex-start; gap: var(--ads-space-12); margin-top: var(--ads-space-16); padding: var(--ads-space-12) var(--ads-space-16); border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-8); background: var(--ads-background-surface-default); }
-.assist-mobrow.is-error { border-color: var(--ads-border-status-error); }
-.assist-mobrow > .ads-icon { color: var(--ads-content-icon-secondary); margin-top: 2px; }
-.assist-mobrow__text { flex: 1; min-width: 0; } .assist-mobrow__text p { margin: 0; }
+.assist-mobrow { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-top: var(--ads-space-12); }
+.assist-mobrow__top { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8); min-height: 24px; }
+.assist-mobrow__top p { margin: 0; }
+.assist-mobrow__tag { flex: none; padding: 2px var(--ads-space-8); border-radius: var(--ads-radius-2); background: var(--ads-color-neutral-200); color: var(--ads-content-text-primary); font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-semibold); line-height: 20px; }
+.assist-mobrow__btn { display: flex; align-items: center; gap: var(--ads-space-12); width: 100%; min-height: 48px; padding: var(--ads-space-8) var(--ads-space-16) var(--ads-space-8) 14px; border: 1px solid var(--ads-color-neutral-500); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-size: var(--ads-type-body-size); line-height: 24px; text-align: left; cursor: pointer; }
+.assist-mobrow__btn:focus-visible { outline: 2px solid var(--ads-border-focus); outline-offset: 2px; }
+.assist-mobrow__btn > .ads-icon:first-child { flex: none; color: var(--ads-content-icon-secondary); }
+.assist-mobrow__val { flex: 1; min-width: 0; }
+.assist-mobrow__chev { flex: none; color: var(--ads-content-icon-primary); }
+.assist-mobrow.is-error .assist-mobrow__btn { border-color: var(--ads-border-status-error); }
 .mobq__card--field { padding: 0; overflow: hidden; }
 .mobq__card--field > .ads-choice { padding: var(--ads-space-12) var(--ads-space-16); }
 .mobq__inner { padding: var(--ads-space-12) var(--ads-space-16) var(--ads-space-16); background: var(--ads-background-surface-default); }
@@ -5296,6 +5302,29 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .ds-next.device--iphone.device--portrait .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
 .ds-next.device--iphone.device--portrait .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
 
+/* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-who--solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assistform .ads-fieldset > p.ads-helper[id$="-needs-why"]:not(.assist-note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .wcq .ads-fieldset__options > * { flex: 1 1 0; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assistform > .ads-fieldset { margin-top: 2px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-opt > .assist-branch { margin-top: 7px; margin-left: -4px; padding-bottom: 2px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq > .ads-fieldset__options { margin-top: -1px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq > .ads-field-label { line-height: 23px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq .assist-about { margin-top: -3px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq + .ads-fieldset { margin-top: 13px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: 3px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__chev { width: 24px; height: 24px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow + .assist-mobrow { margin-top: -4px; gap: 0; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who > span:first-child { font-size: 14px; color: var(--ads-color-neutral-700); }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -15px; line-height: 20px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set { margin-top: -6px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set > legend .ads-field__marker { display: none; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__opts { margin-top: 2px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__call { margin-top: -7px; }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -6117,7 +6146,7 @@ const ASSIST_COPY = {
   animalSizes: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
   largeBlocked: 'Not available with an accessible seat when you bring a wheelchair. Clear Accessible seat to choose this.',
   typeLegend: 'Type of assistance', profileTypeLegend: 'Assistance type',
-  catHelp: { disability: '', station: 'Station assistance is included. The Passenger with disability discount doesn’t apply.', companion: 'Gets the Companion discount instead of other passenger discounts. Each traveler with a disability may bring one personal companion.', none: '' },
+  catHelp: { disability: '', station: 'Station assistance is included. The passenger with disability discount doesn’t apply.', companion: 'Gets the Companion discount instead of other passenger discounts. Each traveler with a disability may bring one personal companion.', none: '' },
   companionNoDisability: 'Not available yet: another traveler on this booking needs to choose “I have a disability” first.',
   companionFull: 'Not available: each traveler with a disability may bring one personal companion, and every traveler with a disability on this booking already has one.',
   disLegend: 'Select applicable disabilities',
@@ -7772,19 +7801,25 @@ const ABOUT = { seat: ['accessible-seats', 'About accessible seats'], station: [
 function radioSet(idp, f, legend, opts, val, err, inline) {
   return `<fieldset class="ads-fieldset${inline ? ' ads-fieldset--inline' : ''} assist-q" ${err ? `aria-describedby="${idp}-${f}-err"` : ''}><legend class="ads-field-label">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${opts.map(([v, l, s]) => choice('radio', `${idp}-${f}`, f, v, val === v, l, s || '', 'data-hook="assist"')).join('')}</div>${err ? `<p class="ads-helper ads-helper--error" id="${idp}-${f}-err">${ic('alert-diamond')}<span>${err}</span></p>` : ''}</fieldset>`;
 }
-function saRow(x, idp, e) {
-  const done = saLargeDone(x);
-  return `<div class="assist-mobrow${e.saLarge ? ' is-error' : ''}" id="${idp}-salarge">${ic('service-dog')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.largeAnimal} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? `${esc(x.saTask.trim())} · ${sizeLabel(x.saSize)}` : 'Not answered yet'}</p>${e.saLarge ? `<p class="ads-helper ads-helper--error" id="${idp}-salarge-err">${ic('alert-diamond')}<span>${e.saLarge}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" data-q="large" aria-label="${done ? 'Change' : 'Answer'} large service animal skill or task and size" ${e.saLarge ? `aria-describedby="${idp}-salarge-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
+// Master AS.0: each follow-up is a labelled select row (icon, answer, chevron) that opens its own page.
+// "From profile" shows while the answer is still the one saved in the signed-in traveler's profile.
+function selRow(o) {
+  return `<div class="assist-mobrow${o.err ? ' is-error' : ''}" id="${o.id}"><div class="assist-mobrow__top"><p class="ads-field-label" id="${o.id}-l">${o.label}</p>${o.tag ? '<span class="ads-tag assist-mobrow__tag">From profile</span>' : ''}</div><button class="assist-mobrow__btn" type="button" data-a="assist-mob-open" ${o.q ? `data-q="${o.q}"` : ''} aria-labelledby="${o.id}-l ${o.id}-v" ${o.err ? `aria-describedby="${o.id}-err"` : ''}>${ic(o.icon)}<span class="assist-mobrow__val${o.done ? '' : ' is-empty'}" id="${o.id}-v">${o.done ? o.value : 'Not answered yet'}</span>${ic('chevron-right', 'ads-icon--sm assist-mobrow__chev')}</button>${o.err ? `<p class="ads-helper ads-helper--error" id="${o.id}-err">${ic('alert-diamond')}<span>${o.err}</span></p>` : ''}</div>`;
 }
-function mobRow(x, q, idp, e) {
+const fromProfileAns = (r, same) => { if (!r || r.u.mode !== 'booking' || !D().signedIn || assistWho(r).key !== holderKey(D().booking)) return false; const pr = toDraft(D().assist, 'booking'); return !!same(pr); };
+function saRow(x, idp, e, r) {
+  const done = saLargeDone(x);
+  return selRow({ id: `${idp}-salarge`, label: AC.largeAnimal, icon: 'service-dog', q: 'large', done, value: done ? `${esc(x.saTask.trim())} · ${sizeLabel(x.saSize)}` : '', err: e.saLarge, tag: done && fromProfileAns(r, pr => saLargeDone(pr) && pr.saTask.trim() === x.saTask.trim() && pr.saSize === x.saSize) });
+}
+function mobRow(x, q, idp, e, r) {
   const done = mobAnswered(x, q);
-  return `<div class="assist-mobrow${e.mob ? ' is-error' : ''}" id="${idp}-mob">${ic('wheelchair-space')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.mobTitle} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? esc(mobSummary(x, q)) : 'Not answered yet'}</p>${e.mob ? `<p class="ads-helper ads-helper--error" id="${idp}-mob-err">${ic('alert-diamond')}<span>${e.mob}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" aria-label="${done ? 'Change' : 'Answer'} mobility needs" ${e.mob ? `aria-describedby="${idp}-mob-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
+  return selRow({ id: `${idp}-mob`, label: AC.mobTitle, icon: 'wheelchair-space', done, value: done ? esc(q === 'sit' ? AC.devShort[x.dev] : mobSummary(x, q)) : '', err: e.mob, tag: done && fromProfileAns(r, pr => mobQ(pr) === q && mobAnswered(pr, q) && mobSummary(pr, q) === mobSummary(x, q)) });
 }
 function detailsBlock(r, x, idp, e) {
   if (v2() || paFigma(r)) return ''; // Figma PA.2: no Mobility needs card or Service animal details on the Profile form
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
-  let h = '', top = (mq ? mobRow(x, mq, idp, e) : '') + (big ? saRow(x, idp, e) : '');
+  let h = '', top = (mq ? mobRow(x, mq, idp, e, r) : '') + (big ? saRow(x, idp, e, r) : '');
   const task = lab => fieldHtml({ id: `${idp}-satask`, f: 'saTask', label: lab, value: x.saTask || '', req: true, max: 200, help: AC.saTaskHelp, err: e.saTask, cls: 'assist-q' });
   if (sq === 'ask') {
     h += radioSet(idp, 'sa', AC.saLegend, AC.saOpts, x.sa, e.sa);
@@ -7926,7 +7961,7 @@ SCR.assist = (r, ri) => {
   const who = assistWho(r).label;
   if (v2()) return wizard(r, ri, 'booking', `Assistance · ${who}`);
   // Figma 3486:197156: chevron Back and title (no close); the traveler, Type of assistance, Save and Clear
-  return { title: 'Assistance', kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--assist', body: assistForm(r, ri, { mode: 'booking', idp: 'ba', liveOut: true, head: `<h3 class="assist-who">${esc(assistHeading(assistWho(r)))}</h3>` }), foot: `<button class="ads-btn ads-btn--block" type="button" data-a="assist-confirm" aria-label="Save assistance for ${esc(who)}">Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft" aria-label="Clear assistance answers for ${esc(who)}">Clear</button>`, footCls: 'ads-actionfooter', banner: false };
+  return { title: 'Assistance', kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--assist', body: assistForm(r, ri, { mode: 'booking', idp: 'ba', liveOut: true, head: `<h3 class="assist-who${travelerList(D().booking).length > 1 ? '' : ' assist-who--solo'}">${esc(assistHeading(assistWho(r)))}</h3>` }), foot: `<button class="ads-btn ads-btn--block" type="button" data-a="assist-confirm" aria-label="Save assistance for ${esc(who)}">Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft" aria-label="Clear assistance answers for ${esc(who)}">Clear</button>`, footCls: 'ads-actionfooter', banner: false };
 };
 
 // =====================================================================
@@ -9302,12 +9337,14 @@ SCR['assist-mob'] = (r, ri) => {
   const cards = opts.map(([v, l, s]) => `<div class="mobq__card${a[f] === v ? ' is-selected' : ''}">${choice('radio', 'mobq-' + f, f, v, a[f] === v, l, s || '')}</div>`).join('');
   const count = total > 1 ? `<div class="mobq__steps"><span class="ads-body-small">Step ${step} of ${total}</span><div class="mobq__bar" aria-hidden="true">${[1, 2].map(i => `<i class="${i <= step ? 'is-done' : ''}"></i>`).join('')}</div></div>` : '';
   if (q !== 'needs') snote('Open question: the Amtrak.com device screen says “Step 1 of 2”, but the story doesn’t say what step 2 is, so this ends after the device type.');
-  const body = `<div class="mobq"><div class="mobq__who"><span class="ads-body-emphasis">${esc(name)}</span><span class="ads-body-small">${esc(type)}</span></div>${count}<p class="ads-body-small mobq__intro">${AC.mobIntro}</p><fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${cards}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
-  const foot = `<p class="ads-sr-only" id="mobq-hint">${chosen ? '' : AC.mobPick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${chosen ? '' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>${last ? 'Save' : 'Next'}</button>`; // Figma AS.15: the last step saves
+  const body = `<div class="mobq"><div class="mobq__who"><span class="ads-body-emphasis">${esc(name)}</span><span class="ads-body-small">${esc(type)}</span></div>${count}<p class="ads-body-small mobq__intro">${AC.mobIntro}</p><fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${cards}</div>${r.u.mobErr && !chosen ? `<p class="ads-helper ads-helper--error" id="mobq-err" role="alert">${ic('alert-diamond')}<span>${AC.mobPick}</span></p>` : ''}</fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
+  // Master AS.0 Mobility needs: Save stays available and a Clear link sits under it. Saving with nothing chosen shows the error.
+  const foot = `<button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${r.u.mobErr && !chosen ? 'aria-describedby="mobq-err"' : ''}>${last ? 'Save' : 'Next'}</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="mob-clear">Clear</button>`; // Figma AS.15: the last step saves
   return { title: AC.mobTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
 };
 A['mob-next'] = (t, ri) => {
   const r = routeAt(ri), a = r.u.d, q = r.p.q;
+  if (q !== 'large') { const f = q !== 'needs' ? 'dev' : (r.u.step || 1) === 1 ? 'mob' : a.mob === 'amtrak' ? 'mobHelp' : 'mobType'; if (!a[f]) { r.u.mobErr = true; pendingFocus = '#mobq-legend'; render(); return; } r.u.mobErr = false; }
   if (q === 'needs' && (r.u.step || 1) === 1 && (a.mob === 'amtrak' || a.mob === 'own')) { r.u.step = 2; pendingFocus = '#mobq-legend'; render(); return; }
   const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null, removed = par.u.mobPending && !r.p.edit ? par.u.mobPending.removed : null;
   if (q === 'needs') Object.assign(base, { mob: a.mob, mobHelp: a.mob === 'amtrak' ? a.mobHelp : '', mobType: a.mob === 'own' ? a.mobType : '' });
@@ -9319,6 +9356,8 @@ A['mob-next'] = (t, ri) => {
   if (par.u.err) par.u.err = assistErrors(base, par.u.mode, assistWho(par).label);
   popTo(+r.p.pri);
 };
+// Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
+A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
 A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;

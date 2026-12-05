@@ -205,3 +205,26 @@
 .ds-next.device--iphone.device--portrait .toast-wrap:has(.ads-toast--error) { bottom: 157px; padding: 0 20px; }
 .ds-next.device--iphone.device--portrait .ads-toast--error { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; background: #b20609; text-align: left; }
 .ds-next.device--iphone.device--portrait .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
+
+/* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-who--solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assistform .ads-fieldset > p.ads-helper[id$="-needs-why"]:not(.assist-note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .wcq .ads-fieldset__options > * { flex: 1 1 0; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assistform > .ads-fieldset { margin-top: 2px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-opt > .assist-branch { margin-top: 7px; margin-left: -4px; padding-bottom: 2px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq > .ads-fieldset__options { margin-top: -1px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq > .ads-field-label { line-height: 23px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq .assist-about { margin-top: -3px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .wcq + .ads-fieldset { margin-top: 13px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: 3px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__chev { width: 24px; height: 24px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
+.ds-next.device--iphone.device--portrait .psheet .pane--assist .assist-mobrow + .assist-mobrow { margin-top: -4px; gap: 0; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who > span:first-child { font-size: 14px; color: var(--ads-color-neutral-700); }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -15px; line-height: 20px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set { margin-top: -6px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__set > legend .ads-field__marker { display: none; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__opts { margin-top: 2px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
+.ds-next.device--iphone.device--portrait .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__call { margin-top: -7px; }

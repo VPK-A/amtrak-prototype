@@ -775,19 +775,25 @@ const ABOUT = { seat: ['accessible-seats', 'About accessible seats'], station: [
 function radioSet(idp, f, legend, opts, val, err, inline) {
   return `<fieldset class="ads-fieldset${inline ? ' ads-fieldset--inline' : ''} assist-q" ${err ? `aria-describedby="${idp}-${f}-err"` : ''}><legend class="ads-field-label">${legend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${opts.map(([v, l, s]) => choice('radio', `${idp}-${f}`, f, v, val === v, l, s || '', 'data-hook="assist"')).join('')}</div>${err ? `<p class="ads-helper ads-helper--error" id="${idp}-${f}-err">${ic('alert-diamond')}<span>${err}</span></p>` : ''}</fieldset>`;
 }
-function saRow(x, idp, e) {
-  const done = saLargeDone(x);
-  return `<div class="assist-mobrow${e.saLarge ? ' is-error' : ''}" id="${idp}-salarge">${ic('service-dog')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.largeAnimal} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? `${esc(x.saTask.trim())} · ${sizeLabel(x.saSize)}` : 'Not answered yet'}</p>${e.saLarge ? `<p class="ads-helper ads-helper--error" id="${idp}-salarge-err">${ic('alert-diamond')}<span>${e.saLarge}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" data-q="large" aria-label="${done ? 'Change' : 'Answer'} large service animal skill or task and size" ${e.saLarge ? `aria-describedby="${idp}-salarge-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
+// Master AS.0: each follow-up is a labelled select row (icon, answer, chevron) that opens its own page.
+// "From profile" shows while the answer is still the one saved in the signed-in traveler's profile.
+function selRow(o) {
+  return `<div class="assist-mobrow${o.err ? ' is-error' : ''}" id="${o.id}"><div class="assist-mobrow__top"><p class="ads-field-label" id="${o.id}-l">${o.label}</p>${o.tag ? '<span class="ads-tag assist-mobrow__tag">From profile</span>' : ''}</div><button class="assist-mobrow__btn" type="button" data-a="assist-mob-open" ${o.q ? `data-q="${o.q}"` : ''} aria-labelledby="${o.id}-l ${o.id}-v" ${o.err ? `aria-describedby="${o.id}-err"` : ''}>${ic(o.icon)}<span class="assist-mobrow__val${o.done ? '' : ' is-empty'}" id="${o.id}-v">${o.done ? o.value : 'Not answered yet'}</span>${ic('chevron-right', 'ads-icon--sm assist-mobrow__chev')}</button>${o.err ? `<p class="ads-helper ads-helper--error" id="${o.id}-err">${ic('alert-diamond')}<span>${o.err}</span></p>` : ''}</div>`;
 }
-function mobRow(x, q, idp, e) {
+const fromProfileAns = (r, same) => { if (!r || r.u.mode !== 'booking' || !D().signedIn || assistWho(r).key !== holderKey(D().booking)) return false; const pr = toDraft(D().assist, 'booking'); return !!same(pr); };
+function saRow(x, idp, e, r) {
+  const done = saLargeDone(x);
+  return selRow({ id: `${idp}-salarge`, label: AC.largeAnimal, icon: 'service-dog', q: 'large', done, value: done ? `${esc(x.saTask.trim())} · ${sizeLabel(x.saSize)}` : '', err: e.saLarge, tag: done && fromProfileAns(r, pr => saLargeDone(pr) && pr.saTask.trim() === x.saTask.trim() && pr.saSize === x.saSize) });
+}
+function mobRow(x, q, idp, e, r) {
   const done = mobAnswered(x, q);
-  return `<div class="assist-mobrow${e.mob ? ' is-error' : ''}" id="${idp}-mob">${ic('wheelchair-space')}<div class="assist-mobrow__text"><p class="ads-field-label">${AC.mobTitle} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span></p><p class="ads-body-small ${done ? '' : 'ads-text-secondary'}">${done ? esc(mobSummary(x, q)) : 'Not answered yet'}</p>${e.mob ? `<p class="ads-helper ads-helper--error" id="${idp}-mob-err">${ic('alert-diamond')}<span>${e.mob}</span></p>` : ''}</div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-mob-open" aria-label="${done ? 'Change' : 'Answer'} mobility needs" ${e.mob ? `aria-describedby="${idp}-mob-err"` : ''}>${done ? 'Change' : 'Answer'}</button></div>`;
+  return selRow({ id: `${idp}-mob`, label: AC.mobTitle, icon: 'wheelchair-space', done, value: done ? esc(q === 'sit' ? AC.devShort[x.dev] : mobSummary(x, q)) : '', err: e.mob, tag: done && fromProfileAns(r, pr => mobQ(pr) === q && mobAnswered(pr, q) && mobSummary(pr, q) === mobSummary(x, q)) });
 }
 function detailsBlock(r, x, idp, e) {
   if (v2() || paFigma(r)) return ''; // Figma PA.2: no Mobility needs card or Service animal details on the Profile form
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
-  let h = '', top = (mq ? mobRow(x, mq, idp, e) : '') + (big ? saRow(x, idp, e) : '');
+  let h = '', top = (mq ? mobRow(x, mq, idp, e, r) : '') + (big ? saRow(x, idp, e, r) : '');
   const task = lab => fieldHtml({ id: `${idp}-satask`, f: 'saTask', label: lab, value: x.saTask || '', req: true, max: 200, help: AC.saTaskHelp, err: e.saTask, cls: 'assist-q' });
   if (sq === 'ask') {
     h += radioSet(idp, 'sa', AC.saLegend, AC.saOpts, x.sa, e.sa);
@@ -929,7 +935,7 @@ SCR.assist = (r, ri) => {
   const who = assistWho(r).label;
   if (v2()) return wizard(r, ri, 'booking', `Assistance · ${who}`);
   // Figma 3486:197156: chevron Back and title (no close); the traveler, Type of assistance, Save and Clear
-  return { title: 'Assistance', kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--assist', body: assistForm(r, ri, { mode: 'booking', idp: 'ba', liveOut: true, head: `<h3 class="assist-who">${esc(assistHeading(assistWho(r)))}</h3>` }), foot: `<button class="ads-btn ads-btn--block" type="button" data-a="assist-confirm" aria-label="Save assistance for ${esc(who)}">Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft" aria-label="Clear assistance answers for ${esc(who)}">Clear</button>`, footCls: 'ads-actionfooter', banner: false };
+  return { title: 'Assistance', kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--assist', body: assistForm(r, ri, { mode: 'booking', idp: 'ba', liveOut: true, head: `<h3 class="assist-who${travelerList(D().booking).length > 1 ? '' : ' assist-who--solo'}">${esc(assistHeading(assistWho(r)))}</h3>` }), foot: `<button class="ads-btn ads-btn--block" type="button" data-a="assist-confirm" aria-label="Save assistance for ${esc(who)}">Save</button><button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft" aria-label="Clear assistance answers for ${esc(who)}">Clear</button>`, footCls: 'ads-actionfooter', banner: false };
 };
 
 // =====================================================================

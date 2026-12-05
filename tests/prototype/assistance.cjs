@@ -174,7 +174,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await p.click(D_ + '[data-a="back"]'); await w();
   await ev(() => { goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); }); await w();
   await p.click(D_ + '[data-a="find-trains"]'); await w(500);
-  ok(await top() === 'ff' && /Connect to the internet to find trains/.test(await txt()) && (await rec('adult-2')).m.cat === 'disability', 'offline Find trains: message, no results, answers kept');
+  ok(await top() === 'ff' && await ev(() => /Connect to the internet to continue/.test(document.querySelector('#device .ads-toast--error')?.textContent || '')) && (await rec('adult-2')).m.cat === 'disability', 'offline Find trains: message, no results, answers kept');
   await ev(() => { V().net = 'slow6'; render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(300);
   ok(/Finding trains/.test(await txt()) && await p.locator(D_ + '[data-a="cancel-busy"]').count() === 1, 'slow: loading with Cancel');
   await p.click(D_ + '[data-a="cancel-busy"]'); await w(); ok(/Nothing was sent/.test(await ev(() => (V().toast || {}).msg || '')) && await p.locator(D_ + '[data-a="find-trains"]:not([disabled])').count() === 1, 'cancel stops and restores the screen');
