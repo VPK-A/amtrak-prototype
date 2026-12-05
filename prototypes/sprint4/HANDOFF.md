@@ -1113,3 +1113,9 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - The row, editor and field are labeled "Middle initial" and take one letter, added once (NMA-19 BR2 AC4).
 - On save, the initial joins the name ("Alex J Rivera") in Profile, on the Account sheet and in the member's own traveler name (Pass Rider "Travelers on your pass", traveler summaries, the Mobility needs heading), and the Middle initial row is hidden. The confirmation dialog says how the name will read.
 - A "Middle name" label with a full-name entry was tried on 5 December 2026 and reverted the same day.
+
+## Scroll position between screens
+
+- Going forward starts the next screen at the top: opening a screen, Save, Done, choosing a value (a station, a date), Find trains. This includes the screen a Save returns to.
+- Back, Close, Cancel and Escape keep the previous screen where it was, including when leaving through the "Discard changes?" dialog.
+- After a Save, keyboard focus still returns to the row that opened the editor; that row can now be below the visible area until the user scrolls.

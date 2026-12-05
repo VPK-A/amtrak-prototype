@@ -6616,6 +6616,11 @@ function openSheet(id, stack, opener) { nav().sheet = { id, stack: stack.map(x =
 // scroll position is kept (SCROLL_MEM), so Back never jumps to the top of the parent
 let LAST_TRIGGER = null;
 const SCROLL_MEM = {};
+// Scroll rule: arriving on a screen by going forward (opening it, Save, Done, choosing a value, Find trains) starts it at
+// the top; arriving by Back, Close, Cancel or Escape keeps the position it had. NAV_BACK holds which kind the last user
+// action was, so it also covers saves that finish after a delay and choices made in a confirmation dialog.
+let NAV_BACK = false, LAST_SCREEN;
+const isBackAction = a => a === 'back' || a === 'close' || a === 'scrim' || /cancel/.test(a || '');
 function openerSel(el) {
   if (!el || !el.isConnected || !el.closest('#device')) return null;
   if (el.id) return '#' + CSS.escape(el.id);
@@ -6637,7 +6642,7 @@ function closeSheet(force) {
 function confirmDiscard(go) {
   dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', go]] });
 }
-function dialog(o) { nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
+function dialog(o) { o.back = NAV_BACK; nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
 function closeDialog(then) { const o = nav().dialog; nav().dialog = null; pendingFocus = o && o.returnFocus || 'title'; render(); if (then) then(); }
 let toastT;
 function toast(msg, kind = 'success') { V().toast = { msg, kind }; render(); clearTimeout(toastT); const v = V(); toastT = setTimeout(() => { v.toast = null; render(); }, 3200); }
@@ -6823,6 +6828,15 @@ var render = function () {
   else if (keep) target = $(keep, dev);
   if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
+  // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
+  const screenNow = n0.sheet ? topR() : 'tab:' + n0.tab;
+  if (screenNow !== LAST_SCREEN) {
+    if (LAST_SCREEN !== undefined && !NAV_BACK && !n0.cover) {
+      const sc = n0.sheet ? $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop() : $('[data-scroll="main"]', dev);
+      if (sc) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; sc.dispatchEvent(new Event('scroll')); }
+    }
+    LAST_SCREEN = screenNow;
+  }
   renderChrome();
 }
 function renderDevice() {
@@ -6943,13 +6957,13 @@ function riOf(el) { const p = el.closest('[data-ri]'); return p ? p.dataset.ri :
 function wireDevice() {
   const dev = $('#device');
   dev.addEventListener('click', e => {
-    const dx = e.target.closest('[data-dlgx]'); if (dx) { closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
+    const dx = e.target.closest('[data-dlgx]'); if (dx) { NAV_BACK = !!nav().dialog.back; closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
     const dl = e.target.closest('[data-dlg]');
-    if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; closeDialog(act); return; }
+    if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; NAV_BACK = !!o.back; closeDialog(act); return; }
     const t = e.target.closest('[data-a]'); if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.disabled || t.getAttribute('aria-disabled') === 'true') return;
-    LAST_TRIGGER = t;
+    LAST_TRIGGER = t; NAV_BACK = isBackAction(t.dataset.a);
     const fn = A[t.dataset.a]; if (fn) fn(t, riOf(t), e);
   });
   dev.addEventListener('input', e => {
@@ -6977,8 +6991,9 @@ function wireDevice() {
     if (e.key !== 'Escape') return;
     const n = nav();
     if (n.native) { e.preventDefault(); return; } // OS prompts can't be dismissed with Escape
-    if (n.dialog) { closeDialog(); e.preventDefault(); }
-    else if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
+    if (n.dialog) { NAV_BACK = !!n.dialog.back; closeDialog(); e.preventDefault(); return; }
+    NAV_BACK = true;
+    if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
     else if (n.cover) { A['cover-cancel'](); e.preventDefault(); }
     else if (n.sheet) { const top = topR(), i = String(n.sheet.stack.length - 1), cancel = cancelActionFor(top); if (n.sheet.stack.length > 1) (cancel ? A[cancel] : A.back)(null, i); else A.close(null, i); e.preventDefault(); }
   });
