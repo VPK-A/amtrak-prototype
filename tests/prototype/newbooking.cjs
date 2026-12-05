@@ -9,7 +9,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../../prototypes/sprint4/index.html')).href);
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a), D_ = '#device ';
-  const go = (sc = 'returning', o = {}) => ev(([sc, o]) => { TB.v = 1; TB.dev = o.dev || 'iphone'; TB.orient = o.orient || 'portrait'; TB.text = 100; TB.theme = o.th || 'light'; VS[1] = makeVS(sc); V().toast = null; goLoc('ff'); if (o.fill) { const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); } }, [sc, o]).then(() => w(500));
+  const go = (sc = 'returning', o = {}) => ev(([sc, o]) => { TB.v = 1; TB.dev = o.dev || 'iphone'; TB.orient = o.orient || 'portrait'; TB.text = 100; TB.theme = o.th || 'light'; VS[1] = makeVS(sc); if (!o.last) { D().last = null; D().booking.from = D().booking.to = null; } V().toast = null; goLoc('ff'); if (o.fill) { const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); } }, [sc, o]).then(() => w(500));
   const box = s => ev(s => { const d = document.querySelector('#device').getBoundingClientRect(), e = document.querySelector('#device ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left - d.left), y: Math.round(r.top - d.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom - d.top) }; }, s);
   const cs = (s, k) => ev(([s, k]) => { const e = document.querySelector('#device ' + s); return e ? getComputedStyle(e)[k] : null; }, [s, k]);
   const tok = (n, prop = 'color') => ev(([n, prop]) => { const i = document.createElement('i'); i.style[prop] = `var(${n})`; (document.querySelector('#device .psheet') || document.querySelector('#device .app')).appendChild(i); const c = getComputedStyle(i)[prop]; i.remove(); return c; }, [n, prop]);
@@ -55,6 +55,14 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => document.querySelector('#device .trip-tabs [data-v="ow"]').getAttribute('aria-selected')) === 'true', 'tabs: One-way selected by default');
   await go('returning');
   ok(await p.locator(D_ + '.ads-swap-btn:disabled').count() === 1 && await ev(() => { const g = document.querySelector('#device .pane--nb .ads-stationgroup').innerText; return /Select departure station/.test(g) && /Select arrival station/.test(g) && !/Where from\?|Where to\?/.test(g); }), 'empty: placeholders read Select departure / arrival station, swap disabled');
+  // NMA-600 scenario 9: the most recent search pre-fills From and To; a first-time user sees the hint text
+  await go('returning', { last: true });
+  ok(await ev(() => { const b = D().booking, g = document.querySelector('#device .pane--nb .ads-stationgroup').innerText; return b.from === 'NYP' && b.to === 'WAS' && /NYP/.test(g) && /WAS/.test(g) && !/Select departure station|Select arrival station/.test(g); }) && await p.locator(D_ + '.ads-swap-btn:disabled').count() === 0, 'returning user: From and To pre-filled from the most recent search');
+  await go('new', { last: true });
+  ok(await ev(() => { const b = D().booking, g = document.querySelector('#device .pane--nb .ads-stationgroup').innerText; return !b.from && !b.to && /Select departure station/.test(g) && /Select arrival station/.test(g); }), 'first-time user: no pre-fill, hint text shown');
+  await go('returning', { last: true }); await ev(() => { const b = D().booking; b.from = 'PHL'; b.to = 'BOS'; render(); }); await click('[data-a="find-trains"]'); await w(900);
+  ok(await ev(() => { const d = D(); return d.last.from === 'PHL' && d.last.to === 'BOS' && freshBooking(d).from === 'PHL' && freshBooking(d).to === 'BOS'; }), 'a new search becomes the pre-fill for the next booking');
+  await go('returning');
   await click('[data-a="find-trains"]');
   ok(await p.locator(D_ + '.ads-stationgroup.ads-fieldgroup--error').count() === 1 && await p.locator(D_ + '#ff-from[aria-invalid="true"]').count() === 1 && await p.locator(D_ + '#ff-from-err').count() === 1 && await ev(() => document.activeElement.id) === 'ff-from', 'error: station group in error, From invalid with its message, focus on From');
   ok(await cs('.ads-stationgroup', 'borderTopColor') === await tok('--ads-border-status-error'), 'error border uses border/status-error');

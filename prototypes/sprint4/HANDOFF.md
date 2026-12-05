@@ -1100,3 +1100,10 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - The Pay with points switch keeps its 32px master height with a 44px touch area.
 - Mobility needs intro reads "If you’re traveling without a wheelchair…", as in the master.
 - Not changed (on hold): Station details.
+
+## Fare Finder pre-fill from the last search (NMA-600 scenario 9)
+
+- A returning user (signed in, with an earlier search) opens New booking with From and To filled from the most recent search (New York to Washington in the sample data). First-time users and guests see the hint text.
+- Each Find trains with both stations saves that pair for the next booking. Signing out clears it.
+- The story's reset (6 hours or midnight) is not simulated; the prototype has no clock. The story wording for that rule is ambiguous and needs confirming.
+- No new elements: the filled station fields are the existing ones.

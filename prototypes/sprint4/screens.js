@@ -986,7 +986,7 @@ SCR.account = (r, ri) => {
 // Sign out clears recent stations from this device (NMA-984); favorites are kept locally (NMA-118)
 A['sign-out'] = () => dialog({ title: 'Sign out?', body: 'Recent stations will be cleared from this device. Your favorites stay.', returnFocus: '[data-a="sign-out"]',
   actions: [['Cancel', 'secondary', null], ['Sign out', 'primary', () => {
-    const d = D(); d.signedIn = false; d.rec = []; d.booking = freshBooking(d); nav().sheet = null; pendingFocus = '[data-a="open-account"]';
+    const d = D(); d.signedIn = false; d.rec = []; d.last = null; d.booking = freshBooking(d); nav().sheet = null; pendingFocus = '[data-a="open-account"]';
     toast('Signed out. Recent stations were cleared.');
   }]] });
 A.dark = t => { TB.theme = t.checked ? 'dark' : 'light'; pendingFocus = '[data-a="dark"]'; render(); };

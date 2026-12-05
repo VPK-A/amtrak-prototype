@@ -49,6 +49,9 @@ function seed(sc) {
     employee: (sc.startsWith('passrider') && sc !== 'passrider-removed') ? { rel: PR_ROLE[sc] || 'employee', pass: '418200774', index: { 'passrider-spouse': '002', 'passrider-dependent': '003', 'passrider-minor': '004' }[sc] || '001' } : null,
     rec: sc === 'new' ? [] : [{ c: 'WAS', d: 2 }, { c: 'PHL', d: 5 }, { c: 'BOS', d: 9 }, { c: 'BAL', d: 12 }],
     // Past trips for Book again on the Book landing (mock; none for new members or guests)
+    // NMA-600 scenario 9: the most recent search on this device pre-fills From and To on the Fare Finder. In the app it
+    // lasts until 6 hours have passed or midnight; the prototype has no clock, so it lasts for the session.
+    last: ['new', 'guest'].includes(sc) ? null : { from: 'NYP', to: 'WAS' },
     history: ['new', 'guest'].includes(sc) ? [] : [{ from: 'NYP', to: 'WAS', date: '2026-10-12', train: 'Northeast Regional 171' }, { from: 'CHI', to: 'EMY', date: '2026-08-30', train: 'California Zephyr 5' }]
   };
   d.booking = freshBooking(d);
@@ -60,7 +63,7 @@ function seed(sc) {
 const profilePwd = () => { const d = D(); return d.signedIn && (d.discount.type === 'pwd' || d.assist.cat === 'disability'); };
 function freshBooking(d) {
   return {
-    trip: 'ow', from: null, to: null, dep: TODAY_S, ret: null,
+    trip: 'ow', from: d.last ? d.last.from : null, to: d.last ? d.last.to : null, dep: TODAY_S, ret: null,
     disc: d.signedIn && ['military', 'rpa'].includes(d.discount.type) ? d.discount.type : 'none',
     // NMA-614: Traveler 1 (the account holder) starts with the saved assistance; the indication is on when saved
     // requests or a disability discount exist. Edits here never write back to Profile.

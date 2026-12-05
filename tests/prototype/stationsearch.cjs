@@ -9,7 +9,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a), D_ = '#device ';
   const stack = () => ev(() => nav().sheet ? nav().sheet.id + ':' + nav().sheet.stack.map(r => r.s).join('>') : '');
   const txt = () => ev(() => document.querySelector('#device').innerText.replace(/\s+/g, ' '));
-  const go = (v, sc, loc, L = {}, dev = 'iphone', js = '') => ev(([v, sc, loc, L, dev, js]) => { TB.v = v; TB.dev = dev; TB.theme = 'light'; VS[v] = makeVS(sc); V().loc = Object.assign(LOC_DEFAULT(), L); V().analytics = []; goLoc(loc); if (js) eval(js); render(); }, [v, sc, loc, L, dev, js]);
+  const go = (v, sc, loc, L = {}, dev = 'iphone', js = '') => ev(([v, sc, loc, L, dev, js]) => { TB.v = v; TB.dev = dev; TB.theme = 'light'; VS[v] = makeVS(sc); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ V().loc = Object.assign(LOC_DEFAULT(), L); V().analytics = []; goLoc(loc); if (js) eval(js); render(); }, [v, sc, loc, L, dev, js]);
   const click = async sel => { await p.locator(D_ + sel).first().click(); await w(250); };
   const evs = () => ev(() => (V().analytics || []).map(e => e.ev));
   const mapView = async () => { await click('[data-a="ss-view"][data-v="map"]'); await w(200); };

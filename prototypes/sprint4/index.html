@@ -6554,6 +6554,9 @@ function seed(sc) {
     employee: (sc.startsWith('passrider') && sc !== 'passrider-removed') ? { rel: PR_ROLE[sc] || 'employee', pass: '418200774', index: { 'passrider-spouse': '002', 'passrider-dependent': '003', 'passrider-minor': '004' }[sc] || '001' } : null,
     rec: sc === 'new' ? [] : [{ c: 'WAS', d: 2 }, { c: 'PHL', d: 5 }, { c: 'BOS', d: 9 }, { c: 'BAL', d: 12 }],
     // Past trips for Book again on the Book landing (mock; none for new members or guests)
+    // NMA-600 scenario 9: the most recent search on this device pre-fills From and To on the Fare Finder. In the app it
+    // lasts until 6 hours have passed or midnight; the prototype has no clock, so it lasts for the session.
+    last: ['new', 'guest'].includes(sc) ? null : { from: 'NYP', to: 'WAS' },
     history: ['new', 'guest'].includes(sc) ? [] : [{ from: 'NYP', to: 'WAS', date: '2026-10-12', train: 'Northeast Regional 171' }, { from: 'CHI', to: 'EMY', date: '2026-08-30', train: 'California Zephyr 5' }]
   };
   d.booking = freshBooking(d);
@@ -6565,7 +6568,7 @@ function seed(sc) {
 const profilePwd = () => { const d = D(); return d.signedIn && (d.discount.type === 'pwd' || d.assist.cat === 'disability'); };
 function freshBooking(d) {
   return {
-    trip: 'ow', from: null, to: null, dep: TODAY_S, ret: null,
+    trip: 'ow', from: d.last ? d.last.from : null, to: d.last ? d.last.to : null, dep: TODAY_S, ret: null,
     disc: d.signedIn && ['military', 'rpa'].includes(d.discount.type) ? d.discount.type : 'none',
     // NMA-614: Traveler 1 (the account holder) starts with the saved assistance; the indication is on when saved
     // requests or a disability discount exist. Edits here never write back to Profile.
@@ -8074,7 +8077,7 @@ SCR.account = (r, ri) => {
 // Sign out clears recent stations from this device (NMA-984); favorites are kept locally (NMA-118)
 A['sign-out'] = () => dialog({ title: 'Sign out?', body: 'Recent stations will be cleared from this device. Your favorites stay.', returnFocus: '[data-a="sign-out"]',
   actions: [['Cancel', 'secondary', null], ['Sign out', 'primary', () => {
-    const d = D(); d.signedIn = false; d.rec = []; d.booking = freshBooking(d); nav().sheet = null; pendingFocus = '[data-a="open-account"]';
+    const d = D(); d.signedIn = false; d.rec = []; d.last = null; d.booking = freshBooking(d); nav().sheet = null; pendingFocus = '[data-a="open-account"]';
     toast('Signed out. Recent stations were cleared.');
   }]] });
 A.dark = t => { TB.theme = t.checked ? 'dark' : 'light'; pendingFocus = '[data-a="dark"]'; render(); };
@@ -8621,6 +8624,7 @@ A['find-trains'] = (t, ri) => {
 // Shared by Versions 2–4: check the discount code (mock back end), then hand off to search results
 function searchWithCode(r, ri) {
   const b = D().booking, inline = v1(); b.codeErr = '';
+  if (b.from && b.to) D().last = { from: b.from, to: b.to }; // NMA-600 scenario 9: remembered for the next booking
   if (intentOf(b) === 'pr' && !prCanStart(D()).ok) { dialog({ title: 'Pass Rider isn’t available', body: esc(prCanStart(D()).text), actions: [['Close', 'primary', null]], returnFocus: '[data-a="find-trains"]' }); return; }
   const ap = assistProblems(b); // a personal companion without a traveler with a disability (NMA-615 BR2.1)
   if (ap.length) { dialog({ title: 'Check assistance', body: esc(ap[0]), actions: [['Close', 'primary', null]], returnFocus: '[data-a="find-trains"]' }); return; }
