@@ -1108,9 +1108,8 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - The story's reset (6 hours or midnight) is not simulated; the prototype has no clock. The story wording for that rule is ambiguous and needs confirming.
 - No new elements: the filled station fields are the existing ones.
 
-## Profile: Middle name (was Middle initial)
+## Profile: Middle initial joins the name
 
-- The row, editor title and field are labeled "Middle name". The member types a middle name (letters, up to 30 characters); it can still be added only once.
-- On save, the initial of the middle name joins the name ("Alex J Rivera") in Profile and on the Account sheet, and the Middle name row is hidden.
-- Same screens and components as before; only labels, copy and this flow changed. Earlier notes in this file that say "Middle initial" describe the previous version.
-- The initial also joins the member's own name as a traveler (Pass Rider "Travelers on your pass", traveler summaries, the Mobility needs heading) once a middle name is saved. Other people on the pass are unchanged.
+- The row, editor and field are labeled "Middle initial" and take one letter, added once (NMA-19 BR2 AC4).
+- On save, the initial joins the name ("Alex J Rivera") in Profile, on the Account sheet and in the member's own traveler name (Pass Rider "Travelers on your pass", traveler summaries, the Mobility needs heading), and the Middle initial row is hidden. The confirmation dialog says how the name will read.
+- A "Middle name" label with a full-name entry was tried on 5 December 2026 and reverted the same day.

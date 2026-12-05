@@ -31,7 +31,7 @@ function seed(sc) {
   const d = {
     signedIn: sc !== 'guest', verified: sc !== 'unverified',
     profile: {
-      first: prSelf(sc).first, last: 'Rivera', mi: sc === 'mi' ? 'J' : '', middle: sc === 'mi' ? 'James' : '', agr: '7012345678', email: `${prSelf(sc).id}.rivera@example.com`,
+      first: prSelf(sc).first, last: 'Rivera', mi: sc === 'mi' ? 'J' : '', agr: '7012345678', email: `${prSelf(sc).id}.rivera@example.com`,
       phone: intl ? { region: 'intl', mobile: '', home: '', business: '', ext: '', cc: 'GB', intl: '7700900123' } : { region: 'us', mobile: '2155550147', home: '', business: '', ext: '', cc: 'GB', intl: '' },
       address: intl ? { country: 'GB', street: '221 Baker Street', apt: 'Flat B', city: 'London', state: '', zip: 'NW1 6XE' } : { country: 'US', street: '1500 Market Street', apt: 'Apt 4B', city: 'Philadelphia', state: 'Pennsylvania', zip: '19102' },
       dob: sc === 'passrider-dependent' ? '03/12/2009' : sc === 'passrider-minor' ? '06/02/2012' : ''
@@ -485,8 +485,7 @@ function setDraft(r, t) {
   const f = t.dataset.f;
   let val = t.type === 'checkbox' ? (t.dataset.multi != null ? toggleIn(r.u.d[f] || [], t.value, t.checked) : t.checked) : t.value;
   if (t.dataset.digits != null) { const clean = String(val).replace(/\D/g, '').slice(0, +t.dataset.digits || 99); if (clean !== t.value && t.type !== 'checkbox') { t.value = clean; } val = clean; }
-  if (t.dataset.alpha === 'name') { const clean = String(val).replace(/[^a-zA-Z '’-]/g, '').replace(/^[ '’-]+/, '').slice(0, 30); if (clean !== t.value) t.value = clean; val = clean; }
-  else if (t.dataset.alpha != null) { const clean = String(val).replace(/[^a-zA-Z]/g, '').slice(0, 1).toUpperCase(); if (clean !== t.value) t.value = clean; val = clean; }
+  if (t.dataset.alpha != null) { const clean = String(val).replace(/[^a-zA-Z]/g, '').slice(0, 1).toUpperCase(); if (clean !== t.value) t.value = clean; val = clean; }
   r.u.d[f] = val; if (t.dataset.nodirty == null) r.u.dirty = true;
 }
 const toggleIn = (arr, v, on) => on ? [...new Set([...arr, v])] : arr.filter(x => x !== v);
