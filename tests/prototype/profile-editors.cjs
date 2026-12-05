@@ -18,14 +18,14 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const axe = async n => { const v = await ev(async () => (await axe.run('#device .psheet', { resultTypes: ['violations'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok(!v.length, `axe ${n} (${v})`); };
   const shell = () => ev(() => { const pn = [...document.querySelectorAll('#device .pane')].pop(); const b = pn.querySelector('.ads-navbar [data-a="back"]'); return { title: pn.querySelector('.ads-navbar__title').textContent, iconBack: !!b && b.classList.contains('ads-navbar__iconback') && !b.textContent.trim(), close: !!pn.querySelector('.ads-navbar__trail [data-a="close"]'), save: (pn.querySelector('.pane__foot .ads-btn--block') || {}).textContent, cancel: !!pn.querySelector('.ads-navbar__btn'), grabber: !!document.querySelector('#device .psheet .ads-sheet__grabber') }; });
 
-  for (const [k, title, sc, close] of [['row-mi', 'Middle initial'], ['row-phone', 'Phone'], ['row-address', 'Billing address'], ['row-dob', 'Date of birth'], ['row-disc', 'Passenger discounts'], ['row-assist', 'Assistance requests'], ['row-employee', 'Employee pass', 'passrider'], ['row-coupons', 'My coupons', 'returning']]) { // My coupons current state (Figma CP.1) has a Close
+  for (const [k, title, sc, close] of [['row-mi', 'Middle name'], ['row-phone', 'Phone'], ['row-address', 'Billing address'], ['row-dob', 'Date of birth'], ['row-disc', 'Passenger discounts'], ['row-assist', 'Assistance requests'], ['row-employee', 'Employee pass', 'passrider'], ['row-coupons', 'My coupons', 'returning']]) { // My coupons current state (Figma CP.1) has a Close
     await open(k, sc);
     const s = await shell();
     ok(s.title === title && s.iconBack && s.close === (close !== false) && s.save === (title === 'My coupons' ? 'Apply' : 'Save') && !s.cancel && !s.grabber, `${title}: chevron Back, title, ${close === false ? 'no close' : 'close'}, ${title === 'My coupons' ? 'Apply' : 'Save'} in the footer (Figma CP.1), no grabber (${JSON.stringify(s)})`);
     if (k !== 'row-coupons') { await p.click(D_ + '.pane__foot [data-a]'); await w(500); ok(await top() === 'profile', `${title}: Save with nothing changed returns to Profile`); }
   }
-  // Middle initial: no marker, helper
-  await open('row-mi'); ok(/One letter\. You can add this once; it can’t be changed later\./.test(await pane()) && await p.locator(D_ + 'label[for="ed-mi"] .ads-field__marker').count() === 0, 'Middle initial: helper, no marker');
+  // Middle name: no marker, helper
+  await open('row-mi'); ok(/You can add this once; it can’t be changed later\./.test(await pane()) && !/One letter|[Mm]iddle initial/.test(await pane()) && await p.locator(D_ + 'label[for="ed-mi"] .ads-field__marker').count() === 0, 'Middle name: helper, no marker');
   await p.click(D_ + '.pane__foot [data-a="edit-save"]'); await w(300);
   // Phone card
   await open('row-phone');

@@ -7,7 +7,7 @@ const rich = () => TB.v >= 3;
 function fieldHtml(o) {
   const id = o.id, err = o.err;
   const marker = o.req ? '<span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span>' : o.opt ? '<span class="ads-field__marker ads-field__marker--optional">(optional)</span>' : '';
-  const attrs = [o.type === 'tel' || o.inputmode ? `inputmode="${o.inputmode || 'numeric'}"` : '', o.autocomplete ? `autocomplete="${o.autocomplete}"` : '', o.max ? `maxlength="${o.max}"` : '', o.placeholder ? `placeholder="${esc(o.placeholder)}"` : '', o.digits != null ? `data-digits="${o.digits}"` : '', o.alpha ? 'data-alpha' : '', o.live ? 'data-live' : '', o.readonly ? 'readonly' : '', err ? 'aria-invalid="true"' : '', o.req ? 'aria-required="true"' : ''].filter(Boolean).join(' ');
+  const attrs = [o.type === 'tel' || o.inputmode ? `inputmode="${o.inputmode || 'numeric'}"` : '', o.autocomplete ? `autocomplete="${o.autocomplete}"` : '', o.max ? `maxlength="${o.max}"` : '', o.placeholder ? `placeholder="${esc(o.placeholder)}"` : '', o.digits != null ? `data-digits="${o.digits}"` : '', o.alpha ? (o.alpha === true ? 'data-alpha' : `data-alpha="${o.alpha}"`) : '', o.live ? 'data-live' : '', o.readonly ? 'readonly' : '', err ? 'aria-invalid="true"' : '', o.req ? 'aria-required="true"' : ''].filter(Boolean).join(' ');
   const control = o.select
     ? `<div class="ads-control ads-control--select${err ? ' ads-control--error' : ''}"><select id="${id}" data-f="${o.f}" ${o.hook ? `data-hook="${o.hook}"` : ''} ${err || o.help ? `aria-describedby="${id}-h"` : ''} ${err ? 'aria-invalid="true"' : ''} ${o.req ? 'aria-required="true"' : ''}>${o.select.map(([v, l]) => `<option value="${esc(v)}" ${String(o.value) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${ic('chevron-down')}</div>`
     : `<div class="ads-control${err ? ' ads-control--error' : ''}${o.prefix ? ' has-prefix' : ''}">${o.prefix ? `<span class="ctl-prefix" aria-hidden="true">${esc(o.prefix)}</span>` : ''}<input id="${id}" type="${o.type || 'text'}" data-f="${o.f}" value="${esc(o.value)}" ${err || o.help ? `aria-describedby="${id}-h"` : ''} ${attrs}></div>`;
@@ -975,8 +975,8 @@ SCR.account = (r, ri) => {
   if (!d.signedIn) {
     return { title: 'Account', kind: 'root', body: `<div class="ads-summary"><p class="ads-summary__title">Sign in or join Guest Rewards</p><p class="ads-body-small">Sign in to see your profile, saved discounts and assistance.</p><button class="ads-btn ads-btn--block" type="button" data-a="sign-in">Sign in</button></div>${quick}`, banner: false };
   }
-  const body = `<button class="loyalty" type="button" data-a="push" data-s="profile" aria-label="Profile: ${esc(d.profile.first)} ${esc(d.profile.last)}, Guest Rewards ${esc(d.profile.agr)}, Select Plus, 12,450 points">
-      <span class="loyalty__top"><span><b>${esc(d.profile.first)} ${esc(d.profile.last)}</b><span class="loyalty__num">Guest Rewards · ${esc(d.profile.agr)}</span></span><span class="ads-badge">Select Plus</span></span><span><strong>12,450</strong> points · ≈ $360</span><span class="loyalty__link">Profile ${ic('chevron-right', 'ads-icon--sm')}</span></button>
+  const body = `<button class="loyalty" type="button" data-a="push" data-s="profile" aria-label="Profile: ${esc(d.profile.first)} ${d.profile.mi ? esc(d.profile.mi) + ' ' : ''}${esc(d.profile.last)}, Guest Rewards ${esc(d.profile.agr)}, Select Plus, 12,450 points">
+      <span class="loyalty__top"><span><b>${esc(d.profile.first)} ${d.profile.mi ? esc(d.profile.mi) + ' ' : ''}${esc(d.profile.last)}</b><span class="loyalty__num">Guest Rewards · ${esc(d.profile.agr)}</span></span><span class="ads-badge">Select Plus</span></span><span><strong>12,450</strong> points · ≈ $360</span><span class="loyalty__link">Profile ${ic('chevron-right', 'ads-icon--sm')}</span></button>
     ${group('', [grow({ a: 'push', data: 'data-s="profile"', icon: 'person-circle', label: 'Profile', value: 'Personal details, discounts, assistance' })])}
     ${group('', [grow({ a: 'push', data: 'data-s="stub" data-p=\'{"t":"Points activity"}\'', icon: 'AGR_points-evergreen', label: 'Points activity' }), grow({ a: 'open-inbox-from-account', icon: 'email', label: 'Inbox', value: '2 new' }), grow({ a: 'push', data: 'data-s="stub" data-p=\'{"t":"Travelers"}\'', icon: 'people', label: 'Travelers', value: '3 saved' }), grow({ a: 'push', data: 'data-s="stub" data-p=\'{"t":"Payment"}\'', icon: 'payment-cash', label: 'Payment', value: 'Visa •••• 4821' })])}
     ${quick}
@@ -998,16 +998,16 @@ SCR.inbox = () => ({ title: 'Notification inbox', kind: 'root', banner: false, b
 // =====================================================================
 // B. Profile
 // =====================================================================
-const PFIELDS = { mi: 'Middle initial', phone: 'Phone', address: 'Billing address', dob: 'Date of birth' };
+const PFIELDS = { mi: 'Middle name', phone: 'Phone', address: 'Billing address', dob: 'Date of birth' };
 const assistProfileValue = d => d.assist.cat === 'disability' ? 'I have a disability' : d.assist.cat === 'station' ? 'Station assistance' : 'Not added';
 function profileRows(r, ri, opts = {}) {
   const d = D(), p = d.profile, cur = opts.current;
   const helper = t => v2() ? `<span class="rowhint">${t}</span>` : '';
-  const miRow = p.mi ? `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Middle initial</span><span class="ads-group__value">${esc(p.mi)}</span></span>${lockChip}</div>`
-    : grow({ a: 'edit', data: 'data-field="mi"', label: 'Middle initial', value: v2() ? 'Not added · can be added once' : 'Not added', empty: true, current: cur === 'mi', k: 'row-mi' });
+  const miRow = p.mi ? '' // once added, the initial shows in Name and the Middle name row is hidden
+    : grow({ a: 'edit', data: 'data-field="mi"', label: 'Middle name', value: v2() ? 'Not added · can be added once' : 'Not added', empty: true, current: cur === 'mi', k: 'row-mi' });
   return `${group('Name', [
-    `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Name</span><span class="ads-group__value">${esc(p.first)} ${esc(p.last)}</span></span>${lockChip}</div>`,
-    `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Guest Rewards number</span><span class="ads-group__value">${esc(d.profile.agr)}</span></span>${lockChip}</div>`, miRow],
+    `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Name</span><span class="ads-group__value">${esc(p.first)} ${p.mi ? esc(p.mi) + ' ' : ''}${esc(p.last)}</span></span>${lockChip}</div>`,
+    `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Guest Rewards number</span><span class="ads-group__value">${esc(d.profile.agr)}</span></span>${lockChip}</div>`, miRow].filter(Boolean),
     'Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a>')}
     ${group('Contact', [grow({ a: 'change-email', label: 'Email', value: esc(p.email), k: 'row-email' }), grow({ a: 'edit', data: 'data-field="phone"', label: 'Phone', value: esc(fmtPhone(p.phone).replace(/^Mobile /, '')), empty: fmtPhone(p.phone) === 'Not added', current: cur === 'phone', k: 'row-phone' }), grow({ a: 'edit', data: 'data-field="address"', label: 'Billing address', value: p.address.street ? fmtAddress(p.address) : 'Not added', empty: !p.address.street, current: cur === 'address', k: 'row-address' }), grow({ a: 'edit', data: 'data-field="dob"', label: 'Date of birth', value: p.dob || (v2() ? 'Optional · not added' : 'Not added'), empty: !p.dob, current: cur === 'dob', k: 'row-dob' })])}
     ${group('Discounts', [grow({ a: 'push', data: 'data-s="discounts"', label: 'Passenger discounts', value: d.discount.type === 'none' ? 'Not added' : DISCOUNTS[d.discount.type].label, empty: d.discount.type === 'none', k: 'row-disc' })])}
@@ -1036,8 +1036,8 @@ function profileV3(r, ri) {
     const ed = editing && !IPAD() ? `<div class="edpane">${editorInline(r, ri, key)}</div>` : '';
     return `<div class="ads-summary${editing ? ' ads-summary--editing' : ''}" id="card-${key}"><div class="ads-summary__head"><div><p class="ads-summary__title">${title}</p>${!editing || IPAD() ? `<p class="ads-body-small ads-text-secondary">${value}</p>` : ''}</div>${locked ? lockChip : `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="edit" data-field="${key}" data-k="row-${key}" aria-expanded="${editing}">${editing ? 'Close' : ((key === 'mi' || key === 'dob') && !p[key]) || (key === 'address' && !p.address.street) || (key === 'employee' && !D().employee) ? 'Add' : 'Edit'}</button>`}</div>${ed}</div>`;
   };
-  const main = `<div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(p.first)} ${p.mi ? esc(p.mi) + '. ' : ''}${esc(p.last)}</p><p class="ads-body-small ads-text-secondary">Guest Rewards ${esc(d.profile.agr)}</p></div>${lockChip}</div><p class="ads-body-small">Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a></p></div>
-    ${card('mi', 'Middle initial', p.mi ? esc(p.mi) : 'Not added. You can add it once.', !!p.mi)}
+  const main = `<div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(p.first)} ${p.mi ? esc(p.mi) + ' ' : ''}${esc(p.last)}</p><p class="ads-body-small ads-text-secondary">Guest Rewards ${esc(d.profile.agr)}</p></div>${lockChip}</div><p class="ads-body-small">Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a></p></div>
+    ${p.mi ? '' : card('mi', 'Middle name', 'Not added. You can add it once.', false)}
     <div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">Email</p><p class="ads-body-small ads-text-secondary">${esc(p.email)}</p></div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="change-email">Change</button></div></div>
     ${card('phone', 'Phone', esc(fmtPhone(p.phone)))}${card('address', 'Billing address', fmtAddress(p.address))}${card('dob', 'Date of birth', p.dob || 'Optional. Not added.')}
     <div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">Passenger discounts</p><p class="ads-body-small ads-text-secondary">${d.discount.type === 'none' ? 'No discount preference' : DISCOUNTS[d.discount.type].label}</p></div><button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="push" data-s="discounts">Edit</button></div></div>
@@ -1083,21 +1083,21 @@ function afterSave(ri, msg, field) {
 // ---------- Editors: each returns { body, saveDisabled, noSaveWhy, saveLabel } ----------
 const EDITORS = {}, SAVE = {};
 const intro = t => v2() ? `<p class="ghint">${ic('info-circle', 'ads-icon--sm')}<span>${t}</span></p>` : '';
-// Middle initial (NMA-19): one letter, added once, then locked
+// Middle name (NMA-19): added once, then locked. Its initial joins the name and the Middle name row is hidden.
 EDITORS.mi = (r, ri, inline) => {
   const p = D().profile; r.u.d = r.u.d || { mi: '' }; const e = r.u.err || {};
   ref('19');
-  if (p.mi) return { unchanged: true, body: `<div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">Middle initial: ${esc(p.mi)}</p><p class="ads-body-small ads-text-secondary">It was added once and is now locked. Call 1-800-307-5000 to change your name.</p></div>${lockChip}</div></div>`, saveDisabled: true, noSaveWhy: 'Your middle initial can’t be changed in the app.' };
-  const preview = v2() && r.u.d.mi ? `<p class="ads-body-small">Your name will show as <b>${esc(p.first)} ${esc(r.u.d.mi)}. ${esc(p.last)}</b></p>` : '';
-  const body = `${intro('You can add your middle initial once. After you save it, it can’t be changed in the app.')}${netAlert(r)}${fieldHtml({ id: 'ed-mi', f: 'mi', label: 'Middle initial', value: r.u.d.mi, max: 1, alpha: true, autocomplete: 'additional-name', help: v2() ? 'One letter, A to Z.' : 'One letter. You can add this once; it can’t be changed later.', err: e.mi, live: v2() })}${preview}`;
-  return { body, unchanged: !r.u.d.mi, saveDisabled: !r.u.d.mi, noSaveWhy: 'Enter a letter to save.', saveLabel: 'Save' }; // nothing typed: Save just returns
+  if (p.mi) return { unchanged: true, body: `<div class="ads-summary"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(p.first)} ${esc(p.mi)} ${esc(p.last)}</p><p class="ads-body-small ads-text-secondary">Your middle name was added once and is now locked. Call 1-800-307-5000 to change your name.</p></div>${lockChip}</div></div>`, saveDisabled: true, noSaveWhy: 'Your middle name can’t be changed in the app.' };
+  const preview = v2() && r.u.d.mi ? `<p class="ads-body-small">Your name will show as <b>${esc(p.first)} ${esc(r.u.d.mi.charAt(0).toUpperCase())} ${esc(p.last)}</b></p>` : '';
+  const body = `${intro('You can add your middle name once. Its initial is added to your name. After you save it, it can’t be changed in the app.')}${netAlert(r)}${fieldHtml({ id: 'ed-mi', f: 'mi', label: 'Middle name', value: r.u.d.mi, max: 30, alpha: 'name', autocomplete: 'additional-name', help: v2() ? 'Letters only.' : 'You can add this once; it can’t be changed later.', err: e.mi, live: v2() })}${preview}`;
+  return { body, unchanged: !r.u.d.mi, saveDisabled: !r.u.d.mi, noSaveWhy: 'Enter your middle name to save.', saveLabel: 'Save' }; // nothing typed: Save just returns
 };
 SAVE.mi = (r, ri) => {
-  const x = r.u.d.mi || '';
-  if (!/^[a-zA-Z]{1}$/.test(x)) { r.u.err = { mi: 'Enter one letter, A to Z.' }; pendingFocus = '#ed-mi'; render(); return; }
-  const go = () => runSave(r, () => { D().profile.mi = x.toUpperCase(); }, () => afterSave(ri, 'Profile has been updated', 'mi'));
+  const x = (r.u.d.mi || '').trim(), ini = x.charAt(0).toUpperCase(), p = D().profile;
+  if (!/^[a-zA-Z][a-zA-Z '’-]*$/.test(x)) { r.u.err = { mi: 'Enter your middle name using letters only.' }; pendingFocus = '#ed-mi'; render(); return; }
+  const go = () => runSave(r, () => { p.middle = x; p.mi = ini; }, () => afterSave(ri, 'Profile has been updated', 'mi'));
   if (v2()) return go(); // V2 explained the one-time rule up front, with a name preview, so it doesn't ask again
-  dialog({ title: `Save “${x.toUpperCase()}” as your middle initial?`, body: 'You can only add your middle initial once. After saving, you won’t be able to change it in the app.', actions: [['Cancel', 'secondary', null], ['Save', 'primary', go]], returnFocus: '[data-a="edit-save"]' });
+  dialog({ title: `Save “${x}” as your middle name?`, body: `Your name will show as ${esc(p.first)} ${ini} ${esc(p.last)}. You can only add your middle name once. After saving, you won’t be able to change it in the app.`, actions: [['Cancel', 'secondary', null], ['Save', 'primary', go]], returnFocus: '[data-a="edit-save"]' });
 };
 // Phone (NMA-22)
 EDITORS.phone = (r, ri, inline) => {

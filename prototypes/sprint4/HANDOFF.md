@@ -1107,3 +1107,9 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - Each Find trains with both stations saves that pair for the next booking. Signing out clears it.
 - The story's reset (6 hours or midnight) is not simulated; the prototype has no clock. The story wording for that rule is ambiguous and needs confirming.
 - No new elements: the filled station fields are the existing ones.
+
+## Profile: Middle name (was Middle initial)
+
+- The row, editor title and field are labeled "Middle name". The member types a middle name (letters, up to 30 characters); it can still be added only once.
+- On save, the initial of the middle name joins the name ("Alex J Rivera") in Profile and on the Account sheet, and the Middle name row is hidden.
+- Same screens and components as before; only labels, copy and this flow changed. Earlier notes in this file that say "Middle initial" describe the previous version.

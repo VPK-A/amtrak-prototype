@@ -100,8 +100,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await go(v, 'passrider', 'profile'); const tp = await txt();
     ok(/Alex Rivera/.test(tp) && /7012345678/.test(tp) && !/7012 3456/.test(tp) && /1-800-307-5000/.test(tp) && /Assistance requests/.test(tp), `${T} 19 name/number read-only, Customer Care, Assistance in Profile`);
     // MI once
-    await go(v, 'returning', 'edit:mi'); await p.fill(D + 'input[data-f="mi"]', 'J'); await p.locator(D + 'input[data-f="mi"]').dispatchEvent('change'); await w(80); await dclick('[data-a="edit-save"]'); await w(300); if (await dlg()) await dlgBtn(1); await w(1000);
-    ok(await ev(() => D().profile.mi === 'J') && await p.locator(D + '[data-a="edit"][data-field="mi"]').count() === 0, `${T} 19 middle initial added once, then read-only`);
+    await go(v, 'returning', 'edit:mi'); await p.fill(D + 'input[data-f="mi"]', 'James'); await p.locator(D + 'input[data-f="mi"]').dispatchEvent('change'); await w(80); await dclick('[data-a="edit-save"]'); await w(300); if (await dlg()) await dlgBtn(1); await w(1000);
+    ok(await ev(() => D().profile.mi === 'J' && D().profile.middle === 'James') && await p.locator(D + '[data-a="edit"][data-field="mi"]').count() === 0 && /Alex J Rivera/.test(await txt()) && !/Middle name/.test(await txt()), `${T} 19 middle name added once: initial joins the name, Middle name row hidden`);
     // DOB invalid then valid
     await go(v, 'returning', 'edit:dob'); await p.fill(D + 'input[data-f="dob"]', '02/30/1990'); await p.locator(D + 'input[data-f="dob"]').dispatchEvent('change'); await w(80); await dclick('[data-a="edit-save"]'); await w(300);
     ok(/Enter a valid date as MM\/DD\/YYYY/.test(await txt()), `${T} 919 invalid date error`);
