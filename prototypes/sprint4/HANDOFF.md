@@ -1113,3 +1113,4 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - The row, editor title and field are labeled "Middle name". The member types a middle name (letters, up to 30 characters); it can still be added only once.
 - On save, the initial of the middle name joins the name ("Alex J Rivera") in Profile and on the Account sheet, and the Middle name row is hidden.
 - Same screens and components as before; only labels, copy and this flow changed. Earlier notes in this file that say "Middle initial" describe the previous version.
+- The initial also joins the member's own name as a traveler (Pass Rider "Travelers on your pass", traveler summaries, the Mobility needs heading) once a middle name is saved. Other people on the pass are unchanged.

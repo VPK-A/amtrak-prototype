@@ -339,7 +339,7 @@ const TAB_ICONS = { book: 'search', trips: 'payment-voucher', 'train-status': 't
 function appHeader() {
   const d = D();
   const who = d.signedIn ? `<span class="ads-avatar" aria-hidden="true">${esc(d.profile.first[0] + d.profile.last[0])}</span><span><span class="ads-appheader__name">Hi, ${esc(d.profile.first)}</span><span class="ads-appheader__meta">Select Plus · 12,450 pts</span></span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span><span class="ads-appheader__name">Sign in</span><span class="ads-appheader__meta">Guest</span></span>`;
-  return `<header class="ads-appheader"><button class="ads-appheader__account" type="button" data-a="open-account" ><span class="ads-sr-only">Account${d.signedIn ? `: ${esc(d.profile.first)} ${esc(d.profile.last)}. ` : ', signed out. '}</span>${who}</button><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button></header>`;
+  return `<header class="ads-appheader"><button class="ads-appheader__account" type="button" data-a="open-account" ><span class="ads-sr-only">Account${d.signedIn ? `: ${esc(prMeName(d))}. ` : ', signed out. '}</span>${who}</button><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button></header>`;
 }
 function tabBar() {
   const n = nav();

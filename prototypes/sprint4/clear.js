@@ -59,7 +59,8 @@ function discSummary(b) {
   return list.map(([t, x]) => `${TDISC_LABEL[x]}${paxList(b).length > 1 ? ` (Traveler ${t.n})` : ''}`).join(', ');
 }
 // Travelers are listed by name. The relationship on the pass record stays behind the scenes (eligibility only).
-const prMeName = d => `${d.profile.first} ${d.profile.last}`;
+// The member's name wherever it stands for them as a traveler: the middle initial joins it once a middle name is saved (NMA-19)
+const prMeName = d => `${d.profile.first} ${d.profile.mi ? d.profile.mi + ' ' : ''}${d.profile.last}`;
 const prPeople = d => (d.passrider && d.passrider.people) || [];
 const prPerson = (d, key) => prPeople(d).find(p => `pr-${p.id}` === key);
 const prPicked = b => b.prPax.people || {};
