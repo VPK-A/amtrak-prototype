@@ -1566,6 +1566,47 @@ button.ads-group__row:focus-visible, a.ads-group__row:focus-visible { outline: v
 /* The header close is a 36px outlined circle in every theme layer (Figma Sprint 4 node 3295:51258) */
 .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close, .ds-next .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close { width: var(--ads-size-interactive-sm); height: var(--ads-size-interactive-sm); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-full); }
 
+/* ---------- App patterns (.ads-app) ----------
+   The app treatment of shared components, as drawn in the Sprint 4 and Sprint 5 master screens.
+   Put .ads-app on the screen root. Everything here is opt-in: without the class the web treatment applies. */
+/* Alert: content-column width, 4px status rule on top, no side borders or radius, Body text */
+.ads-app .ads-alert { align-items: flex-start; padding: 0 0 0 var(--ads-space-12); border: 0; border-top: 4px solid var(--_border); border-radius: 0; }
+.ads-app .ads-alert__icon { flex: none; margin-top: 10px; }
+.ads-app .ads-alert__content { gap: 0; padding: 9px var(--ads-space-16) 9px var(--ads-space-12); }
+.ads-app .ads-alert__title, .ads-app .ads-alert__description { font-size: var(--ads-type-body-size); line-height: 26px; }
+.ads-app .ads-alert > .ads-icon-btn { flex: none; color: var(--ads-content-icon-primary); }
+.ads-app .ads-alert:has(> .ads-icon-btn) .ads-alert__content { padding-right: var(--ads-space-8); }
+/* Toast: one bar. Dark blue; red for errors. Column width on a phone, hugging its text on a tablet. */
+.ads-app .ads-toast { display: flex; flex: 1; max-width: none; min-height: 45px; align-items: center; gap: var(--ads-space-8); padding: var(--ads-space-4) var(--ads-space-20); border-radius: var(--ads-radius-4);
+  background: var(--ads-color-blue-700); color: var(--ads-content-text-on-brand); box-shadow: var(--ads-shadow-elevation-md); font-size: var(--ads-type-body-small-size); line-height: 1.35; text-align: left; }
+.ads-app .ads-toast .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); color: var(--ads-content-icon-on-brand); }
+.ads-app .ads-toast--error { background: var(--ads-color-red-700); }
+.ads-app .ads-toast--hug { flex: 0 1 auto; }
+/* Toast slot: 24px above the footer or tab bar of the screen on top, or above the bottom edge when there is neither */
+.ads-toastslot { display: flex; justify-content: center; padding: 0 var(--ads-grid-margin, var(--ads-space-20)); margin-bottom: var(--ads-space-24); pointer-events: none; }
+.ads-toastslot > * { pointer-events: auto; }
+/* Sheet header (root of a flow): page surface, title on the left, Close on the right as a raised circle, subtle rule */
+.ads-app .ads-sheet-header { min-height: 76px; padding: var(--ads-space-20); background: var(--ads-background-surface-page); color: var(--ads-content-text-primary); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ads-app .ads-sheet-header__brand { display: none; }
+.ads-app .ads-sheet-header__title { flex: 1 1 auto; order: 1; color: var(--ads-content-text-primary); }
+.ads-app .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close { order: 2; border: 0; background: var(--ads-background-interactive-secondary); color: var(--ads-content-icon-primary); box-shadow: var(--ads-shadow-elevation-sm); }
+.ads-app .ads-sheet-header__close:hover { background: var(--ads-background-surface-hover); }
+.ads-app .ads-sheet-header__close:focus-visible { outline-color: var(--ads-border-focus); }
+/* Pushed-screen header: chevron-only Back, centered 17px semibold title */
+.ads-app .ads-navbar { min-height: 56px; padding: var(--ads-space-8) var(--ads-space-12); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ads-app .ads-navbar__title { font-size: 17px; font-weight: var(--ads-font-weight-semibold); }
+.ads-app .ads-navbar .ads-icon-btn { border: 0; border-radius: var(--ads-radius-full); background: var(--ads-background-interactive-secondary); color: var(--ads-content-icon-primary); box-shadow: var(--ads-shadow-elevation-sm); }
+/* Footer text link (Clear) under the primary button */
+.ads-actionfooter__link { align-self: center; min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-12); border: 0; background: none; color: var(--ads-content-text-link); font: inherit; font-weight: var(--ads-font-weight-semibold); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; border-radius: var(--ads-radius-4); }
+.ads-actionfooter__link:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: var(--ads-focus-ring-offset); }
+/* Full-screen page (phone landscape and tablet): header and footer span the page, content and buttons share one centered column */
+.ads-page { --ads-page-col: 350px; display: flex; flex-direction: column; min-height: 0; background: var(--ads-background-surface-page); }
+.ads-page--tablet { --ads-page-col: 572px; }
+.ads-page--tablet-landscape { --ads-page-col: 544px; }
+.ads-page__body { flex: 1; min-height: 0; overflow-y: auto; }
+.ads-page__col, .ads-page > .ads-actionfooter > * { width: 100%; max-width: var(--ads-page-col); margin-inline: auto; }
+.ads-page > .ads-actionfooter { background: var(--ads-background-surface-default); }
+
 /* Sprint 4 prototype: page chrome (device frame, prototype controller) and screen layout.
    Product components come from css/ads.css. Prototype-only things are prefixed p- or use plain names. */
 :root { --pq: #6d28d9; --pq-bg: #f5f3ff; --pq-edge: #8b5cf6; }
