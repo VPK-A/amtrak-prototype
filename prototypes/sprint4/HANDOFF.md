@@ -132,7 +132,7 @@ Approved items (assigned or tagged to VK count as approved): NMA-607, 608, 1060,
 - **Booking modes:** Q12 Corporate Auto Train and PWD in restricted modes, Q13 Pass Rider travelers, Q16 Pass Rider identifiers and dependent age, Q24 pending approvals (1019, 20).
 - **Other:** Q20 fares on the calendar (removed), Q22 navigation while booking.
 
-**Undefined stories:** NMA-620, 621, 628 and 629 are labeled placeholders only. NMA-29 is partly defined. NMA-44 and 609 are cancelled.
+**Undefined stories:** NMA-620, 621, 628 and 629 are labeled placeholders only. NMA-29 is partly defined. NMA-44 and 609 are canceled.
 
 ### Known issues for the next update
 
@@ -171,14 +171,14 @@ How conflicts were decided: stories and grooming notes first, then the App Shell
 
 | Source | Status | Used for |
 |---|---|---|
-| NMA_Sprint_4_Combined.docx: 66 issues (44 user stories, 2 of them cancelled; 1 feature; 1 task; 20 sub-tasks) | Read in full; inventory in `PLAN.md` §0 | Requirements, rules, copy, open questions |
+| NMA_Sprint_4_Combined.docx: 66 issues (44 user stories, 2 of them canceled; 1 feature; 1 task; 20 sub-tasks) | Read in full; inventory in `PLAN.md` §0 | Requirements, rules, copy, open questions |
 | IA App Shell Overview (PDF), summarized in `ia/app-shell.json` | Read | Destinations, header, sheets, landing rules |
 | ADS library (`css/`, `tokens/`, `icons/`) | In repo | Every component and token |
 | Core Flow Figma (`dkrhpF1qtC3EKeynFLnj3U`, node 7:96076) | Read through the Figma connection (screenshots and layer list) | Fare Finder layout, Traveler Selection, the PWD questionnaire's structure |
 
 Most of Core Flow is out of Sprint 4 scope: search results, fare families, ancillaries, checkout, cancel/modify, private rooms. Only these parts were used: the App PWD flow, *Book* and *Search_Trigger*.
 
-Stories with no content: NMA-620 (in-station assistance availability), NMA-621 (about accessible travel), NMA-628 (service animal info), NMA-629 (wheeled mobility device specs). They are shown as labeled placeholders only, with no invented copy or behavior. NMA-29 is partly defined and awaiting clarification (Q18). Cancelled NMA-44 and NMA-609 aren't built; Auto Train pairing stays through NMA-607 and 608. NMA-310 and its 14 delivery sub-tasks, and the 6 PO-review sub-tasks, aren't UI. NMA-992 is a back-end email with no app screen.
+Stories with no content: NMA-620 (in-station assistance availability), NMA-621 (about accessible travel), NMA-628 (service animal info), NMA-629 (wheeled mobility device specs). They are shown as labeled placeholders only, with no invented copy or behavior. NMA-29 is partly defined and awaiting clarification (Q18). Canceled NMA-44 and NMA-609 aren't built; Auto Train pairing stays through NMA-607 and 608. NMA-310 and its 14 delivery sub-tasks, and the 6 PO-review sub-tasks, aren't UI. NMA-992 is a back-end email with no app screen.
 
 Fare Finder coverage is the same in all four versions: traveler types and counts (NMA-611), a discount per traveler (612), coupon and promo codes (613), Use Points (624), TripLink (622) and Pass Rider (623, 1016–1019), and assistance for every traveler (615, 973, 995–997, 1019). Each version presents them its own way. Version 1 shows booking modes as plain labeled controls above its form.
 
@@ -285,7 +285,7 @@ Key: **S** = state shown. Story IDs are in brackets.
 
 - [x] One reusable code screen: enter code, loading, invalid, expired, resend (with confirmation and a cooldown), success [980, 21]
 - [x] Return routing per trigger: change email goes back to Profile with the new email; sign-in goes back to the previous screen; an unverified-account action goes back to the editor and finishes the save [980 S4, S9; 21 BR9]
-- [x] A failed or cancelled verification leaves the old value in place [980 rules; 21 BR5 AC6]
+- [x] A failed or canceled verification leaves the old value in place [980 rules; 21 BR5 AC6]
 - [x] "Verify it's you" (email and password) when the token has expired; it has no Forgot password or Join link [21 BR3]
 - [x] Channel (email or text) and the reauthentication policy are shown as **unresolved demonstrations**, not approved policy [980]
 
@@ -463,7 +463,7 @@ Unresolved requirements:
 
 ## Version 4 Fare Finder (Flighty-inspired)
 
-A compact, directly editable Fare Finder. It follows Flighty's *Add Flight* sheet: a large heading, a white rounded sheet, compact grey route and date controls, aligned information rows and little color. Flighty's flight tracking, live status, map and globe, and airline filters aren't used, and nothing appears before the existing search handoff (no train results or fare previews). Versions 1, 2 and 3 are unchanged. Version 4 shares Version 3's sheets, rules and variants; its Profile and Account work as in Version 1.
+A compact, directly editable Fare Finder. It follows Flighty's *Add Flight* sheet: a large heading, a white rounded sheet, compact gray route and date controls, aligned information rows and little color. Flighty's flight tracking, live status, map and globe, and airline filters aren't used, and nothing appears before the existing search handoff (no train results or fare previews). Versions 1, 2 and 3 are unchanged. Version 4 shares Version 3's sheets, rules and variants; its Profile and Account work as in Version 1.
 
 **Layout, top to bottom**
 
@@ -877,27 +877,27 @@ The comparison options in Prototype controls were removed, and the prototype kee
 
 ## Select dates (Figma Sprint 4 node 3554:123276), Pass Rider default and required markers
 
-- **Select dates:** chevron Back and *Select dates* (*Select date* for one way), with no close and no grabber. Weekday letters are pinned above the months, with a rule under them. Months scroll vertically with centred headings. Today has a dot under the number; past days and days outside the window are greyed (no strike-through). Chosen dates are filled brand discs, with the days between tinted. The footer has *Save selection* and a secondary *Clear*. The Departure / Return tabs and the legend are gone.
+- **Select dates:** chevron Back and *Select dates* (*Select date* for one way), with no close and no grabber. Weekday letters are pinned above the months, with a rule under them. Months scroll vertically with centered headings. Today has a dot under the number; past days and days outside the window are grayed (no strike-through). Chosen dates are filled brand discs, with the days between tinted. The footer has *Save selection* and a secondary *Clear*. The Departure / Return tabs and the legend are gone.
   - **How a round trip is chosen:** the first tap sets departure and the next sets return; after that a tap changes departure again. While choosing a return, a date before the departure moves the departure instead. Opening from Return goes straight to choosing the return. Screen readers hear which date is next.
   - **Rules kept:** past dates and dates beyond the 335-day window are unavailable (Q4). A return can't be before the departure. A new departure after the chosen return flags the return with guidance and never changes it silently. Save selection waits for the dates it needs, with the reason (*Choose a departure date.*, *Choose a return date.*). Clear empties the selection. Back leaves without saving.
 - **Pass Rider default travel type: Leisure (decided).** Business Pass holders start with Leisure selected in Traveler selection, where Leisure is the left tab and Business the right. The former Prototype control (None / Leisure) was retired. The screen notes still flag the conflict with NMA-1016 AC2, which says neither is preselected.
-- **Required fields:** the "Required" tag is replaced by the ADS required marker, an asterisk (\*) in the warning text colour. On fields it's hidden from screen readers because the control carries `aria-required`; on group legends screen readers hear "(required)".
+- **Required fields:** the "Required" tag is replaced by the ADS required marker, an asterisk (\*) in the warning text color. On fields it's hidden from screen readers because the control carries `aria-required`; on group legends screen readers hear "(required)".
 - **Checks:** `tests/prototype/design-review.cjs` (dates), `booking-modes.cjs` (Pass Rider default), `profile-editors.cjs` (asterisks).
 
 - **TripLink Traveler selection:** the fixed *1 adult · You — Corporate bookings are for the TripLink traveler only…* card is removed. The screen starts with the traveler's details (discount not used, assistance); the Fare Finder's Travelers row still says corporate bookings are for you only.
 
 ## Master Screens alignment (Figma 591:23658, gallery 3948:275810)
 
-Styling only, in `ads-next.css` › "Master Screens alignment". No screen behaviour changed.
+Styling only, in `ads-next.css` › "Master Screens alignment". No screen behavior changed.
 
 - New booking `.sheetHeader`: plain page surface, H3 title on the left, Close on the right as a raised circle (interactive-secondary with elevation-sm), border/subtle rule. The navy band and brand arrows are gone.
-- Pushed screens: the Back button is a chevron-only Icon Button (it keeps its "Back to …" accessible name), the title is 17px semibold and centred, and there's no grabber on the sheet.
+- Pushed screens: the Back button is a chevron-only Icon Button (it keeps its "Back to …" accessible name), the title is 17px semibold and centered, and there's no grabber on the sheet.
 - Station and Date inputs: prompts are Body Small text-tertiary and the weekday is Caption.
 - Button Group footer: surface-raised background, border/subtle on top, 20px padding.
 - Traveler counts: a List card (surface-default, border/subtle, radius/4) with 16 × 12 rows and a Small Counter (36px). The section heading is Body emphasis.
 - Assistance radios: resting circles use icon-secondary.
 - Coupon card order: name, code, expiry, then the benefit as Caption.
-- iPad: a fixed 572 × 760 modal, centred, the same size on every pushed screen.
+- iPad: a fixed 572 × 760 modal, centered, the same size on every pushed screen.
 - Pass Rider: Leisure is the default and its tab is on the left (brought over from explore/header-variants).
 
 Copy now matches the design:
@@ -906,7 +906,7 @@ Copy now matches the design:
 - Apply code: the field prompt is "Apply code".
 - Assistance: the heading is "Traveler 1". The passenger type is dropped, but a named traveler (Pass Rider, corporate "You") keeps the name.
 
-- iPad: no split screen. Each pushed screen replaces the one before it inside one centred modal, in portrait and landscape (Figma iOS Tablet frames). The split rules are still there for the other versions.
+- iPad: no split screen. Each pushed screen replaces the one before it inside one centered modal, in portrait and landscape (Figma iOS Tablet frames). The split rules are still there for the other versions.
 
 Layout check against the board outlines (56 states, iPhone 390 × 844):
 - New booking: the Pass Rider / TripLink switch row sits under the One-way / Round-trip tabs, as in FF.24 and FF.29.
@@ -925,13 +925,13 @@ To try the outcomes, use the new prototype control **Search outcome (Sprint 5)**
 
 **Stories as of 2026-11-19 (Jira Sprint 5, label Ready-for-Design), built**
 
-Checked against Jira on 2026-11-19. Sprint 5 now has 13 stories Ready for Design, NMA-764 still in grooming, and four cancelled (NMA-1105, 1138, 1141, 1169). Several stories moved to Sprint 6.
+Checked against Jira on 2026-11-19. Sprint 5 now has 13 stories Ready for Design, NMA-764 still in grooming, and four canceled (NMA-1105, 1138, 1141, 1169). Several stories moved to Sprint 6.
 
 | Story | What's in the prototype |
 |---|---|
 | NMA-748 One-way results | Compact header (route, date, travelers, number of trains). Every trip returned is listed, including delayed, canceled and sold out. Default order: most direct, earliest departure, shortest, lowest fare. Discounts never filter trips. Offline: results stay, choosing a fare is blocked. |
 | NMA-1094 Trip card | Train name and number (the service icon was removed from the card by design request; the service type is still announced to screen readers), departure and arrival, "+1 day", duration, Direct or number of segments with layover, Overnight (direct and multi-segment), Delayed with scheduled and updated times, Canceled, self-transfer. |
-| NMA-1096 Classes of service (regular and TripLink) | Coach, Business, First or Private rooms in that order, lowest fare each, sold-out classes shown and disabled, unoffered classes hidden. First only on Acela. Multi-segment trips use the same card and prices (NMA-1138 cancelled). TripLink uses the same card; the back end returns the corporate fare (NMA-1141 cancelled). |
+| NMA-1096 Classes of service (regular and TripLink) | Coach, Business, First or Private rooms in that order, lowest fare each, sold-out classes shown and disabled, unoffered classes hidden. First only on Acela. Multi-segment trips use the same card and prices (NMA-1138 canceled). TripLink uses the same card; the back end returns the corporate fare (NMA-1141 canceled). |
 | NMA-759 Unsuccessful searches | Dialogs for no trains on the date (names the next date and offers it) and route not served. Technical failure uses the existing retry alert. Fare Finder values are always kept. The "assistance not available at the station" case moved to NMA-620 (Sprint 7), so its dialog and outcome were removed. |
 | NMA-1098 Pricing (not Pass Rider) | A one-line note on the results screen and an info sheet for seat and room prices. Pass Rider shows its own policy instead (NMA-1140). |
 | NMA-755 Trip tags | "Lowest fare", "Fastest trip", "Sale" and, new, **"New train"** badges, flagged by the back end. Every tied option gets the badge. With one result there's no Lowest fare or Fastest trip, but Sale and New train still show. No badges on canceled or fully sold-out trips; delayed trips keep theirs. Badges apply to points prices too. Pass Rider: no Sale; Pass Rider business: no Lowest fare. Round trips get badges per leg. New train is on Northeast Regional 125 in the mock and can be turned off in one place (`S5_NEW_TRAIN_ON`), as the story asks. Sale is a fare type on Choose a fare (unchanged). |
@@ -950,7 +950,7 @@ The four Sprint 6 stories most recently assigned to VK, built into the Sprint 5 
 | Story | Jira status | What changed in the prototype |
 |---|---|---|
 | NMA-1109 Round-trip results (approved 2026-11-30) | Departure list, then the return list once a fare is chosen (BR#1.4, BR#2.1); "Step 1 of 2" and "Step 2 of 2" name the leg (BR#1.2, BR#2.3). | **New, AC#3 same-day round trip:** when the return date is the departure date, the return list keeps only trains that leave at least 45 minutes after the chosen departure arrives (delay included). The buffer is one constant (`S5_RT_BUFFER`), configurable in AEM per the story. The app filters the full set the back end already sent; no new call. The return list says so ("Same-day return: showing trains that leave at least 45 minutes after your departure arrives at 8:44 AM. 3 earlier trains aren't shown."). When no return train is left, the list is replaced by "No return trains after your departure arrives" with **Choose another departure** (back to the Departure results, search and filters kept) and **Change return date** (Fare Finder). Returns on a later date aren't narrowed. |
-| NMA-756 Service class comparison (approved 2026-12-03) | Replaces the cancelled NMA-1169, so Concept Update 1's "Compare classes" now has a story. | "Compare classes" is on results in every concept (Concepts 3 and 4 had "Fare types" there), for every traveler type including Pass Rider and guests, in dollars or points, and offline. The sheet is tagged Sprint 6 · NMA-756. It now lists every class Amtrak offers (Coach, Business, First, Private rooms), with classes not on these trains marked "Not on these trains"; adds a **Boarding** row (priority boarding for First and rooms, from AC2); and adds a **Private rooms** section comparing Roomette, Bedroom and Family Room, plus what every room includes. The "Compare fares" link inside it was removed (see NMA-1097). |
+| NMA-756 Service class comparison (approved 2026-12-03) | Replaces the canceled NMA-1169, so Concept Update 1's "Compare classes" now has a story. | "Compare classes" is on results in every concept (Concepts 3 and 4 had "Fare types" there), for every traveler type including Pass Rider and guests, in dollars or points, and offline. The sheet is tagged Sprint 6 · NMA-756. It now lists every class Amtrak offers (Coach, Business, First, Private rooms), with classes not on these trains marked "Not on these trains"; adds a **Boarding** row (priority boarding for First and rooms, from AC2); and adds a **Private rooms** section comparing Roomette, Bedroom and Family Room, plus what every room includes. The "Compare fares" link inside it was removed (see NMA-1097). |
 | NMA-1097 Fare types awareness (updated 2026-12-03) | Entry point is now the Accommodations screen, not results. Pass Rider fares are unique, so Pass Riders don't need it. Content is static and offline. | Results no longer link to the fare comparison (the Concept 1 legacy links, the Options menu and the Compare classes sheet). "Compare fare types" stays on Choose a fare and is hidden for Pass Rider. |
 | NMA-975 Sign in while in the app (updated 2026-12-03) | AC#3 keep the in-app context; offline shows a no-connectivity message and the user can't proceed. | Already built: "Sign in" on results keeps the search, filters and selections. Offline, it shows "You're offline. Connect to sign in." and stays on results. Now covered by a test. |
 
@@ -978,7 +978,7 @@ The four Sprint 6 stories most recently assigned to VK, built into the Sprint 5 
 - NMA-1094: final hierarchy.
 - NMA-748 AC#4: canceled trains are returned today only for the agent channel, so showing them needs a back-end change request.
 - NMA-759 BR#1.2: for round trips, the case where both dates have no trains isn't designed.
-- Concept Update 1 (Compare classes) is a selected direction, but NMA-1169 Class of Services Comparison was cancelled on 2026-11-19, so its comparison sheet needs a story.
+- Concept Update 1 (Compare classes) is a selected direction, but NMA-1169 Class of Services Comparison was canceled on 2026-11-19, so its comparison sheet needs a story.
 
 **Cross-border trips and the results drawer**
 
@@ -1009,7 +1009,7 @@ Current and Concept Update 2 (experience on each class button) are retired from 
 - **Concept Update 3: rails by type of trip** (above).
 - **Concept Update 4: departure board** (above).
 
-All three stay tagged Proposed. **Flags:** NMA-1169 Class of Services Comparison was cancelled on 2026-11-19, so Concept Update 1's comparison has no story yet. NMA-1097 (fare comparison table, now Sprint 6) puts fare types on results; Concept Update 1 moves them to Choose a fare, and Concepts 3 and 4 keep a "Fare types" link on results.
+All three stay tagged Proposed. **Flags:** NMA-1169 Class of Services Comparison was canceled on 2026-11-19, so Concept Update 1's comparison has no story yet. NMA-1097 (fare comparison table, now Sprint 6) puts fare types on results; Concept Update 1 moves them to Choose a fare, and Concepts 3 and 4 keep a "Fare types" link on results.
 
 **Multi-segment trips: segments, class combinations, then fare types (proposed)**
 
@@ -1087,7 +1087,7 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 ## Master alignment and placeholder map
 
 - **New booking errors:** the Auto Train notice sits above the trip tabs, and being offline at Find trains shows a red toast instead of a banner.
-- **Assistance:** follow-up answers (Mobility needs, Large service animal) are labelled select rows with a chevron; "From profile" shows while the answer still matches the profile. The traveler heading shows only when there's more than one traveler. The accessible seat or large service animal rule is unchanged.
+- **Assistance:** follow-up answers (Mobility needs, Large service animal) are labeled select rows with a chevron; "From profile" shows while the answer still matches the profile. The traveler heading shows only when there's more than one traveler. The accessible seat or large service animal rule is unchanged.
 - **Mobility needs:** Save is always available and shows "Choose an option to continue." when nothing is chosen. Clear resets the page's answers.
 - **Station map:** without a Google key the map is an offline stand-in built from Natural Earth data. See GOOGLE-MAPS.md.
 
