@@ -137,3 +137,14 @@ At the owner's request, the Maps Demo Key is committed in **`.env.development`**
 **Not verified:**
 - Touch gestures (pinch) on a real phone or tablet.
 - The published artifact can't load Google Maps: it has no key, and the artifact host only allows scripts from approved CDNs. It shows the placeholder.
+
+## The placeholder map
+
+The placeholder is a realistic, offline stand-in for Google Maps, so the published prototype behaves like the real map without a key.
+
+- **What's real:** coastlines, lakes, rivers, state and country borders, highways, railroads, urban areas, parks and place names. They come from Natural Earth (public domain) and are embedded in `mapdata.js`.
+- **What's illustrative:** city streets at zoom 12 and closer are drawn by rule, not from street data. Coastlines are coarse at the closest zooms.
+- **What's the same as Google:** projection, center, zoom range (3 to 14), markers, clusters, drag, wheel and keyboard pan and zoom, the zoom and locate controls, the station card and Select.
+- **What it isn't:** it uses no Google tiles, styles, logos or requests.
+- **Files:** `basemap.js` draws it and `stationmap.css` styles it (light and dark). `tools/build-mapdata.py` rebuilds `mapdata.js` from a folder of Natural Earth GeoJSON files.
+

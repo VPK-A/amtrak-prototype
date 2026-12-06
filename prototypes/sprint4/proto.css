@@ -845,7 +845,6 @@ button.ss-route__item:focus-visible { outline: var(--ads-focus-ring-width) solid
 /* Assistance questionnaire: the follow-up for the chosen type sits directly beneath it, grouped by a rule */
 .assist-branch { display: flex; flex-direction: column; gap: var(--ads-space-20); margin: var(--ads-space-4) 0 var(--ads-space-8) var(--ads-space-12); padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-20); border-left: 2px solid var(--ads-border-subtle); }
 .assist-live:empty { display: none; }
-.assist-conflict .ads-row { margin-top: var(--ads-space-8); flex-wrap: wrap; }
 .ads-fieldset.is-locked .ads-choice__label { color: var(--ads-content-text-secondary); }
 .assist-who { color: var(--ads-content-text-primary); }
 /* Assistance entry: question, explanation, saved summary, then one call to action (Add, or Edit and Remove) */
@@ -1082,10 +1081,16 @@ button.ss-route__item:focus-visible { outline: var(--ads-focus-ring-width) solid
 .mobq__opts { display: flex; flex-direction: column; gap: var(--ads-space-12); }
 .mobq__card { padding: var(--ads-space-12) var(--ads-space-16); background: var(--ads-background-status-info-subtle); border: 1px solid transparent; border-radius: var(--ads-radius-4); }
 .mobq__card.is-selected { border-color: var(--ads-border-brand); }
-.assist-mobrow { display: flex; align-items: flex-start; gap: var(--ads-space-12); margin-top: var(--ads-space-16); padding: var(--ads-space-12) var(--ads-space-16); border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-8); background: var(--ads-background-surface-default); }
-.assist-mobrow.is-error { border-color: var(--ads-border-status-error); }
-.assist-mobrow > .ads-icon { color: var(--ads-content-icon-secondary); margin-top: 2px; }
-.assist-mobrow__text { flex: 1; min-width: 0; } .assist-mobrow__text p { margin: 0; }
+.assist-mobrow { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-top: var(--ads-space-12); }
+.assist-mobrow__top { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8); min-height: 24px; }
+.assist-mobrow__top p { margin: 0; }
+.assist-mobrow__tag { flex: none; padding: 2px var(--ads-space-8); border-radius: var(--ads-radius-2); background: var(--ads-color-neutral-200); color: var(--ads-content-text-primary); font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-semibold); line-height: 20px; }
+.assist-mobrow__btn { display: flex; align-items: center; gap: var(--ads-space-12); width: 100%; min-height: 48px; padding: var(--ads-space-8) var(--ads-space-16) var(--ads-space-8) 14px; border: 1px solid var(--ads-color-neutral-500); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-size: var(--ads-type-body-size); line-height: 24px; text-align: left; cursor: pointer; }
+.assist-mobrow__btn:focus-visible { outline: 2px solid var(--ads-border-focus); outline-offset: 2px; }
+.assist-mobrow__btn > .ads-icon:first-child { flex: none; color: var(--ads-content-icon-secondary); }
+.assist-mobrow__val { flex: 1; min-width: 0; }
+.assist-mobrow__chev { flex: none; color: var(--ads-content-icon-primary); }
+.assist-mobrow.is-error .assist-mobrow__btn { border-color: var(--ads-border-status-error); }
 .mobq__card--field { padding: 0; overflow: hidden; }
 .mobq__card--field > .ads-choice { padding: var(--ads-space-12) var(--ads-space-16); }
 .mobq__inner { padding: var(--ads-space-12) var(--ads-space-16) var(--ads-space-16); background: var(--ads-background-surface-default); }

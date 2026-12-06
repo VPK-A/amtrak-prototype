@@ -72,13 +72,20 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(await p.locator(D_ + 'input[data-f="animal"]').count() === 0 && /Large service animal/.test(await txt()) && /add small or medium service animals in Traveler information/.test(await txt()), 'before search: only a large service animal, no size question');
   await pick('needs', 'station');
   ok(await p.locator(D_ + 'input[data-f="needs"]:checked').count() === 3, 'wheelchair No: any combination');
-  await pick('wc', 'yes');
-  ok(await p.locator(D_ + '.assist-conflict').count() === 1 && await p.locator(D_ + 'input[value="seat"]:checked').count() === 1 && await p.locator(D_ + 'input[value="animal"]:checked').count() === 1, 'wheelchair Yes with both: inline choice, nothing removed silently');
-  await confirm(); ok(await top() === 'assist' && /Choose an accessible seat or a large service animal to keep\./.test(await txt()), 'conflict blocks confirmation');
-  await axe('conflict');
-  await p.click(D_ + '[data-a="assist-keep"][data-v="seat"]'); await w();
-  ok(await p.locator(D_ + 'input[data-f="needs"][value="animal"]:checked').count() === 0 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 1 && /Large service animal was removed/.test(await txt()), 'keep seat: large service animal removed and disabled, explained');
-  ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0 && await p.locator(D_ + '.assist-conflict').count() === 0, 'seat with wheelchair space, no conflict');
+  // Wheelchair Yes with both selected: a modal asks which to keep before anything changes
+  const both = async () => await p.locator(D_ + 'input[value="seat"]:checked').count() === 1 && await p.locator(D_ + 'input[value="animal"]:checked').count() === 1;
+  await p.click(`${D_}label:has(input[name$="-wc"][value="yes"])`); await w(400);
+  ok(await p.locator(D_ + '.pdialog').count() === 1 && /Choose an accessible seat or a large service animal/.test(await ev(() => document.querySelector('#device .pdialog').innerText)) && await p.locator(D_ + '.pdialog [data-dlg]').count() === 2, 'wheelchair Yes with both: modal asks to pick one');
+  ok(await both() && await p.locator(D_ + 'input[data-f="wc"][value="no"]:checked').count() === 1, 'while the modal is open nothing has changed');
+  await axe('wheelchair choice modal');
+  await p.click(D_ + '.pdialog__close'); await w(400);
+  ok(await p.locator(D_ + '.pdialog').count() === 0 && await top() === 'assist' && await both() && await p.locator(D_ + 'input[data-f="wc"][value="no"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 0, 'closing the modal: no selection, previous answers kept');
+  await p.click(`${D_}label:has(input[name$="-wc"][value="yes"])`); await w(400);
+  await p.click(D_ + '.pdialog [data-dlg="0"]'); await w(600);
+  ok(await top() === 'assist-mob', 'choosing Accessible seat continues to the questionnaire');
+  await finishMob();
+  ok(await top() === 'assist' && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:checked').count() === 0 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 1 && /Large service animal was removed/.test(await txt()), 'keep seat: wheelchair Yes, large service animal removed and disabled, explained');
+  ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0 && await p.locator(D_ + '[data-a="assist-keep"]').count() === 0, 'seat with wheelchair space, no conflict, no inline choice');
   ok(await p.locator(D_ + 'input[value="seat"]:checked').count() === 1, 'seat kept');
   await pick('needs', 'seat'); ok(await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 0, 'deselecting seat enables Large service animal');
   await pick('needs', 'animal'); ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 1 && /Clear Large service animal to choose this/.test(await txt()), 'animal disables seat, explained');
@@ -124,7 +131,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   // Figma TR.20: the error is on the saved-assistance List Button (error border, text directly under it, above Remove assistance)
   ok(await ev(() => { const li = document.querySelector('#device #tc-adult-2'), c = li.querySelector('.tassist__card'), e = li.querySelector('#tc-adult-2-err'), rm = li.querySelector('[data-a="assist-remove"]'); return c.classList.contains('has-error') && c.getAttribute('aria-describedby') === 'tc-adult-2-err' && li.getAttribute('aria-describedby') === 'tc-adult-2-err' && li.querySelectorAll('.ads-helper--error').length === 1 && c.nextElementSibling === e && e.getBoundingClientRect().bottom <= rm.getBoundingClientRect().top && getComputedStyle(c).borderTopWidth === '2px' && getComputedStyle(c).borderTopColor !== getComputedStyle(li).borderTopColor; }), 'TR.20 companion error sits on the saved card, above Remove assistance; the traveler card keeps its border');
   // Figma TR.17: on a regular booking the question and its help stay above the saved card
-  ok(await ev(() => { const t = document.querySelector('#device #tc-adult-2 .tassist--saved'); return !!t && t.firstElementChild.classList.contains('tassist__label') && !!t.querySelector('.tassist__help') && t.querySelector('.tassist__help').compareDocumentPosition(t.querySelector('.tassist__card')) & 4; }), 'TR.17 saved assistance keeps the question and help above the card');
+  ok(await ev(() => { const t = document.querySelector('#device #tc-adult-2 .tassist--saved'); return !!t && t.firstElementChild.classList.contains('tassist__head') && !t.querySelector('.tassist__label') && !t.querySelector('.tassist__help') && !!t.querySelector('.tassist__card'); }), 'master TR.12: saved assistance shows the Assistance label and summary card, not the question (supersedes TR.17)');
   await p.click(D_ + '[data-a="pick-travelers-done"]').catch(() => {}); await w();
   await ev(() => goLoc('ff')); await w(); await ev(() => { const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(500);
   ok(await top() === 'ff' && /Open travelers to fix it\./.test(await txt()), 'Find trains blocked by an invalid companion');
@@ -167,7 +174,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await p.click(D_ + '[data-a="back"]'); await w();
   await ev(() => { goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); }); await w();
   await p.click(D_ + '[data-a="find-trains"]'); await w(500);
-  ok(await top() === 'ff' && /Connect to the internet to find trains/.test(await txt()) && (await rec('adult-2')).m.cat === 'disability', 'offline Find trains: message, no results, answers kept');
+  ok(await top() === 'ff' && await ev(() => /Connect to the internet to continue/.test(document.querySelector('#device .ads-toast--error')?.textContent || '')) && (await rec('adult-2')).m.cat === 'disability', 'offline Find trains: message, no results, answers kept');
   await ev(() => { V().net = 'slow6'; render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(300);
   ok(/Finding trains/.test(await txt()) && await p.locator(D_ + '[data-a="cancel-busy"]').count() === 1, 'slow: loading with Cancel');
   await p.click(D_ + '[data-a="cancel-busy"]'); await w(); ok(/Nothing was sent/.test(await ev(() => (V().toast || {}).msg || '')) && await p.locator(D_ + '[data-a="find-trains"]:not([disabled])').count() === 1, 'cancel stops and restores the screen');

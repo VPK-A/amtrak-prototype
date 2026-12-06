@@ -13,13 +13,13 @@ HOOKS.flmode = (r, t) => { A['ffc-set']({ dataset: { key: t.dataset.key, v: t.va
 // Station control: label, code, city and station name, so the code is never the only identification
 function flStation(b, f, err) {
   const c = b[f], s = c && ST[c], label = f === 'from' ? 'From' : 'To';
-  return `<button class="fl-chip fl-chip--station${err ? ' is-error' : ''}" type="button" data-a="pick-station" data-field="${f}" id="ff-${f}" ${err ? `aria-invalid="true" aria-describedby="ff-${f}-err"` : ''} aria-label="${label}: ${s ? `${s.city}, ${s.st}, ${s.name}, ${c}` : 'not chosen'}">
+  return `<button class="fl-chip fl-chip--station${err ? ' is-error' : ''}" type="button" data-a="pick-station" data-field="${f}" id="ff-${f}" ${err ? `aria-invalid="true" aria-describedby="ff-${f}-err"` : ''}>
     <span class="fl-chip__label">${label}</span>${s ? `<span class="fl-chip__code">${c}</span><span class="fl-chip__name">${s.city}, ${s.st}</span><span class="fl-chip__sub">${s.name}</span>` : `<span class="fl-chip__empty">Choose station</span>`}</button>`;
 }
 function flDate(b, f, err) {
   if (f === 'ret' && b.trip === 'ow') return `<button class="fl-chip fl-chip--date fl-chip--add" type="button" data-a="add-return"><span class="fl-chip__label">Return</span><span class="fl-chip__val">${ic('plus-circle', 'ads-icon--sm')}Add return</span></button>`;
   const val = b[f], label = f === 'dep' ? 'Depart' : 'Return';
-  return `<button class="fl-chip fl-chip--date${err ? ' is-error' : ''}" type="button" data-a="pick-date" data-field="${f}" id="ff-${f}" ${err ? 'aria-invalid="true" aria-describedby="ff-ret-err"' : ''} aria-label="${label}: ${val ? fmtWeekday(val) + ', ' + fmtDate(val) : 'not chosen'}"><span class="fl-chip__label">${label}</span><span class="fl-chip__val">${val ? fmtShortY(val) : 'Choose date'}</span><span class="fl-chip__sub">${val ? (val === TODAY_S ? 'Today' : '&nbsp;') : '&nbsp;'}</span></button>`;
+  return `<button class="fl-chip fl-chip--date${err ? ' is-error' : ''}" type="button" data-a="pick-date" data-field="${f}" id="ff-${f}" ${err ? 'aria-invalid="true" aria-describedby="ff-ret-err"' : ''}><span class="fl-chip__label">${label}</span><span class="fl-chip__val">${val ? fmtShortY(val) : 'Choose date'}</span><span class="fl-chip__sub">${val ? (val === TODAY_S ? 'Today' : '&nbsp;') : '&nbsp;'}</span></button>`;
 }
 // Aligned information row: icon column, label, summary, optional detail, actions
 function flRow(o) {

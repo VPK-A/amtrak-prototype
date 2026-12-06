@@ -165,21 +165,28 @@ function s5CardShow(b, t, r, k) {
 }
 // Product-level features by class (sample content; it would come from the content source)
 const S5_EXP = {
-  Coach: { seat: 'Reclining seat, no middle seat', short: 'Reclining seat', legroom: 'Generous legroom', food: 'Café car, for purchase', lounge: 'Not included', bags: '2 carry-on and 2 checked bags', points: '2 points per $1', icons: ['seat', 'wifi', 'cafe'] },
-  Business: { seat: 'Wider leather seat, reserved', short: 'Leather seat', legroom: 'Extra legroom', food: 'Free non-alcoholic drinks', lounge: 'Not included', bags: '2 carry-on and 2 checked bags', points: '3 points per $1', icons: ['seat', 'wifi', 'cafe'] },
-  First: { seat: 'Wide leather seat, 1-2 layout', short: 'Wide seat, 1-2 layout', legroom: 'Most legroom', food: 'At-seat meal service', lounge: 'Club lounge before you board', bags: '2 carry-on and 2 checked bags', points: '3 points per $1', icons: ['seat', 'cafe', 'lounge'] },
-  Rooms: { seat: 'Private room; seats become beds', short: 'Private room, beds', legroom: 'Private space', food: 'Meals in the dining car included', lounge: 'Lounge access and an attendant', bags: '2 carry-on and 2 checked bags', points: '3 points per $1', icons: ['bedroom', 'lounge', 'cafe'] }
+  Coach: { seat: 'Reclining seat, no middle seat', short: 'Reclining seat', legroom: 'Generous legroom', food: 'Café car, for purchase', lounge: 'Not included', bags: '2 carry-on and 2 checked bags', board: 'Standard boarding', points: '2 points per $1', icons: ['seat', 'wifi', 'cafe'] },
+  Business: { seat: 'Wider leather seat, reserved', short: 'Leather seat', legroom: 'Extra legroom', food: 'Free non-alcoholic drinks', lounge: 'Not included', bags: '2 carry-on and 2 checked bags', board: 'Standard boarding', points: '3 points per $1', icons: ['seat', 'wifi', 'cafe'] },
+  First: { seat: 'Wide leather seat, 1-2 layout', short: 'Wide seat, 1-2 layout', legroom: 'Most legroom', food: 'At-seat meal service', lounge: 'Club lounge before you board', bags: '2 carry-on and 2 checked bags', board: 'Priority boarding', points: '3 points per $1', icons: ['seat', 'cafe', 'lounge'] },
+  Rooms: { seat: 'Private room; seats become beds', short: 'Private room, beds', legroom: 'Private space', food: 'Meals in the dining car included', lounge: 'Lounge access and an attendant', bags: '2 carry-on and 2 checked bags', board: 'Priority boarding at select stations', points: '3 points per $1', icons: ['bedroom', 'lounge', 'cafe'] }
 };
 // Only features that differ by class are compared; Wi-Fi and bags are the same in every class, so they're a footnote.
-const S5_EXP_ROWS = [['seat', 'seat', 'Seat'], ['legroom', 'person', 'Legroom'], ['food', 'cafe', 'Food and drink'], ['lounge', 'lounge', 'Lounge'], ['points', 'star', 'Guest Rewards']];
+const S5_EXP_ROWS = [['seat', 'seat', 'Seat'], ['legroom', 'person', 'Legroom'], ['food', 'cafe', 'Food and drink'], ['lounge', 'lounge', 'Lounge'], ['board', 'gate', 'Boarding'], ['points', 'star', 'Guest Rewards']];
+// NMA-756 (approved 2026-12-03, Sprint 6): class of service comparison, reachable from results for every traveler type,
+// in dollars or points, and offline. Content is static and comes from the content source; classes on these trains are marked.
 INFO['s5-classes'] = { title: 'Compare classes', body: () => {
-  const sh = sheet(), top = sh && sh.stack[sh.stack.length - 1], leg = top && top.p.leg === 'ret' ? 'ret' : 'dep';
-  const offered = S5_CLASS_ORDER.filter(k => s5Trips(D().booking, leg).list.some(t => k in t.cls));
-  const val = (k, f) => f === 'wifi' ? 'Free basic Wi-Fi' : S5_EXP[k][f];
-  return `<p>${s5tag('Concept Update 1')}</p><p class="ads-body-small">What each class of service on these trains includes. Fare types and their rules are compared in the next step, when you choose a fare.</p>
-    <div class="s5-cmp__head" aria-hidden="true">${offered.map(k => `<span class="s5-cmp__col">${s5ClsName(k)}</span>`).join('')}</div>
-    ${S5_EXP_ROWS.map(([f, i, l]) => `<div class="s5-cmp__row"><h3 class="ads-group__title s5-cmp__feat">${ic(i, 'ads-icon--sm')}${l}</h3><dl class="s5-cmp__vals">${offered.map(k => `<div class="s5-cmp__val"><dt class="ads-sr-only">${s5ClsName(k)}</dt><dd>${val(k, f)}</dd></div>`).join('')}</dl></div>`).join('')}
-    <p class="ads-body-small s5-cmp__all">${ic('wifi', 'ads-icon--sm')} Free Wi-Fi and ${ic('luggage', 'ads-icon--sm')} 2 carry-on and 2 checked bags in every class.</p><p class="s5-cmp__more">${infoLink('s5-fares', 'Compare fares', 'push')}</p><p class="info-draft">Sample content. Features by class come from the content source.</p>${snote('Concept Update 1 (design exploration): results show an experience comparison instead of a fare comparison. Fare types move to Choose a fare. This conflicts with NMA-1097 (approved), which puts fare types on results.')}`; } };
+  const sh = sheet(), top = sh && sh.stack[sh.stack.length - 1], leg = top && top.p && top.p.leg === 'ret' ? 'ret' : 'dep';
+  const here = new Set(S5_CLASS_ORDER.filter(k => s5Trips(D().booking, leg).list.some(t => k in t.cls)));
+  const cols = S5_CLASS_ORDER, val = k => f => S5_EXP[k][f];
+  const room = x => `<li class="s5-cmp__room"><p class="s5-cmp__rname">${ic(x === S5_ROOM_TYPES.family ? 'people' : 'bedroom', 'ads-icon--sm')}<b>${x.name}</b><span>${x.cap}</span></p><p class="ads-body-small">${x.feats.join('. ')}.</p></li>`;
+  return `<p>${s5s6('NMA-756')}</p><p class="ads-body-small">What each class of service includes, so you can choose a class before you choose a fare. Fare types and their rules are compared when you choose a fare.</p>
+    <div class="s5-cmp__tbl"><div class="s5-cmp__head" aria-hidden="true">${cols.map(k => `<span class="s5-cmp__col${here.has(k) ? '' : ' s5-cmp__col--off'}">${s5ClsName(k)}${here.has(k) ? '' : '<small>Not on these trains</small>'}</span>`).join('')}</div>
+    ${S5_EXP_ROWS.map(([f, i, l]) => `<div class="s5-cmp__row"><h3 class="ads-group__title s5-cmp__feat">${ic(i, 'ads-icon--sm')}${l}</h3><dl class="s5-cmp__vals">${cols.map(k => `<div class="s5-cmp__val${here.has(k) ? '' : ' s5-cmp__val--off'}"><dt class="ads-sr-only">${s5ClsName(k)}${here.has(k) ? '' : ' (not on these trains)'}</dt><dd>${val(k)(f)}</dd></div>`).join('')}</dl></div>`).join('')}</div>
+    <p class="ads-body-small s5-cmp__all">${ic('wifi', 'ads-icon--sm')} Free Wi-Fi and ${ic('luggage', 'ads-icon--sm')} 2 carry-on and 2 checked bags in every class.</p>
+    <h3 class="ads-group__title s5-cmp__rooms-t">Private rooms</h3>
+    <ul class="s5-cmp__rooms">${Object.values(S5_ROOM_TYPES).map(room).join('')}</ul>
+    <p class="ads-body-small"><b>Every room includes:</b> ${S5_ROOMS_ALL.join('; ').toLowerCase().replace(/^./, c => c.toUpperCase())}.</p>
+    <p class="info-draft">Sample content. Features by class, room types and any photos come from the content source and are available offline.</p>${snote('NMA-756 Service class comparison (approved 2026-12-03, Sprint 6) replaces the cancelled NMA-1169. Reached from results in every concept (Compare classes), for every traveler type, in dollars or points; works offline. Content is static: every class Amtrak offers, with the classes not on these trains marked. Added for the story: boarding and room types (Roomette, Bedroom, Family Room). Open: whether to keep the comparison static (as NMA-1097 decided for fares) or show only the classes on the route; where Bundles fit (the story says they combine classes and aren’t a class); and whether to add photos or seat layouts.')}`; } };
 const s5tag = id => `<span class="ads-lock s5-tag" title="Proposed design, story not yet approved">Proposed · ${id}</span>`;
 const s5s6 = id => `<span class="ads-lock s5-tag s5-tag--s6" title="Planned for Sprint 6">Sprint 6 · ${id}</span>`;
 const s5hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
@@ -190,6 +197,7 @@ const S5_CLASS_ORDER = ['Coach', 'Business', 'First', 'Rooms']; // NMA-1096 BR#1
 const S5_SVC = { train: ['train', 'Train'], trains: ['trip-multiple-train', 'Multiple trains'], mixed: ['trip-multiple-mixed', 'Train and bus'], bus: ['bus', 'Bus'] };
 
 const S5_NEW_TRAIN_ON = true; // NMA-755 AC8: showing the New train badge is configurable
+const S5_RT_BUFFER = 45; // NMA-1109 BR#3.2: minutes between a same-day departure's arrival and the earliest return (AEM)
 const S5_UNRESERVED = ['SAC', 'EMY', 'OKJ']; // Capitol Corridor stations in the mock: unreserved Coach
 // Mock back end: the same search always returns the same trips. Times, durations and fares come "from the back end".
 function s5Trips(b, leg) {
@@ -230,7 +238,14 @@ function s5Trips(b, leg) {
   if (wc) { const t = list.find(x => x.id === 't8'); if (t && t.cls.Business != null) { t.cls.Business = null; t.noWc = 'Business'; } }
   list.forEach(t => { t.routes = [...new Set(t.segNames || [t.name])]; });
   list.forEach(t => { t.arr = t.dep + t.dur; t.days = Math.floor((t.arr + t.delay) / 1440); t.first = (k => k ? t.cls[k] : Infinity)(S5_CLASS_ORDER.find(k => t.cls[k] != null)); t.low = Math.min(...Object.values(t.cls).filter(x => x != null).concat(Infinity)); t.border = out === 'border' || xb; });
-  return { from, to, date, list, border: out === 'border' || xb };
+  // NMA-1109 AC#3: same-day round trip. The back end returns every return trip; the app keeps only those that leave
+  // at least the buffer (45 min, configurable in AEM) after the chosen departure arrives. No new call to the back end.
+  let sameDay = null;
+  if (leg === 'ret' && b.trip === 'rt' && b.ret === b.dep) {
+    const s = (D().s5sel || {}).dep, o = s && s5Trips(b, 'dep').list.find(x => x.id === s.trip);
+    if (o) { const arr = o.arr + o.delay, ready = arr + S5_RT_BUFFER; sameDay = { arr, ready, total: list.length, out: o }; list = list.filter(t => t.dep >= ready); }
+  }
+  return { from, to, date, list, border: out === 'border' || xb, sameDay };
 }
 // Cross-border trips (Sprint 5): real Amtrak corridors into Canada. Montreal: Adirondack from New York via Albany.
 // Toronto: Maple Leaf from New York via Albany and Niagara Falls. Vancouver: Cascades from Seattle and Portland, plus Thruway buses.
@@ -266,7 +281,7 @@ INFO['s5-fares'] = { title: 'Compare fare types', body: () => {
   const rows = [['About this fare', n => S5_FT[n].desc], ['Changes', n => S5_FT[n].changes], ['Cancellation', n => S5_FT[n].cancel], ['Refundability', n => S5_FT[n].refund], ['Restrictions', n => S5_FT[n].restrict], ['Guest Rewards points', () => '100% of points earned'], ['Personal item', () => '1 free'], ['Carry-on bags', n => `${S5_FT[n].carry} free, $20 per extra`], ['Checked bags', n => `${S5_FT[n].checked || 'None'} free, $20 per extra`], ['Seat choice', n => ({ Sale: 'Not available (Cascades Coach: auto-assigned)', Value: 'For a fee in Business and on Cascades Coach', Flex: 'For a lower fee in Business and on Cascades Coach', 'Flex+': 'Included in Business and on Cascades Coach' })[n]]];
   return `${s6}<div class="s5-fares">${Object.keys(S5_FT).map(n => `<details class="ads-accordion ads-accordion--sm s5-fares__ft"${n === 'Sale' ? ' open' : ''}><summary>${n}${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="cpn-dl">${rows.map(([l, f]) => `<dt>${l}</dt><dd>${f(n)}</dd>`).join('')}</dl></div></details>`).join('')}</div>
     <p class="ads-body-small"><b>Which fares you’ll see:</b> reserved Coach and Business offer Value, Flex and Flex+. Unreserved Coach offers Flex. Sale is added when a trip and class have a sale fare.</p>
-    <p class="info-draft">Sample content from the fare-type definitions. Bag fees and seat-choice prices come from the content source.</p>${snote('NMA-1097 “Fare comparison table” moved to Sprint 6 (Ready for Design there). Content comes from the back end and works offline. Fare types follow the definitions for Coach Reserved (all routes and Cascades), Business and Coach Unreserved. First and private rooms aren’t in those definitions yet. Now in scope: the table is reachable from results (“Compare fares”) and from Choose a fare, for every traveler type, and adds fare description, refundability and restrictions.')}`; } };
+    <p class="info-draft">Sample content from the fare-type definitions. Bag fees and seat-choice prices come from the content source.</p>${snote('NMA-1097 Fare types awareness (Sprint 6, updated 2026-12-03): the entry point is now Choose a fare (the Accommodations screen), not search results, so results no longer link here. Regular and corporate travelers only: Pass Rider fares are unique, so Pass Riders don’t see it. Content comes from the back end, is static (the same for every route, as on the website) and works offline. Fare types follow the definitions for Coach Reserved (all routes and Cascades), Business and Coach Unreserved; First and private rooms aren’t in them yet. Open (2026-12-02 comment): whether fare comparison changes with the new Bundles approach.')}`; } };
 // NMA-1140 AC#2: Employee Leisure Pass fare rules (content comes from AEM; these are the rules in the story)
 const S5_PR_RULES = [['Coach', '20% discount; fully refundable', 'Fully refundable'], ['Business (non-Acela)', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Private rooms', '20% discount; refundable with a $25 cancellation fee', '$25 fee; non-refundable'], ['Acela Business', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Acela First', '20% discount; refundable with a $40 cancellation fee', '$40 fee; non-refundable']];
 const S5_PR_LATE = { Business: 10, Rooms: 25, First: 40 };
@@ -398,7 +413,7 @@ function s5Parts(t, r, b, ctx) {
     const p = t.cls[k], name = k === 'Rooms' ? 'Private rooms' : k, off = p == null || canceled;
     const price = canceled ? 'Not available' : p == null ? 'Sold out' : it === 'pr' ? (b.prType === 'business' ? '$0' : s5Cents(p)) : `${k === 'Rooms' ? 'from ' : ''}${s5CardShow(b, t, r, k)}`; // NMA-1138 → NMA-1096: multi-segment priced like single-segment
     const sale = !off && ctx.sale && t.sale.includes(k), left = !off && t.left[k];
-    return `<button class="ads-btn ads-btn--secondary s5-class" type="button" data-a="s5-fare" data-trip="${t.id}" data-cls="${k}" ${off ? 'disabled' : ''} aria-label="${name}, ${price.replace(/<[^>]+>/g, '')}${s5Net(b, p, k) !== p ? ` with ${s5Disc(b).label}` : ''}${sale ? ', sale fare available' : ''}${left ? `, ${s5Left(k, left).toLowerCase()}` : ''}${off ? '' : `. See ${name} fares on ${esc(t.name)} ${t.num}`}"><span class="s5-class__name">${name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale fare available</span>' : ''}${left ? `<span class="s5-class__left">${s5Left(k, left)}</span>` : ''}</button>`;
+    return s5ClassNames(`<button class="ads-btn ads-btn--secondary s5-class" type="button" data-a="s5-fare" data-trip="${t.id}" data-cls="${k}" ${off ? 'disabled' : ''} aria-label="${name}, ${price.replace(/<[^>]+>/g, '')}${s5Net(b, p, k) !== p ? ` with ${s5Disc(b).label}` : ''}${sale ? ', sale fare available' : ''}${left ? `, ${s5Left(k, left).toLowerCase()}` : ''}${off ? '' : `. See ${name} fares on ${esc(t.name)} ${t.num}`}"><span class="s5-class__name">${name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale fare available</span>' : ''}${left ? `<span class="s5-class__left">${s5Left(k, left)}</span>` : ''}</button>`);
   }).join('');
   const classes = `<div class="s5-classes" role="group" aria-label="Classes of service on ${esc(t.name)} ${t.num}">${cls}</div>`;
   return { canceled, tags, badge, times, meta, flags, disc, name, details, from, classes };
@@ -409,7 +424,7 @@ const s5t = m => s5time(m).replace(' AM', 'am').replace(' PM', 'pm');
 // Options menu behind the header's ⋮ button (Concept 1): everything the row of links offered on results
 INFO['s5-menu'] = { title: 'Options', body: () => { const b = D().booking, pr = intentOf(b) === 'pr', many = s5Trips(b, s5Leg()).list.length > 1, nf = s5FiltCount(s5().filt);
   const row = (attrs, icon, label, sub) => `<li><button class="s5-menu__row" type="button" ${attrs}>${ic(icon)}<span class="s5-menu__l"><b>${label}</b>${sub ? `<span>${sub}</span>` : ''}</span>${ic('chevron-right', 'ads-icon--sm')}</button></li>`;
-  return `<ul class="s5-menu">${many ? row('data-a="s5-sf-open"', 'trip-swap-vertical', 'Sort and filter', `Sorted by ${S5_SORTS[s5().sort][0].toLowerCase()}${nf ? ` · ${nf} filter${nf === 1 ? '' : 's'} on` : ''}`) : ''}${row('data-a="info-push" data-topic="s5-classes"', 'seat', 'Compare classes', 'Seats, space and what’s included')}${row('data-a="info-push" data-topic="s5-fares"', 'dollar', 'Compare fares', 'Changes, refunds and bags')}${row(`data-a="info-push" data-topic="${pr ? 's5-prpolicy' : 's5-pricing'}"`, 'info-circle', pr ? 'Pass Rider pricing' : 'How prices are shown', '')}</ul>`; } };
+  return `<ul class="s5-menu">${many ? row('data-a="s5-sf-open"', 'trip-swap-vertical', 'Sort and filter', `Sorted by ${S5_SORTS[s5().sort][0].toLowerCase()}${nf ? ` · ${nf} filter${nf === 1 ? '' : 's'} on` : ''}`) : ''}${row('data-a="info-push" data-topic="s5-classes"', 'seat', 'Compare classes', 'Seats, space and what’s included')}${row(`data-a="info-push" data-topic="${pr ? 's5-prpolicy' : 's5-pricing'}"`, 'info-circle', pr ? 'Pass Rider pricing' : 'How prices are shown', '')}</ul>`; } };
 A['s5-menu'] = () => openInfo('s5-menu', '[data-a="s5-menu"]');
 A['s5f-open'] = t => { const st = s5(); st.fopen = st.fopen === t.dataset.trip ? null : t.dataset.trip; if (st.fopen) { st.dtab = 'route'; st.fsvc = 0; } pendingFocus = `[data-a="s5f-open"][data-trip="${t.dataset.trip}"]`; render(); };
 HOOKS.s5fsvc = (r, t) => { s5().fsvc = +t.value; pendingFocus = `#${t.id}`; render(); };
@@ -451,9 +466,15 @@ function s5FigMore(t, r) {
   return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
 }
 // Class buttons as the Figma card draws them: "from" before each price, the Sale tag in the corner, seats left as sent
+// Each class button is named by its visible text; the discount and what the button does follow as hidden text
+// (WCAG 2.5.3: the name contains the label a voice-control user sees)
+const s5ClassNames = html => html.replace(/(<button class="[^"]*\bs5-class\b[^"]*"[^>]*?) aria-label="([^"]*)"([^>]*>)([\s\S]*?)(<\/button>)/g, (m, a, old, c, inner, z) => {
+  const disc = (old.match(/ with [^,.]+/) || [''])[0], does = (old.match(/\. See .*$/) || [''])[0];
+  return `${a}${c}${inner}${disc || does ? `<span class="ads-sr-only">${disc}${does}</span>` : ''}${z}`;
+});
 function s5kClasses(x) {
-  return x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
-    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+) (?:seat|room)s? left at this price</g, '>$1 left at this price<').replace(/(<span class="s5-class__name">)Private rooms</g, '$1Private room<');
+  return s5ClassNames(x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
+    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+) (?:seat|room)s? left at this price</g, '>$1 left at this price<').replace(/(<span class="s5-class__name">)Private rooms</g, '$1Private room<'));
 }
 // What every card on a results list shares (badges, sale, discounts)
 function s5Ctx(b, all) {
@@ -545,8 +566,8 @@ function s5C2Card(t, r, b, ctx, x) {
   const extra = x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight');
   // Class buttons: "from" before each price, the Sale tag in the corner, and the seats left as the back end sends them
   const classes = s5kClasses(x);
-  const classes0 = x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
-    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<');
+  const classes0 = s5ClassNames(x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
+    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+ (?:seat|room)s? left) at this price</g, '>$1<'));
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const cos = x.canceled || soldOut ? '' : `<div class="s5k__cos">${open ? '<p class="s5k__cap">Starting fares, per traveler</p>' : ''}${exp ? '' : disc}${classes}</div>`;
 
@@ -567,7 +588,7 @@ function s5FigCard(t, r, b, ctx) {
   const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${t.svc === 'bus' ? 'Bus service' : t.svc === 'mixed' ? 'Train &amp; bus service' : 'Train service'}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span>${x.disc ? x.disc.replace(/^<p class="[^"]*">/, '<span class="s5-disc s5f__attrd">').replace(/<\/p>$/, '</span>') : ''}</p>`;
   const tcol = (m, st, side) => `<span class="s5f__col s5f__col--${side}"><span class="s5f__date">${fmtShort(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5f__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5t(m + t.delay)}</b>${delayed ? `<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5t(m)}</s>` : ''}<span class="s5f__stn">${esc(st.name.length > 22 ? st.city + ', ' + st.st : st.name)}</span></span>`;
   const inds = [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale'), tags = '';
-  const classes = x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<');
+  const classes = s5ClassNames(x.classes.replace(/>Sale fare available</g, '>Sale<').replace(/>Only \d+ (seat|room)s? left at this price</g, '>Few $1s left<'));
   const lay = multi ? s5Segs(t, r).filter(s => s.layover).length : 0;
   const flags = x.flags.replace(/<span class="s5-flag"><span class="ads-icon[^>]*overnight[^>]*><\/span>Overnight<\/span>/, ''); // the moon on the arrow says overnight (Figma)
   const mid = `<span class="s5f__mid"><span class="s5f__arrow" aria-hidden="true">${t.days ? `<span class="s5f__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span><span class="s5f__dur">${s5dur(t.dur)}</span><span class="s5f__lay">${multi ? `${lay} layover${lay === 1 ? '' : 's'}` : 'Direct'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>${inds.map(l => `<span class="s5f__ind">${l}</span>`).join('')}</span>`;
@@ -628,7 +649,7 @@ A['s5-alert'] = t => openInfo(`s5-alert:${t.dataset.i}`, `[data-a="s5-alert"][da
 // ---------- Results screen ----------
 SCR.handoff = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), all = s5Sorted(res.list), list = s5Filtered(all, s5().filt), nf = s5FiltCount(s5().filt), it = intentOf(b), rt = b.trip === 'rt';
-  ref('748', '1094', '1096', '759', '1098', '1095', '755', '761', '758', '762', '760', '1093', '1140', '764', '1097', '975');
+  ref('748', '1094', '1096', '759', '1098', '1095', '755', '761', '758', '762', '760', '1093', '1140', '764', '975', '1109', '756');
   const open = all.filter(t => t.status !== 'canceled' && t.low !== Infinity);
   const tagsOn = all.length > 1; // NMA-755 AC5: one result shows no Lowest fare or Fastest trip
   const prBiz = it === 'pr' && b.prType === 'business', pts = b.pay === 'points' && ['standard', 'personal'].includes(it);
@@ -636,7 +657,7 @@ SCR.handoff = (r, ri) => {
     // NMA-761 AC#3 / NMA-764: promo codes and coupons don't apply to points; passenger discounts do
     disc: s5DiscList(b, pts).map(x => x[0]).join(', '), discN: s5DiscList(b, pts).length };
   const cart = D().cart || [], inCart = cart.some(x => x.label === `${stLabel(b.from)} → ${stLabel(b.to)}, ${fmtShort(b.dep)}`);
-  snote('Sprint 5 and Sprint 6 search results, updated to the Jira stories as of 2026-11-27. Sprint 6 is in scope. Ready for Design and built: NMA-748, 1094, 1096 (also TripLink/corporate), 759, 1098 (not Pass Rider), 1095, 755 (with New train), 761, 758 (sort and filter), 762 (low inventory), 760 (alerts), 1093 (route details), 1140 (Pass Rider), 764 (discounts named on the card), and from Sprint 6: 1097 (fare comparison, from results and Choose a fare) and 975 (sign in from results, keeping the search). Not yet approved, tagged “Sprint 6”: NMA-1109 round-trip, 1092 services, 757 fare hold, 705 Buy Points, 691, 756, 1281, 1449. Cancelled: NMA-1105, 1138, 1141 and 1169.');
+  snote('Sprint 5 and Sprint 6 search results, updated to the Jira stories as of 2026-12-04. Sprint 6 is in scope. Ready for Design and built: NMA-748, 1094, 1096 (also TripLink/corporate), 759, 1098 (not Pass Rider), 1095, 755 (with New train), 761, 758 (sort and filter), 762 (low inventory), 760 (alerts), 1093 (route details), 1140 (Pass Rider), 764 (discounts named on the card). Sprint 6, assigned to VK and approved: NMA-1109 round trip (approved 2026-11-30: Departure then Return, and a same-day return leaves at least 45 minutes after the departure arrives), NMA-756 class comparison (approved 2026-12-03: Compare classes on results), NMA-1097 fare types (entry point now Choose a fare; not for Pass Rider) and NMA-975 (sign in from results, keeping the search; offline shows a message). Still tagged Sprint 6, not yet designed: 1092 services, 757 fare hold, 705 Buy Points, 691, 1281, 1449. Cancelled: NMA-1105, 1138, 1141 and 1169.');
   snote('Open points: NMA-755 Sale badge placement (trip and class here) and who flags badges (the back end, per the story). NMA-1093 label for the time between segments (“Connection” here). NMA-759 “assistance not available” moved to NMA-620 (Sprint 7). Buy Points (NMA-705, Sprint 6): 100-point Points + Cash and 400-point full-redemption minimums; nothing designed yet.');
   snote('NMA-748 AC#4: canceled trains come back today only for the agent channel, so showing them needs a back-end change request. The prototype shows one. Choosing a fare is the exit of this sprint: “Add to cart” stays simulated.');
   if (s5dm() === 'static' && s5CartMode(b)) snote('Full price on cards, strikethrough by the price, no drawer (prototype control): the same as the price drawer concept, but nothing opens. The price beside Continue shows the full price struck through and the price with savings; nothing sits above it. On a round trip, the return’s results show one “Trip total so far” line, and Choose a fare for the return shows the trip total once beside Continue, with no expanding totals. There is no itemized breakdown in this concept.');
@@ -644,15 +665,17 @@ SCR.handoff = (r, ri) => {
   if (s5dm() === 'summary' && s5Rules(b)) snote('Full price with a price breakdown (prototype control): nothing is struck through. Search results and the fare options show full prices. Choose a fare adds a price breakdown for the selected fare, one line per traveler type with its discount (or the rooms and each room discount), and the price footer is the breakdown’s total. The discount rules are the same as the strikethrough option. Conflict to resolve: NMA-1098 says room prices already include discounts.');
   else if (s5Rules(b)) snote(`Discount pricing by traveler type (design exploration, prototype control${s5dm() === 'rooms' ? ', rooms only: seat prices are unchanged' : ''}): `+'prices show the full price struck through and the price after each traveler’s discount, by class, from the passenger type matrix. Seats: Child 50% Coach and Acela Business, 10% non-Acela Business and Acela First; Senior 10%; lap infants free; Adult, Young adult and Youth none (Cascades and Downeaster exceptions). Rooms: each eligible traveler takes 5% (Child or Senior) off one room’s price, so 2 children in a Family Room is 10% off one room. Military, RPA, PWD and Companion use a sample 10% on seats and nothing on rooms: not in the matrix, to confirm. One discount per traveler: the higher of their traveler-type rate and the discount chosen for them. Sale fares are discounted too. Multi-segment trips are discounted segment by segment, at each segment’s class and train. Choose a fare shows a price breakdown. A coupon or promo code is taken after the traveler discounts, on top of them: a percentage of the discounted price, dollars off, or the lowest-priced paying traveler free; a code limited to a class or train gives nothing elsewhere. Not included: codes on multi-segment trips. Conflict to resolve: NMA-1098 says seat prices are shown before discounts and room prices with discounts included. Amounts come from the back end.');
   if (s5dm() === 'strike') snote('Discount pricing concept (design exploration): with one traveler, seat prices show the full price struck through and the price with the applied promo code or coupon, or the traveler’s discount type. Codes don’t apply in points, so points show only a traveler discount. More than one traveler keeps the current pattern (“applies” on the card, prices before discounts). Rooms already include discounts (NMA-1098). Conflict to resolve: NMA-1098 says seat prices are shown before discounts. Discount amounts are sample values from the back end.');
-  if (s5c() === 'c1') snote('Concept Update 1 (design exploration, from feedback): the test of showing experience. “Compare classes” replaces “Compare fare types” on results; it compares seat, legroom, food and drink, lounge and points for each class on these trains. Fare types are compared on Choose a fare instead. Selected direction (2026-11-20), with Concept Updates 3 and 4. Flags: NMA-1169 Class of Services Comparison was cancelled on 2026-11-19, so class comparison has no story yet; NMA-1097 (fare comparison table, Sprint 6) puts fare types on results, and here they move to Choose a fare.');
+  if (s5c() === 'c1') snote('Concept Update 1 (selected direction, 2026-11-20): “Compare classes” on results compares seat, legroom, food and drink, lounge, boarding and points for each class, plus the private room types. It is now NMA-756 (approved 2026-12-03), which replaces the cancelled NMA-1169. Fare types are compared on Choose a fare, which matches NMA-1097’s new entry point (the Accommodations screen). Concepts 3 and 4 use the same Compare classes link.');
   if (it === 'pr') snote('NMA-1140 (Ready for Design): Business travel shows $0 for every class offered; Leisure shows retail fares, with the Pass Rider policy behind the info button. Within 1 hour of departure the back end returns the discounted fare. Classes offered (for example no Acela First on business travel) come from the back end.');
   if (it === 'corporate') snote('NMA-1096 now covers TripLink (NMA-1141 cancelled): the back end returns the corporate fare for each class; the card is the same as for regular travelers.');
   // The route, date, travelers and number of trains sit in the header (NMA-748 AC1); the body starts with the trips
   const navTitle = `${ST[res.from].code} ${ST[res.from].city} → ${ST[res.to].code} ${ST[res.to].city}`;
   const navSub = `${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} · <span id="s5-count">${all.length} ${all.some(t => t.svc !== 'train' && t.svc !== 'trains') ? 'trip' : 'train'}${all.length === 1 ? '' : 's'}</span>`;
-  const head = rt ? `<div class="s5-head"><p class="s5-head__step">Step ${leg === 'ret' ? 2 : 1} of 2: choose your ${leg === 'ret' ? 'return' : 'departure'} ${s5s6('NMA-1109')}</p></div>` : '';
+  const sd = leg === 'ret' && res.sameDay, sdArr = sd && s5time(sd.arr), sdOut = sd && `${esc(sd.out.name)} ${sd.out.num}`;
+  const sdNote = sd && all.length ? `<p class="ads-body-small s5-sameday" role="note">${ic('clock', 'ads-icon--sm')}<span>Same-day return: showing trains that leave at least ${S5_RT_BUFFER} minutes after your departure arrives at ${sdArr}.${all.length < sd.total ? ` ${sd.total - all.length} earlier ${sd.total - all.length === 1 ? 'train isn’t' : 'trains aren’t'} shown.` : ''}</span></p>` : '';
+  const head = rt ? `<div class="s5-head"><p class="s5-head__step">Step ${leg === 'ret' ? 2 : 1} of 2: choose your ${leg === 'ret' ? 'return' : 'departure'} ${s5s6('NMA-1109')}</p>${sdNote}</div>` : '';
   const tools = `<div class="s5-tools"><p class="s5-tools__note">${pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : 'Seat prices are per traveler, one way'} ${it === 'pr' ? `<button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="info" data-topic="s5-prpolicy" aria-label="Pass Rider pricing">${ic('info-circle', 'ads-icon--sm')}</button>` : `<button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="info" data-topic="s5-pricing" aria-label="How prices are shown">${ic('info-circle', 'ads-icon--sm')}</button>`}</p>
-    <div class="s5-tools__links">${s5c() === 'c1' ? `${infoLink('s5-classes', 'Compare classes')}${infoLink('s5-fares', 'Compare fares')}` : infoLink('s5-fares', 'Fare types')}${all.length > 1 ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-sf-open" aria-label="Sort and filter. Sorted by ${S5_SORTS[s5().sort][0]}${nf ? `, ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and filter${nf ? ` <span class="ads-badge ads-badge--info s5-sf__n">${nf}</span>` : ''}</button>` : ''}</div>
+    <div class="s5-tools__links">${infoLink('s5-classes', 'Compare classes')}${all.length > 1 ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-sf-open" aria-label="Sort and filter${nf ? ` ${nf}` : ''}. Sorted by ${S5_SORTS[s5().sort][0]}${nf ? `, ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and filter${nf ? ` <span class="ads-badge ads-badge--info s5-sf__n">${nf}</span>` : ''}</button>` : ''}</div>
     ${nf && list.length ? `<p class="s5-sf__shown" role="status">Showing ${list.length} of ${all.length} trains · sorted by ${S5_SORTS[s5().sort][0].toLowerCase()}</p>` : ''}
     <p class="s5-proposed">${[s5Disc(b) ? ['Discount pricing', 'strikethrough'] : null, s5c() === 'c1' ? (s5v() === 'legacy' ? ['Concept Update 1', 'compare classes'] : null) : s5c() === 'c3' ? ['Concept Update 3', 'rails'] : s5c() === 'c4' ? ['Concept Update 4', 'departure board'] : null].filter(Boolean).map(([id, l]) => `<span class="ads-lock s5-tag">Proposed · ${id} ${l}</span>`).join('')}</p></div>`;
   const border = res.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
@@ -679,6 +702,8 @@ SCR.handoff = (r, ri) => {
     trips = `<div class="s5v s5v--${s5v()}"><ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5FigCard(t, res, b, ctx)).join('')}</ul></div>`;
   } else trips = `<ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5Card(t, res, b, ctx)).join('')}</ul>`;
   // NMA-758: filters that match nothing say so, with a way back
+  // NMA-1109 AC#3: the chosen departure leaves no same-day return. Say why and offer the two ways out.
+  if (sd && !all.length) trips = `<div class="s5-nofilt s5-noret" role="status"><p class="ads-body"><b>No return trains after your departure arrives</b></p><p class="ads-body-small">${sdOut} arrives in ${esc(ST[res.to].city)} at ${sdArr}${sd.out.days ? ' the next day' : ''}. A same-day return has to leave at least ${S5_RT_BUFFER} minutes later, and no train on ${fmtShort(res.date)} does.</p><div class="s5-noret__acts"><button class="ads-btn ads-btn--primary ads-btn--sm" type="button" data-a="s5-outagain">Choose another departure</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-edit">Change return date</button></div></div>`;
   if (!list.length && all.length) trips = `<div class="s5-nofilt" role="status"><p class="ads-body"><b>No trains match your filters</b></p><p class="ads-body-small">Try fewer filters to see more trains.</p><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-sf-reset">Clear filters</button></div>`;
   // Figma header action: Concept 1 has an options menu (sort, filter, compare, pricing); Concept 2 has Filter with its count
   // Figma "Filter options". Concept 1 (Option 1): Filter in the header; Compare classes, Sort by and Pay with in a card.
@@ -690,13 +715,13 @@ SCR.handoff = (r, ri) => {
     const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
     const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
     const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? '12,450 points available' : 'Sign in after you choose a fare to use points.';
-    const pay = s5PtsOk(b) ? `<div class="s5pw"><span class="s5pw__t"><span class="s5pw__l" id="s5pw-l">Pay with points</span><span class="s5pw__s" id="s5pw-s">${paySub}</span></span><label class="ads-switch s5pw__sw"><input type="checkbox" id="s5-points" data-a="s5-points" aria-labelledby="s5pw-l" aria-describedby="s5pw-s" ${b.pay === 'points' ? 'checked' : ''}><span class="ads-switch__track"></span></label></div>` : '';
+    const pay = s5PtsOk(b) ? `<div class="s5pw"><span class="s5pw__t"><span class="s5pw__l" id="s5pw-l">Pay with points</span><span class="s5pw__s" id="s5pw-s">${paySub}</span></span><label class="ads-switch s5pw__sw"><input type="checkbox" id="s5-points" data-a="s5-points" aria-label="Pay with points" aria-describedby="s5pw-s" ${b.pay === 'points' ? 'checked' : ''}><span class="ads-switch__track"></span></label></div>` : '';
     const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
     if (figV === 'f1') {
       // Edit goes back to the completed Fare Finder; Compare classes and Sort & Filter sit in a band under the header
       trail = S5_EDIT_BTN;
-      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and filter${nf ? `, ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort &amp; Filter${nf ? ` (${nf})` : ''}</button>` : '';
+      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort &amp; Filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort &amp; Filter${nf ? ` (${nf})` : ''}</button>` : '';
       figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
       const chips = [...f.tod.map(v => ['tod', v, S5_TOD.find(y => y[0] === v)[1]]), ...f.route.map(v => ['route', v, v]), ...f.cls.map(v => ['cls', v, s5ClsName(v)]), ...f.add.map(v => ['add', v, v])];
@@ -716,7 +741,7 @@ SCR.handoff = (r, ri) => {
 { const add = A['cart-add'];
   A['cart-add'] = (t, ri) => {
     if (!t.dataset.trip) return add(t, ri);
-    if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+    if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
     // NMA-757 (proposed): fares are held for 30 minutes with no visible timer; the hold resets when the booking changes.
     // When it has run out, Continue refreshes prices and seats before anything goes in the cart.
     if (s5().outcome === 'hold' && !s5().holdDone) { s5().holdDone = true; dialog({ title: 'Prices have been refreshed', body: `We hold a fare for 30 minutes. It’s been longer than that, so we checked this trip again. Review the price before you continue. ${s5s6('NMA-757')}`, returnFocus: '.pane:last-child [data-a="cart-add"]', actions: [['Review price', 'primary', () => render()]] }); return; }
@@ -795,7 +820,7 @@ const s5ClsName = k => k === 'Rooms' ? 'Private rooms' : k;
 // NMA-762: the urgency message and count come from the back end, for one class at its displayed fare (seats or rooms)
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
-  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
   const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
   // Multi-segment trips: see the segments and pick a class combination first, then the fare type
@@ -874,7 +899,7 @@ function s5FareSet(b, tr, res, cls, combo, rtype) {
   return { unit: room ? 'room' : 'traveler', rooms: room ? rooms : 0, fares: s5Fares(cls, room ? s5RoomUnit(tr, rtype) : tr.cls[cls], s5SaleOn(b, tr, cls), s5Kind(tr)), total: v => v * (room ? rooms : n) };
 }
 A['s5-combo'] = (t, ri) => {
-  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'info'); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const r = sheet().stack[+ri]; push('s5fare', { leg: r.p.leg, trip: r.p.trip, cls: r.p.cls, combo: +t.dataset.v }, +ri);
 };
 const s5Plural = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
@@ -913,6 +938,8 @@ function s5Hdr(base, b, res, leg, screen) {
   if (s5v() !== 'f1') return base;
   return Object.assign(base, { title: `${ST[res.from].code} → ${ST[res.to].code}`, titleSub: `<span class="ads-sr-only">${screen}: </span>${s5HdrSub(b, leg, res.date)}`, trail: S5_EDIT_BTN, cls: `${base.cls} pane--s5res pane--s5hdr` });
 }
+// NMA-1109: back to the departure list of this round trip (keeps the search, sort and filters)
+A['s5-outagain'] = (t, ri) => { const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'handoff' && r.p.leg !== 'ret') : -1; if (i < 0) return A.back(t, ri); popTo(i); };
 A['s5-edit'] = (t, ri) => {
   const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1;
   if (i < 0) return A.back(t, ri);
@@ -920,6 +947,7 @@ A['s5-edit'] = (t, ri) => {
 };
 SCR.s5fare = (r, ri) => {
   const b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(x => x.id === r.p.trip), it = intentOf(b), pr = it === 'pr';
+  ref('1097', '1109');
   const classes = S5_CLASS_ORDER.filter(k => k in tr.cls), cls = r.p.cls;
   // Rooms: the room type comes first (Roomette, Bedroom, Family Room); it sets the price and how many rooms are needed
   const comboBase = r.p.combo != null ? s5Combos(tr, res, cls, b)[r.p.combo] : null, hasRooms = cls === 'Rooms' || (comboBase && comboBase.rooms);
@@ -966,7 +994,7 @@ SCR.s5fare = (r, ri) => {
   }
   return s5Hdr({ title: 'Choose a fare', kind: 'push', backIcon: true, cls: 'pane--s5', offlineText: 'You can view these fares. Choosing one needs a connection.', foot, footCls: 'ads-actionfooter',
     body: `<p class="s5-head__meta">${s5v() === 'f1' ? '' : `${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} `}${s5tag('Fare selection')}</p>${sum}${combo ? `<h3 class="ads-group__title s5-dsec">Classes</h3><div class="ads-summary s5-fsum"><p class="ads-summary__title">${combo.title}</p>${combo.segs.map(s => `<p class="s5-fsum__route">${s.from.code} → ${s.to.code}: ${s5SegQty(b, s.cls, rtype)}</p>`).join('')}</div>` : `<h3 class="ads-group__title s5-dsec">Class</h3>${tabs}`}<div id="s5c-panel" role="tabpanel" aria-labelledby="s5c-${cls}" class="s5-cpanel">${hasRooms ? s5RoomPicker(b, tr, res, cls, r.p.combo, rtypes, rtype, pr) : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`}
-      <fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${brk}${infoLink('s5-fares', 'Understand fare types')}</div>` }, b, res, leg, 'Choose a fare');
+      <fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${brk}${pr ? '' : infoLink('s5-fares', 'Understand fare types')}</div>` }, b, res, leg, 'Choose a fare');
 };
 
 // Room type choice: each type's total for the party (rooms needed × room price, or the combination total), its

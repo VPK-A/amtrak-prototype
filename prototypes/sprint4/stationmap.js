@@ -350,10 +350,7 @@ function mapView(r, ri, field) {
   if (loc().map === 'fail') return `<div class="ss-map ss-map--fail" id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-map"><div class="ads-alert ads-alert--warning" role="status" id="map-msg">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(NEAR_MSG.mapFail.title)}</p><p class="ads-alert__description ads-body-small">${esc(NEAR_MSG.mapFail.body)}</p><div class="ss-near__acts"><button class="ads-btn ads-btn--secondary" type="button" data-a="map-retry">Retry</button><button class="ads-btn ads-btn--tertiary" type="button" data-a="ss-view" data-v="list">Use the list</button></div></div></div></div>`;
   const cx = wx(m.lon, m.z), cy = wy(m.lat, m.z);
   const px = (lat, lon) => [wx(lon, m.z) - cx, wy(lat, m.z) - cy];
-  // Placeholder map drawing: grid and rail corridors
-  const lines = RAIL_LINES.filter(l => l.length > 1).map(l => `<polyline points="${l.filter(c => geoOf(c)).map(c => { const g = geoOf(c), [x, y] = px(g.lat, g.lon); return `${(x).toFixed(1)},${(y).toFixed(1)}`; }).join(' ')}"/>`).join('');
-  const step = TILE / 2, ox = ((-cx % step) + step) % step, oy = ((-cy % step) + step) % step;
-  const grid = `<pattern id="mapgrid" width="${step}" height="${step}" patternUnits="userSpaceOnUse" x="${ox}" y="${oy}"><path d="M ${step} 0 L 0 0 0 ${step}"/></pattern>`;
+  // Placeholder map drawing: basemap.js mounts the offline basemap in .pmap-slot after each render
   const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(8, p.acc / 69 * TILE * 2 ** m.z / 360 * 1.3); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
   const pos = locKnown() ? devicePos() : null;
   const markers = groups.sort((a, b) => a.y - b.y || a.x - b.x).map(g => markerHtml(g, sel, pos, true)).join('');
@@ -363,7 +360,7 @@ function mapView(r, ri, field) {
   const ctl = `<div class="map-ctl"><div class="map-ctl__zoom" role="group" aria-label="Zoom"><button class="ads-icon-btn ads-icon-btn--sm map-ctl__btn" type="button" data-a="map-zoom" data-d="1" aria-label="Zoom in" ${m.z >= Z_MAX ? 'disabled' : ''}>${ic('plus')}</button><button class="ads-icon-btn ads-icon-btn--sm map-ctl__btn" type="button" data-a="map-zoom" data-d="-1" aria-label="Zoom out" ${m.z <= Z_MIN ? 'disabled' : ''}>${ic('minus')}</button></div><button class="ads-icon-btn ads-icon-btn--sm map-ctl__btn map-ctl__locate" type="button" data-a="map-locate" aria-label="${locKnown() ? 'Center the map on your location' : 'Show my location on the map'}">${ic('map-pin')}</button></div>`;
   return `<div class="ss-map-wrap ss-map-wrap--upd" id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-map">
     <div class="ss-map${gmActive() ? ' ss-map--google' : ''}" id="ss-map" tabindex="0" role="application" aria-roledescription="map" data-provider="${gmActive() ? 'google' : 'placeholder'}" aria-label="Station map, zoom ${m.z}. ${inView} station${inView === 1 ? '' : 's'} in view. Use the arrow keys to move the map and plus or minus to zoom." aria-describedby="ss-map-count">
-      ${gmActive() ? '<div class="gmap-slot"></div>' : `<div class="map-layer"><svg class="map-art" aria-hidden="true" width="100%" height="100%"><defs>${grid}</defs><rect width="100%" height="100%" fill="url(#mapgrid)"/><g class="map-rail" transform="translate(${(MAP_BOX.w / 2).toFixed(1)} ${(MAP_BOX.h / 2).toFixed(1)})">${lines}</g></svg>${me}${markers}</div>`}
+      ${gmActive() ? '<div class="gmap-slot"></div>' : `<div class="map-layer"><div class="pmap-slot"></div>${pmLabels(m)}${me}${markers}</div><p class="pmap-credit" aria-hidden="true">Placeholder map · Natural Earth data</p>`}
       ${ctl}
     </div>
     ${off ? `<p class="ss-map__offline" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>${esc(NEAR_MSG.mapOffline)}</span></p>` : ''}
@@ -497,7 +494,7 @@ A['sel-open'] = t => {
 // A station field for Train status and Multi-Ride: the same Text Input station field as New booking
 function selField(ctx, f) {
   const v = selTarget(ctx)[f], s = v && ST[v], label = f === 'from' ? 'From' : 'To';
-  return fieldWrap(`ads-routefield__${f}`, label, `<button class="ads-fieldbtn ads-routefield__half" type="button" data-a="sel-open" data-ctx="${ctx}" data-field="${f}" id="${ctx}-${f}" aria-label="${label}: ${s ? `${s.city}, ${s.name}` : 'not chosen'}">${s ? `<span class="ads-routefield__code">${v}</span><span class="ads-routefield__body"><span class="ads-routefield__city">${s.city}, ${s.st}</span><span class="ads-routefield__station">${s.name}</span></span>` : `<span class="ads-routefield__body"><span class="ads-routefield__hint">${f === 'from' ? 'Where from?' : 'Where to?'}</span></span>`}</button>`);
+  return fieldWrap(`ads-routefield__${f}`, label, `<button class="ads-fieldbtn ads-routefield__half" type="button" data-a="sel-open" data-ctx="${ctx}" data-field="${f}" id="${ctx}-${f}"><span class="ads-sr-only">${label}: </span>${s ? `<span class="ads-routefield__code">${v}</span><span class="ads-routefield__body"><span class="ads-routefield__city">${s.city}, ${s.st}</span><span class="ads-routefield__station">${s.name}</span></span>` : `<span class="ads-routefield__body"><span class="ads-routefield__hint">${f === 'from' ? 'Where from?' : 'Where to?'}</span></span>`}</button>`);
 }
 function selRouteFields(ctx) { return `<div class="ads-routefield ads-routefield--noswap">${selField(ctx, 'from')}${selField(ctx, 'to')}</div>`; }
 // Train status tab: one station search entry (the same entry pattern as Book's New booking). It opens the shared
@@ -505,7 +502,7 @@ function selRouteFields(ctx) { return `<div class="ads-routefield ads-routefield
 TABS['train-status'] = () => {
   ref('1084', '1085');
   const c = selTarget('ts').from, s = c && ST[c];
-  const entry = `<button class="bk-new ts-entry" type="button" data-a="sel-open" data-ctx="ts" data-field="from" id="ts-from" aria-label="${s ? `Station: ${esc(s.city)}, ${esc(s.name)}. Change station` : 'Search stations'}">${ic('search', 'bk-new__icon')}<span class="bk-new__text">${s ? `<span class="bk-new__title">${esc(s.city)}, ${s.st} · ${c}</span><span class="bk-new__sub">${esc(s.name)}</span>` : '<span class="bk-new__title">Search stations</span><span class="bk-new__sub">Station name, city or code</span>'}</span>${s ? ic('chevron-right', 'ts-entry__chev') : ''}</button>`;
+  const entry = `<button class="bk-new ts-entry" type="button" data-a="sel-open" data-ctx="ts" data-field="from" id="ts-from">${ic('search', 'bk-new__icon')}<span class="bk-new__text">${s ? `<span class="ads-sr-only">Station: </span><span class="bk-new__title">${esc(s.city)}, ${s.st} · ${c}</span><span class="bk-new__sub">${esc(s.name)}</span><span class="ads-sr-only">. Change station</span>` : '<span class="bk-new__title">Search stations</span><span class="bk-new__sub">Station name, city or code</span>'}</span>${s ? ic('chevron-right', 'ts-entry__chev') : ''}</button>`;
   const status = s ? `<section class="ts-result" aria-labelledby="ts-res-h"><h2 class="ads-h5" id="ts-res-h">Arrivals and departures</h2><div class="ads-summary"><p class="ads-summary__title">${esc(s.name)}</p><p class="ads-body-small">Content pending</p></div>${snote('Station arrivals and departures are outside Sprint 4. This tab demonstrates the shared station search entry point.')}</section>` : '';
   return `<div class="tabpage ts-page"><h1 class="ads-h3">Train status</h1><div class="bk-headx ts-search">${entry}</div>${status}</div>`;
 };

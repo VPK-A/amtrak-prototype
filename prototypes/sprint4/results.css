@@ -863,3 +863,19 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title { gap: 3px; margin-top: -1px; } /* the title's line box isn't trimmed: these put its caps at 62px and the subtitle at 79px, as in Figma */
 .pane--s5res .s5fh__link, .ds-next .pane--s5res .s5fh__link { text-decoration-thickness: from-font; text-underline-offset: auto; text-underline-position: from-font; } /* Figma links: underline from the font */
 .pane--s5res .ads-navbar__sub, .ds-next .psheet .pane--s5res .ads-navbar__sub { padding-block: 4px; margin-block: -4px; } /* keep the trimmed cap box but stop overflow from clipping commas and descenders */
+/* NMA-1109 same-day round trip: the return list's note and the state when no return train is left */
+.s5-sameday { display: flex; align-items: flex-start; gap: var(--ads-space-8); margin: 0; color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-sameday .ads-icon { flex: none; margin-top: 2px; }
+.s5-noret__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); }
+/* NMA-756 class comparison: classes not on these trains, and the private room types */
+.s5-cmp__col small { display: block; font-size: var(--ads-type-caption-size, 12px); font-weight: var(--ads-font-weight-regular, 400); color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-cmp__col--off, .s5-cmp__val--off dd { color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-cmp__rooms-t { margin: var(--ads-space-24) 0 var(--ads-space-8); }
+.s5-cmp__rooms { list-style: none; margin: 0 0 var(--ads-space-12); padding: 0; display: grid; gap: var(--ads-space-8); }
+.s5-cmp__room { padding: var(--ads-space-12); border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-8, 8px); }
+.s5-cmp__room p { margin: 0; }
+.s5-cmp__room .s5-cmp__rname b { font-size: var(--ads-type-body-size, 16px); font-weight: var(--ads-font-weight-semibold, 600); }
+.s5-cmp__rname { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-4) var(--ads-space-8); margin-bottom: var(--ads-space-4) !important; }
+.s5-cmp__rname span { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-cmp__all { display: block; }
+.s5-cmp__all .ads-icon { vertical-align: -3px; }

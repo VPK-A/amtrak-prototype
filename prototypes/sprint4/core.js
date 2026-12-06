@@ -49,6 +49,9 @@ function seed(sc) {
     employee: (sc.startsWith('passrider') && sc !== 'passrider-removed') ? { rel: PR_ROLE[sc] || 'employee', pass: '418200774', index: { 'passrider-spouse': '002', 'passrider-dependent': '003', 'passrider-minor': '004' }[sc] || '001' } : null,
     rec: sc === 'new' ? [] : [{ c: 'WAS', d: 2 }, { c: 'PHL', d: 5 }, { c: 'BOS', d: 9 }, { c: 'BAL', d: 12 }],
     // Past trips for Book again on the Book landing (mock; none for new members or guests)
+    // NMA-600 scenario 9: the most recent search on this device pre-fills From and To on the Fare Finder. In the app it
+    // lasts until 6 hours have passed or midnight; the prototype has no clock, so it lasts for the session.
+    last: ['new', 'guest'].includes(sc) ? null : { from: 'NYP', to: 'WAS' },
     history: ['new', 'guest'].includes(sc) ? [] : [{ from: 'NYP', to: 'WAS', date: '2026-10-12', train: 'Northeast Regional 171' }, { from: 'CHI', to: 'EMY', date: '2026-08-30', train: 'California Zephyr 5' }]
   };
   d.booking = freshBooking(d);
@@ -60,7 +63,7 @@ function seed(sc) {
 const profilePwd = () => { const d = D(); return d.signedIn && (d.discount.type === 'pwd' || d.assist.cat === 'disability'); };
 function freshBooking(d) {
   return {
-    trip: 'ow', from: null, to: null, dep: TODAY_S, ret: null,
+    trip: 'ow', from: d.last ? d.last.from : null, to: d.last ? d.last.to : null, dep: TODAY_S, ret: null,
     disc: d.signedIn && ['military', 'rpa'].includes(d.discount.type) ? d.discount.type : 'none',
     // NMA-614: Traveler 1 (the account holder) starts with the saved assistance; the indication is on when saved
     // requests or a disability discount exist. Edits here never write back to Profile.
@@ -86,6 +89,7 @@ const nav = () => V().nav;
 const R = (s, p = {}) => ({ s, p, u: {} });
 const IPAD = () => TB.dev === 'ipad';
 const WIDE = () => IPAD() && TB.orient === 'landscape';
+const PAGE_MODE = () => TB.v === 1 && !(TB.dev === 'iphone' && TB.orient === 'portrait');
 
 // ---------- Notes collected while rendering (shown in the side panel) ----------
 let NOTES;
@@ -107,6 +111,12 @@ function openSheet(id, stack, opener) { nav().sheet = { id, stack: stack.map(x =
 // scroll position is kept (SCROLL_MEM), so Back never jumps to the top of the parent
 let LAST_TRIGGER = null;
 const SCROLL_MEM = {};
+// Scroll rule: arriving on a screen by going forward (opening it, Save, Done, choosing a value, Find trains) starts it at
+// the top; arriving by Back, Close, Cancel or Escape keeps the position it had. Choosing Discard in "Discard changes?"
+// counts as going forward. NAV_BACK holds which kind the last user
+// action was, so it also covers saves that finish after a delay and choices made in a confirmation dialog.
+let NAV_BACK = false, LAST_SCREEN, LAST_ALERT = null;
+const isBackAction = a => a === 'back' || a === 'close' || a === 'scrim' || /cancel/.test(a || '');
 function openerSel(el) {
   if (!el || !el.isConnected || !el.closest('#device')) return null;
   if (el.id) return '#' + CSS.escape(el.id);
@@ -126,9 +136,9 @@ function closeSheet(force) {
   nav().sheet = null; pendingFocus = sh.opener || null; render();
 }
 function confirmDiscard(go) {
-  dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', go]] });
+  dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', () => { NAV_BACK = false; go(); }]] }); // Discard is a decision that moves on: the screen it lands on starts at the top
 }
-function dialog(o) { nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
+function dialog(o) { o.back = NAV_BACK; nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
 function closeDialog(then) { const o = nav().dialog; nav().dialog = null; pendingFocus = o && o.returnFocus || 'title'; render(); if (then) then(); }
 let toastT;
 function toast(msg, kind = 'success') { V().toast = { msg, kind }; render(); clearTimeout(toastT); const v = V(); toastT = setTimeout(() => { v.toast = null; render(); }, 3200); }
@@ -225,7 +235,7 @@ const NET_TIMEOUT_MS = 120000; // Mobile App Global Standard: a request times ou
 function runNet(r, work, done, opts = {}) {
   const v = V(), net = v.net;
   r.u.alert = null; r.u.retry = () => runNet(r, work, done, opts);
-  if (net === 'offline') { r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
+  if (net === 'offline') { if (opts.offlineToast) { toast(opts.offlineToast, 'error'); return; } r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
   const token = r.u.busy = Math.random(); render();
   if (net === 'slow' || net === 'slow6') { setTimeout(() => { if (r.u.busy !== token) return; r.u.busy = null; r.u.alert = { kind: 'timeout' }; render(); }, net === 'slow' ? NET_TIMEOUT_MS : 6000); return; }
   setTimeout(() => {
@@ -297,7 +307,7 @@ var render = function () {
   const keepTitle = !!(ae && dev.contains(ae) && ae.matches('[data-title], .ads-navbar__title, .info-title'));
   const sel = ae && ae.id && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   $$('[data-scroll]', dev).forEach(e => { if (!e.closest('.navstage__under')) SCROLL_MEM[e.dataset.scroll] = e.scrollTop; });
-  dev.className = `device device--${TB.dev} device--${TB.orient} ver-${TB.v}${TB.text > 100 ? ' text-large' : ''} ds-next notes-off`; // ADS Next is this branch's only design system
+  dev.className = `device device--${TB.dev} device--${TB.orient} ver-${TB.v}${TB.v === 1 ? ' device--m' : ''}${TB.text > 100 ? ' text-large' : ''} ds-next notes-off`; // ADS Next is this branch's only design system
   dev.dataset.theme = TB.theme;
   if (TB.dev === 'iphone') dev.dataset.platform = 'ios'; else delete dev.dataset.platform; // Figma's iPhone screens use the iOS type scale throughout
   // Booking is a modal flow: the app's bottom navigation is hidden while it's open
@@ -314,6 +324,18 @@ var render = function () {
   else if (keep) target = $(keep, dev);
   if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
+  // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
+  const alertNow = n0.sheet && topR() ? topR().u.alert || null : null;
+  if (alertNow && alertNow !== LAST_ALERT && TB.v === 1) { const sc = $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop(); if (sc && sc.querySelector('.ads-alert')) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; } }
+  LAST_ALERT = alertNow;
+  const screenNow = n0.sheet ? topR() : 'tab:' + n0.tab;
+  if (screenNow !== LAST_SCREEN) {
+    if (LAST_SCREEN !== undefined && !NAV_BACK && !n0.cover) {
+      const sc = n0.sheet ? $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop() : $('[data-scroll="main"]', dev);
+      if (sc) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; sc.dispatchEvent(new Event('scroll')); }
+    }
+    LAST_SCREEN = screenNow;
+  }
   renderChrome();
 }
 function renderDevice() {
@@ -327,15 +349,15 @@ function renderDevice() {
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
   const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null);
-  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
+  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
 const tabLabel = t => ({ book: 'Book', trips: 'Trips', 'train-status': 'Train status', support: 'Support' }[t]);
 const TAB_ICONS = { book: 'search', trips: 'payment-voucher', 'train-status': 'train', support: 'question-circle' };
 function appHeader() {
   const d = D();
-  const who = d.signedIn ? `<span class="ads-avatar">${esc(d.profile.first[0] + d.profile.last[0])}</span><span><span class="ads-appheader__name">Hi, ${esc(d.profile.first)}</span><span class="ads-appheader__meta">Select Plus · 12,450 pts</span></span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span><span class="ads-appheader__name">Sign in</span><span class="ads-appheader__meta">Guest</span></span>`;
-  return `<header class="ads-appheader"><button class="ads-appheader__account" type="button" data-a="open-account" aria-label="Account${d.signedIn ? `: ${esc(d.profile.first)} ${esc(d.profile.last)}` : ', signed out'}">${who}</button><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button></header>`;
+  const who = d.signedIn ? `<span class="ads-avatar" aria-hidden="true">${esc(d.profile.first[0] + d.profile.last[0])}</span><span><span class="ads-appheader__name">Hi, ${esc(d.profile.first)}</span><span class="ads-appheader__meta">Select Plus · 12,450 pts</span></span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span><span class="ads-appheader__name">Sign in</span><span class="ads-appheader__meta">Guest</span></span>`;
+  return `<header class="ads-appheader"><button class="ads-appheader__account" type="button" data-a="open-account" ><span class="ads-sr-only">Account${d.signedIn ? `: ${esc(prMeName(d))}. ` : ', signed out. '}</span>${who}</button><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button></header>`;
 }
 function tabBar() {
   const n = nav();
@@ -345,7 +367,7 @@ function ipadNav() {
   const n = nav(), d = D();
   return `<header class="ads-ipad-nav app-ipadnav"><span class="ipad-logo" role="img" aria-label="Amtrak">__LOGO_H__</span>
     <nav class="ads-tabbar-ipad ads-glass" aria-label="App"><div class="ads-tabbar-ipad__tabs">${Object.keys(TAB_ICONS).map(t => `<a class="ads-tabbar-ipad__tab" href="#" data-a="tab" data-tab="${t}" ${n.tab === t ? 'aria-current="page"' : ''}>${tabLabel(t)}</a>`).join('')}</div></nav>
-    <div class="ads-row" style="--ads-row-gap:8px;flex-wrap:nowrap"><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button><button class="ads-appheader__account" style="flex:none" type="button" data-a="open-account" aria-label="Account${d.signedIn ? `: ${esc(d.profile.first)} ${esc(d.profile.last)}` : ', signed out'}">${d.signedIn ? `<span class="ads-avatar">${esc(d.profile.first[0] + d.profile.last[0])}</span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span class="ipad-signin">Sign in</span>`}</button></div></header>`;
+    <div class="ads-row" style="--ads-row-gap:8px;flex-wrap:nowrap"><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button><button class="ads-appheader__account" style="flex:none" type="button" data-a="open-account" ><span class="ads-sr-only">Account${d.signedIn ? `: ${esc(d.profile.first)} ${esc(d.profile.last)}` : ', signed out. '}</span>${d.signedIn ? `<span class="ads-avatar" aria-hidden="true">${esc(d.profile.first[0] + d.profile.last[0])}</span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span class="ipad-signin">Sign in</span>`}</button></div></header>`;
 }
 
 // A pane = nav bar + optional offline banner + scrolling body + optional pinned footer.
@@ -371,10 +393,11 @@ function navbar(o, ri, ctx) {
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
+const offlineAlert = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
 function paneHtml(r, ri, ctx) {
   const o = SCR[r.s](r, ri);
   const body = typeof o.body === 'string' ? o.body : '';
-  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
+  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false || TB.v === 1 ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${o.banner === false || TB.v !== 1 ? '' : offlineAlert(o.offlineText || 'You can view everything here. Saving needs a connection.')}${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
@@ -388,6 +411,9 @@ function renderSheet(sh, covered) {
   const brand = sh.id === 'booking' && n === 1 && st[0].s === 'ff' && TB.v === 1; // New booking root: navy header, no grabber
   if (brand) cls += ' psheet--brand';
   if (n > 1) cls += ' psheet--pushed';
+  // Master Screens: outside iPhone portrait every sheet is a full-screen page with a centered content column
+  const page = PAGE_MODE();
+  if (page) cls += ' psheet--page';
   // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
   if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
@@ -413,7 +439,7 @@ function renderSheet(sh, covered) {
     } else panes = current;
   }
   const label = sh.id === 'booking' ? 'New booking' : sh.id === 'inbox' ? 'Notification inbox' : 'Account';
-  return `<div class="sheet-layer" ${covered ? 'inert' : ''}><div class="sheet-scrim" data-a="scrim" aria-hidden="true"></div><div class="${cls}" role="dialog" aria-modal="true" aria-label="${label}"${brand || (sh.id === 'booking' && top.s === 'dcode') || (top.s === 'stations' && !ipad) ? ' data-platform="ios"' : ''}>${ipad || brand || top.s === 'dcode' || top.s === 'stations' || ['profile', 'edit', 'discounts', 'assist-profile', 'coupons', 'assist', 'calendar'].includes(top.s) ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="psheet__panes">${panes}</div></div></div>`;
+  return `<div class="sheet-layer" ${covered ? 'inert' : ''}><div class="sheet-scrim" data-a="scrim" aria-hidden="true"></div><div class="${cls}" role="dialog" aria-modal="true" aria-label="${label}"${page || brand || (sh.id === 'booking' && top.s === 'dcode') || (top.s === 'stations' && !ipad) ? ' data-platform="ios"' : ''}>${ipad || brand || top.s === 'dcode' || top.s === 'stations' || ['profile', 'edit', 'discounts', 'assist-profile', 'coupons', 'assist', 'calendar'].includes(top.s) ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="psheet__panes">${panes}</div></div></div>`;
 }
 function titleOf(r, ri) { const save = NOTES; resetNotes(); const t = SCR[r.s](r, ri).title; NOTES = save; return t; }
 function renderCover(c, covered) {
@@ -431,13 +457,13 @@ function riOf(el) { const p = el.closest('[data-ri]'); return p ? p.dataset.ri :
 function wireDevice() {
   const dev = $('#device');
   dev.addEventListener('click', e => {
-    const dx = e.target.closest('[data-dlgx]'); if (dx) { closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
+    const dx = e.target.closest('[data-dlgx]'); if (dx) { NAV_BACK = !!nav().dialog.back; closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
     const dl = e.target.closest('[data-dlg]');
-    if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; closeDialog(act); return; }
+    if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; NAV_BACK = !!o.back; closeDialog(act); return; }
     const t = e.target.closest('[data-a]'); if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.disabled || t.getAttribute('aria-disabled') === 'true') return;
-    LAST_TRIGGER = t;
+    LAST_TRIGGER = t; NAV_BACK = isBackAction(t.dataset.a);
     const fn = A[t.dataset.a]; if (fn) fn(t, riOf(t), e);
   });
   dev.addEventListener('input', e => {
@@ -465,8 +491,9 @@ function wireDevice() {
     if (e.key !== 'Escape') return;
     const n = nav();
     if (n.native) { e.preventDefault(); return; } // OS prompts can't be dismissed with Escape
-    if (n.dialog) { closeDialog(); e.preventDefault(); }
-    else if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
+    if (n.dialog) { NAV_BACK = !!n.dialog.back; closeDialog(); e.preventDefault(); return; }
+    NAV_BACK = true;
+    if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
     else if (n.cover) { A['cover-cancel'](); e.preventDefault(); }
     else if (n.sheet) { const top = topR(), i = String(n.sheet.stack.length - 1), cancel = cancelActionFor(top); if (n.sheet.stack.length > 1) (cancel ? A[cancel] : A.back)(null, i); else A.close(null, i); e.preventDefault(); }
   });

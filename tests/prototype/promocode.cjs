@@ -19,7 +19,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const rowVal = () => ev(() => (document.querySelector('#device #ff-coderow .ads-selectrow__value') || {}).textContent);
   for (const v of [1]) {
     const T = `C${v}`;
-    await ev(v => { TB.v = v; TB.dev = 'iphone'; VS[v] = makeVS('returning'); goLoc('tab:book'); }, v); await w(300);
+    await ev(v => { TB.v = v; TB.dev = 'iphone'; VS[v] = makeVS('returning'); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ goLoc('tab:book'); }, v); await w(300);
     const before = await wallet();
     await click('[data-a="open-booking"]');
     await enterCode('fall');
