@@ -6,6 +6,7 @@
 - **Modals:** every modal is full screen with no sheet or grabber. The header is 112px tall with 36px outlined circular buttons. The title is 20/600 on root screens and 17/600 on pushed screens. Footers have a 20px inset, a top border, and Clear as a centered link.
 - **Fare Finder (1a, 1b):** the trip tabs sit 8px under the header. Pay with points uses a 32px row. The Auto Train alert sits 16px below the Pass Rider row and 15px above the station card.
 - **Station list and map (2, 3, 4, 11):**
+  - Location and nearby-search alerts (NMA-1085) follow the Alert component: 16px under the search field and 16px above the list card, radius 2 with a 4px top border, 24px icon, 16/12 content padding with 12px between title (Body - Emphasis), description and link. The action is always the Alert link (Open settings, Retry, Explore map), never a button.
   - The station list matches the master: the Near you list is an inset card, rows are 82px tall, the search placeholder is tertiary, and the swap button has a shadow.
   - The map tabs are inset 20px, and the zoom and locate controls sit 20px in from the map's top-right corner.
   - The station cluster card matches the master's header (title 17/600, subtitle 11px, 36px circular close) and row insets.

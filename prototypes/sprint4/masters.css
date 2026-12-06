@@ -99,6 +99,19 @@
 .ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow__name { line-height: 17px; }
 .ds-next.device.device--m .psheet .ss-v2 .ss-nearlist .ads-stationrow__detail { line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ds-next.device.device--m .psheet .ss-v2 :is(.ss-card, .ss-nearlist) .ads-stationrow__star { position: relative; left: 4px; }
+/* Alerts in Select station (Figma Alert in ST.0 9064:213579): 16px under the search field and 20px above the
+   list; radius/2 with a 4px top border; icon 24px, 10px from the top; content padded 16/12 with 12px between
+   title (Body - Emphasis), description (Body) and link, each leading-trimmed; never a button, only the link */
+.ds-next.device.device--m .psheet .ss-v2 .ss-near { margin: 0 0 16px; gap: 12px; }
+.ds-next.device.device--m .psheet .ss-v2 .ads-alert.ss-localert { padding: 0 0 0 12px; border-radius: 2px; align-items: flex-start; gap: 0; }
+.ds-next.device.device--m .psheet .ss-v2 .ads-alert--info.ss-localert { border-top-color: var(--ads-border-status-info-subtle, #3483e6); }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert .ads-alert__icon { width: 24px; height: 24px; margin: 10px 0 0; flex: none; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert .ads-alert__content.ads-alert__content { padding: 16px 12px; gap: 12px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert:has(> .ads-icon-btn) .ads-alert__content.ads-alert__content { padding-right: 0; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert .ads-alert__title { margin: 0; font-size: var(--ads-type-body-size); line-height: 1.5; font-weight: var(--ads-font-weight-medium, 500); text-box: trim-both cap alphabetic; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert .ads-alert__description { margin: 0; font-size: var(--ads-type-body-size); line-height: 1.5; text-box: trim-both cap alphabetic; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert .linkbtn.linkbtn { align-self: flex-start; margin: 0; min-height: 0; padding: 0; font-size: var(--ads-type-body-size); line-height: 1.5; text-box: trim-both cap alphabetic; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert > .ads-icon-btn { width: 44px; height: 44px; margin: 0; flex: none; }
 .ds-next.device.device--m .psheet .ss-search input::placeholder { color: var(--ads-content-text-tertiary); opacity: 1; }
 
 /* Field labels: required "*" and "(optional)" markers in Caption, 4px after the label (Text Input, Select) */
