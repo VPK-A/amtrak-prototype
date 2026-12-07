@@ -101,16 +101,16 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- Choose a fare (proposed; follows the current app: class, fare options, price, Continue) ----
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   t = await txt();
-  ok(await stack() === 'ff>handoff>s5faredep' && /Choose a fare/.test(t) && /Proposed · Fare selection/.test(t) && !(await ev(() => (D().cart || []).length)), 'choosing a class opens Choose a fare, tagged Proposed; nothing in the cart yet');
-  ok(/Northeast Regional 171/.test(t) && /6:10 AM → to 8:44 AM|6:10 AM → 8:44 AM/.test(t) && await ev(() => document.querySelector('#device .pane:last-child .s5-ctab[aria-selected="true"]').dataset.v === 'Coach'), 'the trip summary and the chosen class tab are shown');
+  ok(await stack() === 'ff>handoff>s5faredep' && /Accommodations/.test(t) && /Sprint 6 · Accommodations/.test(t) && !(await ev(() => (D().cart || []).length)), 'choosing a class opens Accommodations (Sprint 6 NMA-1772); nothing in the cart yet');
+  ok(/171 Northeast Regional/.test(t) && /6:10am/.test(t) && /8:44am/.test(t) && await ev(() => document.querySelector('#device .pane:last-child .s6-class[aria-pressed="true"]').dataset.v === 'Coach'), 'the trip summary and the chosen class are shown');
   ok(/Value/.test(t) && /Flex/.test(t) && /30% cancellation fee/.test(t) && /Full refund/.test(t) && /per traveler/.test(t), 'fare options show their price and rules');
   const amt = () => ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);
   const a1 = await amt(); await p.locator(D_ + '.pane:last-child #s5f-Flex').check({ force: true }); await w(300);
   ok(a1 !== await amt() && await ev(() => document.querySelector('#device .pane:last-child [data-a="cart-add"]').dataset.fare) === 'Flex' && /for 1 traveler/.test(await txt()), 'choosing a fare updates the price and what Continue adds');
-  await p.locator(D_ + '.pane:last-child #s5c-Business').click(); await w(300);
-  ok(/Extra legroom/.test(await txt()) && await ev(() => document.querySelector('#device .pane:last-child [data-a="cart-add"]').dataset.cls) === 'Business', 'class tabs switch class without going back to results'); await axe('choose a fare');
+  await p.locator(D_ + '.pane:last-child [data-a="s6-cls"][data-v="Business"]').click(); await w(300);
+  ok(/Extra legroom/.test(await txt()) && await ev(() => document.querySelector('#device .pane:last-child [data-a="cart-add"]').dataset.cls) === 'Business', 'class buttons switch class without going back to results'); await axe('choose a fare');
   await open(); await find(); await p.locator(D_ + '[data-trip="t4"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
-  ok(await ev(() => document.querySelector('#device .pane:last-child #s5c-Business').disabled) && /Sold out/.test(await txt()), 'a sold-out class is shown and disabled on the class tabs');
+  ok(await ev(() => document.querySelector('#device .pane:last-child [data-a="s6-cls"][data-v="Business"]').disabled) && /Sold out/.test(await txt()), 'a sold-out class is shown and disabled');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat · Value/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
   await open('returning', "D().booking.trip = 'rt'; D().booking.ret = '2026-11-08'"); await find();
@@ -208,41 +208,41 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await strikeOf('t1')).every(x => !x[0]), 'points: codes don’t apply, so no strikethrough from a code');
   await ev(() => { TB.s5d = 'current'; });
 
-  // ---- Multi-segment: trip segments, class combinations, then fare types ----
+  // ---- Multi-segment: bundles on Accommodations (Sprint 6 NMA-1713 replaces the Sprint 5 class combinations screen) ----
   await open(); await find();
   await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
   t = await txt();
-  ok(await stack() === 'ff>handoff>s5combodep' && /Your trip segments/.test(t) && /Segment 1 of 3/.test(t) && /Segment 3 of 3/.test(t) && (t.match(/Layover in/g) || []).length === 2, 'a multi-segment class opens the trip segments with each layover');
-  const combos = await ev(() => [...document.querySelectorAll('#device .s5-combo')].map(c => [c.querySelector('.s5-combo__title').textContent, c.querySelector('.s5-combo__price b').textContent, c.querySelectorAll('.s5-combo__segs li').length]));
+  const buns = () => ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun')].map(c => c.innerText.replace(/\s+/g, ' ')));
+  let bl = await buns();
   const cardRooms = c.find(x => x.id === 't11') ? c.find(x => x.id === 't11').cls.find(k => k[0] === 'Rooms')[2] : null;
-  ok(combos.length === 2 && combos.every(x => /Private room/.test(x[0]) && x[2] === 3) && cardRooms === 'from ' + combos[0][1], `room combinations list each segment’s class; the cheapest matches the card’s price (${cardRooms} / ${JSON.stringify(combos)})`);
-  ok(/Amenities by segment/.test(t) && /Select a fare type/.test(t) && /Proposed · Class combinations/.test(await tags()), 'each combination has amenities by segment and Select a fare type; tagged Proposed'); await axe('class combinations');
-  await p.locator(D_ + '.pane:last-child [data-a="s5-combo"]').last().click(); await w(500);
-  ok(await stack() === 'ff>handoff>s5combodep>s5faredep' && new RegExp(combos[1][0].replace(/[+]/g, '\\+')).test(await txt()) && /Value/.test(await txt()) && /Flex/.test(await txt()) && await ev(() => document.querySelector('#device .pane:last-child [data-a="cart-add"]').dataset.combo) === '1', 'Select a fare type opens the fare types for that combination');
+  ok(await stack() === 'ff>handoff>s5faredep' && /This trip has 3 segments/.test(t) && bl.length > 1 && bl.every(x => (x.match(/ → to /g) || []).length === 3) && bl[0].includes(cardRooms.replace('from ', 'From ')), `a multi-segment class opens Accommodations with bundles that list each segment; the cheapest matches the card (${cardRooms} / ${bl[0]})`);
+  ok(/Amenities by segment/.test(t) && /About the Roomette/.test(t) && /Value/.test(t) && /Flex/.test(t), 'the selected bundle has room and amenity details, with the fare types under it'); await axe('bundles');
+  await p.locator(D_ + '.pane:last-child .s6-bun').nth(1).click(); await w(400);
+  const b1 = (await buns())[1].replace(/ From.*/, '');
+  ok(await ev(() => { const i = document.querySelectorAll('#device .pane:last-child .s6-bun input'); return !i[0].checked && i[1].checked; }), `choosing another bundle selects it (${b1})`);
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
-  ok(await ev(() => (D().cart || []).length === 1) && new RegExp(combos[1][0].replace(/[+]/g, '\\+')).test(await txt()), 'Continue adds it; the trip summary names the combination');
+  ok(await ev(() => (D().cart || []).length === 1) && (await txt()).includes(b1), 'Continue adds it; the trip summary names the bundle');
   // Party size: a private room holds up to 2 travelers; seats are per traveler; totals cover the whole party
   await open('returning', "D().booking.pax.adult = 3"); await find(); c = await cards();
   const unit = await ev(() => s5Trips(D().booking, 'dep').list.find(t => t.id === 't7').cls.Rooms);
   ok(c.find(x => x.id === 't7').cls.find(k => k[0] === 'Rooms')[2] === 'from $' + (unit * 2).toLocaleString('en-US'), '3 travelers: a direct trip’s room price is the total for the 2 rooms they need');
   await p.locator(D_ + '[data-trip="t7"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
-  ok(/3 travelers need 2 Roomettes/.test(await txt()) && /for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(u => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent === '$' + (u * 2).toLocaleString('en-US', { minimumFractionDigits: 2 }), unit), 'Choose a fare: says how many rooms, and the total covers both rooms');
+  ok(/3 travelers need 2 Roomettes/.test(await txt()) && /for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(u => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent === '$' + (u * 2).toLocaleString('en-US', { minimumFractionDigits: 2 }), unit), 'Accommodations: says how many rooms, and the total covers both rooms');
   await open('returning', "D().booking.pax.adult = 3"); await find(); c = await cards();
   const card11 = c.find(x => x.id === 't11').cls.find(k => k[0] === 'Rooms')[2];
   await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
-  const cb3 = await ev(() => [...document.querySelectorAll('#device .s5-combo')].map(c => c.innerText.replace(/\s+/g, ' ')));
-  ok(cb3.every(x => /total for 3 travelers, 2 rooms/.test(x) && /2 rooms for 3 travelers/.test(x) && /3 Coach seats/.test(x) && !/: 1 room\b/.test(x)) && cb3[0].includes(card11.replace('from ', 'From ')), `multi-segment rooms: 2 rooms for 3 travelers, seats for all 3, totals for the party, cheapest = card (${card11})`);
-  await p.locator(D_ + '.pane:last-child [data-a="s5-combo"]').last().click(); await w(500);
+  const cb3 = await buns();
+  ok(cb3.every(x => /total for 3 travelers, 2 rooms/.test(x) && /for 3 travelers/.test(x) && /3 Coach seats/.test(x) && !/: 1 room\b/.test(x)) && cb3[0].includes(card11.replace('from ', 'From ')), `multi-segment rooms: 2 rooms for 3 travelers, seats for all 3, totals for the party, cheapest = card (${card11})`);
   const amt3 = await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);
-  ok(/2 Roomettes for 3 travelers/.test(await txt()) && /for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && /total for 3 travelers, 2 rooms/.test(await txt()), 'the combination’s fares are totals for 3 travelers in 2 rooms');
+  ok(/for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)), 'the bundle’s fares are totals for 3 travelers in 2 rooms');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   ok((await txt()).includes(amt3.replace('.00', '')), `the trip summary shows the same total (${amt3})`);
   await open(); await find();
   await p.locator(D_ + '[data-trip="t9"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
-  ok((await ev(() => document.querySelectorAll('#device .s5-combo').length)) === 1 && /Coach \+ Coach/.test(await txt()), 'Coach on a multi-segment trip is a single all-Coach combination');
+  ok((await buns()).length === 1 && /Coach \+ Coach/.test(await txt()), 'Coach on a multi-segment trip is a single all-Coach bundle');
   await open(); await find();
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
-  ok(await stack() === 'ff>handoff>s5faredep', 'a direct trip still goes straight to Choose a fare');
+  ok(await stack() === 'ff>handoff>s5faredep' && await p.locator(D_ + '.pane:last-child .s6-bun').count() === 0, 'a direct trip goes to Accommodations with no bundles');
 
   // ---- Overarching updates: header, full screen, Sprint 6 tag, price-first card ----
   await open(); await find();
@@ -255,14 +255,14 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   ok(/Sprint 6 · Out of scope for Sprint 5/.test(await txt()), 'and so does the trip summary');
   await open(); await find(); await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
-  ok(!/Out of scope for Sprint 5/.test(await txt()), 'nor do the class combinations');
+  ok(!/Out of scope for Sprint 5/.test(await txt()), 'nor do bundles');
   // ---- Concept Update 3: rails by type of trip ----
   await open('returning', "TB.s5c = 'c3'"); await find();
   const rails = await ev(() => [...document.querySelectorAll('#device .s5-rail')].map(r => [r.querySelector('.s5-rail__h').firstChild.textContent.trim(), [...r.querySelectorAll('.s5-trip')].map(t => t.dataset.trip).join()]));
   ok(JSON.stringify(rails) === JSON.stringify([['Direct trains', 't1,t2,t3,t4,t5,t6,t7,t8'], ['Multiple trains', 't9,t11'], ['Trips with a bus', 't10']]), `rails: direct, multiple trains, with a bus; every trip, in the default order (${JSON.stringify(rails)})`);
   ok(await ev(() => getComputedStyle(document.querySelector('#device .s5-rail__list')).overflowX === 'auto') && /Proposed · Concept Update 3/.test(await tags()), 'rails scroll sideways; tagged Proposed'); await axe('rails');
   await p.locator(D_ + '.s5-rail [data-trip="t9"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
-  ok(await stack() === 'ff>handoff>s5combodep', 'a card in a rail works the same (multi-segment opens its combinations)');
+  ok(await stack() === 'ff>handoff>s5faredep' && await p.locator(D_ + '.pane:last-child .s6-bun').count() >= 1, 'a card in a rail works the same (multi-segment opens Accommodations with bundles)');
   // ---- Concept Update 4: departure board ----
   await open('returning', "TB.s5c = 'c4'"); await find();
   ok(await ev(() => [...document.querySelectorAll('#device .s5-row')].map(r => r.dataset.trip).join()) === await ev(() => s5Sorted(s5Trips(D().booking, 'dep').list).map(t => t.id).join()) && await ev(() => !document.querySelector('#device .s5-row .s5-class')), 'departure board: one row per trip, in the default order, classes folded away');
@@ -342,17 +342,16 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/1 Bedroom for 1 traveler/.test(await txt()) && (await txt()).includes(bdAmt.replace('.00', '')), 'the trip summary names the room type and its total');
   await open('returning', "const b = D().booking; b.pax.adult = 2; b.pax.child = 2"); await find();
   await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
-  await p.locator(D_ + '.pane:last-child [data-a="s5-combo"]').first().click(); await w(500);
   t = await txt();
-  ok(/Room type/.test(t) && /4 travelers need 2 Roomettes/.test(t) && /for 1 room/.test(t), 'a family of 4: 2 Roomettes, or 1 Family Room');
-  await p.locator(D_ + '.pane:last-child label[for="s5r-family"]').click(); await w(300);
-  ok(/1 Family Room for 4 travelers/.test(await txt()) && /for 4 travelers, 1 room/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)), 'choosing the Family Room: 1 room for the 4 travelers, across the combination');
+  ok(/2 Roomettes for 4 travelers/.test(t) && /1 Family Room for 4 travelers/.test(t), 'a family of 4: bundles with 2 Roomettes, or 1 Family Room');
+  await p.locator(D_ + '.pane:last-child .s6-bun', { hasText: 'Family Room + Coach + Coach' }).click(); await w(300);
+  ok(/for 4 travelers, 1 room/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)), 'choosing the Family Room bundle: 1 room for the 4 travelers');
   // Fare types by class and route (fare-type definitions)
   await open(); await find();
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   let fnames = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-fopt__head > span:first-child')].map(e => e.textContent));
   ok(fnames.join() === 'Value,Flex,Flex+' && !/Choose a seat|Seat choice included/.test(await txt()) && /2 carry-on free · 2 checked bags free/.test(await txt()) && /1 carry-on free · no free checked bags/.test(await txt()), `reserved Coach: Value, Flex, Flex+; no seat choice; bag allowance per fare (${fnames})`);
-  await p.locator(D_ + '.pane:last-child #s5c-Business').click(); await w(300);
+  await p.locator(D_ + '.pane:last-child [data-a="s6-cls"][data-v="Business"]').click(); await w(300);
   ok(/Choose a seat for a fee/.test(await txt()) && /Seat choice included/.test(await txt()), 'Business: seat choice for a fee on Value and Flex, included with Flex+');
   await p.evaluate(() => document.querySelector('#device .pane:last-child #s5f-FlexPlus').scrollIntoView()); await p.locator(D_ + '.pane:last-child label[for="s5f-FlexPlus"]').click(); await w(300);
   ok(await ev(() => document.querySelector('#device .pane:last-child [data-a="cart-add"]').dataset.fare) === 'Flex+', 'Flex+ can be chosen');
@@ -375,9 +374,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const fopts = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-fopt')].map(o => [o.querySelector('.s5-fopt__head span').textContent, o.querySelector('.s5-fopt__price').textContent.split(' ')[0], o.querySelector('input').checked]));
   ok(fopts.map(f => f[0]).join() === 'Sale,Value,Flex,Flex+' && fopts[0][1] === t3b && fopts[0][2] && /50% cancellation fee/.test(await txt()), `a class with a sale offers a Sale fare type first, at the card’s price (${JSON.stringify(fopts)})`);
   ok(+fopts[1][1].slice(1) > +fopts[0][1].slice(1), 'Value costs more than Sale');
-  await p.locator(D_ + '.pane:last-child #s5c-Coach').click(); await w(300);
+  await p.locator(D_ + '.pane:last-child [data-a="s6-cls"][data-v="Coach"]').click(); await w(300);
   ok(!(await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-fopt__head span:first-child')].some(e => e.textContent === 'Sale'))), 'a class without a sale has no Sale fare');
-  await p.locator(D_ + '.pane:last-child #s5c-Business').click(); await w(300); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
+  await p.locator(D_ + '.pane:last-child [data-a="s6-cls"][data-v="Business"]').click(); await w(300); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   ok(/Sale/.test(await txt()) && await ev(() => D().s5sel.dep.fare === 'Sale'), 'choosing the Sale fare carries into the cart and summary');
   await open('returning', "const b = D().booking; b.from = 'NYP'; b.to = 'BOS'; window._s5o = window._s5o || s5Trips; s5Trips = (o => (b, l) => { const r = o(b, l); if (r.list.length < 8) return r; r.list.find(t => t.id === 't7').cls.Coach = r.list.find(t => t.id === 't8').cls.Coach; r.list.forEach(t => { t.low = Math.min(...Object.values(t.cls).filter(x => x != null).concat(Infinity)); }); return r; })(s5Trips)"); await find();
   bd = await badges();
@@ -503,8 +502,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Edit (pencil): from results, the return leg or Choose a fare, back to the filled Fare Finder; Find trains there starts a new search
   await open('returning', "b.to = 'BOS'; b.trip = 'rt'; b.ret = addDays(b.dep, 3)"); await find();
   await ev(() => { s5().sort = 'dur'; }); await p.locator(D_ + '[data-trip="t4"] [data-cls="Coach"]').click(); await w(1500);
-  const fh = await ev(() => { const n = document.querySelector('#device .pane:last-child .ads-navbar'); return { t: n.innerText.replace(/\s+/g, ' '), edit: !!n.querySelector('.s5-nbtn--edit[data-a="s5-edit"]'), back: !!n.querySelector('.ads-navbar__iconback') }; });
-  ok(await stack() === 'ff>handoff>s5faredep' && /^NYP → BOS Choose a fare: Departure · \w{3}, \d\d\/\d\d · 1 traveler$/.test(fh.t) && fh.edit && fh.back, `Choose a fare carries the results header: route, leg, date, travelers, Back and Edit (${fh.t})`);
+  const fh = await ev(() => { const n = document.querySelector('#device .pane:last-child .ads-navbar'); return { t: n.innerText.replace(/\s+/g, ' '), edit: !!n.querySelector('.s5-nbtn--edit[data-a="s6-exit"]'), back: !!n.querySelector('.ads-navbar__iconback') }; });
+  ok(await stack() === 'ff>handoff>s5faredep' && /^NYP → BOS Accommodations: Departure · \w{3}, \d\d\/\d\d · 1 traveler$/.test(fh.t) && fh.edit && fh.back, `Accommodations carries the results header: route, leg, date, travelers, Back and Revise search (NMA-1815) (${fh.t})`);
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(1500);
   ok(await stack() === 'ff>handoff>s5faredep>handoffret' && /^BOS → NYP Return/.test(await ev(() => document.querySelector('#device .pane:last-child .ads-navbar').innerText.replace(/\s+/g, ' '))), 'the return results keep the header, for the return leg');
   await p.locator(D_ + '.pane:last-child [data-a="s5-edit"]').click(); await w(500);

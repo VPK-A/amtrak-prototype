@@ -879,3 +879,20 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-cmp__rname span { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
 .s5-cmp__all { display: block; }
 .s5-cmp__all .ads-icon { vertical-align: -3px; }
+
+/* ---------- Sprint 6 · Accommodations (accommodations.js) ---------- */
+.s6-trip { margin-bottom: var(--ads-space-8); }
+.s6-trip .s5k__main { padding-bottom: var(--ads-space-12); }
+.s6-who { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-16); font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary); }
+.s6-sec { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
+.s6-sec__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ads-space-8); }
+.s6-sec__head .s5-dsec { margin: 0; }
+.s6-note { margin: 0; display: block; }
+.s6-note .ads-icon-btn { display: inline-flex; vertical-align: middle; }
+.s6-cos { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+.s6-cos .s5-class.is-selected, .ds-next .s6-cos .s5-class.is-selected { border: 2px solid var(--ads-border-brand); box-shadow: inset 0 0 0 1px var(--ads-border-brand); }
+.s6-notices { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
+.s6-buns { margin-bottom: var(--ads-space-16); }
+.s6-buns > .ads-helper, .s6-lvls > .ads-helper { margin-bottom: var(--ads-space-8); }
+.s6-bun__detail { display: flex; flex-direction: column; gap: var(--ads-space-4); margin: 0 0 var(--ads-space-8) var(--ads-space-32); }
+.s6-room__auto { color: var(--ads-content-text-success); }
