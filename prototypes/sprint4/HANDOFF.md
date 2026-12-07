@@ -1102,6 +1102,14 @@ Choosing a class on the results opens **Accommodations** (it replaces the Sprint
 - NMA-1815: Back returns to the results with the selection kept; the pencil asks "Revise your search?" before going back to the Fare Finder.
 - NMA-1836 (status FUNNEL): the return leg uses the same Accommodations screen and rules.
 
+**Design system alignment (refinement pass)**
+
+- Class buttons use the results card's button: name, "from" over the amount, the Sale tag and "N left at this price".
+- The selected class uses the selected surface with a brand border and primary text, as the selected fare card and segmented control do.
+- The price note is the results note (small text with the info button).
+- A bundle is one card: the choice, and under it, when selected, About the room and Amenities by segment. The price sits under the bundle name so long names don't wrap beside it.
+- No new components or tokens; business rules are unchanged.
+
 **New prototype controls**
 
 - Points balance, signed in (Sprint 6): 12,450 points or 60 points (fewer than 100).

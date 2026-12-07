@@ -48,7 +48,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-1713: classes as on the results ----
   let pc = await pressed();
   ok(pc.map(x => x[0]).join() === 'Coach,Business' && /from \$\d+/.test(pc[0][3]) && /from \$\d+/.test(pc[1][3]), 'AC#1 and AC#3 offered classes in order, each with its starting price');
-  ok(/Only 2 seats left at this price/.test(pc[0][3]) && /Only 4 seats left at this price/.test(pc[1][3]), 'AC#1 low inventory as on the results');
+  ok(/ 2 left at this price$/.test(pc[0][3]) && / 4 left at this price$/.test(pc[1][3]) && !/Only/.test(pc[0][3]), 'AC#1 low inventory as on the results');
   await p.locator(L + '[data-a="s6-cls"][data-v="Business"]').click(); await w(400);
   ok((await pressed()).find(x => x[0] === 'Business')[1] === 'true' && await checked('s5fare') === 'Value', 'NMA-773 AC1 another class can be chosen; its lowest fare is selected');
   const f1 = await foot(); await p.locator(L + 'label[for="s5f-Flex"]').click(); await w(400);
