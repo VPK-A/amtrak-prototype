@@ -26,7 +26,9 @@ export const WATCHED = [...CSS_FILES, ...JS_FILES, SHELL, HANDOFF, LOGO, ...Obje
 
 // User testing branch: the brand blue ramp becomes an unbranded teal everywhere (tokens and the few hard-coded values)
 const STUDY_HEX = { ddedfc: 'e7f5f3', bbdaf9: 'c6e8e3', '8dbef4': '94d3ca', '60a1ed': '5db8ad', '3483e6': '2f9c91', '1166d7': '138177', '064cb0': '0b675f', '073b8f': '0a534d', '082c6e': '0a423e', '071d4d': '062623', '051231': '051e1c' };
-const unbrand = s => s.replace(/#(ddedfc|bbdaf9|8dbef4|60a1ed|3483e6|1166d7|064cb0|073b8f|082c6e|071d4d|051231)\b/gi, (m, h) => '#' + STUDY_HEX[h.toLowerCase()]);
+// The warm taupe neutral ramp is part of the brand too: it becomes a cool gray with a hint of the teal
+Object.assign(STUDY_HEX, { f7f4f2: 'f3f6f6', ded7d2: 'dbe3e2', c2b9b2: 'bcc7c6', a59c94: '9ea9a8', '897f78': '7d8988', '6d645e': '616d6c', '534b45': '485352', '3a322e': '313938', '211c19': '1a201f' });
+const unbrand = s => s.replace(new RegExp('#(' + Object.keys(STUDY_HEX).join('|') + ')\\b', 'gi'), (m, h) => '#' + STUDY_HEX[h.toLowerCase()]);
 const read = f => unbrand(readFileSync(f, 'utf8'));
 
 export function assemble() {

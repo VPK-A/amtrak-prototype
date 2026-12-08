@@ -6,13 +6,21 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
 
 - **Unbranded design system:** no brand logo, colors or typeface.
   - The brand blue ramp becomes teal at build time (`STUDY_HEX` in `scripts/sprint4-assemble.mjs`).
-  - Type is Figtree everywhere, with slightly rounder cards and controls.
+  - The warm taupe gray ramp becomes a cool gray at build time too (also `STUDY_HEX`).
+  - Type is Figtree everywhere.
+  - Shape is rounded throughout (`study.css`): pill buttons, counters and results links, segmented pill tabs, 12 to 22px corners on fields, cards and fare tiles, and a 24px sheet top.
   - A neutral "Rail" wordmark replaces the logo.
   - Story tags and reviewer notes are hidden.
   - The styles are in `study.css` and the behavior in `study.js`.
 - **One search for every rider:** New York to Washington, today, 1 adult and 1 senior, signed out.
   - "Start Task 1" in the study menu resets to it.
-- **Study menu (for the note-taker):** press and hold the screen title for 1 second, or press Shift+S. It sets:
+- **Full screen by default** on every device. On a laptop, "Exit full screen" returns to the reviewer view with the prototype controls.
+- **Study steps (for the moderator):** press and hold the top of the screen for 1 second (a bar fills across the top while holding), press Shift+S, or use the Study steps button on a laptop.
+  - One big Next button runs the testing script's steps in order (`ST_STEPS` in `study.js`): search ready, amenity ranking, 3 amenity cards, 4 discount wordings, 4 savings formats, savings on every step (optional), then the rider's Sprint 6 flow, which also sets savings back to results only.
+  - Every step is listed below with a check when done, so a step can be repeated or skipped. Study screens close with a large Done button as well as the X.
+  - 56px and larger targets and 17px and larger labels, for moderators and riders of any age or comfort with phones.
+  - "Rider and scenario settings" (collapsed) holds the rider number and the settings below; the rider's QR code is one tap away.
+- **Rider and scenario settings:** in Study steps, or the scenario panel on the testing script page. They set:
   - Discount wording A to D. C and D show each train's own saving and percent, so the plan's example "$7.90" is replaced by the real amount.
   - Pricing layout: strikethrough by the price, or savings in the price drawer.
   - The Sprint 6 flow: A rooms, B round trip returning Sunday, C points with sign-in.

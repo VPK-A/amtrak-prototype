@@ -5,7 +5,9 @@
    - Color: the brand blue ramp becomes teal at build time (scripts/sprint4-assemble.mjs, STUDY_HEX), so every
      token and hard-coded value follows. Status colors (error red, success green, warning amber) stay as they are.
    - Type: Figtree on every platform, so riders' iPhones and Android phones show the same face.
-   - Shape: slightly rounder cards and controls, a soft shadow on cards.
+   - Neutrals: the warm taupe gray ramp is part of the brand too; it becomes a cool gray at build time (STUDY_HEX).
+   - Shape: a rounded, friendly system so nothing reads as the brand's squared-off ADS look: pill buttons and
+     chips, segmented pill tabs, 12-22px corners on fields, cards and fare tiles, a 24px sheet top, round icon buttons.
    - Logo: a neutral "Rail" wordmark; the brand arrows in the New booking header are blank.
    - Story tags ("Proposed · NMA-…", "Sprint 6 · …") and reviewer notes are hidden from riders. They stay in the
      markup, so the tests keep their story mapping.
@@ -13,13 +15,30 @@
    ===================================================================== */
 :root, [data-theme], [data-platform] {
   --ads-font-family: "Figtree", "Helvetica Neue", Arial, sans-serif;
-  --ads-radius-8: 10px; --ads-radius-12: 14px; --ads-radius-16: 18px;
+  --ads-radius-2: 6px; --ads-radius-4: 12px; --ads-radius-8: 14px; --ads-radius-12: 18px; --ads-radius-16: 22px;
 }
 :root, [data-theme] { --st-accent: #e2603f; --st-accent-ink: #b8401f; }
 body, .ads-root, .device, .device * { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif !important; }
 .device { font-feature-settings: "tnum" 1; }
-.device .ads-btn { border-radius: 12px; }
-.device .ads-card, .device .s5-trip { border-radius: 14px; }
+/* Shape: pill buttons; rounded cards, fields and tiles; segmented pill tabs */
+.device .ads-btn { border-radius: 999px; }
+.device .ads-card, .device .s5-trip { border-radius: 20px; }
+.device .s5-trip { overflow: hidden; }
+.device .psheet { border-radius: 24px 24px 0 0; }
+.device.device--ipad .psheet { border-radius: 24px; }
+.device .ads-swap-btn { border-radius: 50%; }
+.device .ads-counter { border-radius: 999px; }
+.device .ads-tabs { gap: 4px; padding: 4px; border: 0; border-radius: 16px; background: var(--ads-background-surface-sunken); box-shadow: none; }
+.device .ads-tabs .ads-tab { border-radius: 12px; color: var(--ads-content-text-secondary); }
+.device .ads-tabs .ads-tab::after, .device .ads-tabs .ads-tab:hover::after { display: none; }
+.device .ads-tabs .ads-tab:hover { background: rgba(255, 255, 255, .5); }
+.device .ads-tabs .ads-tab[aria-selected="true"] { background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); box-shadow: 0 1px 3px rgba(8, 49, 46, .16); }
+.device .s5-classes .s5-class, .device .s5f .s5-class { border-radius: 14px; }
+.device .s5f--f2 .s5-class { border-radius: 0; }
+.device .s5k .s5-class__sale { height: 20px; padding: 2px 8px; border: 0 !important; border-radius: 0 13px 0 10px; }
+.device .s5fh .s5fh__link.linkbtn { height: auto; min-height: 32px; margin: -6px 0; padding: 6px 14px; border-radius: 999px; background: #e7f5f3; text-decoration: none; font-weight: 600; }
+.device .s5fh .s5fh__link.linkbtn:hover { background: #c6e8e3; }
+[data-theme="dark"] .device .s5fh .s5fh__link.linkbtn { background: rgba(93, 184, 173, .16); }
 :root:not([data-theme="dark"]) .device .s5-trip { box-shadow: 0 1px 2px rgba(8, 49, 46, .06), 0 4px 14px rgba(8, 49, 46, .06); }
 
 /* Riders never see story tags, out-of-scope banners, reviewer notes or "Prototype handoff" boxes */
@@ -41,7 +60,7 @@ body, .ads-root, .device, .device * { font-family: "Figtree", "Helvetica Neue", 
 .device .st-step-save .ads-icon { color: var(--ads-content-icon-success, #1e6b34); flex: none; }
 
 /* ---------- Study screens (ranking and side-by-side comparisons): full-screen pages over the app ---------- */
-.st-page { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--ads-background-surface-page); color: var(--ads-content-text-primary); }
+.st-page { position: absolute; inset: 0; z-index: 500; display: flex; flex-direction: column; background: var(--ads-background-surface-page); color: var(--ads-content-text-primary); }
 .st-page__bar { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px; border-bottom: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-default); }
 .device:not(.is-full) .st-page__bar { padding-top: 50px; }
 .st-page__bar h2 { flex: 1; margin: 0; font-size: 17px; line-height: 22px; font-weight: 700; text-align: center; }
@@ -170,3 +189,36 @@ body.st-console > *:not(#stConsole):not(script):not(style) { display: none !impo
 .sc-toggle__t span { font-size: 13px; line-height: 18px; color: var(--ads-content-text-secondary); }
 .sc--off .sc-act:not(.sc-act--keep) button, .sc--off .sc-live { display: none; }
 .sc--off .sc-act__how { flex-basis: 100%; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ads-content-text-primary); }
+
+/* ---------- Study steps: one big Next button, every step listed, settings tucked away ----------
+   Sized for any age and comfort with phones: 56px+ targets, 17px+ labels, plain words, a visible hold indicator. */
+.st-menu .st-menu__note { font-size: 14px; line-height: 20px; }
+.st-next { position: relative; display: grid; gap: 2px; width: 100%; min-height: 76px; margin: 4px 0 8px; padding: 14px 52px 14px 18px; border: 0; border-radius: 16px; background: #0b675f; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.st-next:focus-visible { outline: 3px solid #5db8ad; outline-offset: 3px; }
+.st-next__k { font-size: 14px; line-height: 18px; font-weight: 600; opacity: .9; }
+.st-next__l { font-size: 21px; line-height: 28px; font-weight: 700; }
+.st-next__n { font-size: 14px; line-height: 18px; opacity: .9; }
+.st-next .st-next__i { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; }
+.st-next--done { display: block; min-height: 0; background: var(--ads-background-status-success-subtle, #e6f4ea); color: var(--ads-content-text-primary); font-size: 16px; font-weight: 600; }
+.st-steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.st-steps button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px; border: 1px solid var(--ads-border-subtle); border-radius: 12px; background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); text-align: left; font: inherit; font-size: 17px; line-height: 22px; font-weight: 600; cursor: pointer; }
+.st-steps button[aria-current] { border: 2px solid #0b675f; }
+.st-steps button:focus-visible { outline: 3px solid #5db8ad; outline-offset: 2px; }
+.st-steps__n { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ads-background-surface-sunken); font-size: 15px; font-weight: 700; }
+.st-steps__t { display: grid; }
+.st-steps__t small { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ads-content-text-secondary); }
+.st-more { margin-top: 16px; padding-top: 4px; border-top: 1px solid var(--ads-border-subtle); }
+.st-more summary { display: flex; align-items: center; min-height: 48px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.st-more summary:focus-visible { outline: 3px solid #5db8ad; outline-offset: 2px; border-radius: 8px; }
+/* Study screens end with a big Done button as well as the X */
+.st-page__foot { flex: none; padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); border-top: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-default); }
+.st-page__done { min-height: 52px; font-size: 17px; }
+/* The hold indicator across the top of the screen */
+.st-hold { position: fixed; left: 0; right: 0; top: 0; z-index: 2100; display: grid; place-items: center; height: 44px; overflow: hidden; background: rgba(5, 30, 28, .85); color: #fff; font: 600 15px/1 "Figtree", Arial, sans-serif; opacity: 0; pointer-events: none; transition: opacity .1s; }
+.st-hold.is-on { opacity: 1; }
+.st-hold__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #0b675f; }
+.st-hold.is-on .st-hold__fill { width: 100%; transition: width .8s linear; }
+.st-hold__t { position: relative; }
+@media (prefers-reduced-motion: reduce) { .st-hold.is-on .st-hold__fill { transition: none; } }
+/* Holding the top of the screen shouldn't select text or open the phone's own press-and-hold menu */
+.device .ads-navbar, .device .ads-sheet-header, .device .st-page__bar, .device .s5-hdr, .device header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

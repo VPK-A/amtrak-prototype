@@ -7,7 +7,7 @@
    - Study screens: amenity ranking, all 4 wordings side by side, the 4 savings formats, the 3 amenity card versions.
    - Session: one search for everyone (New York to Washington, today, 1 adult and 1 senior), signed out.
    - Tester's phone: a QR code that opens the prototype full screen on the rider's phone, with that rider's settings.
-   - The note-taker's study menu: press and hold the screen title for 1 second (Shift+S on a keyboard).
+   - Study steps (the moderator's menu): press and hold the top of the screen for 1 second (Shift+S on a keyboard), then tap Next.
    ===================================================================== */
 // The published prototype's link. The QR code opens this link plus the rider's settings (#full&r=…).
 const STUDY_URL = 'https://claude.ai/artifact/XxHvzLSE82ekU3hLWGZX3q';
@@ -29,12 +29,30 @@ const ST_SUNDAY = '2026-11-01'; // the Sunday after the prototype's today (Wed, 
 // Moderator rooms: each station's script page and its riders' phones share one live channel, apart from the others.
 // The link carries only the number (-k3), so riders never see a name.
 const ST_ROOMS = ['Van', 'Carmee', 'Ginger', 'Kayvan', 'Haig', 'James', 'Amtrak 1', 'Amtrak 2', 'Amtrak 3', 'Amtrak 4'];
-const STUDY = { room: 0, live: false, r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false, trip: null, cls: null };
+const STUDY = { room: 0, live: false, step: 0, r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false, trip: null, cls: null };
 // Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The pricing layout alternates, and flips
 // every 4 riders, so each wording is seen with both layouts (riders 1-20: 10 strikethrough, 10 drawer).
 const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
 const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
 const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// The study steps, in the order of the testing script. Whoever holds the phone opens Study steps and taps the
+// big Next button; every step is also listed, so one can be repeated or skipped.
+const ST_STEPS = [
+  { task: 'Task 1', label: () => 'Search ready', go: () => stSession() },
+  { task: 'Task 3', label: () => 'Amenity ranking', page: 'rank' },
+  { task: 'Task 3', label: () => '3 amenity cards', page: 'amen' },
+  { task: 'Task 4', label: () => '4 discount wordings', page: 'words' },
+  { task: 'Task 5', label: () => '4 savings formats', page: 'fmts' },
+  { task: 'Task 5', label: () => 'Savings on every step', note: 'Optional. Restarts the search.', go: () => { STUDY.rep = 'every'; stSession(); } },
+  { task: 'Sprint 6', label: () => `Flow ${STUDY.m}: ${ST_MODS[STUDY.m][0]}`, go: () => { STUDY.rep = 'results'; stSession(STUDY.m); } },
+];
+const stNext = () => STUDY.step + 1 < ST_STEPS.length ? STUDY.step + 1 : -1;
+function stDoStep(i) {
+  const st = ST_STEPS[i]; if (!st) return;
+  STUDY.step = i; STUDY.menu = false; STUDY.qr = false;
+  if (st.page) { STUDY.page = st.page; render(); const c = $('#device .st-page [data-st="close-page"]'); if (c) c.focus(); return; }
+  st.go();
+}
 function stApplyRider(n) { STUDY.r = Math.max(1, Math.min(99, n)); Object.assign(STUDY, stRot(STUDY.r)); TB.s5d = STUDY.p; }
 // Settings from the link the QR code opens: #full-r3-wC-pcart-mB (each part optional). The published page keeps
 // only a plain #name (letters, digits and hyphens), so the parts are joined with hyphens. #full&r=3&w=C… also works.
@@ -166,7 +184,7 @@ function stSampleCard(o) {
 }
 function stPageHtml() {
   const pg = STUDY.page, close = `<button class="ads-icon-btn" type="button" data-st="close-page" aria-label="Close">${ic('close')}</button>`;
-  const shell = (title, lede, body) => `<section class="st-page" role="dialog" aria-modal="true" aria-labelledby="st-page-t"><div class="st-page__bar"><span class="st-page__spacer"></span><h2 id="st-page-t">${title}</h2>${close}</div><div class="st-page__body">${lede ? `<p class="st-page__lede">${lede}</p>` : ''}${body}</div></section>`;
+  const shell = (title, lede, body) => `<section class="st-page" role="dialog" aria-modal="true" aria-labelledby="st-page-t"><div class="st-page__bar"><span class="st-page__spacer"></span><h2 id="st-page-t">${title}</h2>${close}</div><div class="st-page__body">${lede ? `<p class="st-page__lede">${lede}</p>` : ''}${body}</div><div class="st-page__foot"><button class="ads-btn ads-btn--block st-page__done" type="button" data-st="close-page">Done</button></div></section>`;
   if (pg === 'rank') {
     const items = stShuffle(ST_RANK, STUDY.r), sel = STUDY.rank;
     const done = sel.length === 3 ? `<div class="st-rank__done" role="status"><b>Rider ${STUDY.r}:</b> ${sel.map((k, i) => `${i + 1}. ${k === 'other' ? `Other${STUDY.other ? ` (${esc(STUDY.other)})` : ''}` : ST_RANK.find(x => x[0] === k)[1]}`).join(' · ')}</div>` : '';
@@ -183,8 +201,9 @@ function stPageHtml() {
 function stPage(dev) {
   $$('.st-page', dev).forEach(e => e.remove());
   if (!STUDY.page) return;
-  const app = $('.app', dev) || dev; app.insertAdjacentHTML('beforeend', stPageHtml());
-  const pg = $('.st-page', app), { t } = STUDY.page === 'rank' ? {} : stSampleCard();
+  // On the device itself, above every sheet and dialog layer, so nothing underneath can take a tap
+  dev.insertAdjacentHTML('beforeend', stPageHtml());
+  const pg = $('.st-page', dev), { t } = STUDY.page === 'rank' ? {} : stSampleCard();
   $$('[data-st-o]', pg).forEach(ul => { const o = JSON.parse(ul.dataset.stO); $$('.s5-trip', ul).forEach(c => stDecorate(c, Object.assign({ trip: t, cls: t.id === STUDY.trip ? STUDY.cls : null }, o))); });
   $$('.s5-trip button, .s5-trip a', pg).forEach(e => e.setAttribute('tabindex', '-1'));
 }
@@ -219,27 +238,25 @@ function stMenuHtml() {
       <p class="st-rot">Discount wording <b>${STUDY.w}</b> (“${esc(ST_WORD_MENU[STUDY.w])}”) · Pricing <b>${STUDY.p === 'static' ? 'strikethrough by the price' : 'savings in the price drawer'}</b> · Sprint 6 flow <b>${STUDY.m}: ${mod[0]}</b></p>
       <div class="st-qr"><div class="st-qr__code" role="img" aria-label="QR code for rider ${STUDY.r}">${stQrSvg(link)}</div><p class="st-qr__url">${esc(link)}</p>
       ${STUDY_URL ? '' : '<p class="st-qr__warn">This copy isn’t the published prototype, so the code opens this page’s own address.</p>'}
-      <div class="st-menu__btns" style="width:100%"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="copy">Copy link</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="to-menu">Study settings</button></div></div>`;
+      <div class="st-menu__btns" style="width:100%"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="copy">Copy link</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="to-menu">Study steps</button></div></div>`;
   }
-  return `<div class="st-menu__head"><h2 id="st-menu-t">Study settings</h2><button class="ads-icon-btn" type="button" data-st="close" aria-label="Close">${ic('close')}</button></div>
-    <p class="st-menu__note">For the note-taker. Riders don’t see this menu. Open it by pressing and holding the screen title for 1 second.</p>
+  const nx = stNext(), done = i => i <= STUDY.step;
+  return `<div class="st-menu__head"><h2 id="st-menu-t">Study steps</h2><button class="ads-icon-btn" type="button" data-st="close" aria-label="Close">${ic('close')}</button></div>
+    <p class="st-menu__note">Rider ${STUDY.r}. For the moderator: riders don’t see this.</p>
+    ${nx >= 0 ? `<button class="st-next" type="button" data-st="step" data-i="${nx}"><span class="st-next__k">Next · ${ST_STEPS[nx].task}</span><span class="st-next__l">${esc(ST_STEPS[nx].label())}</span>${ST_STEPS[nx].note ? `<span class="st-next__n">${ST_STEPS[nx].note}</span>` : ''}${ic('chevron-right', 'st-next__i')}</button>` : `<p class="st-next st-next--done" role="status">All steps done for rider ${STUDY.r}.</p>`}
+    <h3>All steps</h3>
+    <ol class="st-steps">${ST_STEPS.map((st, i) => `<li><button type="button" data-st="step" data-i="${i}"${i === nx ? ' aria-current="step"' : ''}><span class="st-steps__n" aria-hidden="true">${done(i) ? ic('check', 'ads-icon--sm') : i + 1}</span><span class="st-steps__t"><small>${st.task}${done(i) ? ' · done' : ''}</small>${esc(st.label())}</span></button></li>`).join('')}</ol>
+    <div class="st-menu__btns" style="margin-top:12px"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="show-qr">${ic('qr-code', 'ads-icon--sm')} Rider’s QR code</button></div>
+    <details class="st-more"><summary>Rider and scenario settings</summary>
     <div class="st-menu__row"><span>Rider</span><div class="st-rider"><button class="ads-icon-btn" type="button" data-st="rider" data-d="-1" aria-label="Previous rider">${ic('minus')}</button><b aria-live="polite">${STUDY.r}</b><button class="ads-icon-btn" type="button" data-st="rider" data-d="1" aria-label="Next rider">${ic('plus')}</button></div></div>
-    <p class="st-rot">Rider ${STUDY.r}’s rotation: wording <b>${rot.w}</b>, pricing <b>${rot.p === 'static' ? 'strikethrough' : 'price drawer'}</b>, Sprint 6 flow <b>${rot.m}</b>. Changing the rider applies it.</p>
-    <h3>Between riders</h3>
+    <p class="st-rot">Rider ${STUDY.r}’s rotation: wording <b>${rot.w}</b>, pricing <b>${rot.p === 'static' ? 'strikethrough' : 'price drawer'}</b>, Sprint 6 flow <b>${rot.m}</b>. Changing the rider applies it and starts the steps again.</p>
     ${stSeg('w', ['A', 'B', 'C', 'D'].map(k => [k, k]), `Discount wording: “${esc(ST_WORD_MENU[STUDY.w])}”`)}
     ${stSeg('p', [['static', 'Strikethrough by the price'], ['cart', 'Savings in the price drawer']], 'Pricing layout')}
     ${stSeg('m', [['A', 'A: Rooms'], ['B', 'B: Round trip'], ['C', 'C: Points']], 'Sprint 6 flow')}
-    <h3>Trip card</h3>
-    ${stSeg('fmt', ST_FMTS, 'Savings format')}
+    ${stSeg('fmt', ST_FMTS, 'Savings format on the card')}
     ${stSeg('am', ST_AMS, 'Amenities on the card')}
     ${stSeg('rep', [['results', 'On results only'], ['every', 'On every step']], 'Savings repeat')}
-    <h3>Study screens</h3>
-    <div class="st-menu__btns"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="rank">Amenity ranking</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="words">4 discount wordings</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="amen">3 amenity cards</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="fmts">4 savings formats</button></div>
-    <h3>Start</h3>
-    <div class="st-menu__btns"><button class="ads-btn ads-btn--sm" type="button" data-st="start">Task 1: search ready</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="module">Sprint 6 flow ${STUDY.m}: ${ST_MODS[STUDY.m][0]}</button></div>
-    <p class="st-menu__note" style="margin-top:8px">Flow ${STUDY.m} script: “${esc(mod[1])}”</p>
-    <h3>Tester’s phone</h3>
-    <div class="st-menu__btns"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="show-qr">Show QR code</button></div>`;
+    <p class="st-menu__note">Flow ${STUDY.m} script: “${esc(mod[1])}”</p></details>`;
 }
 function stMenuSync() {
   let m = $('#stMenu');
@@ -247,9 +264,11 @@ function stMenuSync() {
   if (!m) { m = document.createElement('div'); m.id = 'stMenu'; m.className = 'st-menu ads-root'; document.body.appendChild(m); }
   const focus = document.activeElement && m.contains(document.activeElement) ? document.activeElement.dataset.st + '|' + (document.activeElement.dataset.v || document.activeElement.dataset.d || '') : null;
   m.dataset.theme = TB.theme; m.hidden = false;
+  const more = $('.st-more', m), wasOpen = more ? more.open : false;
   m.innerHTML = `<div class="st-menu__panel" role="dialog" aria-modal="true" aria-labelledby="st-menu-t">${stMenuHtml()}</div>`;
+  if (wasOpen && $('.st-more', m)) $('.st-more', m).open = true;
   const back = focus && $$('[data-st]', m).find(e => e.dataset.st + '|' + (e.dataset.v || e.dataset.d || '') === focus);
-  (back || $('[data-st="close"]', m)).focus();
+  (back || $('.st-next', m) || $('[data-st="close"]', m)).focus();
 }
 function stOpenMenu(qr) { STUDY.menu = true; STUDY.qr = !!qr; stMenuSync(); }
 function stCloseMenu() { STUDY.menu = false; STUDY.qr = false; stMenuSync(); const f = $('#stFab'); if (f && !document.body.classList.contains('view-full')) f.focus(); }
@@ -260,7 +279,8 @@ document.addEventListener('click', e => {
   if (a === 'close') return stCloseMenu();
   if (a === 'to-menu') { STUDY.qr = false; return stMenuSync(); }
   if (a === 'show-qr') { STUDY.qr = true; return stMenuSync(); }
-  if (a === 'rider') { stApplyRider(STUDY.r + +el.dataset.d); STUDY.rank = []; STUDY.other = ''; return render(); }
+  if (a === 'rider') { stApplyRider(STUDY.r + +el.dataset.d); STUDY.rank = []; STUDY.other = ''; STUDY.step = 0; STUDY.trip = null; STUDY.cls = null; return render(); }
+  if (a === 'step') return stDoStep(+el.dataset.i);
   if (a === 'set') { STUDY[el.dataset.key] = el.dataset.v; if (el.dataset.key === 'p') TB.s5d = el.dataset.v; return render(); }
   if (a === 'page') { STUDY.page = el.dataset.v; STUDY.menu = false; render(); const c = $('#device .st-page [data-st="close-page"]'); if (c) c.focus(); return; }
   if (a === 'close-page') { STUDY.page = null; return render(); }
@@ -283,24 +303,32 @@ document.addEventListener('keydown', e => {
 });
 // Press and hold the screen title (or the study page title) for 1 second
 {
-  let t = null, x0 = 0, y0 = 0;
-  const cancel = () => { clearTimeout(t); t = null; };
+  // A bar fills across the top while holding, so it's clear something is happening and how long to keep holding
+  let t = null, t2 = null, x0 = 0, y0 = 0;
+  const bar = document.createElement('div'); bar.id = 'stHold'; bar.className = 'st-hold'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<span class="st-hold__fill"></span><span class="st-hold__t">Keep holding for study steps</span>'; document.body.appendChild(bar);
+  const cancel = () => { clearTimeout(t); clearTimeout(t2); t = t2 = null; bar.classList.remove('is-on'); };
   document.addEventListener('pointerdown', e => {
-    if (!e.target.closest('#device .ads-navbar, #device .ads-sheet-header, #device .app-home__hi, #device .st-page__bar, #device .navbar, #device header')) return;
-    x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; stOpenMenu(false); }, 1000);
+    // The top of the screen: the title bar on any screen, or anywhere in the top band of the device
+    const dev = $('#device'); if (STUDY.menu || !dev || !dev.contains(e.target)) return;
+    const top = e.clientY - dev.getBoundingClientRect().top, band = TB.full ? 72 : 110;
+    if (top > band && !e.target.closest('#device .ads-navbar, #device .ads-sheet-header, #device .app-home__hi, #device .st-page__bar, #device .navbar, #device header, #device .s5-hdr')) return;
+    x0 = e.clientX; y0 = e.clientY; cancel();
+    t2 = setTimeout(() => bar.classList.add('is-on'), 200);
+    t = setTimeout(() => { cancel(); if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {} stOpenMenu(false); }, 1000);
   });
   document.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
-  ['pointerup', 'pointercancel', 'scroll'].forEach(n => document.addEventListener(n, cancel, true));
+  // Not on scroll: the results list can scroll by itself while a finger is held still. A drag moves the pointer (or cancels it on touch).
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, cancel, true));
   document.addEventListener('contextmenu', e => { if (e.target.closest('#device .ads-navbar, #device .ads-sheet-header, #device .st-page__bar')) e.preventDefault(); });
 }
 // The moderator's switcher: a button that surfaces the QR code, and the same in the prototype controls
 {
   const fab = document.createElement('button');
-  fab.type = 'button'; fab.id = 'stFab'; fab.className = 'st-fab'; fab.innerHTML = `${ic('qr-code')}Tester’s phone`;
-  fab.addEventListener('click', () => stOpenMenu(true));
+  fab.type = 'button'; fab.id = 'stFab'; fab.className = 'st-fab'; fab.innerHTML = `${ic('menu')}Study steps`;
+  fab.addEventListener('click', () => stOpenMenu(false));
   document.body.appendChild(fab);
   const ctl = $('#protoCtl .ctl__title');
-  if (ctl) ctl.insertAdjacentHTML('afterend', `<div class="st-ctl"><p><b>User testing.</b> Rider settings, study screens and the QR code for the rider’s phone.</p><button class="ads-btn ads-btn--sm ads-btn--block" type="button" id="stCtlQr">Show QR code for the tester’s phone</button><button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" id="stCtlMenu">Study settings</button><a class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" href="#script">Testing script and control panel</a></div>`);
+  if (ctl) ctl.insertAdjacentHTML('afterend', `<div class="st-ctl"><p><b>User testing.</b> Rider settings, study screens and the QR code for the rider’s phone.</p><button class="ads-btn ads-btn--sm ads-btn--block" type="button" id="stCtlQr">Show QR code for the tester’s phone</button><button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" id="stCtlMenu">Study steps</button><a class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" href="#script">Testing script and control panel</a></div>`);
   if ($('#stCtlQr')) $('#stCtlQr').addEventListener('click', () => stOpenMenu(true));
   if ($('#stCtlMenu')) $('#stCtlMenu').addEventListener('click', () => stOpenMenu(false));
 }
@@ -308,6 +336,8 @@ document.addEventListener('keydown', e => {
 {
   const viaLink = stFromHash();
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 600;
-  if (viaLink || phone) { TB.full = true; document.body.classList.add('st-rider-phone'); }
+  if (viaLink || phone) document.body.classList.add('st-rider-phone');
+  // Full screen by default everywhere; on the laptop the exit button leads back to the reviewer view
+  if (!/^#script/.test(location.hash)) TB.full = true;
   setTimeout(() => stSession(), 0); // after boot.js wires the toolbar and the device
 }
