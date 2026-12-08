@@ -1,22 +1,22 @@
 /* Dev mode (prototype tooling, not part of the app).
-   A switch in Prototype controls replaces that panel with the dev panel beside the device. The dev panel has two views:
-   Stories and Controls (the prototype controls themselves, moved in while dev mode is on).
-   Stories is a list of every Sprint 4 user story; picking one opens a reader: the story's screens as numbered steps, the
+   The prototype controls live in one panel beside the device, opened from the Prototype controls button. A segmented
+   control at the top switches the panel between two views: Dev mode and Controls (the prototype controls themselves).
+   Dev mode is a list of every Sprint 4 user story; picking one opens a reader: the story's screens as numbered steps, the
    acceptance criteria the current screen shows, and every criterion with its coverage and rationale. Selecting a screen
    replays the steps the coverage review used (devrecipes.js), so the live prototype lands on that state and can be
-   explored from there while the story stays readable beside it. Data: devstories.js. Persisted in localStorage
-   (s4-devmode); a link ending in #dev turns it on. */
+   explored from there while the story stays readable beside it. Data: devstories.js. The view last used is kept in
+   localStorage (s4-devtab); a link ending in #dev opens the panel on Dev mode. */
 (() => {
   const FIG = 'https://www.figma.com/design/fRSeCmBeUrJ4SGhVGzCP9V/NEW_NextGen-Mobile-App-Designs---SPRINT-4--Copy-?node-id=';
   const JIRA = 'https://amtrak.atlassian.net/browse/NMA-';
   const LBL = { covered: 'Covered', partly: 'Partly', gap: 'Gap', na: 'Not a design item', decision: 'Design decision' };
   const OLBL = { covered: 'Covered', decision: 'Design decisions', gap: 'Has a gap' };
-  const panel = $('#devPanel'), sw = $('#tbDevMode'), fab = $('#devFab'), list = $('#devList'), live = $('#devLive');
+  const panel = $('#devPanel'), fab = $('#devFab'), list = $('#devList'), live = $('#devLive');
   const browse = $('#devBrowse'), reader = $('#devReader'), mini = $('#devMini'), ctl = $('#protoCtl'), ctlHome = ctl && ctl.parentNode;
-  if (!panel || !sw || !ctl || typeof DEV_STORIES === 'undefined') return;
+  if (!panel || !ctl || typeof DEV_STORIES === 'undefined') return;
   const byKey = Object.fromEntries(DEV_STORIES.map(s => [s.k, s]));
   // cur: the story being read and its current screen; shown: whether that screen has been set up in the prototype
-  const S = { on: false, open: true, tab: 'stories', filter: 'all', q: '', cur: null, shown: false, busy: false, msg: '', err: false, miniOff: false };
+  const S = { on: false, open: false, tab: 'ctl', filter: 'all', q: '', cur: null, shown: false, busy: false, msg: '', err: false, miniOff: false };
   const chip = (st, label) => `<span class="dv-chip dv-chip--${st}">${esc(label || LBL[st])}</span>`;
   const dot = st => `<span class="dv-dot dv-dot--${st}" aria-hidden="true"></span>`;
   const count = f => DEV_STORIES.filter(s => f === 'all' || s.o === f).length;
@@ -25,9 +25,9 @@
   function layout() {
     document.body.classList.toggle('dev-on', S.on);
     document.body.classList.toggle('dev-open', S.on && S.open);
+    document.body.classList.toggle('dev-stories', S.on && S.tab === 'stories');
     panel.hidden = !(S.on && S.open); fab.hidden = !S.on;
     fab.setAttribute('aria-expanded', String(S.on && S.open));
-    sw.checked = S.on;
     for (const b of $('#devTabs').children) b.setAttribute('aria-pressed', String(b.dataset.tab === S.tab));
     $('#devStories').hidden = S.tab !== 'stories'; $('#devCtl').hidden = S.tab !== 'ctl';
     browse.hidden = !!S.cur; reader.hidden = !S.cur;
@@ -37,13 +37,13 @@
   }
   // Dev mode takes over the prototype controls: the same element, with its listeners, moves into the Controls view
   function setOn(on) {
-    S.on = on; if (on) S.open = true; store.set('s4-devmode', on ? '1' : '0');
+    S.on = on;
     if (on) { setChrome(false, false); $('#devCtl').appendChild(ctl); ctl.hidden = false; if (!list.dataset.ready) build(); }
-    else { ctlHome.appendChild(ctl); setChrome(true, false); S.tab = 'stories'; }
+    else { ctlHome.appendChild(ctl); setChrome(true, false); }
     layout();
   }
   function setOpen(open, focus) { S.open = open; layout(); if (focus) (open ? $('#devTitle') : fab).focus(); }
-  function setTab(t) { S.tab = t; layout(); }
+  function setTab(t) { S.tab = t; store.set('s4-devtab', t); layout(); }
 
   // ----- Story list -----
   function build() {
@@ -142,7 +142,6 @@
   }
 
   // ----- Wiring -----
-  sw.addEventListener('change', () => { setOn(sw.checked); if (S.on) applyFilter(); sw.focus(); });
   fab.addEventListener('click', () => setOpen(!S.open, true));
   $('#devClose').addEventListener('click', () => setOpen(false, true));
   $('#devTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
@@ -155,7 +154,7 @@
     else if (b.dataset.step && S.cur) show(S.cur.k, S.cur.i + +b.dataset.step);
     else if ('again' in b.dataset && S.cur) show(S.cur.k, S.cur.i);
     else if ('minioff' in b.dataset) { S.miniOff = true; layout(); fab.focus(); }
-    else if ('read' in b.dataset) { S.tab = 'stories'; setOpen(true, true); }
+    else if ('read' in b.dataset) { setTab('stories'); setOpen(true, true); }
   };
   panel.addEventListener('click', onClick); mini.addEventListener('click', onClick);
   $('#devSearch').addEventListener('input', e => { S.q = e.target.value; applyFilter(); });
@@ -164,7 +163,8 @@
     if (docked()) return;
     e.preventDefault(); setOpen(false, true);
   });
-  window.addEventListener('hashchange', () => { if (location.hash === '#dev' && !S.on) { setOn(true); applyFilter(); } });
+  window.addEventListener('hashchange', () => { if (location.hash === '#dev') { setTab('stories'); setOpen(true); } });
   window.DEVMODE = { show, setOn, openStory, state: S };
-  if (location.hash === '#dev' || store.get('s4-devmode') === '1') { setOn(true); applyFilter(); } else layout();
+  if (location.hash === '#dev') { S.tab = 'stories'; S.open = true; } else if (store.get('s4-devtab') === 'stories') S.tab = 'stories';
+  setOn(true); applyFilter();
 })();

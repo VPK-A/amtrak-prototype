@@ -13,10 +13,10 @@
 <button class="chrome-toggle" type="button" id="chromeToggle" aria-expanded="false" aria-controls="protoCtl" aria-label="Show prototype controls" title="Show prototype controls"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="15" cy="7" r="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="12" r="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17" cy="17" r="2" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
 
 <button class="full-exit" type="button" id="fullExit" aria-label="Exit full screen view" title="Exit full screen view">Exit full screen</button>
-<button class="dev-fab" type="button" id="devFab" aria-controls="devPanel" aria-expanded="false" hidden>Dev mode</button>
+<button class="dev-fab" type="button" id="devFab" aria-controls="devPanel" aria-expanded="false">Prototype controls</button>
 <aside class="dev-panel" id="devPanel" aria-labelledby="devTitle" hidden>
-  <div class="dev-panel__head"><h2 class="dev-panel__title" id="devTitle" tabindex="-1">Dev mode</h2><button type="button" class="dev-panel__close" id="devClose">Hide panel</button></div>
-  <div class="ads-segmented dv-tabs" id="devTabs" role="group" aria-label="Dev mode view"><button type="button" data-tab="stories" aria-pressed="true">Stories</button><button type="button" data-tab="ctl" aria-pressed="false">Controls</button></div>
+  <div class="dev-panel__head"><h2 class="dev-panel__title" id="devTitle" tabindex="-1">Prototype controls</h2><button type="button" class="dev-panel__close" id="devClose">Hide panel</button></div>
+  <div class="ads-segmented dv-tabs" id="devTabs" role="group" aria-label="Panel view"><button type="button" data-tab="stories" aria-pressed="false">Dev mode</button><button type="button" data-tab="ctl" aria-pressed="true">Controls</button></div>
   <div class="dev-panel__scroll" id="devStories">
     <div class="dv-browse" id="devBrowse">
       <div class="dv-tools"><input class="dv-search" id="devSearch" type="search" placeholder="Search stories, criteria or screen codes" aria-label="Search stories, criteria or screen codes"><div class="dv-filters" id="devFilters" role="group" aria-label="Filter by coverage"></div><p class="dv-count" id="devCount" aria-live="polite"></p></div>
@@ -27,7 +27,7 @@
           <li>Pick a story. Its screens are numbered at the top; select one and dev mode sets the prototype to that state for you.</li>
           <li>The panel then lists the acceptance criteria that screen shows. Keep tapping in the prototype; the story stays beside it.</li>
           <li><strong>Previous</strong> and <strong>Next</strong> step through the story's screens. <strong>Replay</strong> sets a state up again after you have explored.</li>
-          <li><strong>Controls</strong> holds every prototype setting, such as Scenario, Network and Appearance, and the switch that turns dev mode off.</li>
+          <li><strong>Controls</strong> holds every prototype setting, such as Scenario, Network and Appearance. Switch between <strong>Dev mode</strong> and <strong>Controls</strong> at the top of this panel.</li>
         </ol>
         <p class="dv-guide__sub">Reading the coverage</p>
         <ul>
@@ -39,7 +39,7 @@
         <p class="dv-guide__sub">Good to know</p>
         <ul>
           <li>Recorded steps run on iPhone in portrait. Appearance and full screen view stay as you set them.</li>
-          <li><strong>Reset demo</strong> in Controls returns the prototype to its starting point. A link ending in #dev opens with dev mode on.</li>
+          <li><strong>Reset demo</strong> in Controls returns the prototype to its starting point. A link ending in #dev opens on dev mode.</li>
         </ul>
       </details>
     </div>
@@ -54,7 +54,6 @@
     <div class="stage" id="stage"><div id="deviceBox"><div id="device" class="device"></div></div></div>
     <aside class="ctl" id="protoCtl" aria-labelledby="ctlTitle" hidden>
       <p class="ads-body-small-emphasis ctl__title" id="ctlTitle" tabindex="-1">Prototype controls</p>
-      <div class="ctl__group"><label class="ads-switch ctl__switch"><span class="ads-field__label">Dev mode</span><input type="checkbox" role="switch" id="tbDevMode" aria-describedby="tbDevModeHint"><span class="ads-switch__track"></span></label><p class="ctl__hint" id="tbDevModeHint">Replaces this panel with one that holds the Sprint 4 user stories, readable beside the prototype, and these controls.</p></div>
     <div class="ctl__group"><span class="ads-field__label" id="lbDevice">Device</span><div class="ads-segmented" id="tbDevice" role="group" aria-labelledby="lbDevice"><button type="button" data-v="iphone" aria-pressed="true">iPhone</button><button type="button" data-v="ipad" aria-pressed="false">iPad</button></div></div>
     <div class="ctl__group"><span class="ads-field__label" id="lbView">View</span><div class="ads-segmented" id="tbView" role="group" aria-labelledby="lbView"><button type="button" data-v="frame" aria-pressed="true">With frame</button><button type="button" data-v="full" aria-pressed="false">Full screen</button></div></div>
     <div class="ctl__group"><span class="ads-field__label" id="lbOrient">Orientation</span><div class="ads-segmented" id="tbOrient" role="group" aria-labelledby="lbOrient"><button type="button" data-v="portrait" aria-pressed="true">Portrait</button><button type="button" data-v="landscape" aria-pressed="false">Landscape</button></div></div>

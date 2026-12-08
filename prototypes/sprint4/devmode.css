@@ -115,7 +115,7 @@ body.dev-busy #device { pointer-events: none; }
   body.dev-open:not(.view-full) .dev-panel { box-shadow: none; }
 }
 /* Full screen view hides everything but the stage; dev mode keeps its launcher, mini bar and panel on top */
-body.view-full.dev-on > .dev-fab:not([hidden]) { display: inline-flex !important; top: auto; bottom: max(var(--ads-space-16), env(safe-area-inset-bottom)); transform: none; opacity: .92; }
+body.view-full.dev-stories > .dev-fab:not([hidden]) { display: inline-flex !important; top: auto; bottom: max(var(--ads-space-16), env(safe-area-inset-bottom)); transform: none; opacity: .92; }
 body.view-full.dev-open > .dev-fab { display: none !important; }
 body.view-full.dev-open > .dev-panel:not([hidden]) { display: flex !important; }
 body.view-full.dev-on > .dev-mini:not([hidden]) { display: flex !important; }

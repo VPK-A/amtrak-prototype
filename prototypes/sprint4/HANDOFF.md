@@ -178,10 +178,10 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
 
 ## Dev mode: Sprint 4 stories in the prototype
 
-**Dev mode** is a switch at the top of Prototype controls. A link ending in `#dev` opens with it on, and the choice is remembered in the browser.
+The prototype controls open from the **Prototype controls** button on the left. A segmented control at the top of the panel switches between **Dev mode** and **Controls**; there is no separate dev mode switch. A link ending in `#dev` opens the panel on Dev mode, and the view last used is remembered in the browser.
 
-- **Dev mode takes over the prototype controls.** While it is on, the right-hand Prototype controls and their launcher are hidden, and a **Dev mode** panel docks on the left with two views: **Stories** and **Controls**. Controls is the same set of prototype settings, moved into the panel, including the Dev mode switch that turns it off.
-- **Stories** lists all 42 Sprint 4 user stories as one-line rows grouped by area, with a coverage dot, search and a coverage filter (21 covered, 19 with design decisions, 2 with a gap).
+- **One panel holds both views.** The panel docks on the left. **Controls** is the full set of prototype settings and is the view shown first. **Dev mode** is the Sprint 4 story list and reader. In full screen view the button stays out of the way unless Dev mode is the current view.
+- **Dev mode** lists all 42 Sprint 4 user stories as one-line rows grouped by area, with a coverage dot, search and a coverage filter (21 covered, 19 with design decisions, 2 with a gap).
 - **Reading a story.** Picking a story opens a reader:
   - Its screens are numbered steps at the top (214 in all). Selecting a step, or Previous and Next, sets the scenario and controls that state needs and replays the taps, so the device lands on the state the coverage review describes. Replay sets it up again; each screen links to its Figma frame.
   - **On this screen** lists only the acceptance criteria that screen shows, with how each is met. It stays beside the device while you keep tapping in the prototype.
