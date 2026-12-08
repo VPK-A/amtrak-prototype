@@ -226,3 +226,6 @@ body.st-console > *:not(#stConsole):not(script):not(style) { display: none !impo
 .st-drw { border: 1px solid var(--ads-border-default); border-radius: 18px; overflow: hidden; background: var(--ads-background-surface-default); }
 .st-drw > .pane__foot { position: static; border-top: 0; box-shadow: none; }
 .st-drw .s5-ffoot .ads-btn { pointer-events: none; }
+.sc-more { margin: 4px 0 12px; border-top: 1px solid var(--ads-border-subtle); padding-top: 10px; }
+.sc-more > summary { cursor: pointer; font-size: 14px; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.sc-more > .sc-note { margin: 4px 0 12px; }

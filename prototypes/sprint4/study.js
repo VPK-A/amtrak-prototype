@@ -38,10 +38,10 @@ const ST_DRAWERS = { static: 'Default drawer', cart: 'Expandable drawer' };
 const ST_DRAWER_NOTE = { static: 'Full price struck through beside Continue; nothing opens', cart: '“Savings applied” opens to the breakdown by traveler' };
 // The Prototype controls name them the same way
 S5_DISC_MODES.forEach(m => { if (ST_DRAWERS[m[0]]) m[1] = `${ST_DRAWERS[m[0]]} at fare selection: ${ST_DRAWER_NOTE[m[0]].replace(/^F/, 'f')}`; });
-// Rider n's rotation. The price drawer alternates (flipping every 4 riders; riders 1-20: 10 default, 10
-// expandable) and the Sprint 6 flow cycles A-C. The card's discount line is wording A for everyone, since Task 4 tests
-// the saving in the drawer, not the card's wording (wording stays a setting).
-const stRot = n => ({ w: 'A', p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
+// Rider n's rotation. The card's discount wording (Task 4) cycles A-D and the Sprint 6 flow A-C. The price drawer
+// (Task 5) alternates, and flips every 4 riders, so each wording is seen with both drawers (riders 1-20: 10 default,
+// 10 expandable).
+const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
 const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
 const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // The study steps, in the order of the testing script. Whoever holds the phone opens Study steps and taps the
@@ -50,7 +50,8 @@ const ST_STEPS = [
   { task: 'Task 1', label: () => 'Search ready', go: () => stSession() },
   { task: 'Task 3', label: () => 'Amenity ranking', page: 'rank' },
   { task: 'Task 3', label: () => '3 amenity cards', page: 'amen' },
-  { task: 'Task 4', label: () => '2 price drawers', page: 'drw' },
+  { task: 'Task 4', label: () => '4 discount wordings', page: 'words' },
+  { task: 'Task 5', label: () => '2 price drawers', page: 'drw' },
   { task: 'Sprint 6', label: () => `Flow ${STUDY.m}: ${ST_MODS[STUDY.m][0]}`, go: () => { STUDY.rep = 'results'; stSession(STUDY.m); } },
 ];
 const stNext = () => STUDY.step + 1 < ST_STEPS.length ? STUDY.step + 1 : -1;
@@ -206,7 +207,7 @@ function stPageHtml() {
   if (pg === 'amen') return shell('Trip card versions', 'The same train, with 3 levels of amenity detail.', `<ul class="st-cmp">${stRotate(['none', 'icons', 'labels'], STUDY.r).map((a, i) => card(`Version ${i + 1}`, `data-st-o='{"am":"${a}","fmt":"off"}'`)).join('')}</ul>`);
   return '';
 }
-// Task 4's comparison: the rider's own fare (the last departure fare they opened, or 125 Northeast Regional in Coach)
+// Task 5's comparison: the rider's own fare (the last departure fare they opened, or 125 Northeast Regional in Coach)
 // drawn by the real Accommodations screen in each drawer, so both versions add up to the total they just saw.
 // Only the drawer and price row are shown; Continue is inert and the expandable drawer opens on tap.
 function stFareRoute() {
