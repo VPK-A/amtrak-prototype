@@ -710,7 +710,10 @@ const DISABILITIES = [
 const NEEDS = [
   ['seat', 'Accessible seat', 'A seat with more room, near an accessible restroom.'],
   ['station', 'Station assistance', 'Help at the station, like boarding and luggage.'],
-  ['animal', 'Service animal', 'A trained service animal traveling with you. Tell us its size.']
+  // NMA-628 (Profile): a small or medium service animal (skill or task and size) and a large service animal (skill or
+  // task only) are separate options. Booking asks only about a large service animal before search.
+  ['sa', 'Service animal', 'A small or medium trained service animal.'],
+  ['animal', 'Large service animal', 'A trained service animal that needs more space.']
 ];
 const CATS = {
   disability: 'I have a disability',
@@ -735,7 +738,7 @@ const ASSIST_COPY = {
   needsLegend: 'Do you have other needs?', needsLocked: 'Select at least one disability above to choose other needs.',
   wcRule: 'With wheelchair space you can choose an accessible seat or a large service animal, not both. Small and medium service animals and station assistance are always available.',
   seatBlockedLarge: 'Not available with a large service animal when you bring a wheelchair. Clear Large service animal to choose this.',
-  seatBlocked: 'Not available with a large service animal when you bring a wheelchair. Choose a smaller size or clear Service animal to choose this.',
+  seatBlocked: 'Not available with a large service animal when you bring a wheelchair. Clear Large service animal to choose this.',
   conflictTitle: 'Choose an accessible seat or a large service animal',
   wcPickBody: 'With wheelchair space you can have an accessible seat or a large service animal, not both. Which one do you want?',
   pickSeat: 'Accessible seat', pickAnimal: 'Large service animal',
@@ -770,14 +773,16 @@ const ASSIST_COPY = {
   mobPick: 'Choose an option to continue.',
   // NMA-628 AC3 (large service animal): one question on its own page (Amtrak.com Assistance Requests, step 2 of 2)
   // Figma AS.16: the skill or task, then the animal's size (both required), saved with Save
-  saLargeTitle: 'Large service animal', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter skill', saLargeSizeQ: 'What is the size of your service animal?', saLargePick: 'Enter the skill or task and choose a size to save.',
+  saLargeTitle: 'Large service animal', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter skill', saLargeSizeQ: 'What is the size of your service animal?', saLargePick: 'Enter the skill or task to save.',
+  // NMA-628 AC1, BR1.2 (Profile): a small or medium service animal: the skill or task and the size, both required
+  saSmTitle: 'Service animal', saSmQ: 'What skill or task does your service animal provide?', saSmPick: 'Enter the skill or task and choose a size to save.',
   // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
   needsLegendProfile: 'Do you have any other needs?', animalProfile: 'Service animal',
   saLegend: 'Do you travel with a service animal?', saOpts: [['no', 'I don’t travel with a service animal'], ['yes', 'I travel with a service animal']],
   saTask: 'What is your service animal trained to do?', saTaskLarge: 'What is your large service animal trained to do?', saTaskHelp: 'For example, guiding, alerting or retrieving items.',
   saSizeLegend: 'Size of your service animal', saSizes: [['small', 'Small'], ['medium', 'Medium']],
   detailsTitle: 'Service animal details',
-  err: { mob: 'Answer the mobility questions.', saLarge: 'Tell us the skill or task your service animal provides and its size.', sa: 'Tell us whether you travel with a service animal.', saTask: 'Tell us what your service animal is trained to do.', saSize: 'Choose the size of your service animal.',
+  err: { mob: 'Answer the mobility questions.', saLarge: 'Tell us the skill or task your large service animal provides.', saSm: 'Tell us the skill or task your service animal provides and its size.', saTaskReq: 'Enter the skill or task your service animal provides.', sa: 'Tell us whether you travel with a service animal.', saTask: 'Tell us what your service animal is trained to do.', saSize: 'Choose the size of your service animal.',
     cat: who => `Choose a type of help for ${who}.`, dis: 'Choose at least one disability.', wc: 'Tell us whether you’ll bring a wheelchair.', conflict: 'Choose an accessible seat or a large service animal to keep.', size: 'Choose the size of your service animal.' }
 };
 // People on each Pass Rider's pass record (sample data). The relationship (rel) is kept for eligibility and business
@@ -867,7 +872,7 @@ const QUESTIONS = {
   10: ['Young adult with an infant', 'Conflict in NMA-611. BR7 lets an infant travel with an Adult, Senior or Young adult, and BR3 seats lap infants 1:1 with those three types. BR9 says a Young adult can’t bring a Youth, Child or Infant without an Adult or Senior. The prototype follows BR9 (blocked) and counts Young adults toward lap seats. This case isn’t counted as verified until it’s decided. Age bands follow the CORE rules listed in the story (Adult 18–64, Senior 65+, Young adult 16–17, Youth 13–15, Child 2–12, Infant under 2).'],
   11: ['Discount codes before a train is chosen', 'Code eligibility depends on the train (NMA-613 scenarios 7–9). Fare Finder only checks the format and the rules it can know (companion coupons need two travelers); the rest is checked by the back end when you find trains.'],
   12: ['Corporate Auto Train and PWD in restricted modes', 'NMA-622 AC8 asks for an error after Find trains when a Corporate search includes Auto Train; the current app switches to Personal instead. The prototype shows the error with a Switch to Personal action. Pass Rider blocks Auto Train for Business travel only (NMA-1016 AC4). Whether the Traveler with disability discount applies to Corporate or Pass Rider travel is open; neither applies it.'],
-  13: ['Pass Rider travelers and companion passes', 'NMA-1017 doesn’t give counts per group; the prototype allows one spouse (two parents for a dependent), up to 6 dependents and companions, 8 travelers in all. Unresolved (NMA-1018): whether a round trip uses companion passes per companion or per booking, and the picker limit that follows. The picker only stops at the remaining balance and searching never uses passes. Pass Rider policy is a placeholder (NMA-1081).'],
+  13: ['Pass Rider travelers and companion passes', 'NMA-1017 doesn’t give counts per group; the prototype allows one spouse (two parents for a dependent), up to 6 dependents and companions, 8 travelers in all. Following NMA-1018 BR#5.1, a round trip uses 2 passes per companion: the picker stops at the companions the remaining passes cover (5 passes allow 5 companions one way, 2 round trip), and searching never uses passes. Pass Rider policy is a placeholder (NMA-1081).'],
   14: ['Cash or points (NMA-624)', 'Approved: guests and members can choose Points before results, cash by default. Members see their balance; a guest signs in after choosing a fare, so choosing Points doesn’t ask them to sign in. Hidden for Pass Rider and TripLink Corporate. Whether traveler discounts apply to points searches isn’t defined; the prototype keeps them and hides the discount code (NMA-613).'],
   25: ['Missing return date (NMA-1060)', 'Unresolved: whether a round trip without a return shows a message or disables Find trains. The prototype shows an error on the return field when Find trains is tapped.'],
   26: ['Accounts eligible for TripLink and Pass Rider', 'Resolved: a member is never both a TripLink traveler and a Pass Rider, so the dual scenario was removed.'],

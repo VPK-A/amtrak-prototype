@@ -299,7 +299,7 @@ function stationRow(s, field, sec, near) {
   const blocked = ctx === 'ff' && s.tag && autoTrainBlocked();
   const b = tg, role = b.from === s.code ? 'Departure' : b.to === s.code ? 'Arrival' : '';
   const roleTag = role && !cur ? `<span class="ads-sr-only">, ${role === 'Departure' ? 'departure station' : 'arrival station'}</span>` : ''; // the other end of the trip: a standard row (Figma ST.5), named for screen readers
-  return `<li class="ads-stationrow${role && !cur ? ' is-other' : ''}" ${cur ? 'aria-current="true"' : ''}><button class="ads-stationrow__select" type="button" data-a="choose-station" data-code="${s.code}" data-field="${field}" data-k="st-${sec}-${s.code}"${near ? ` data-mi="${near.mi.toFixed(1)}" data-rank="${near.rank}"` : ''} ${blocked ? 'disabled' : ''}><span class="ads-stationrow__code">${s.code}</span><span class="ads-stationrow__text"><span class="ads-stationrow__name">${s.city}, ${s.st}${roleTag}</span><span class="ads-stationrow__detail">${s.name}${when}</span>${near ? `<span class="ads-stationrow__detail ss-dist"><span aria-hidden="true">${fmtMi(near.mi, near.approx)}</span><span class="ads-sr-only">, ${spokenMi(near.mi, near.approx)}</span></span>` : ''}${s.tag ? `<span class="ads-badge ads-badge--info ads-stationrow__tag">${s.tag}${blocked ? ' only' : ''}</span>` : ''}${blocked ? '<span class="ads-sr-only">Auto Train isn’t available for Pass Rider Business travel</span>' : ''}</span>${cur ? `${ic('check', 'ss-check')}<span class="ads-sr-only">, selected</span>` : ''}</button><button class="ads-stationrow__star ss-details" type="button" data-a="info" data-topic="station:${s.code}" data-k="det-${sec}-${s.code}" aria-label="Station details: ${s.city}, ${s.code}">${ic('info-circle')}</button><button class="ads-stationrow__star" type="button" data-a="fav" data-code="${s.code}" aria-pressed="${fav}" aria-label="Save ${s.city}, ${s.code}" data-k="fav-${sec}-${s.code}">${ic(fav ? 'bookmark-filled' : 'bookmark')}</button></li>`;
+  return `<li class="ads-stationrow${role && !cur ? ' is-other' : ''}" ${cur ? 'aria-current="true"' : ''}><button class="ads-stationrow__select" type="button" data-a="choose-station" data-code="${s.code}" data-field="${field}" data-k="st-${sec}-${s.code}"${near ? ` data-mi="${near.mi.toFixed(1)}" data-rank="${near.rank}"` : ''} ${blocked ? 'disabled' : ''}><span class="ads-stationrow__code">${s.code}</span><span class="ads-stationrow__text"><span class="ads-stationrow__name">${s.city}, ${s.st}${roleTag}</span><span class="ads-stationrow__detail">${s.name}${when}</span>${near ? `<span class="ads-stationrow__detail ss-dist"><span aria-hidden="true">${fmtMi(near.mi, near.approx)}</span><span class="ads-sr-only">, ${spokenMi(near.mi, near.approx)}</span></span>` : ''}${s.tag ? `<span class="ads-badge ads-badge--info ads-stationrow__tag">${s.tag}${blocked ? ' only' : ''}</span>` : ''}${blocked ? '<span class="ads-sr-only">Auto Train isn’t available for Pass Rider Business travel. Contact an Amtrak agent.</span>' : ''}</span>${cur ? `${ic('check', 'ss-check')}<span class="ads-sr-only">, selected</span>` : ''}</button><button class="ads-stationrow__star ss-details" type="button" data-a="info" data-topic="station:${s.code}" data-k="det-${sec}-${s.code}" aria-label="Station details: ${s.city}, ${s.code}">${ic('info-circle')}</button><button class="ads-stationrow__star" type="button" data-a="fav" data-code="${s.code}" aria-pressed="${fav}" aria-label="Save ${s.city}, ${s.code}" data-k="fav-${sec}-${s.code}">${ic(fav ? 'bookmark-filled' : 'bookmark')}</button></li>`;
 }
 function stationSearch(r, ri, field, inline) {
   const d = D(); r.u.d = r.u.d || {};
@@ -651,7 +651,9 @@ const assistWho = r => { const b = D().booking, key = (r && r.p && r.p.t) || fir
 // earlier is kept aside (animalLater) for the second questionnaire in Traveler information.
 const toDraft = (m, mode) => {
   const x = { cat: m.cat === 'none' ? '' : m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
-  if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { x.sa = 'yes'; x.saSize = x.animal; x.animal = ''; x.needs = x.needs.filter(n => n !== 'animal'); }
+  if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { if (v1()) { x.needs = x.needs.map(n => n === 'animal' ? 'sa' : n); x.saSize = x.animal; } else { x.sa = 'yes'; x.saSize = x.animal; x.needs = x.needs.filter(n => n !== 'animal'); } x.animal = ''; }
+  // NMA-628: a small or medium service animal saved in Profile is confirmed later in Traveler information when booking
+  if (mode === 'booking' && x.needs.includes('sa')) { x.animalLater = x.saSize || 'small'; x.needs = x.needs.filter(n => n !== 'sa'); }
   if (mode === 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { x.animalLater = x.animal; x.animal = ''; x.needs = x.needs.filter(n => n !== 'animal'); }
   return x;
 };
@@ -671,20 +673,23 @@ function detailsOf(x) {
   const o = { mob: null, mobHelp: null, mobType: null, dev: null, sa: null, saTask: null, saSize: null }, mq = mobQ(x), sq = saQ(x);
   if (mq === 'needs' && x.mob) { o.mob = x.mob; if (x.mob === 'amtrak') o.mobHelp = x.mobHelp || null; if (x.mob === 'own') o.mobType = x.mobType || null; }
   if ((mq === 'sit' || mq === 'bring') && x.dev) o.dev = x.dev;
-  if (sq === 'ask' && x.sa) { o.sa = x.sa; if (x.sa === 'yes') { o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } }
-  if (sq === 'large') { o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } // Figma AS.16: skill or task and size
+  if (x.cat === 'disability' && (x.needs || []).includes('sa')) { o.sa = 'yes'; o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } // NMA-628 AC1: skill or task and size
+  else if (sq === 'ask' && x.sa) { o.sa = x.sa; if (x.sa === 'yes') { o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } }
+  if (sq === 'large') o.saTask = (x.saTask || '').trim() || null; // NMA-628 AC3: a large service animal is asked the skill or task only
   return o;
 }
 const AC = ASSIST_COPY;
 // Figma PA.2: the Profile form (current design) shows only what the frame shows; follow-up answers live on their own pages
 const paFigma = r => r.u.mode === 'profile' && v1();
-const saLargeDone = x => !!(x.saTask || '').trim() && !!x.saSize;
+const saLargeDone = x => !!(x.saTask || '').trim();
+const saSmDone = x => !!(x.saTask || '').trim() && ['small', 'medium'].includes(x.saSize);
 const sizeLabel = v => (AC.animalSizes.find(s => s[0] === v) || [])[1] || '';
 // Wheelchair space allows an accessible seat or a large service animal, not both (NMA-995). A conflict is only
 // possible after changing the wheelchair answer to Yes; it is never resolved silently.
 const bigAnimal = x => x.needs.includes('animal') && x.animal === 'large';
 const assistConflict = x => x.cat === 'disability' && x.wc === 'yes' && x.needs.includes('seat') && bigAnimal(x);
 const needLabel = k => NEEDS.find(n => n[0] === k)[1];
+const needDesc = k => NEEDS.find(n => n[0] === k)[2];
 const listWords = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 // A blocked save takes people to the first missing answer (its first control), scrolled into view
 function focusFirstError() {
@@ -703,6 +708,7 @@ function assistErrors(x, mode, who = 'Traveler 1') {
   // NMA-29 and NMA-628: the follow-up questions are asked only in Profile. The Fare Finder doesn't ask them (NMA-27/28); booking collects them later in Traveler information (NMA-618/619/616).
   if (mode === 'profile' && !v2() && mobQ(x) && !mobAnswered(x, mobQ(x))) e.mob = AC.err.mob;
   if (mode === 'profile' && !v2() && x.cat === 'disability' && x.needs.includes('animal') && !saLargeDone(x)) e.saLarge = AC.err.saLarge;
+  if (mode === 'profile' && !v2() && x.cat === 'disability' && x.needs.includes('sa') && !saSmDone(x)) e.saSm = AC.err.saSm;
   if (mode === 'profile' && !v2() && !v1()) { // Figma PA.2: the Profile form no longer asks the service animal details
     const sq = saQ(x);
     if (sq === 'ask' && !x.sa) e.sa = AC.err.sa;
@@ -716,11 +722,18 @@ HOOKS.assist = (r, t) => {
   const drop = (keep, why) => { const gone = x.needs.filter(n => !keep(n)); if (gone.length) { x.needs = x.needs.filter(keep); const w = gone.map(needLabel); notes.push(AC.removed.needs(w.length > 1 ? listWords(w) : w[0], why)); } };
   if (x.cat !== 'disability' && (x.dis.length || x.wc)) { x.dis = []; x.wc = ''; notes.push(AC.removed.disability); }
   if (x.cat === 'station') { x.needs = x.needs.filter(n => n !== 'station'); drop(n => n === 'seat', AC.why.station); } // station assistance is part of this type
-  if (x.cat === 'companion') { drop(n => n !== 'animal', AC.why.companion); if (!x.needs.includes('station')) drop(n => n !== 'seat', AC.why.compSeat); } // NMA-997 AC2
+  if (x.cat === 'companion') { drop(n => n !== 'animal' && n !== 'sa', AC.why.companion); if (!x.needs.includes('station')) drop(n => n !== 'seat', AC.why.compSeat); } // NMA-997 AC2
   if (x.cat === 'none' || !x.cat) drop(() => false, AC.why.none);
   if (x.cat === 'disability') {
     if (!x.dis.includes('mobility') && x.wc) { x.wc = ''; notes.push(AC.removed.wc); }
   }
+  // NMA-628: a member records either a service animal (small or medium) or a large service animal, not both
+  if (t.dataset.f === 'needs' && t.checked && (t.value === 'sa' || t.value === 'animal')) {
+    const other = t.value === 'sa' ? 'animal' : 'sa';
+    if (x.needs.includes(other)) { x.needs = x.needs.filter(n => n !== other); notes.push(AC.removed.needs(needLabel(other), `because you chose ${needLabel(t.value)}`)); }
+    x.saTask = ''; x.saSize = '';
+  }
+  if (r.u.mode === 'profile' && v1() && !x.needs.includes('sa') && !x.needs.includes('animal')) { x.saTask = ''; x.saSize = ''; }
   if (!x.needs.includes('animal')) x.animal = '';
   else x.animal = 'large'; // the checkbox is Large service animal; small and medium animals are asked about separately (NMA-628, NMA-616)
   r.u.assistNote = notes.join(' ') || null; r.u.assistNoteQuiet = false;
@@ -751,11 +764,11 @@ HOOKS.assist = (r, t) => {
       actions: [[AC.pickSeat, 'secondary', pick('seat')], [AC.pickAnimal, 'secondary', pick('animal')]] }), 0);
     return;
   }
-  if (r.u.mode === 'profile' && !v2() && before && t.dataset.f === 'needs' && t.value === 'animal' && t.checked && x.needs.includes('animal')) {
-    const pri = +riOf(t), focus = '[data-f="needs"][value="animal"]';
-    r.u.mobPending = { after: JSON.parse(JSON.stringify(x)), q: 'large', label: AC.largeAnimal };
+  if (r.u.mode === 'profile' && !v2() && before && t.dataset.f === 'needs' && (t.value === 'animal' || t.value === 'sa') && t.checked && x.needs.includes(t.value)) {
+    const pri = +riOf(t), focus = `[data-f="needs"][value="${t.value}"]`, sq = t.value === 'sa' ? 'sa' : 'large';
+    r.u.mobPending = { after: JSON.parse(JSON.stringify(x)), q: sq, label: needLabel(t.value), removed: r.u.assistNote };
     r.u.d = before; r.u.assistNote = null;
-    setTimeout(() => { push('assist-mob', { pri, q: 'large' }, pri); sheet().stack[sheet().stack.length - 1].opener = focus; }, 0);
+    setTimeout(() => { push('assist-mob', { pri, q: sq }, pri); sheet().stack[sheet().stack.length - 1].opener = focus; }, 0);
   } else if (r.u.mode === 'profile' && !v2() && before && fill && ['needs', 'wc'].includes(t.dataset.f) && q && q !== mobQ(before)) {
     const pri = +riOf(t), focus = `[data-f="${t.dataset.f}"][value="${t.value}"]`;
     r.u.mobPending = { after: JSON.parse(JSON.stringify(x)), q, label: t.dataset.f === 'needs' ? needLabel(t.value) : `${AC.wcQuestion} ${t.value === 'yes' ? 'Yes' : 'No'}` };
@@ -768,15 +781,15 @@ function needsBlock(r, x, idp, explain, e = {}) {
   const bookingMode = r.u.mode === 'booking', pa = paFigma(r);
   const wcYes = x.wc === 'yes', comp = x.cat === 'companion', st = x.cat === 'station';
   const locked = false, conflict = assistConflict(x); // Figma 4734:249198: other needs stay selectable; a disability is still required to save
-  const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS;
+  const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS.filter(n => n[0] !== 'sa' || pa); // NMA-628: the small or medium service animal option is in Profile only
   if (bookingMode && x.needs.includes('animal')) snote('Proposal, needs team confirmation: before search only large service animals are asked about, with no follow-up questions. The task and size, and small or medium service animal details, are asked in Traveler information after you choose a fare (NMA-616, not built).');
   const opts = items.map(([k, l, s]) => {
     let dis = locked, why = '';
     if (!conflict && wcYes && k === 'seat' && bigAnimal(x)) { dis = true; why = bookingMode ? AC.seatBlockedLarge : AC.seatBlocked; }
     if (comp && k === 'seat' && !x.needs.includes('station')) { dis = true; why = AC.compSeatAfter; }
     // Booking (before search): only a large service animal is asked about; small and medium come later
-    if (k === 'animal') { l = pa ? AC.animalProfile : AC.largeAnimal; s = bookingMode || pa ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
-    return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (pa && k !== 'animal' ? '' : `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>`); // Figma PA.2: only About service animals in Profile
+    if (k === 'animal') { l = AC.largeAnimal; s = pa ? needDesc('animal') : bookingMode ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
+    return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (ABOUT[k] ? `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>` : ''); // NMA-621 AC1, AC4: the same About links in booking and Profile
   }).join('');
   const help = locked ? AC.needsLocked : st ? (v1() ? 'Station assistance is included.' : AC.stationIncluded) : x.cat === 'disability' && wcYes ? AC.wcRule : '';
   const fix = conflict ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-err">${ic('alert-diamond')}<span>${e.needs || AC.err.conflict}</span></p>` : ''; // only from saved answers: the modal resolves it when Yes is tapped
@@ -796,7 +809,7 @@ function selRow(o) {
 const fromProfileAns = (r, same) => { if (!r || r.u.mode !== 'booking' || !D().signedIn || assistWho(r).key !== holderKey(D().booking)) return false; const pr = toDraft(D().assist, 'booking'); return !!same(pr); };
 function saRow(x, idp, e, r) {
   const done = saLargeDone(x);
-  return selRow({ id: `${idp}-salarge`, label: AC.largeAnimal, icon: 'service-dog', q: 'large', done, value: done ? `${esc(x.saTask.trim())} · ${sizeLabel(x.saSize)}` : '', err: e.saLarge, tag: done && fromProfileAns(r, pr => saLargeDone(pr) && pr.saTask.trim() === x.saTask.trim() && pr.saSize === x.saSize) });
+  return selRow({ id: `${idp}-salarge`, label: AC.largeAnimal, icon: 'service-dog', q: 'large', done, value: done ? esc(x.saTask.trim()) : '', err: e.saLarge, tag: done && fromProfileAns(r, pr => saLargeDone(pr) && pr.saTask.trim() === x.saTask.trim()) });
 }
 function mobRow(x, q, idp, e, r) {
   const done = mobAnswered(x, q);
@@ -843,7 +856,7 @@ function disBlock(r, x, idp, e) {
   return `<fieldset class="ads-fieldset" ${e.dis ? `aria-describedby="${idp}-dis-err"` : ''}><legend class="ads-field-label">${AC.disLegend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required, choose at least one)</span></legend><div class="ads-fieldset__options">${DISABILITIES.map(([k, l, s]) => choice('checkbox', `${idp}-dis`, 'dis', k, x.dis.includes(k), l, s, 'data-hook="assist"')).join('')}</div>${e.dis ? `<p class="ads-helper ads-helper--error" id="${idp}-dis-err">${ic('alert-diamond')}<span>${e.dis}</span></p>` : ''}</fieldset>`;
 }
 function wcBlock(r, x, idp, e) {
-  return `<fieldset class="ads-fieldset ads-fieldset--inline wcq" ${e.wc ? `aria-describedby="${idp}-wc-err"` : ''}><legend class="ads-field-label">${ic('wheelchair-space', 'ads-icon--sm')} <span class="wcq__q">${v1() ? 'Will you bring a wheelchair?' : AC.wcQuestion}</span> <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${choice('radio', `${idp}-wc`, 'wc', 'yes', x.wc === 'yes', 'Yes', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}${choice('radio', `${idp}-wc`, 'wc', 'no', x.wc === 'no', 'No', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}</div>${paFigma(r) ? '' : `<p class="assist-about">${infoLink('wheelchair-space', 'About wheelchair space')}</p>`}${e.wc ? `<p class="ads-helper ads-helper--error" id="${idp}-wc-err">${ic('alert-diamond')}<span>${e.wc}</span></p>` : ''}</fieldset>`;
+  return `<fieldset class="ads-fieldset ads-fieldset--inline wcq" ${e.wc ? `aria-describedby="${idp}-wc-err"` : ''}><legend class="ads-field-label">${ic('wheelchair-space', 'ads-icon--sm')} <span class="wcq__q">${v1() ? 'Will you bring a wheelchair?' : AC.wcQuestion}</span> <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${choice('radio', `${idp}-wc`, 'wc', 'yes', x.wc === 'yes', 'Yes', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}${choice('radio', `${idp}-wc`, 'wc', 'no', x.wc === 'no', 'No', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}</div><p class="assist-about">${infoLink('wheelchair-space', 'About wheelchair space')}</p>${e.wc ? `<p class="ads-helper ads-helper--error" id="${idp}-wc-err">${ic('alert-diamond')}<span>${e.wc}</span></p>` : ''}</fieldset>`;
 }
 // One-page form (V1 and V3)
 function assistForm(r, ri, o) {
@@ -1145,7 +1158,13 @@ SAVE.phone = (r, ri) => {
   runSave(r, () => { D().profile.phone = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'phone'));
 };
 // Billing address (NMA-23)
-const ZIP = { US: /^\d{5}(?:[-\s]?\d{4})?$/, CA: /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/ };
+const ZIP = { US: /^\d{5}(?:[-\s]?\d{4})?$/, CA: /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/,
+  // NMA-23 BR8: international postal codes are checked against the country's format (sample countries), or a general
+  // format (2 to 10 letters, numbers, spaces or hyphens) for any other country
+  GB: /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s?\d[A-Za-z]{2}$/, MX: /^\d{5}$/, DE: /^\d{5}$/, FR: /^\d{5}$/, IN: /^\d{6}$/, JP: /^\d{3}-?\d{4}$/, AU: /^\d{4}$/, BR: /^\d{5}-?\d{3}$/ };
+const ZIP_ANY = /^[A-Za-z0-9][A-Za-z0-9 -]{0,8}[A-Za-z0-9]$/;
+// NMA-23 BR6: Apt, suite or unit is optional; when filled, 2 to 32 letters, numbers, spaces and # - / . , '
+const APT_OK = v => v.length >= 2 && v.length <= 32 && /^[A-Za-z0-9À-ÿ #\-\/.,']+$/.test(v);
 HOOKS.country = (r, t) => {
   const x = r.u.d, prev = r.u.prevCountry || D().profile.address.country;
   if (x.country === prev) return;
@@ -1162,7 +1181,7 @@ EDITORS.address = (r, ri, inline) => {
   const body = `${intro('Choose the country first. It decides which fields you need: US and Canadian addresses need a state or province.')}${netAlert(r)}${v1() ? undo : ''}
     ${fieldHtml({ id: 'ad-country', f: 'country', label: 'Country', select: COUNTRIES, value: cty, req: true, hook: 'country', help: 'Changing the country clears the fields below.' })}${v1() ? '' : undo}
     ${fieldHtml({ id: 'ad-street', f: 'street', label: 'Street address', value: x.street, req: true, max: 32, autocomplete: 'address-line1', help: '2 to 32 characters.', err: e.street })}
-    ${fieldHtml({ id: 'ad-apt', f: 'apt', label: 'Apt, suite or unit', value: x.apt, opt: true, autocomplete: 'address-line2' })}
+    ${fieldHtml({ id: 'ad-apt', f: 'apt', label: 'Apt, suite or unit', value: x.apt, opt: true, max: 32, autocomplete: 'address-line2', err: e.apt })}
     ${fieldHtml({ id: 'ad-city', f: 'city', label: 'City', value: x.city, req: true, autocomplete: 'address-level2', err: e.city })}
     ${stateSel}${fieldHtml({ id: 'ad-zip', f: 'zip', label: zipLabel, value: x.zip, req: true, autocomplete: 'postal-code', inputmode: cty === 'US' ? 'numeric' : 'text', help: cty === 'CA' ? 'For example, K1A 0B1.' : '', err: e.zip })}
 `;
@@ -1175,9 +1194,10 @@ A['addr-undo'] = (t, ri) => { const r = edRoute(ri); Object.assign(r.u.d, r.u.un
 SAVE.address = (r, ri) => {
   const x = r.u.d, e = {}, usca = x.country === 'US' || x.country === 'CA';
   if (x.street.trim().length < 2 || x.street.length > 32) e.street = 'Enter a street address of 2 to 32 characters.';
+  if ((x.apt || '').trim() && !APT_OK(x.apt.trim())) e.apt = 'Enter 2 to 32 letters or numbers. You can also use spaces and # - / . , \'';
   if (!x.city.trim()) e.city = 'Enter a city.'; else if (!/^[A-Za-zÀ-ÿ .'-]+$/.test(x.city)) e.city = 'Use letters only.';
   if (usca && !x.state) e.state = x.country === 'US' ? 'Choose a state.' : 'Choose a province.';
-  if (!x.zip.trim()) e.zip = x.country === 'US' ? 'Enter a ZIP code.' : 'Enter a postal code.'; else if (ZIP[x.country] && !ZIP[x.country].test(x.zip.trim())) e.zip = x.country === 'US' ? 'Enter a valid ZIP code.' : 'Enter a valid postal code.';
+  if (!x.zip.trim()) e.zip = x.country === 'US' ? 'Enter a ZIP code.' : 'Enter a postal code.'; else if (!(ZIP[x.country] || ZIP_ANY).test(x.zip.trim())) e.zip = x.country === 'US' ? 'Enter a valid ZIP code.' : 'Enter a valid postal code.';
   r.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; }
   runSave(r, () => { D().profile.address = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'address'));
 };
@@ -1271,7 +1291,7 @@ A['assist-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, e = assistErrors(x, 'profile');
   if (v1() && JSON.stringify(fromDraft(x)) === JSON.stringify(fromDraft(toDraft(D().assist)))) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-assist"]'; render(); return; } // nothing to save
   // Figma PA.2: the Profile form has no Mobility needs or service animal row, so a missing follow-up answer opens its page
-  if (v1()) { const miss = e.mob ? mobQ(x) : e.saLarge ? 'large' : null; delete e.mob; delete e.saLarge; if (miss && !Object.keys(e).length) { r.u.err = null; push('assist-mob', { pri: +ri, q: miss, edit: true }, +ri); sheet().stack[sheet().stack.length - 1].opener = '[data-a="assist-save"]'; return; } }
+  if (v1()) { const miss = e.mob ? mobQ(x) : e.saLarge ? 'large' : e.saSm ? 'sa' : null; delete e.mob; delete e.saLarge; delete e.saSm; if (miss && !Object.keys(e).length) { r.u.err = null; push('assist-mob', { pri: +ri, q: miss, edit: true }, +ri); sheet().stack[sheet().stack.length - 1].opener = '[data-a="assist-save"]'; return; } }
   if (Object.keys(e).length) { r.u.err = e; if (v2()) r.u.step = e.dis ? 'dis' : 'wc'; render(); focusFirstError(); return; }
   const m = fromDraft(x), d = D();
   runSave(r, () => {
@@ -1292,13 +1312,16 @@ function b2cPage(c, step) {
   const d = D(), x = c.u.d, e = c.u.err || {};
   const ro = (id, label, value) => `<div class="ads-field"><label class="ads-field__label" for="${id}">${label}</label><div class="ads-control b2c__ro">${ic('email')}<input id="${id}" type="text" value="${esc(value)}" readonly></div></div>`;
   const head = (h, intro) => `<div class="b2c__logo">${B2C_LOGO}</div><h1 class="b2c__h" tabindex="-1" data-title>${h}</h1><p class="b2c__intro">${intro}</p>`;
-  const err = (t) => alertBox('error', '', t), fail = c.u.alert ? err('Something went wrong. Please try again.') : '';
+  // NMA-21 BR11: offline, the page says a connection is needed (what was entered is kept); other failures stay generic
+  const err = (t) => alertBox('error', '', t), fail = c.u.alert ? (c.u.alert.kind === 'offline' ? err(`You’re offline. Connect to the internet to ${c.u.alert.what || 'continue'}.`) : err('Something went wrong. Please try again.')) : '';
+  // NMA-21 design request: a Privacy Policy link at the foot of every Change email page (placeholder until the URL is confirmed)
+  const legal = `<p class="b2c__legal">${infoLink('privacy-policy', 'Privacy Policy')}</p>`;
   if (step === 'newemail') {
     const bad = !!e.newEmail;
     return `<div class="b2c">${head('Change your email', 'We’ll send a code to your new email address. Your email won’t change until you submit it.')}${fail || (bad ? err('Some details need correcting. Check the highlighted fields below.') : '')}
       ${ro('vf-cur', 'Current email', starEmail(d.profile.email))}
       ${fieldHtml({ id: 'vf-new', f: 'newEmail', label: 'New email', type: 'email', value: x.newEmail, autocomplete: 'email', inputmode: 'email', err: e.newEmail })}
-      ${busyBtn(c, 'Send code', 'Sending', 'data-a="vf-newemail"')}</div>`;
+      ${busyBtn(c, 'Send code', 'Sending', 'data-a="vf-newemail"')}${legal}</div>`;
   }
   const st = c.status, wrong = st === 'invalid' || st === 'expired';
   const sent = !fail && !wrong && c.sends > 1 ? alertBox('success', 'New code requested', `A new code is on its way to ${esc(maskEmail(x.newEmail))}. Earlier codes no longer work.`) : '';
@@ -1308,7 +1331,7 @@ function b2cPage(c, step) {
   return `<div class="b2c">${head('Check your email', 'Enter the 6-digit code. Codes expire after 10 minutes.')}${fail || (wrong ? err('That verification code is incorrect. Check the code and try again.') : sent)}
     ${ro('vf-sent', 'New email', x.newEmail)}
     ${fieldHtml({ id: 'vf-code', f: 'code', label: 'Verification code', type: 'tel', value: x.code, digits: 6, max: 6, placeholder: 'XXXXXX', autocomplete: 'one-time-code', err: wrong ? 'Enter a valid verification code. If needed, request a new code.' : '' })}
-    <div class="b2c__acts">${acts}</div></div>`;
+    <div class="b2c__acts">${acts}</div>${legal}</div>`;
 }
 // =====================================================================
 // E. Verification (one reusable view, NMA-980 / NMA-21)
@@ -1322,8 +1345,8 @@ SCR.verify = (r) => {
   let title = 'Verify', body = '', foot = '';
   if (step === 'reauth') {
     title = 'Verify it’s you';
-    tip('Session token is “expired” in Scenario, so Verify it’s you comes first. Any password except “wrong” works.');
-    body = `${prog}<p class="ads-body-small">For your security, sign in again to change your email.</p>${fieldHtml({ id: 'vf-email', f: 'email', label: 'Email or Guest Rewards number', value: x.email, autocomplete: 'username', req: true, err: e.email })}${fieldHtml({ id: 'vf-pw', f: 'password', label: 'Password', type: 'password', value: x.password, autocomplete: 'current-password', req: true, err: e.password })}<p class="ss-note">No Forgot password or Join options on this screen (NMA-21 exceptions). In production this may open as a web page.</p>`;
+    tip('Session token is “expired” in Scenario, so Verify it’s you comes first. Use the profile email or Guest Rewards number; another valid email shows the different-member error. Any password of 8 or more characters except “wrong” works.');
+    body = `${prog}<p class="ads-body-small">For your security, sign in again to change your email.</p>${e.form ? `<div id="vf-reauth-err" tabindex="-1" role="alert">${alertBox('error', '', esc(e.form))}</div>` : ''}${fieldHtml({ id: 'vf-email', f: 'email', label: 'Email or Guest Rewards number', value: x.email, autocomplete: 'username', req: true, err: e.email })}${fieldHtml({ id: 'vf-pw', f: 'password', label: 'Password', type: 'password', value: x.password, autocomplete: 'current-password', req: true, err: e.password })}<p class="ss-note">No Forgot password or Join options on this screen (NMA-21 exceptions). In production this may open as a web page.</p>${c.trigger === 'change-email' ? `<p class="b2c__legal">${infoLink('privacy-policy', 'Privacy Policy')}</p>` : ''}`;
     foot = busyBtn(c, 'Continue', 'Checking', 'data-a="vf-reauth"');
   } else if (step === 'signin') {
     title = 'Sign in';
@@ -1359,7 +1382,21 @@ SCR.verify = (r) => {
 };
 const coverNext = () => { const c = nav().cover; c.i++; c.status = 'idle'; c.u.err = {}; c.u.alert = null; pendingFocus = 'title'; render(); };
 function sendCode() { const c = nav().cover; c.sends++; c.u.d.code = ''; c.status = 'idle'; startCooldown(); }
-A['vf-reauth'] = () => { const c = nav().cover, x = c.u.d, e = {}; if (!x.email) e.email = 'Enter your email or Guest Rewards number.'; if (!x.password) e.password = 'Enter your password.'; else if (x.password === 'wrong') e.password = 'The email or password is incorrect.'; c.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'continue' }); };
+// NMA-21 BR3: Verify it's you checks what sign-in checks (required fields, email or Guest Rewards number format,
+// password length, wrong credentials), and refuses valid credentials that belong to a different member (BR3 AC5)
+function reauthErrors(x) {
+  const e = {}, d = D(), id = (x.email || '').trim(), num = id.replace(/\s/g, ''), pw = x.password || '';
+  if (!id) e.email = 'Enter your email or Guest Rewards number.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id) && !/^\d{6,12}$/.test(num)) e.email = 'Enter a valid email or Guest Rewards number.';
+  if (!pw) e.password = 'Enter your password.';
+  else if (pw === 'wrong' || pw === 'wrongpass') e.password = 'The email or password is incorrect.';
+  else if (pw.length < 8) e.password = 'Passwords have at least 8 characters.';
+  if (Object.keys(e).length) return e;
+  const mine = id.toLowerCase() === String(d.profile.email || '').toLowerCase() || (d.profile.agr && num === String(d.profile.agr).replace(/\s/g, ''));
+  if (!mine) return { form: 'These details belong to a different Guest Rewards account. Sign in with the account you’re changing.' };
+  return e;
+}
+A['vf-reauth'] = () => { const c = nav().cover, x = c.u.d, e = reauthErrors(x); c.u.err = e; if (Object.keys(e).length) { pendingFocus = e.form ? '#vf-reauth-err' : '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'continue' }); };
 A['vf-signin'] = () => { const c = nav().cover, x = c.u.d, e = {}; if (!x.email) e.email = 'Enter your email or Guest Rewards number.'; else if (!/^\S+@\S+\.\S+$/.test(x.email) && !/^\d{6,12}$/.test(x.email.replace(/\s/g, ''))) e.email = 'Enter a valid email or Guest Rewards number.'; if (x.password === 'wrong') e.password = 'The email or password is incorrect.'; c.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'sign in' }); };
 A['vf-newemail'] = () => {
   const c = nav().cover, x = c.u.d, cur = D().profile.email;
