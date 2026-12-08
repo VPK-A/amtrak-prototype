@@ -13,11 +13,44 @@
 <button class="chrome-toggle" type="button" id="chromeToggle" aria-expanded="false" aria-controls="protoCtl" aria-label="Show prototype controls" title="Show prototype controls"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="15" cy="7" r="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="12" r="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17" cy="17" r="2" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
 
 <button class="full-exit" type="button" id="fullExit" aria-label="Exit full screen view" title="Exit full screen view">Exit full screen</button>
+<button class="dev-fab" type="button" id="devFab" aria-controls="devPanel" aria-expanded="false" hidden>Sprint 4 stories</button>
+<aside class="dev-panel" id="devPanel" aria-labelledby="devTitle" hidden>
+  <div class="dev-panel__head"><h2 class="dev-panel__title" id="devTitle" tabindex="-1">Sprint 4 stories</h2><button type="button" class="dev-panel__close" id="devClose">Hide panel</button></div>
+  <div class="dev-panel__scroll">
+    <details class="dv-guide" open><summary>How to use dev mode</summary>
+      <ol>
+        <li>Open a story to see its coverage verdict, the screens that show it and each acceptance criterion.</li>
+        <li>Select <strong>Show in prototype</strong> on a screen. Dev mode picks the scenario and controls that state needs and walks through the taps for you, so the device lands on the same state the coverage review describes.</li>
+        <li>From there the prototype is live. Keep tapping to explore the pattern: change a value, trigger the error, go back, or try the next step in the flow.</li>
+        <li>Use <strong>Previous</strong> and <strong>Next</strong> at the bottom of this panel to step through a story's screens in order. <strong>Replay</strong> sets the state up again after you have explored.</li>
+      </ol>
+      <p class="dv-guide__sub">Reading the coverage</p>
+      <ul>
+        <li><strong>Covered</strong>: the design does what the criterion asks.</li>
+        <li><strong>Design decision</strong>: the design deliberately differs from the story wording. The note gives what the story asks for, what the design does and why.</li>
+        <li><strong>Partly</strong> and <strong>Gap</strong>: something the story asks for is not fully designed yet.</li>
+        <li><strong>Not a design item</strong>: a back-end or analytics rule with nothing to show on screen.</li>
+      </ul>
+      <p class="dv-guide__sub">Good to know</p>
+      <ul>
+        <li>Where a screen lists <strong>Prototype controls</strong>, those are the settings in Prototype controls (right side) that produce the state, such as Scenario, Network or Device location. Change them yourself to see neighboring states.</li>
+        <li>Recorded steps run on iPhone in portrait. Appearance and full screen view stay as you set them.</li>
+        <li><strong>Reset demo</strong> in Prototype controls returns the prototype to its starting point. Dev mode stays on until you switch it off there; a link ending in #dev opens with it on.</li>
+      </ul>
+    </details>
+    <div class="dv-tools"><input class="dv-search" id="devSearch" type="search" placeholder="Search stories, criteria or screen codes" aria-label="Search stories, criteria or screen codes"><div class="dv-filters" id="devFilters" role="group" aria-label="Filter by coverage"></div><p class="dv-count" id="devCount" aria-live="polite"></p></div>
+    <div id="devList"></div>
+    <p class="dv-empty" id="devEmpty" hidden>No stories match. Clear the search or pick another filter.</p>
+  </div>
+  <div class="dv-now" id="devNow" hidden></div>
+  <p class="ads-sr-only" id="devLive" role="status" aria-live="polite"></p>
+</aside>
 <div id="protoView">
   <div class="main">
     <div class="stage" id="stage"><div id="deviceBox"><div id="device" class="device"></div></div></div>
     <aside class="ctl" id="protoCtl" aria-labelledby="ctlTitle" hidden>
       <p class="ads-body-small-emphasis ctl__title" id="ctlTitle" tabindex="-1">Prototype controls</p>
+      <div class="ctl__group"><label class="ads-switch ctl__switch"><span class="ads-field__label">Dev mode: Sprint 4 stories</span><input type="checkbox" role="switch" id="tbDevMode" aria-describedby="tbDevModeHint"><span class="ads-switch__track"></span></label><p class="ctl__hint" id="tbDevModeHint">Opens a panel with every Sprint 4 user story, its coverage and rationale, and buttons that set the prototype to each state.</p></div>
     <div class="ctl__group"><span class="ads-field__label" id="lbDevice">Device</span><div class="ads-segmented" id="tbDevice" role="group" aria-labelledby="lbDevice"><button type="button" data-v="iphone" aria-pressed="true">iPhone</button><button type="button" data-v="ipad" aria-pressed="false">iPad</button></div></div>
     <div class="ctl__group"><span class="ads-field__label" id="lbView">View</span><div class="ads-segmented" id="tbView" role="group" aria-labelledby="lbView"><button type="button" data-v="frame" aria-pressed="true">With frame</button><button type="button" data-v="full" aria-pressed="false">Full screen</button></div></div>
     <div class="ctl__group"><span class="ads-field__label" id="lbOrient">Orientation</span><div class="ads-segmented" id="tbOrient" role="group" aria-labelledby="lbOrient"><button type="button" data-v="portrait" aria-pressed="true">Portrait</button><button type="button" data-v="landscape" aria-pressed="false">Landscape</button></div></div>

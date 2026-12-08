@@ -166,6 +166,17 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
 - **Screen notes** (right-hand panel): the stories, open questions, provisional placements and things to try for the screen you're on. Tapping a Q marker highlights its entry.
 - **Verification codes:** 123456 works, 000000 has expired, anything else is wrong.
 
+## Dev mode: Sprint 4 stories in the prototype
+
+**Dev mode** is a switch at the top of Prototype controls. A link ending in `#dev` opens with it on, and the choice is remembered in the browser.
+
+- It opens a **Sprint 4 stories** panel beside the device with all 42 Sprint 4 user stories, grouped by area, with search and a coverage filter (21 covered, 19 covered with design decisions, 2 with a gap).
+- Each story shows its coverage verdict, every acceptance criterion with its status, what the story asks for, what the design does, the rationale for each design decision, and a link to the Jira story.
+- Each story lists the screens that show it (214 in all). **Show in prototype** sets the scenario and controls that state needs and replays the taps, so the device lands on the state the coverage review describes; from there the prototype is live. Previous, Next and Replay step through a story's screens. Each screen also links to its frame in the Figma master gallery, and names any Prototype controls it depends on (Scenario, Network, Session token, location settings).
+- The content is the Sprint 4 design coverage review of 8 December 2026, unchanged. Dev mode is tooling around the device; it changes no screen and no business rule.
+- Files: `devmode.js` and `devmode.css` (panel), `devstories.js` (stories, coverage, screens), `devrecipes.js` (the steps for each state, taken from the scripts that captured the coverage review's screenshots), `devshim.js` (runs those steps in the page).
+- Checked: all 214 states were replayed in the built page with no errors and compared with the coverage review's screenshots. Recorded steps run on iPhone in portrait; some long screens open at the top rather than scrolled to the detail the review's screenshot shows.
+
 ## Sources
 
 How conflicts were decided: stories and grooming notes first, then the App Shell IA, then the ADS design system, then Core Flow.
