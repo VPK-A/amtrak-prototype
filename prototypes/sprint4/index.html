@@ -5233,6 +5233,10 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
    away and the screen goes blank on a phone. */
 .pane--s5 .pane__scroll { position: relative; }
 
+/* Sign in inside the Pay with points supporting text: inline, same font and size as the text around it, no extra height */
+.s5-ptsin, .ds-next .s5-ptsin, .device .s5-ptsin { display: inline; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; letter-spacing: inherit; vertical-align: baseline; text-box: none; color: var(--ads-content-text-link); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.s5-ptsin::before { content: none; }
+
 /* =====================================================================================================
    Master Screens (Figma "NEW - Master Screens", page 9042:233343): iPhone, portrait.
    Loaded last. Values come from the masters' Booking Template, Modal Header, .modalSubheader, Tabs and
@@ -6006,7 +6010,7 @@ function selectRow(o) {
 }
 // Points payment row: title, balance and an ADS Switch that acts immediately
 function pointsRow(o) {
-  return `<div class="ads-pointsrow"><span class="ads-pointsrow__text"><span class="ads-pointsrow__title" id="${o.id}-l">${bkEsc(o.title)}</span>${o.sub ? `<span class="ads-pointsrow__sub" id="${o.id}-h">${bkEsc(o.sub)}</span>` : ''}</span><label class="ads-switch"><input type="checkbox" role="switch" id="${o.id}" ${o.attrs || ''} aria-labelledby="${o.id}-l"${o.sub ? ` aria-describedby="${o.id}-h"` : ''}${o.checked ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="ads-switch__track"></span></label></div>`;
+  return `<div class="ads-pointsrow"><span class="ads-pointsrow__text"><span class="ads-pointsrow__title" id="${o.id}-l">${bkEsc(o.title)}</span>${o.sub ? `<span class="ads-pointsrow__sub" id="${o.id}-h">${o.subHtml || bkEsc(o.sub)}</span>` : ''}</span><label class="ads-switch"><input type="checkbox" role="switch" id="${o.id}" ${o.attrs || ''} aria-labelledby="${o.id}-l"${o.sub ? ` aria-describedby="${o.id}-h"` : ''}${o.checked ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="ads-switch__track"></span></label></div>`;
 }
 // Sheet header: close, title (H2) and the brand arrows
 function sheetHeader(o) {
@@ -12125,7 +12129,7 @@ function s5BorderTrips(from, to, h, fare) {
   ];
 }
 // NMA-748 AC#6: most direct, then earliest scheduled departure, then shortest, then lowest fare. Status and inventory never move a trip.
-const S5_SORTS = { direct: ['Most direct', (a, b) => a.segs - b.segs || a.dep - b.dep || a.dur - b.dur || a.low - b.low], dep: ['Departure time', (a, b) => a.dep - b.dep || a.arr - b.arr], dur: ['Shortest trip', (a, b) => a.dur - b.dur || a.dep - b.dep], fare: ['Lowest fare', (a, b) => a.first - b.first || a.dep - b.dep || a.arr - b.arr] };
+const S5_SORTS = { direct: ['Most direct', (a, b) => a.segs - b.segs || a.dep - b.dep || a.dur - b.dur || a.low - b.low], dep: ['Departure time', (a, b) => a.dep - b.dep || a.arr - b.arr], dur: ['Fastest', (a, b) => a.dur - b.dur || a.dep - b.dep], fare: ['Lowest fare', (a, b) => a.first - b.first || a.dep - b.dep || a.arr - b.arr] };
 const s5Sorted = (list) => [...list].sort(S5_SORTS[s5().sort][1]);
 const s5Travelers = b => { const it = intentOf(b), n = travelerCount(b); return it === 'standard' || it === 'personal' ? paxSummary(b) : `${n} traveler${n === 1 ? '' : 's'}`; };
 // NMA-761 (approved): the back end returns points prices; the app never converts. This mock shows 1 point as about 2.9 cents.
@@ -12179,7 +12183,7 @@ INFO['s5-filters'] = { title: 'Filters', body: () => {
     <div class="s5-sf__actions s5-sf__actions--stack"><button class="ads-btn s5-sf__save" type="button" data-a="s5-filt-save">Save</button>${s5FiltCount(d.f) ? '<button class="ads-link linkbtn s5-sf__clearlink" type="button" data-a="s5-filt-clear">Clear all</button>' : ''}</div>${snote('NMA-758: filters can be combined; within a group a trip matches any choice. Closing without Save keeps the current results. Figma shows Save only; Clear all is kept from the story and shows once a filter is chosen.')}`;
 } };
 INFO['s5-sortby'] = { title: 'Sort by', body: () => `<div class="s5-sf s5-sf--sort"><div class="s5-sortset" role="radiogroup" aria-label="Sort by">${S5_SORT_ORDER.map(k => `<label class="ads-choice ads-radio" for="s5so-${k}"><input type="radio" name="s5sortby" id="s5so-${k}" data-a="s5-sortpick" data-v="${k}" ${s5().sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${S5_SORT_LABEL[k]}</span></span></label>`).join('')}</div></div>${snote('NMA-758: one sort at a time; Most direct is the default. Choosing an option applies it and closes the sheet.')}` };
-const S5_SORT_ORDER = ['dep', 'direct', 'dur', 'fare'], S5_SORT_LABEL = { dep: 'Departure Time', direct: 'Most Direct', dur: 'Shortest Trip', fare: 'Lowest Fare' }, S5_SORT_SHORT = { dep: 'Departure', direct: 'Most direct', dur: 'Shortest', fare: 'Lowest fare' };
+const S5_SORT_ORDER = ['dep', 'direct', 'dur', 'fare'], S5_SORT_LABEL = { dep: 'Departure Time', direct: 'Most Direct', dur: 'Fastest', fare: 'Lowest Fare' }, S5_SORT_SHORT = { dep: 'Departure', direct: 'Most direct', dur: 'Fastest', fare: 'Lowest fare' };
 A['s5-filt-open'] = () => { s5().draft = null; openInfo('s5-filters', '[data-a="s5-filt-open"]'); };
 A['s5-filt-save'] = () => { const st = s5(); st.filt = st.draft.f; st.draft = null; nav().info = null; pendingFocus = '[data-a="s5-filt-open"]'; render(); };
 A['s5-filt-clear'] = () => { const d = s5().draft; d.f = s5NoFilt(); pendingFocus = '[data-a="s5-filt-save"]'; render(); };
@@ -12572,7 +12576,7 @@ SCR.handoff = (r, ri) => {
     const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : 'Seat prices are per traveler, one way';
     const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
     const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
-    const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in after you choose a fare to use points.';
+    const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : `${S5_PTS_SIGNIN} after you choose a fare to use points.`;
     const pay = s5PtsOk(b) ? `<div class="s5pw"><span class="s5pw__t"><span class="s5pw__l" id="s5pw-l">Pay with points</span><span class="s5pw__s" id="s5pw-s">${paySub}</span></span><label class="ads-switch s5pw__sw"><input type="checkbox" id="s5-points" data-a="s5-points" aria-label="Pay with points" aria-describedby="s5pw-s" ${b.pay === 'points' ? 'checked' : ''}><span class="ads-switch__track"></span></label></div>` : '';
     const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
@@ -12794,6 +12798,8 @@ A['s5-rtype'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.rtype = t.dataset
 // Edit always returns to the filled Fare Finder (not one step back), so from the return leg or Choose a fare it skips the
 // screens in between. Find trains there starts a new search: sort, filters and the trips chosen so far are reset.
 // ADS Modal Header (ADS_NextGen 3241:39587): Back, a pill with the route and trip line that edits the search, and Close
+// A Sign in link inside the Pay with points supporting text, at the same size as that text
+const S5_PTS_SIGNIN = `<button class="ads-link linkbtn s5-ptsin" type="button" data-a="sign-in" data-k="s5-ptsin">Sign in</button>`;
 const S5_CLOSE_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--close" type="button" data-a="close" aria-label="Close booking">${ic('close')}</button>`;
 const S5_PILL = { a: 's5-edit', label: 'Edit search' };
 const S5_EDIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s5-edit" aria-label="Edit search">${ic('edit')}</button>`;
@@ -12920,7 +12926,7 @@ const s5Money = (b, v) => intentOf(b) === 'pr' ? 'Pass Rider fare' : v == null ?
 // pending: the fare being chosen on the Choose a fare screen (its leg and cost), so the total shows before Continue
 function s5Drawer(b, leg, pending, noToggle) {
   const rt = b.trip === 'rt', pts = s5PtsOk(b), member = D().signedIn;
-  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in to see prices in points.', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
+  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in to see prices in points.', subHtml: !member && !(b.code && b.pay !== 'points') ? `${S5_PTS_SIGNIN} to see prices in points.` : '', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
   // Results show no sign-in prompt for guests (design call, Dec 8, 2026). This sets aside NMA-975 AC1 (sign in from results);
   // the sign-in flow itself is unchanged and still reachable from the rest of the app.
   const signin = '';

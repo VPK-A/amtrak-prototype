@@ -938,3 +938,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
    against the sheet, which makes the (clipped) sheet scrollable; focusing a fare or class then scrolls the whole sheet
    away and the screen goes blank on a phone. */
 .pane--s5 .pane__scroll { position: relative; }
+
+/* Sign in inside the Pay with points supporting text: inline, same font and size as the text around it, no extra height */
+.s5-ptsin, .ds-next .s5-ptsin, .device .s5-ptsin { display: inline; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; letter-spacing: inherit; vertical-align: baseline; text-box: none; color: var(--ads-content-text-link); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.s5-ptsin::before { content: none; }
