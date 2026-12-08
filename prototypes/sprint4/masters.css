@@ -574,3 +574,5 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .psheet .pane--ed .condfield:has(#rpa-id) .ads-helper--error { margin-top: 5px; }
 /* Dialog body copy uses the full 300px+ measure (ED.2) */
 .ds-next.device.device--m .pdialog__text > p { margin-right: -8px; }
+/* Employee pass, details not matched (master gallery ED.20): 16px from the alert to the first field */
+.ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert.ads-alert--error:has(+ .ads-field #ee-rel) { margin-bottom: -8.5px; }
