@@ -38,9 +38,10 @@ const ST_DRAWERS = { static: 'Default drawer', cart: 'Expandable drawer' };
 const ST_DRAWER_NOTE = { static: 'Full price struck through beside Continue; nothing opens', cart: '“Savings applied” opens to the breakdown by traveler' };
 // The Prototype controls name them the same way
 S5_DISC_MODES.forEach(m => { if (ST_DRAWERS[m[0]]) m[1] = `${ST_DRAWERS[m[0]]} at fare selection: ${ST_DRAWER_NOTE[m[0]].replace(/^F/, 'f')}`; });
-// Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The price drawer alternates, and flips
-// every 4 riders, so each wording is seen with both drawers (riders 1-20: 10 default, 10 expandable).
-const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
+// Rider n's rotation. The price drawer alternates (flipping every 4 riders; riders 1-20: 10 default, 10
+// expandable) and the Sprint 6 flow cycles A-C. The card's discount line is wording A for everyone, since Task 4 tests
+// the saving in the drawer, not the card's wording (wording stays a setting).
+const stRot = n => ({ w: 'A', p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
 const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
 const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // The study steps, in the order of the testing script. Whoever holds the phone opens Study steps and taps the
@@ -49,9 +50,7 @@ const ST_STEPS = [
   { task: 'Task 1', label: () => 'Search ready', go: () => stSession() },
   { task: 'Task 3', label: () => 'Amenity ranking', page: 'rank' },
   { task: 'Task 3', label: () => '3 amenity cards', page: 'amen' },
-  { task: 'Task 4', label: () => '4 discount wordings', page: 'words' },
-  { task: 'Task 5', label: () => '4 savings formats', page: 'fmts' },
-  { task: 'Task 5', label: () => 'Savings on every step', note: 'Optional. Restarts the search.', go: () => { STUDY.rep = 'every'; stSession(); } },
+  { task: 'Task 4', label: () => '2 price drawers', page: 'drw' },
   { task: 'Sprint 6', label: () => `Flow ${STUDY.m}: ${ST_MODS[STUDY.m][0]}`, go: () => { STUDY.rep = 'results'; stSession(STUDY.m); } },
 ];
 const stNext = () => STUDY.step + 1 < ST_STEPS.length ? STUDY.step + 1 : -1;
@@ -201,11 +200,29 @@ function stPageHtml() {
   }
   const { html, t } = stSampleCard();
   const card = (label, attrs) => `<li><span class="st-cmp__label">${label}</span><ul class="s5-list s5-list--fig" ${attrs}>${html}</ul></li>`;
+  if (pg === 'drw') return shell('Price drawers', 'Your fare, shown 2 ways at the bottom of the screen.', `<ul class="st-cmp st-drws">${stRotate(['static', 'cart'], STUDY.r).map((p, i) => `<li><span class="st-cmp__label">Version ${i + 1}</span>${stDrawer(p)}</li>`).join('')}</ul>`);
   if (pg === 'words') return shell('Discount messages', 'The same train, with 4 ways to say a discount applies.', `<ul class="st-cmp">${stRotate(['A', 'B', 'C', 'D'], STUDY.r).map((w, i) => card(`Version ${i + 1}`, `data-st-o='{"w":"${w}","fmt":"off","am":"none"}'`)).join('')}</ul>`);
   if (pg === 'fmts') return shell('Ways to show savings', 'The same fare, shown 4 ways.', `<ul class="st-cmp">${stRotate(['badge', 'wasnow', 'save', 'pct'], STUDY.r).map((f, i) => card(`Version ${i + 1}`, `data-st-o='{"fmt":"${f}","am":"none"}'`)).join('')}</ul>`);
   if (pg === 'amen') return shell('Trip card versions', 'The same train, with 3 levels of amenity detail.', `<ul class="st-cmp">${stRotate(['none', 'icons', 'labels'], STUDY.r).map((a, i) => card(`Version ${i + 1}`, `data-st-o='{"am":"${a}","fmt":"off"}'`)).join('')}</ul>`);
   return '';
 }
+// Task 4's comparison: the rider's own fare (the last departure fare they opened, or 125 Northeast Regional in Coach)
+// drawn by the real Accommodations screen in each drawer, so both versions add up to the total they just saw.
+// Only the drawer and price row are shown; Continue is inert and the expandable drawer opens on tap.
+function stFareRoute() {
+  const st = nav().sheet && nav().sheet.stack, mine = st && [...st].reverse().find(r => r.s === 's5fare' && r.p && r.p.leg !== 'ret');
+  if (mine) return mine;
+  const { t } = stSampleCard(), cls = t.id === STUDY.trip && STUDY.cls && t.cls[STUDY.cls] != null ? STUDY.cls : Object.entries(t.cls).filter(([, p]) => p != null && p !== Infinity).sort((a, z) => a[1] - z[1])[0][0];
+  return { s: 's5fare', p: { leg: 'dep', trip: t.id, cls }, u: {} };
+}
+function stDrawer(mode) {
+  const keep = TB.s5d, open = s5().savOpen; let foot = '';
+  try { TB.s5d = mode; s5().savOpen = false; foot = (SCR.s5fare(stFareRoute(), 0) || {}).foot || ''; } catch (e) { foot = ''; } finally { TB.s5d = keep; s5().savOpen = open; }
+  foot = foot.replace(/ data-a="[^"]*"/g, '').replace(/<button class="ads-btn([^"]*)" type="button"/g, '<button class="ads-btn$1" type="button" tabindex="-1" aria-disabled="true"');
+  return `<div class="pane--s5 pane--s6acc st-drw" data-mode="${mode}"><div class="pane__foot ads-actionfooter">${foot}</div></div>`;
+}
+// Opening a comparison drawer must not open the rider's real one
+window.addEventListener('toggle', e => { if (e.target.closest && e.target.closest('.st-page')) e.stopImmediatePropagation(); }, true);
 function stPage(dev) {
   $$('.st-page', dev).forEach(e => e.remove());
   if (!STUDY.page) return;

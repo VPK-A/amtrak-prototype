@@ -222,3 +222,7 @@ body.st-console > *:not(#stConsole):not(script):not(style) { display: none !impo
 @media (prefers-reduced-motion: reduce) { .st-hold.is-on .st-hold__fill { transition: none; } }
 /* Holding the top of the screen shouldn't select text or open the phone's own press-and-hold menu */
 .device .ads-navbar, .device .ads-sheet-header, .device .st-page__bar, .device .s5-hdr, .device header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Task 4: the 2 price drawers, each as the bottom of the rider's Accommodations screen */
+.st-drw { border: 1px solid var(--ads-border-default); border-radius: 18px; overflow: hidden; background: var(--ads-background-surface-default); }
+.st-drw > .pane__foot { position: static; border-top: 0; box-shadow: none; }
+.st-drw .s5-ffoot .ads-btn { pointer-events: none; }

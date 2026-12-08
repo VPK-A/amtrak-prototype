@@ -16,10 +16,14 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
   - "Start Task 1" in the study menu resets to it.
 - **Full screen by default** on every device. On a laptop, "Exit full screen" returns to the reviewer view with the prototype controls.
 - **Study steps (for the moderator):** press and hold the top of the screen for 1 second (a bar fills across the top while holding), press Shift+S, or use the Study steps button on a laptop.
-  - One big Next button runs the testing script's steps in order (`ST_STEPS` in `study.js`): search ready, amenity ranking, 3 amenity cards, 4 discount wordings, 4 savings formats, savings on every step (optional), then the rider's Sprint 6 flow, which also sets savings back to results only.
+  - One big Next button runs the testing script's steps in order (`ST_STEPS` in `study.js`): search ready, amenity ranking, 3 amenity cards, 2 price drawers, then the rider's Sprint 6 flow.
   - Every step is listed below with a check when done, so a step can be repeated or skipped. Study screens close with a large Done button as well as the X.
   - 56px and larger targets and 17px and larger labels, for moderators and riders of any age or comfort with phones.
   - "Rider and scenario settings" (collapsed) holds the rider number and the settings below; the rider's QR code is one tap away.
+- **Task 4: the price drawer and savings.** One test of how the saving shows at fare selection; it replaces the earlier discount-wording task (Task 4) and the final price and savings-format task (Task 5).
+  - The rider goes to the point where they'd pay and says the total, then shows and explains the saving in their own drawer (default or expandable, from the rotation).
+  - Then the "2 price drawers" study screen shows the rider's own fare (the last departure fare they opened, or 125 Northeast Regional in Coach) in both drawers, drawn by the real Accommodations screen, so both add up to the total they just saw. The order follows the rider number. Continue is inert, and the expandable drawer opens on tap without changing the rider's own screen.
+  - The wording, savings format, amenity and savings-repeat settings, and the 4 wordings and 4 savings formats screens, stay in the build but are no longer study steps.
 - **Rider and scenario settings:** in Study steps, or the scenario panel on the testing script page. They set:
   - Discount wording A to D. C and D show each train's own saving and percent, so the plan's example "$7.90" is replaced by the real amount.
   - Price drawer at fare selection (the discount pricing test): the **default drawer** (the full price struck through, then the price with savings, beside Continue; nothing opens) or the **expandable drawer** ("Savings applied", which opens to the breakdown by traveler). Results cards show full prices for every rider, so the pricing comparison happens only at fare selection (Accommodations).
@@ -27,10 +31,10 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
   - The savings format: as designed, badge only, was/now, "You save $", or % off.
   - Amenities on the card: none, 3 icons, or icons with labels.
   - Savings repeat: results only, or every step.
-  - The study screens: the amenity ranking (7 shuffled amenities plus Other, pick your top 3), and the side-by-side comparisons of wordings, savings formats and amenity levels.
+  - The study screens: the amenity ranking (7 shuffled amenities plus Other, pick your top 3), the side-by-side comparison of amenity levels, and the 2 price drawers (Task 4).
   - The comparison screens show the train and class the rider last picked a fare on, so every saving matches what the rider saw at the price. Before a pick, they show 125 Northeast Regional in Coach.
 - **Tester's phone:** the "Tester's phone" button (or the study menu) shows a QR code for the current rider.
-  - Riders 1 to N rotate wording A–D, price drawer default/expandable, and Sprint 6 flow A–C.
+  - Riders 1 to N rotate the price drawer (default/expandable) and the Sprint 6 flow (A–C). The card's discount line is wording A for every rider.
   - Scanning opens the prototype full screen on the rider's phone with that rider's settings, and with no way out of full screen.
   - `STUDY_URL` in `study.js` is the published link the code points to.
   - The link carries the whole scenario: `#full-r3-wC-pcart-mB`, plus `-f<format>`, `-a<amenities>` and `-s<repeat>` when they aren't the defaults.

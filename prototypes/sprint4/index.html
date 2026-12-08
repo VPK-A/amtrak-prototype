@@ -6010,6 +6010,10 @@ body.st-console > *:not(#stConsole):not(script):not(style) { display: none !impo
 @media (prefers-reduced-motion: reduce) { .st-hold.is-on .st-hold__fill { transition: none; } }
 /* Holding the top of the screen shouldn't select text or open the phone's own press-and-hold menu */
 .device .ads-navbar, .device .ads-sheet-header, .device .st-page__bar, .device .s5-hdr, .device header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Task 4: the 2 price drawers, each as the bottom of the rider's Accommodations screen */
+.st-drw { border: 1px solid var(--ads-border-default); border-radius: 18px; overflow: hidden; background: var(--ads-background-surface-default); }
+.st-drw > .pane__foot { position: static; border-top: 0; box-shadow: none; }
+.st-drw .s5-ffoot .ads-btn { pointer-events: none; }
 
 </style>
 </head>
@@ -13283,9 +13287,10 @@ const ST_DRAWERS = { static: 'Default drawer', cart: 'Expandable drawer' };
 const ST_DRAWER_NOTE = { static: 'Full price struck through beside Continue; nothing opens', cart: '“Savings applied” opens to the breakdown by traveler' };
 // The Prototype controls name them the same way
 S5_DISC_MODES.forEach(m => { if (ST_DRAWERS[m[0]]) m[1] = `${ST_DRAWERS[m[0]]} at fare selection: ${ST_DRAWER_NOTE[m[0]].replace(/^F/, 'f')}`; });
-// Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The price drawer alternates, and flips
-// every 4 riders, so each wording is seen with both drawers (riders 1-20: 10 default, 10 expandable).
-const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
+// Rider n's rotation. The price drawer alternates (flipping every 4 riders; riders 1-20: 10 default, 10
+// expandable) and the Sprint 6 flow cycles A-C. The card's discount line is wording A for everyone, since Task 4 tests
+// the saving in the drawer, not the card's wording (wording stays a setting).
+const stRot = n => ({ w: 'A', p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
 const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
 const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // The study steps, in the order of the testing script. Whoever holds the phone opens Study steps and taps the
@@ -13294,9 +13299,7 @@ const ST_STEPS = [
   { task: 'Task 1', label: () => 'Search ready', go: () => stSession() },
   { task: 'Task 3', label: () => 'Amenity ranking', page: 'rank' },
   { task: 'Task 3', label: () => '3 amenity cards', page: 'amen' },
-  { task: 'Task 4', label: () => '4 discount wordings', page: 'words' },
-  { task: 'Task 5', label: () => '4 savings formats', page: 'fmts' },
-  { task: 'Task 5', label: () => 'Savings on every step', note: 'Optional. Restarts the search.', go: () => { STUDY.rep = 'every'; stSession(); } },
+  { task: 'Task 4', label: () => '2 price drawers', page: 'drw' },
   { task: 'Sprint 6', label: () => `Flow ${STUDY.m}: ${ST_MODS[STUDY.m][0]}`, go: () => { STUDY.rep = 'results'; stSession(STUDY.m); } },
 ];
 const stNext = () => STUDY.step + 1 < ST_STEPS.length ? STUDY.step + 1 : -1;
@@ -13446,11 +13449,29 @@ function stPageHtml() {
   }
   const { html, t } = stSampleCard();
   const card = (label, attrs) => `<li><span class="st-cmp__label">${label}</span><ul class="s5-list s5-list--fig" ${attrs}>${html}</ul></li>`;
+  if (pg === 'drw') return shell('Price drawers', 'Your fare, shown 2 ways at the bottom of the screen.', `<ul class="st-cmp st-drws">${stRotate(['static', 'cart'], STUDY.r).map((p, i) => `<li><span class="st-cmp__label">Version ${i + 1}</span>${stDrawer(p)}</li>`).join('')}</ul>`);
   if (pg === 'words') return shell('Discount messages', 'The same train, with 4 ways to say a discount applies.', `<ul class="st-cmp">${stRotate(['A', 'B', 'C', 'D'], STUDY.r).map((w, i) => card(`Version ${i + 1}`, `data-st-o='{"w":"${w}","fmt":"off","am":"none"}'`)).join('')}</ul>`);
   if (pg === 'fmts') return shell('Ways to show savings', 'The same fare, shown 4 ways.', `<ul class="st-cmp">${stRotate(['badge', 'wasnow', 'save', 'pct'], STUDY.r).map((f, i) => card(`Version ${i + 1}`, `data-st-o='{"fmt":"${f}","am":"none"}'`)).join('')}</ul>`);
   if (pg === 'amen') return shell('Trip card versions', 'The same train, with 3 levels of amenity detail.', `<ul class="st-cmp">${stRotate(['none', 'icons', 'labels'], STUDY.r).map((a, i) => card(`Version ${i + 1}`, `data-st-o='{"am":"${a}","fmt":"off"}'`)).join('')}</ul>`);
   return '';
 }
+// Task 4's comparison: the rider's own fare (the last departure fare they opened, or 125 Northeast Regional in Coach)
+// drawn by the real Accommodations screen in each drawer, so both versions add up to the total they just saw.
+// Only the drawer and price row are shown; Continue is inert and the expandable drawer opens on tap.
+function stFareRoute() {
+  const st = nav().sheet && nav().sheet.stack, mine = st && [...st].reverse().find(r => r.s === 's5fare' && r.p && r.p.leg !== 'ret');
+  if (mine) return mine;
+  const { t } = stSampleCard(), cls = t.id === STUDY.trip && STUDY.cls && t.cls[STUDY.cls] != null ? STUDY.cls : Object.entries(t.cls).filter(([, p]) => p != null && p !== Infinity).sort((a, z) => a[1] - z[1])[0][0];
+  return { s: 's5fare', p: { leg: 'dep', trip: t.id, cls }, u: {} };
+}
+function stDrawer(mode) {
+  const keep = TB.s5d, open = s5().savOpen; let foot = '';
+  try { TB.s5d = mode; s5().savOpen = false; foot = (SCR.s5fare(stFareRoute(), 0) || {}).foot || ''; } catch (e) { foot = ''; } finally { TB.s5d = keep; s5().savOpen = open; }
+  foot = foot.replace(/ data-a="[^"]*"/g, '').replace(/<button class="ads-btn([^"]*)" type="button"/g, '<button class="ads-btn$1" type="button" tabindex="-1" aria-disabled="true"');
+  return `<div class="pane--s5 pane--s6acc st-drw" data-mode="${mode}"><div class="pane__foot ads-actionfooter">${foot}</div></div>`;
+}
+// Opening a comparison drawer must not open the rider's real one
+window.addEventListener('toggle', e => { if (e.target.closest && e.target.closest('.st-page')) e.stopImmediatePropagation(); }, true);
 function stPage(dev) {
   $$('.st-page', dev).forEach(e => e.remove());
   if (!STUDY.page) return;
@@ -13613,7 +13634,7 @@ const scHashRoom = () => { const m = location.hash.match(/^#script(?:-k(\d+))?$/
 const scStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const scRoomApi = () => (window.claude && typeof window.claude.use === 'function') ? window.claude.use('room').catch(() => null) : Promise.resolve(null);
 const scScenario = () => ({ r: STUDY.r, w: STUDY.w, p: STUDY.p, m: STUDY.m, fmt: STUDY.fmt, am: STUDY.am, rep: STUDY.rep });
-const ST_PAGES = { rank: 'Amenity ranking', words: '4 discount wordings', amen: '3 amenity cards', fmts: '4 savings formats' };
+const ST_PAGES = { rank: 'Amenity ranking', words: '4 discount wordings', amen: '3 amenity cards', fmts: '4 savings formats', drw: '2 price drawers' };
 const ST_SCREEN = { ff: 'Search', handoff: 'Results', s5trip: 'Trip details', s5fare: 'Accommodations', s5sum: 'Trip summary' };
 
 // ---------- The rider's phone: report what it shows, and take the console's changes ----------
@@ -13675,7 +13696,7 @@ const scHow = n => `On the phone: press and hold the top of the screen until Stu
 const DONE = 'On the phone: tap Done at the bottom of the screen.';
 function scScriptHtml() {
   const rot = stRot(STUDY.r), mods = { A: 'Rooms', B: 'Round trip', C: 'Points' };
-  const rows = Array.from({ length: 20 }, (_, i) => { const n = i + 1, x = stRot(n); return `<tr${n === STUDY.r ? ' class="is-cur" aria-current="true"' : ''}><td>${n}</td><td>${x.w}</td><td>${x.p === 'static' ? 'Default' : 'Expandable'}</td><td>${x.m}: ${mods[x.m]}</td></tr>`; }).join('');
+  const rows = Array.from({ length: 20 }, (_, i) => { const n = i + 1, x = stRot(n); return `<tr${n === STUDY.r ? ' class="is-cur" aria-current="true"' : ''}><td>${n}</td><td>${x.p === 'static' ? 'Default' : 'Expandable'}</td><td>${x.m}: ${mods[x.m]}</td></tr>`; }).join('');
   const flow = k => `class="sc-flow${STUDY.m === k ? ' is-cur' : ''}"`;
   return `
   <header class="sc-head"><p class="sc-head__room">Room: ${esc(ST_ROOMS[STUDY.room - 1])}</p><h1>Search results user testing script</h1>
@@ -13683,7 +13704,7 @@ function scScriptHtml() {
 
   <section class="sc-sec"><h2>Before each rider</h2>
     <ol class="sc-steps"><li>Ask the rider’s boarding time. Continue only if they have at least 40 minutes.</li>
-    <li>Set the rider number in the panel. It sets their wording, price drawer and Sprint 6 flow from the rotation below.</li>
+    <li>Set the rider number in the panel. It sets their price drawer and Sprint 6 flow from the rotation below.</li>
     <li>Write the rider number, rotation and the rider’s usual class on the notes sheet.</li></ol></section>
 
   <section class="sc-sec"><h2>Introduction and consent <span>1 min</span></h2>
@@ -13732,36 +13753,25 @@ function scScriptHtml() {
     ${scN('Skip if running long: in Trip details, Amenities tab, point to Pet.')}
     ${scQ('What would you expect to do with this?')}</section>
 
-  <section class="sc-sec"><h2>Task 4: The discount indicator <span>4 min</span></h2>
-    ${scN(`This rider’s cards say wording <b>${STUDY.w}</b>: “${esc(ST_WORD_MENU[STUDY.w])}”. Note whether they’ve mentioned it yet. If not, point to it on their train:`)}
-    ${scLive('word', 'On their card')}
-    ${scQ('What does this tell you?')}
-    ${scQ('Who is the discount for? How much is it?')}
-    ${scQ('Show me where you see how much you save.')}
-    ${scN('Let the rider find it. Correct: the senior traveler, 10% off the senior’s seat (5% off a room). Compare the amount they say with what their screen shows.')}
-    ${scQ('Do you need to do anything to get it?')}
-    ${scQ('What would happen if you tapped it?')}
-    ${scN('Let them tap it: it opens Your discounts. Correct: nothing to do, it’s applied automatically.')}
-    ${scAct('page', 'words', 'Show the 4 wordings', scHow('4 discount wordings'))}
-    ${scN('The 4 versions show the train the rider picked, in this rider’s order. Note which version they pick.')}
-    ${scQ('Which tells you the most at a glance? Which would you trust?')}
-    ${scAct('close', '', 'Close the study screen', DONE)}</section>
-
-  <section class="sc-sec"><h2>Task 5: Final price and savings <span>5 min</span></h2>
+  <section class="sc-sec"><h2>Task 4: The price drawer and savings <span>8 min</span></h2>
+    ${scN(`This one test covers the saving: results show full prices for everyone, and the saving shows at fare selection, in the price drawer beside Continue. This rider has the <b>${ST_DRAWERS[STUDY.p].toLowerCase()}</b>: ${ST_DRAWER_NOTE[STUDY.p].replace(/^F/, 'f')}.`)}
     ${scQ('Go to the point where you’d pay. What will you pay in total, and how sure are you, from 1 to 5?')}
-    ${scN(`The rider taps a price on their train (Accommodations; the total is beside Continue). Continue opens the Trip summary. Results show full prices for everyone; the discount pricing is tested here, in the price drawer beside Continue. This rider sees the <b>${ST_DRAWERS[STUDY.p].toLowerCase()}</b>: ${ST_DRAWER_NOTE[STUDY.p].replace(/^F/, 'f')}.`)}
-    ${scQ('Show me what you’re saving, and tell me why.')}
+    ${scN('The rider taps a price on their train, which opens Accommodations. Don’t point to the drawer.')}
     ${scLive('total', 'On their screen')}
-    ${scN('Record the total and saving they say, and whether they match the screen.')}
-    ${scAct('page', 'fmts', 'Show the 4 savings formats', scHow('4 savings formats'))}
-    ${scN('The 4 formats show the rider’s own train and class, so every format should lead to the total above.')}
-    ${scQ('Which is clearest? What would you pay with each?')}
+    ${scN('Record the total they say and whether it matches the screen.')}
+    ${scQ('Are you saving anything on this trip? Show me where you see it.')}
+    ${scN(STUDY.p === 'cart' ? 'Expandable drawer: note whether they open “Savings applied” without being asked, and what they read inside. If they don’t open it, ask: “What do you think is in here?” Then let them tap it.' : 'Default drawer: note whether they read the struck-through price as the saving, and whether they work out the amount.')}
+    ${scQ('How much are you saving? Who is the discount for?')}
+    ${scN('Correct: the senior traveler, 10% off the senior’s seat (5% off a room). The saving is the struck-through price minus the price beside Continue. Compare with their screen.')}
+    ${scQ('Do you need to do anything to get it?')}
+    ${scN('Correct: nothing; it’s applied automatically.')}
+    ${scAct('page', 'drw', 'Show the 2 price drawers', scHow('2 price drawers'))}
+    ${scN('Both versions show the rider’s own train, class and fare, so both lead to the total above. The order follows the rider number. The version with “Savings applied” opens when tapped.')}
+    ${scQ('Which one shows you more clearly what you’re saving? Which would you trust?')}
+    ${scQ('Before you tap it: what do you expect to find under “Savings applied”?')}
+    ${scN('Then let them tap it. Note what they expected and whether the breakdown matched.')}
     ${scAct('close', '', 'Close the study screen', DONE)}
-    ${scN('Skip if running long: savings on every step.')}
-    ${scAct('every', 'on', 'Turn on savings at every step and restart', scHow('Savings on every step') + ' It restarts the search.')}
-    ${scQ('Please book the same train again, up to where you’d pay.')}
-    ${scQ('Seeing the saving on every step: reassuring or repetitive?')}
-    ${scAct('every', 'off', 'Back to savings on results only', 'Nothing to do on the phone: the next step, the Sprint 6 flow, sets it back.')}</section>
+    ${scQ('Would you want to see the saving anywhere else before you pay?')}</section>
 
   <section class="sc-sec"><h2>Sprint 6 flow <span>5 min</span></h2>
     ${scAct('module', '', `Start flow ${STUDY.m}: ${mods[STUDY.m]} on the phone`, scHow(`Flow ${STUDY.m}: ${mods[STUDY.m]}`) + ' If the savings step was skipped, it’s under All steps.')}
@@ -13783,12 +13793,12 @@ function scScriptHtml() {
     ${scQ('You can close the page now. The link stops working after the study.')}
     <div class="sc-act sc-act--keep"><button class="ads-btn ads-btn--sm ads-btn--secondary" type="button" data-sc="rider" data-v="1">Next rider</button></div>
     <h3>If the session runs long</h3>
-    <ol class="sc-steps"><li>Skip Pet in Task 3.</li><li>Skip the two follow-ups in Task 2.</li><li>Skip savings on every step in Task 5.</li></ol>
+    <ol class="sc-steps"><li>Skip Pet in Task 3.</li><li>Skip the two follow-ups in Task 2.</li><li>Skip the last question in Task 4.</li></ol>
     ${scN('Lower that question’s count when a probe is skipped.')}</section>
 
   <section class="sc-sec"><h2>Rider rotation</h2>
-    ${scN('Each wording is seen by 5 riders, each price drawer by 10, each flow by 6 or 7. If a session is abandoned, give the next rider the same number.')}
-    <div class="sc-scroll"><table class="sc-table sc-rot"><thead><tr><th>Rider</th><th>Wording</th><th>Price drawer</th><th>Sprint 6 flow</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    ${scN('Each price drawer is seen by 10 riders, each flow by 6 or 7. If a session is abandoned, give the next rider the same number.')}
+    <div class="sc-scroll"><table class="sc-table sc-rot"><thead><tr><th>Rider</th><th>Price drawer</th><th>Sprint 6 flow</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 function scPickHtml() {
   const busy = n => SC.base ? SC.base.peers().some(p => !p.isMe && p.presence && p.presence.role === 'console' && +p.presence.room === n) : false;

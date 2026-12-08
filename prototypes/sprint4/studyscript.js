@@ -16,7 +16,7 @@ const scHashRoom = () => { const m = location.hash.match(/^#script(?:-k(\d+))?$/
 const scStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 const scRoomApi = () => (window.claude && typeof window.claude.use === 'function') ? window.claude.use('room').catch(() => null) : Promise.resolve(null);
 const scScenario = () => ({ r: STUDY.r, w: STUDY.w, p: STUDY.p, m: STUDY.m, fmt: STUDY.fmt, am: STUDY.am, rep: STUDY.rep });
-const ST_PAGES = { rank: 'Amenity ranking', words: '4 discount wordings', amen: '3 amenity cards', fmts: '4 savings formats' };
+const ST_PAGES = { rank: 'Amenity ranking', words: '4 discount wordings', amen: '3 amenity cards', fmts: '4 savings formats', drw: '2 price drawers' };
 const ST_SCREEN = { ff: 'Search', handoff: 'Results', s5trip: 'Trip details', s5fare: 'Accommodations', s5sum: 'Trip summary' };
 
 // ---------- The rider's phone: report what it shows, and take the console's changes ----------
@@ -78,7 +78,7 @@ const scHow = n => `On the phone: press and hold the top of the screen until Stu
 const DONE = 'On the phone: tap Done at the bottom of the screen.';
 function scScriptHtml() {
   const rot = stRot(STUDY.r), mods = { A: 'Rooms', B: 'Round trip', C: 'Points' };
-  const rows = Array.from({ length: 20 }, (_, i) => { const n = i + 1, x = stRot(n); return `<tr${n === STUDY.r ? ' class="is-cur" aria-current="true"' : ''}><td>${n}</td><td>${x.w}</td><td>${x.p === 'static' ? 'Default' : 'Expandable'}</td><td>${x.m}: ${mods[x.m]}</td></tr>`; }).join('');
+  const rows = Array.from({ length: 20 }, (_, i) => { const n = i + 1, x = stRot(n); return `<tr${n === STUDY.r ? ' class="is-cur" aria-current="true"' : ''}><td>${n}</td><td>${x.p === 'static' ? 'Default' : 'Expandable'}</td><td>${x.m}: ${mods[x.m]}</td></tr>`; }).join('');
   const flow = k => `class="sc-flow${STUDY.m === k ? ' is-cur' : ''}"`;
   return `
   <header class="sc-head"><p class="sc-head__room">Room: ${esc(ST_ROOMS[STUDY.room - 1])}</p><h1>Search results user testing script</h1>
@@ -86,7 +86,7 @@ function scScriptHtml() {
 
   <section class="sc-sec"><h2>Before each rider</h2>
     <ol class="sc-steps"><li>Ask the rider’s boarding time. Continue only if they have at least 40 minutes.</li>
-    <li>Set the rider number in the panel. It sets their wording, price drawer and Sprint 6 flow from the rotation below.</li>
+    <li>Set the rider number in the panel. It sets their price drawer and Sprint 6 flow from the rotation below.</li>
     <li>Write the rider number, rotation and the rider’s usual class on the notes sheet.</li></ol></section>
 
   <section class="sc-sec"><h2>Introduction and consent <span>1 min</span></h2>
@@ -135,36 +135,25 @@ function scScriptHtml() {
     ${scN('Skip if running long: in Trip details, Amenities tab, point to Pet.')}
     ${scQ('What would you expect to do with this?')}</section>
 
-  <section class="sc-sec"><h2>Task 4: The discount indicator <span>4 min</span></h2>
-    ${scN(`This rider’s cards say wording <b>${STUDY.w}</b>: “${esc(ST_WORD_MENU[STUDY.w])}”. Note whether they’ve mentioned it yet. If not, point to it on their train:`)}
-    ${scLive('word', 'On their card')}
-    ${scQ('What does this tell you?')}
-    ${scQ('Who is the discount for? How much is it?')}
-    ${scQ('Show me where you see how much you save.')}
-    ${scN('Let the rider find it. Correct: the senior traveler, 10% off the senior’s seat (5% off a room). Compare the amount they say with what their screen shows.')}
-    ${scQ('Do you need to do anything to get it?')}
-    ${scQ('What would happen if you tapped it?')}
-    ${scN('Let them tap it: it opens Your discounts. Correct: nothing to do, it’s applied automatically.')}
-    ${scAct('page', 'words', 'Show the 4 wordings', scHow('4 discount wordings'))}
-    ${scN('The 4 versions show the train the rider picked, in this rider’s order. Note which version they pick.')}
-    ${scQ('Which tells you the most at a glance? Which would you trust?')}
-    ${scAct('close', '', 'Close the study screen', DONE)}</section>
-
-  <section class="sc-sec"><h2>Task 5: Final price and savings <span>5 min</span></h2>
+  <section class="sc-sec"><h2>Task 4: The price drawer and savings <span>8 min</span></h2>
+    ${scN(`This one test covers the saving: results show full prices for everyone, and the saving shows at fare selection, in the price drawer beside Continue. This rider has the <b>${ST_DRAWERS[STUDY.p].toLowerCase()}</b>: ${ST_DRAWER_NOTE[STUDY.p].replace(/^F/, 'f')}.`)}
     ${scQ('Go to the point where you’d pay. What will you pay in total, and how sure are you, from 1 to 5?')}
-    ${scN(`The rider taps a price on their train (Accommodations; the total is beside Continue). Continue opens the Trip summary. Results show full prices for everyone; the discount pricing is tested here, in the price drawer beside Continue. This rider sees the <b>${ST_DRAWERS[STUDY.p].toLowerCase()}</b>: ${ST_DRAWER_NOTE[STUDY.p].replace(/^F/, 'f')}.`)}
-    ${scQ('Show me what you’re saving, and tell me why.')}
+    ${scN('The rider taps a price on their train, which opens Accommodations. Don’t point to the drawer.')}
     ${scLive('total', 'On their screen')}
-    ${scN('Record the total and saving they say, and whether they match the screen.')}
-    ${scAct('page', 'fmts', 'Show the 4 savings formats', scHow('4 savings formats'))}
-    ${scN('The 4 formats show the rider’s own train and class, so every format should lead to the total above.')}
-    ${scQ('Which is clearest? What would you pay with each?')}
+    ${scN('Record the total they say and whether it matches the screen.')}
+    ${scQ('Are you saving anything on this trip? Show me where you see it.')}
+    ${scN(STUDY.p === 'cart' ? 'Expandable drawer: note whether they open “Savings applied” without being asked, and what they read inside. If they don’t open it, ask: “What do you think is in here?” Then let them tap it.' : 'Default drawer: note whether they read the struck-through price as the saving, and whether they work out the amount.')}
+    ${scQ('How much are you saving? Who is the discount for?')}
+    ${scN('Correct: the senior traveler, 10% off the senior’s seat (5% off a room). The saving is the struck-through price minus the price beside Continue. Compare with their screen.')}
+    ${scQ('Do you need to do anything to get it?')}
+    ${scN('Correct: nothing; it’s applied automatically.')}
+    ${scAct('page', 'drw', 'Show the 2 price drawers', scHow('2 price drawers'))}
+    ${scN('Both versions show the rider’s own train, class and fare, so both lead to the total above. The order follows the rider number. The version with “Savings applied” opens when tapped.')}
+    ${scQ('Which one shows you more clearly what you’re saving? Which would you trust?')}
+    ${scQ('Before you tap it: what do you expect to find under “Savings applied”?')}
+    ${scN('Then let them tap it. Note what they expected and whether the breakdown matched.')}
     ${scAct('close', '', 'Close the study screen', DONE)}
-    ${scN('Skip if running long: savings on every step.')}
-    ${scAct('every', 'on', 'Turn on savings at every step and restart', scHow('Savings on every step') + ' It restarts the search.')}
-    ${scQ('Please book the same train again, up to where you’d pay.')}
-    ${scQ('Seeing the saving on every step: reassuring or repetitive?')}
-    ${scAct('every', 'off', 'Back to savings on results only', 'Nothing to do on the phone: the next step, the Sprint 6 flow, sets it back.')}</section>
+    ${scQ('Would you want to see the saving anywhere else before you pay?')}</section>
 
   <section class="sc-sec"><h2>Sprint 6 flow <span>5 min</span></h2>
     ${scAct('module', '', `Start flow ${STUDY.m}: ${mods[STUDY.m]} on the phone`, scHow(`Flow ${STUDY.m}: ${mods[STUDY.m]}`) + ' If the savings step was skipped, it’s under All steps.')}
@@ -186,12 +175,12 @@ function scScriptHtml() {
     ${scQ('You can close the page now. The link stops working after the study.')}
     <div class="sc-act sc-act--keep"><button class="ads-btn ads-btn--sm ads-btn--secondary" type="button" data-sc="rider" data-v="1">Next rider</button></div>
     <h3>If the session runs long</h3>
-    <ol class="sc-steps"><li>Skip Pet in Task 3.</li><li>Skip the two follow-ups in Task 2.</li><li>Skip savings on every step in Task 5.</li></ol>
+    <ol class="sc-steps"><li>Skip Pet in Task 3.</li><li>Skip the two follow-ups in Task 2.</li><li>Skip the last question in Task 4.</li></ol>
     ${scN('Lower that question’s count when a probe is skipped.')}</section>
 
   <section class="sc-sec"><h2>Rider rotation</h2>
-    ${scN('Each wording is seen by 5 riders, each price drawer by 10, each flow by 6 or 7. If a session is abandoned, give the next rider the same number.')}
-    <div class="sc-scroll"><table class="sc-table sc-rot"><thead><tr><th>Rider</th><th>Wording</th><th>Price drawer</th><th>Sprint 6 flow</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    ${scN('Each price drawer is seen by 10 riders, each flow by 6 or 7. If a session is abandoned, give the next rider the same number.')}
+    <div class="sc-scroll"><table class="sc-table sc-rot"><thead><tr><th>Rider</th><th>Price drawer</th><th>Sprint 6 flow</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 function scPickHtml() {
   const busy = n => SC.base ? SC.base.peers().some(p => !p.isMe && p.presence && p.presence.role === 'console' && +p.presence.room === n) : false;
