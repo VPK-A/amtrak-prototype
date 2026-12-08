@@ -438,9 +438,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/Your discounts/.test(await txt()) && /active-duty/.test(await txt()), 'NMA-764: discount rules open from the card');
   await ev(() => { nav().info = null; render(); });
   await open('guest'); await find();
-  ok(await p.locator(D_ + '[data-a="sign-in"][data-k="s5-signin"]').count() === 1, 'NMA-975 AC1: guests can sign in from results');
-  await ev(() => { V().net = 'offline'; render(); }); await p.locator(D_ + '[data-k="s5-signin"]').click(); await w(400);
-  ok(await ev(() => !nav().cover) && /offline/i.test(await txt()), 'NMA-975: offline, sign-in says a connection is needed and doesn’t open');
+  ok(await p.locator(D_ + '[data-k="s5-signin"]').count() === 0 && !/Guest Rewards member/.test(await txt()), 'Results: no sign-in prompt for guests (design call, sets aside NMA-975 AC1)');
   await ev(() => { V().net = 'online'; V().toast = null; D().booking.pax.adult = 2; render(); startVerify('sign-in'); endVerify(true); }); await w(500);
   ok(await ev(() => D().signedIn && D().booking.from === 'NYP' && D().booking.pax.adult === 2 && nav().sheet && nav().sheet.stack.some(r => r.s === 'handoff')), 'NMA-975 AC3: after sign-in the results, search and travelers are still there');
   // ---- Figma search results concepts (switcher) ----
@@ -553,10 +551,6 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await p.locator(D_ + '.pane:last-child [data-topic="s5-fares"]').count() === 1, 'NMA-1097: regular travelers find Compare fare types on Choose a fare');
   await open('guest'); await find();
   ok(await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1, 'NMA-756: Compare classes is on results for a guest too');
-  await ev(() => { V().net = 'offline'; render(); }); await w(200);
-  await p.locator(D_ + '[data-k="s5-signin"]').click(); await w(400);
-  ok(await ev(() => !D().signedIn) && /offline/i.test(await ev(() => document.body.innerText)) && /handoff$/.test(await stack()), 'NMA-975: signing in offline shows a no-connection message and stays on results');
-  await ev(() => { V().net = 'online'; render(); });
   ok(!errs.length, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
   await br.close(); process.exit(res.every(r => r[0]) ? 0 : 1);

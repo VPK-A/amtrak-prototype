@@ -61,6 +61,7 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
 - **Header on search results and Accommodations:** 44px round Back and Close buttons, with a centered pill that shows the route, an edit icon and the trip line (leg, date, travelers).
   - On results the pill opens the filled Fare Finder (Edit search). On Accommodations it opens "Revise your search?" (NMA-1815). Close leaves the booking.
   - `core.js` takes a new screen option, `titleBtn: { a, label }`, which turns the title into the pill button.
+- **No sign-in prompt on results (guests):** the "Guest Rewards member? Sign in…" line and its bottom drawer are removed. This sets aside NMA-975 AC1 (sign in from results); the sign-in flow is unchanged elsewhere. When Pay with points sits in the bottom drawer, that drawer stays.
 - **Fare selection fix:** choosing a class or fare on a phone could scroll the whole sheet away and blank the screen. The scrolling body is now the containing block for its visually hidden inputs (`.pane--s5 .pane__scroll { position: relative; }`).
 
 **Master screens (Figma "NEW - Master Screens", node 9042:233343).** On iPhone portrait, the prototype follows the maximal master screens. The overrides are in `masters.css`, which loads last and is scoped to `.psheet` on iPhone portrait, so iPad, landscape and the other versions keep their layouts.
