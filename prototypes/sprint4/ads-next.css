@@ -1134,3 +1134,9 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 /* . */
 /* . */
 /* . */
+
+/* NMA-697: Coupon terms and conditions, a quiet text link at the end of My coupons and in Coupon details */
+.ds-next .cpn-terms { margin: 16px 0 0; line-height: 0; }
+.ds-next .cpn-terms .ads-link { position: relative; display: inline-block; min-height: 0; height: auto; padding: 0; margin: 0; font-size: 13px; line-height: 18px; }
+.ds-next .cpn-terms .ads-link::after { content: ""; position: absolute; inset: -12px 0; }
+.ds-next .cpn-terms--dlg { margin-top: 12px; }
