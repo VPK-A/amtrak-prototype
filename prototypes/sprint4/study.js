@@ -27,7 +27,9 @@ const ST_SHORT = { wifi: 'Wi-Fi', cafe: 'Café', 'speaker-off': 'Quiet car', lug
 const ST_SUNDAY = '2026-11-01'; // the Sunday after the prototype's today (Wed, Oct 28)
 
 const STUDY = { r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false };
-const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: n % 2 ? 'static' : 'cart', m: 'ABC'[(n - 1) % 3] });
+// Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The pricing layout alternates, and flips
+// every 4 riders, so each wording is seen with both layouts (riders 1-20: 10 strikethrough, 10 drawer).
+const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
 const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
 const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function stApplyRider(n) { STUDY.r = Math.max(1, Math.min(99, n)); Object.assign(STUDY, stRot(STUDY.r)); TB.s5d = STUDY.p; }

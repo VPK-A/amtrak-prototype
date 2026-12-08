@@ -22,8 +22,8 @@ body, .ads-root, .device, .device * { font-family: "Figtree", "Helvetica Neue", 
 .device .ads-card, .device .s5-trip { border-radius: 14px; }
 :root:not([data-theme="dark"]) .device .s5-trip { box-shadow: 0 1px 2px rgba(8, 49, 46, .06), 0 4px 14px rgba(8, 49, 46, .06); }
 
-/* Riders never see story tags, out-of-scope banners or reviewer notes */
-.device .s5-tag, .device .s5-proposed, .device .snote, .device .info-draft { display: none !important; }
+/* Riders never see story tags, out-of-scope banners, reviewer notes or "Prototype handoff" boxes */
+.device .s5-tag, .device .s5-proposed, .device .snote, .device .info-draft, .device .s5-s6, .device .handoff { display: none !important; }
 
 /* The discount indicator on the card: a filled tint so it reads as finished, not as a wireframe flag */
 .device .s5k__callout { border-radius: 999px; }
