@@ -540,7 +540,7 @@ SCR.s5trip = (r, ri) => {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--error">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}</span>` : ''}</span>`;
   const tab = s5().dtab === 'services' ? 'services' : 'route', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
@@ -555,15 +555,15 @@ function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}${exp && t.isNew ? '<span class="s5k__new">New<span class="ads-sr-only"> train</span></span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
+  const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}${exp && t.isNew ? '<span class="s5k__new">New train</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
   // Concept 1: the header opens the card in place. Concept 2: it opens the trip details sheet.
   const head = exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}" aria-label="${sr}. Trip details">${names}</button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
   // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
   // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
   const badges = exp ? [] : [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
-  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--error">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
-  const discRow = exp && x.disc && !x.canceled && !soldOut ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable at cart: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable at cart</span></button>` : '';
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
+  const discRow = exp && x.disc && !x.canceled && !soldOut ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount will be applied to cart: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount will be applied to cart</span></button>` : '';
   const status = discRow ? `<div class="s5k__tags">${discRow}${statusTxt}</div>` : badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${(exp ? s5tpDate : s5kDate)(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi && !exp ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}${exp && t.self ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
@@ -724,7 +724,7 @@ SCR.handoff = (r, ri) => {
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
     if (figV === 'f1') {
       // Edit goes back to the completed Fare Finder; Compare classes and Sort & Filter sit in a band under the header
-      trail = S5_EDIT_BTN;
+      trail = S5_CLOSE_BTN;
       const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort &amp; Filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort &amp; Filter${nf ? ` (${nf})` : ''}</button>` : '';
       figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
@@ -735,7 +735,7 @@ SCR.handoff = (r, ri) => {
   }
   // Concept 1 header (Figma): station codes only beside the Filter button; the count of trains moves to the results line
   const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV === 'f1' ? `${leg === 'ret' ? 'Return' : 'Departure'} · ${s5tpDate(res.date)} · ${s5Plural(travelerList(b).length, 'traveler')}<span class="ads-sr-only" id="s5-count"> · ${all.length} ${all.some(t => t.svc !== 'train' && t.svc !== 'trains') ? 'trip' : 'train'}${all.length === 1 ? '' : 's'}</span>` : figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
-  return { title: figTitle, titleSub: figSub, trail, kind: 'push', backIcon: true, cls: figV === 'f1' ? 'pane--s5 pane--s5res' : 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
+  return { title: figTitle, titleSub: figSub, trail, titleBtn: figV === 'f1' ? S5_PILL : null, kind: 'push', backIcon: true, cls: figV === 'f1' ? 'pane--s5 pane--s5res pane--s5pill' : 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
     body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${figV === 'f1' ? figTools.slice(0, figTools.indexOf('</div>') + 6) : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools.slice(figTools.indexOf('</div>') + 6) : figV ? '' : tools}${trips}${details}` };
 };
 // Trip details open in the info sheet: route the "s5-trip:<id>" topic
@@ -939,11 +939,14 @@ A['s5-rtype'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.rtype = t.dataset
 // Concept 1 header, shared by search results and fare selection: route codes, leg, date and travelers, with Back and Edit.
 // Edit always returns to the filled Fare Finder (not one step back), so from the return leg or Choose a fare it skips the
 // screens in between. Find trains there starts a new search: sort, filters and the trips chosen so far are reset.
+// ADS Modal Header (ADS_NextGen 3241:39587): Back, a pill with the route and trip line that edits the search, and Close
+const S5_CLOSE_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--close" type="button" data-a="close" aria-label="Close booking">${ic('close')}</button>`;
+const S5_PILL = { a: 's5-edit', label: 'Edit search' };
 const S5_EDIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s5-edit" aria-label="Edit search">${ic('edit')}</button>`;
 const s5HdrSub = (b, leg, date) => `${leg === 'ret' ? 'Return' : 'Departure'} · ${s5tpDate(date)} · ${s5Plural(travelerList(b).length, 'traveler')}`;
 function s5Hdr(base, b, res, leg, screen) {
   if (s5v() !== 'f1') return base;
-  return Object.assign(base, { title: `${ST[res.from].code} → ${ST[res.to].code}`, titleSub: `<span class="ads-sr-only">${screen}: </span>${s5HdrSub(b, leg, res.date)}`, trail: S5_EDIT_BTN, cls: `${base.cls} pane--s5res pane--s5hdr` });
+  return Object.assign(base, { title: `${ST[res.from].code} → ${ST[res.to].code}`, titleSub: `<span class="ads-sr-only">${screen}: </span>${s5HdrSub(b, leg, res.date)}`, trail: S5_CLOSE_BTN, titleBtn: S5_PILL, cls: `${base.cls} pane--s5res pane--s5hdr pane--s5pill` });
 }
 // NMA-1109: back to the departure list of this round trip (keeps the search, sort and filters)
 A['s5-outagain'] = (t, ri) => { const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'handoff' && r.p.leg !== 'ret') : -1; if (i < 0) return A.back(t, ri); popTo(i); };
@@ -1015,7 +1018,7 @@ SCR.s5fare = (r, ri) => {
       ${s6Notices(b, tr, res, cls, bun)}
       ${multi ? s6BundlePicker(b, tr, res, cls, bundles, bun, pr) : ''}
       <div class="s5-cpanel">${about}${lvl.html}${fareSec}</div>` }, b, res, leg, 'Accommodations');
-  if (base.trail) base.trail = S6_EXIT_BTN;
+  if (base.trail) { base.trail = S5_CLOSE_BTN; base.titleBtn = { a: 's6-exit', label: 'Revise search' }; } // the pill asks before dropping the choices made here
   return base;
 };
 

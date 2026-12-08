@@ -13,7 +13,7 @@
 // The published prototype's link. The QR code opens this link plus the rider's settings (#full&r=…).
 const STUDY_URL = 'https://claude.ai/artifact/XxHvzLSE82ekU3hLWGZX3q';
 // The plan's 4 wordings (with its example amounts). On a card, C and D use that card's saving and percent.
-const ST_WORDS = { A: 'Discount applicable at cart', B: 'Senior discount applies', C: 'You save $7.90 with Senior', D: 'Senior: 10% off seats' };
+const ST_WORDS = { A: 'Discount will be applied to cart', B: 'Senior discount applies', C: 'You save $7.90 with Senior', D: 'Senior: 10% off seats' };
 const ST_WORD_NOTE = { A: 'A neutral flag (control)', B: 'The discount named', C: 'The saving in dollars', D: 'The rule in brief' };
 // How the menu names each wording: C and D take each train's own amounts
 const ST_WORD_MENU = { A: ST_WORDS.A, B: ST_WORDS.B, C: 'You save $[amount] with Senior', D: 'Senior: [percent]% off seats' };
@@ -358,6 +358,27 @@ document.addEventListener('keydown', e => {
   if ($('#stCtlQr')) $('#stCtlQr').addEventListener('click', () => stOpenMenu(true));
   if ($('#stCtlMenu')) $('#stCtlMenu').addEventListener('click', () => stOpenMenu(false));
 }
+// Light only: the study doesn't follow the phone's dark setting and has no Appearance control (boot.js would
+// otherwise start from prefers-color-scheme)
+Object.defineProperty(TB, 'theme', { get: () => 'light', set() {}, enumerable: true });
+{ const seg = $('#tbTheme'), grp = seg && seg.closest('.ctl__group'); if (grp) grp.hidden = true; } // hidden, not removed: boot.js still wires it
+
+// The end of a trip: the Trip summary is the last screen. It thanks the rider, shows the trip they chose and leads
+// nowhere else (no Back, no handoff note); the moderator moves on from the Study steps menu.
+{
+  const sum = SCR.s5sum;
+  SCR.s5sum = (r, ri) => {
+    V().toast = null; // the screen itself says the trip is done; the cart toast would cover the trip cards
+    const o = sum(r, ri), t = document.createElement('template');
+    t.innerHTML = o.body;
+    t.content.querySelectorAll('.handoff, .ads-alert, .s5-s6tag, .s6-tag').forEach(el => el.remove());
+    t.content.querySelectorAll('[data-a="info"]').forEach(el => el.remove()); // the Details links would open another screen
+    o.body = `<div class="st-thanks" role="status">${ic('check-circle')}<h3 class="st-thanks__t">Thank you for testing</h3><p class="st-thanks__p">That’s the end of this trip. Here’s what you chose. Please hand the phone back to your moderator.</p></div>${t.innerHTML}`;
+    o.cls = `${o.cls || ''} pane--stdone`; o.trail = ''; o.noClose = true;
+    return o;
+  };
+}
+
 // Start-up: a rider's phone (a small touch screen, or a link from the QR code) opens full screen on the session search
 {
   const viaLink = stFromHash();

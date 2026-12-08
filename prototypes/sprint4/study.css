@@ -229,3 +229,10 @@ body.st-console > *:not(#stConsole):not(script):not(style) { display: none !impo
 .sc-more { margin: 4px 0 12px; border-top: 1px solid var(--ads-border-subtle); padding-top: 10px; }
 .sc-more > summary { cursor: pointer; font-size: 14px; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 .sc-more > .sc-note { margin: 4px 0 12px; }
+
+/* The last screen of a trip: thank the rider; no Back or Close */
+.pane--stdone .ads-navbar__lead, .pane--stdone .ads-navbar__trail { visibility: hidden; }
+.st-thanks { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 20px; padding: 24px 16px; border-radius: 16px; background: var(--ads-background-status-success-subtle, #f1faeb); text-align: center; }
+.st-thanks .ads-icon { width: 40px; height: 40px; color: var(--ads-content-text-success, #1d7e38); }
+.st-thanks__t { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-primary); }
+.st-thanks__p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ads-content-text-secondary); }

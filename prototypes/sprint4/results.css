@@ -912,3 +912,29 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s6-cos .s5-class.is-selected .s5-class__left, .ds-next .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-error); }
 /* Selected class text uses the primary text color, as the selected segmented control does (contrast in dark) */
 .s6-cos .s5-class.is-selected .s5-class__price, .s6-cos .s5-class.is-selected .s5-class__from, .s6-cos .s5-class.is-selected .s5-class__amt, .s6-cos .s5-class.is-selected .s5-class__name { color: var(--ads-content-text-primary); }
+
+/* Trip card, Figma Sprint 5 863:13407 (Dec 2026): Sold out, seats left and Self-transfer read as information (blue), not warnings */
+.s5k__status--info { color: var(--ads-content-text-info, #1166d7); }
+.s5k .s5-class__left, .ds-next .s5k .s5-class__left, .pane--s5res .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left { color: var(--ads-content-text-info, #1166d7); }
+.s5k__self { color: var(--ads-content-text-info, #1166d7); }
+
+/* ADS Modal Header (ADS_NextGen 3241:39587) on search results and fare selection: 44px Back and Close, and a 44px pill
+   between them with the route, an edit icon and the trip line. The pill is the Edit search button. */
+.pane--s5pill .ads-navbar, .ds-next .psheet .pane--s5pill .ads-navbar { gap: var(--ads-space-8, 8px); padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); }
+.device--iphone.device--portrait .psheet--full .pane--s5pill .ads-navbar { padding-top: var(--ads-space-16, 16px); padding-bottom: var(--ads-space-16, 16px); }
+.pane--s5pill .ads-navbar .ads-navbar__iconback, .pane--s5pill .ads-navbar .s5-nbtn, .ds-next .psheet .pane--s5pill .ads-navbar .ads-navbar__iconback, .ds-next .psheet .pane--s5pill .ads-navbar .s5-nbtn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+.ds-next.device.device--m .psheet .pane--s5pill .ads-navbar :is(.ads-navbar__lead, .ads-navbar__trail) :is(.ads-navbar__iconback, .s5-nbtn) { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.pane--s5pill .ads-navbar__lead, .pane--s5pill .ads-navbar__trail, .ds-next .psheet .pane--s5pill .ads-navbar__lead, .ds-next .psheet .pane--s5pill .ads-navbar__trail { display: flex; width: 44px; height: 44px; }
+.pane--s5pill .ads-navbar .ads-navbar__iconback::before, .pane--s5pill .ads-navbar .s5-nbtn::before { content: none !important; }
+.pane--s5pill .ads-navbar__title, .ds-next .psheet .pane--s5pill .ads-navbar__title { display: flex; align-items: center; justify-content: center; height: 44px; margin: 0; padding: 0; gap: 0; overflow: visible; text-box: none; }
+.ads-navbar__pill { appearance: none; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; max-width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 var(--ads-space-16, 16px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); color: var(--ads-content-text-primary, #051231); font: inherit; text-align: center; cursor: pointer; }
+.ads-navbar__pill:hover { background: var(--ads-background-surface-hover, #f7f4f2); }
+.ads-navbar__pill:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+.ads-navbar__pillt { display: inline-flex; align-items: center; gap: var(--ads-space-4, 4px); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.ads-navbar__pillt .ads-icon { width: 16px; height: 16px; flex: none; }
+.pane--s5pill .ads-navbar__pill .ads-navbar__sub, .ds-next .psheet .pane--s5pill .ads-navbar__pill .ads-navbar__sub { display: block; max-width: 100%; margin: 0; padding: 0; font-size: 12px; font-weight: 400; line-height: 1.2; color: var(--ads-content-text-secondary, #534b45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-box: none; }
+
+/* The scrolling body is the containing block for its visually hidden inputs and labels. Without this they are laid out
+   against the sheet, which makes the (clipped) sheet scrollable; focusing a fare or class then scrolls the whole sheet
+   away and the screen goes blank on a phone. */
+.pane--s5 .pane__scroll { position: relative; }

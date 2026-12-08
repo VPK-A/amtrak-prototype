@@ -394,7 +394,7 @@ function navbar(o, ri, ctx) {
     if (o.trail) trail = o.trail; // a screen's own header action (search results: options menu or Filter)
   }
   if (ctx.cover && o.kind !== 'editor') lead = `<button class="ads-navbar__btn" type="button" data-a="cover-cancel">Cancel</button>`;
-  return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
+  return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${o.titleBtn ? `<button class="ads-navbar__pill" type="button" data-a="${o.titleBtn.a}"><span class="ads-navbar__pillt">${esc(o.title)}${ic('edit', 'ads-icon--sm')}</span>` : esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}${o.titleBtn ? `<span class="ads-sr-only">. ${esc(o.titleBtn.label)}</span></button>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
 let OFFLINE_TOAST = null; // set by the top screen while offline; shown as the toast
