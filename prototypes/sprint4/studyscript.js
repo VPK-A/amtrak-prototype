@@ -2,7 +2,7 @@
    Testing script (branch figma-make/sprint6-user-testing): the moderator's page, at this prototype's link + #script.
    - The session script from the Search Results User Testing Plan, task by task, with the lines to read.
    - The rider's QR code: it opens this prototype full screen with the scenario set here (rider number, wording,
-     pricing layout, Sprint 6 flow, savings format, amenities, savings repeat), so any phone opens the right scenario.
+     price drawer, Sprint 6 flow, savings format, amenities, savings repeat), so any phone opens the right scenario.
    - A control panel. Where the rider's phone can join this artifact's live room (a phone signed in to claude.ai
      with access to the prototype), changes and the script's action buttons reach it at once, and the phone reports
      back what the rider sees: the screen, the train they picked, the total and saving on screen and their ranking.
@@ -78,7 +78,7 @@ const scHow = n => `On the phone: press and hold the top of the screen until Stu
 const DONE = 'On the phone: tap Done at the bottom of the screen.';
 function scScriptHtml() {
   const rot = stRot(STUDY.r), mods = { A: 'Rooms', B: 'Round trip', C: 'Points' };
-  const rows = Array.from({ length: 20 }, (_, i) => { const n = i + 1, x = stRot(n); return `<tr${n === STUDY.r ? ' class="is-cur" aria-current="true"' : ''}><td>${n}</td><td>${x.w}</td><td>${x.p === 'static' ? 'Strikethrough' : 'Drawer'}</td><td>${x.m}: ${mods[x.m]}</td></tr>`; }).join('');
+  const rows = Array.from({ length: 20 }, (_, i) => { const n = i + 1, x = stRot(n); return `<tr${n === STUDY.r ? ' class="is-cur" aria-current="true"' : ''}><td>${n}</td><td>${x.w}</td><td>${x.p === 'static' ? 'Default' : 'Expandable'}</td><td>${x.m}: ${mods[x.m]}</td></tr>`; }).join('');
   const flow = k => `class="sc-flow${STUDY.m === k ? ' is-cur' : ''}"`;
   return `
   <header class="sc-head"><p class="sc-head__room">Room: ${esc(ST_ROOMS[STUDY.room - 1])}</p><h1>Search results user testing script</h1>
@@ -86,7 +86,7 @@ function scScriptHtml() {
 
   <section class="sc-sec"><h2>Before each rider</h2>
     <ol class="sc-steps"><li>Ask the rider’s boarding time. Continue only if they have at least 40 minutes.</li>
-    <li>Set the rider number in the panel. It sets their wording, pricing layout and Sprint 6 flow from the rotation below.</li>
+    <li>Set the rider number in the panel. It sets their wording, price drawer and Sprint 6 flow from the rotation below.</li>
     <li>Write the rider number, rotation and the rider’s usual class on the notes sheet.</li></ol></section>
 
   <section class="sc-sec"><h2>Introduction and consent <span>1 min</span></h2>
@@ -152,7 +152,7 @@ function scScriptHtml() {
 
   <section class="sc-sec"><h2>Task 5: Final price and savings <span>5 min</span></h2>
     ${scQ('Go to the point where you’d pay. What will you pay in total, and how sure are you, from 1 to 5?')}
-    ${scN(`The rider taps a price on their train (Accommodations; the total is beside Continue). Continue opens the Trip summary. This rider sees the <b>${STUDY.p === 'static' ? 'strikethrough' : 'price drawer'}</b> layout.`)}
+    ${scN(`The rider taps a price on their train (Accommodations; the total is beside Continue). Continue opens the Trip summary. Results show full prices for everyone; the discount pricing is tested here, in the price drawer beside Continue. This rider sees the <b>${ST_DRAWERS[STUDY.p].toLowerCase()}</b>: ${ST_DRAWER_NOTE[STUDY.p].replace(/^F/, 'f')}.`)}
     ${scQ('Show me what you’re saving, and tell me why.')}
     ${scLive('total', 'On their screen')}
     ${scN('Record the total and saving they say, and whether they match the screen.')}
@@ -190,8 +190,8 @@ function scScriptHtml() {
     ${scN('Lower that question’s count when a probe is skipped.')}</section>
 
   <section class="sc-sec"><h2>Rider rotation</h2>
-    ${scN('Each wording is seen by 5 riders, each pricing layout by 10, each flow by 6 or 7. If a session is abandoned, give the next rider the same number.')}
-    <div class="sc-scroll"><table class="sc-table sc-rot"><thead><tr><th>Rider</th><th>Wording</th><th>Pricing</th><th>Sprint 6 flow</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    ${scN('Each wording is seen by 5 riders, each price drawer by 10, each flow by 6 or 7. If a session is abandoned, give the next rider the same number.')}
+    <div class="sc-scroll"><table class="sc-table sc-rot"><thead><tr><th>Rider</th><th>Wording</th><th>Price drawer</th><th>Sprint 6 flow</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 function scPickHtml() {
   const busy = n => SC.base ? SC.base.peers().some(p => !p.isMe && p.presence && p.presence.role === 'console' && +p.presence.room === n) : false;
@@ -212,7 +212,7 @@ function scPanelHtml() {
     <div class="sc-card"><h2>Scenario</h2>
       <p class="sc-note">${STUDY.live ? 'Changes go into the QR code, and to the rider’s phone at once when it’s connected.' : 'Changes go into the QR code for the next scan. For a rider already in the prototype, change it on their phone: press and hold the top of the screen, then Rider and scenario settings.'}${off.length ? ` <b>Changed from rider ${STUDY.r}’s rotation.</b>` : ''}</p>
       ${seg('w', ['A', 'B', 'C', 'D'].map(k => [k, k]), `Discount wording: “${esc(ST_WORD_MENU[STUDY.w])}”`)}
-      ${seg('p', [['static', 'Strikethrough'], ['cart', 'Price drawer']], 'Pricing layout')}
+      ${seg('p', [['static', 'Default'], ['cart', 'Expandable']], 'Price drawer at fare selection')}
       ${seg('m', [['A', 'A: Rooms'], ['B', 'B: Round trip'], ['C', 'C: Points']], 'Sprint 6 flow')}
       ${seg('fmt', ST_FMTS, 'Savings format on the card')}
       ${seg('am', ST_AMS, 'Amenities on the card')}

@@ -22,7 +22,7 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
   - "Rider and scenario settings" (collapsed) holds the rider number and the settings below; the rider's QR code is one tap away.
 - **Rider and scenario settings:** in Study steps, or the scenario panel on the testing script page. They set:
   - Discount wording A to D. C and D show each train's own saving and percent, so the plan's example "$7.90" is replaced by the real amount.
-  - Pricing layout: strikethrough by the price, or savings in the price drawer.
+  - Price drawer at fare selection (the discount pricing test): the **default drawer** (the full price struck through, then the price with savings, beside Continue; nothing opens) or the **expandable drawer** ("Savings applied", which opens to the breakdown by traveler). Results cards show full prices for every rider, so the pricing comparison happens only at fare selection (Accommodations).
   - The Sprint 6 flow: A rooms, B round trip returning Sunday, C points with sign-in.
   - The savings format: as designed, badge only, was/now, "You save $", or % off.
   - Amenities on the card: none, 3 icons, or icons with labels.
@@ -30,7 +30,7 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
   - The study screens: the amenity ranking (7 shuffled amenities plus Other, pick your top 3), and the side-by-side comparisons of wordings, savings formats and amenity levels.
   - The comparison screens show the train and class the rider last picked a fare on, so every saving matches what the rider saw at the price. Before a pick, they show 125 Northeast Regional in Coach.
 - **Tester's phone:** the "Tester's phone" button (or the study menu) shows a QR code for the current rider.
-  - Riders 1 to N rotate wording A–D, pricing layout strikethrough/drawer, and Sprint 6 flow A–C.
+  - Riders 1 to N rotate wording A–D, price drawer default/expandable, and Sprint 6 flow A–C.
   - Scanning opens the prototype full screen on the rider's phone with that rider's settings, and with no way out of full screen.
   - `STUDY_URL` in `study.js` is the published link the code points to.
   - The link carries the whole scenario: `#full-r3-wC-pcart-mB`, plus `-f<format>`, `-a<amenities>` and `-s<repeat>` when they aren't the defaults.

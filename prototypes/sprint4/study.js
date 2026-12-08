@@ -2,8 +2,9 @@
    Study layer (branch figma-make/sprint6-user-testing): the prototype changes the Search Results User Testing Plan
    asks for, on top of the Sprint 6 prototype. Nothing here changes a business rule: it changes what the trip card says
    about a discount, adds study screens, and sets up the session. See HANDOFF.md, "User testing build".
-   - Study settings: discount indicator wording A to D, pricing layout, savings format, savings repeat, amenities on
-     the card. The between-rider settings (wording, pricing layout, Sprint 6 flow) rotate by rider number.
+   - Study settings: discount indicator wording A to D, price drawer at fare selection (default or expandable),
+     savings format, savings repeat, amenities on the card. The between-rider settings (wording, price drawer,
+     Sprint 6 flow) rotate by rider number.
    - Study screens: amenity ranking, all 4 wordings side by side, the 4 savings formats, the 3 amenity card versions.
    - Session: one search for everyone (New York to Washington, today, 1 adult and 1 senior), signed out.
    - Tester's phone: a QR code that opens the prototype full screen on the rider's phone, with that rider's settings.
@@ -30,8 +31,15 @@ const ST_SUNDAY = '2026-11-01'; // the Sunday after the prototype's today (Wed, 
 // The link carries only the number (-k3), so riders never see a name.
 const ST_ROOMS = ['Van', 'Carmee', 'Ginger', 'Kayvan', 'Haig', 'James', 'Amtrak 1', 'Amtrak 2', 'Amtrak 3', 'Amtrak 4'];
 const STUDY = { room: 0, live: false, step: 0, r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false, trip: null, cls: null };
-// Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The pricing layout alternates, and flips
-// every 4 riders, so each wording is seen with both layouts (riders 1-20: 10 strikethrough, 10 drawer).
+// The discount pricing test happens at fare selection (Accommodations), in the price drawer beside Continue. Results
+// cards show full prices for everyone. 'static': the default drawer (full price struck through, then the price with
+// savings; nothing opens). 'cart': the expandable drawer ("Savings applied" opens to the breakdown by traveler).
+const ST_DRAWERS = { static: 'Default drawer', cart: 'Expandable drawer' };
+const ST_DRAWER_NOTE = { static: 'Full price struck through beside Continue; nothing opens', cart: '“Savings applied” opens to the breakdown by traveler' };
+// The Prototype controls name them the same way
+S5_DISC_MODES.forEach(m => { if (ST_DRAWERS[m[0]]) m[1] = `${ST_DRAWERS[m[0]]} at fare selection: ${ST_DRAWER_NOTE[m[0]].replace(/^F/, 'f')}`; });
+// Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The price drawer alternates, and flips
+// every 4 riders, so each wording is seen with both drawers (riders 1-20: 10 default, 10 expandable).
 const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
 const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
 const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -235,7 +243,7 @@ function stMenuHtml() {
     return `<div class="st-menu__head"><h2 id="st-menu-t">Tester’s phone</h2><button class="ads-icon-btn" type="button" data-st="close" aria-label="Close">${ic('close')}</button></div>
       <p class="st-menu__note">The rider scans this code with their phone’s camera. It opens the prototype full screen with rider ${STUDY.r}’s settings.</p>
       <div class="st-menu__row"><span>Rider</span><div class="st-rider"><button class="ads-icon-btn" type="button" data-st="rider" data-d="-1" aria-label="Previous rider">${ic('minus')}</button><b aria-live="polite">${STUDY.r}</b><button class="ads-icon-btn" type="button" data-st="rider" data-d="1" aria-label="Next rider">${ic('plus')}</button></div></div>
-      <p class="st-rot">Discount wording <b>${STUDY.w}</b> (“${esc(ST_WORD_MENU[STUDY.w])}”) · Pricing <b>${STUDY.p === 'static' ? 'strikethrough by the price' : 'savings in the price drawer'}</b> · Sprint 6 flow <b>${STUDY.m}: ${mod[0]}</b></p>
+      <p class="st-rot">Discount wording <b>${STUDY.w}</b> (“${esc(ST_WORD_MENU[STUDY.w])}”) · Price drawer <b>${ST_DRAWERS[STUDY.p].replace(' drawer', '').toLowerCase()}</b> · Sprint 6 flow <b>${STUDY.m}: ${mod[0]}</b></p>
       <div class="st-qr"><div class="st-qr__code" role="img" aria-label="QR code for rider ${STUDY.r}">${stQrSvg(link)}</div><p class="st-qr__url">${esc(link)}</p>
       ${STUDY_URL ? '' : '<p class="st-qr__warn">This copy isn’t the published prototype, so the code opens this page’s own address.</p>'}
       <div class="st-menu__btns" style="width:100%"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="copy">Copy link</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="to-menu">Study steps</button></div></div>`;
@@ -249,9 +257,9 @@ function stMenuHtml() {
     <div class="st-menu__btns" style="margin-top:12px"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="show-qr">${ic('qr-code', 'ads-icon--sm')} Rider’s QR code</button></div>
     <details class="st-more"><summary>Rider and scenario settings</summary>
     <div class="st-menu__row"><span>Rider</span><div class="st-rider"><button class="ads-icon-btn" type="button" data-st="rider" data-d="-1" aria-label="Previous rider">${ic('minus')}</button><b aria-live="polite">${STUDY.r}</b><button class="ads-icon-btn" type="button" data-st="rider" data-d="1" aria-label="Next rider">${ic('plus')}</button></div></div>
-    <p class="st-rot">Rider ${STUDY.r}’s rotation: wording <b>${rot.w}</b>, pricing <b>${rot.p === 'static' ? 'strikethrough' : 'price drawer'}</b>, Sprint 6 flow <b>${rot.m}</b>. Changing the rider applies it and starts the steps again.</p>
+    <p class="st-rot">Rider ${STUDY.r}’s rotation: wording <b>${rot.w}</b>, price drawer <b>${ST_DRAWERS[rot.p].replace(' drawer', '').toLowerCase()}</b>, Sprint 6 flow <b>${rot.m}</b>. Changing the rider applies it and starts the steps again.</p>
     ${stSeg('w', ['A', 'B', 'C', 'D'].map(k => [k, k]), `Discount wording: “${esc(ST_WORD_MENU[STUDY.w])}”`)}
-    ${stSeg('p', [['static', 'Strikethrough by the price'], ['cart', 'Savings in the price drawer']], 'Pricing layout')}
+    ${stSeg('p', [['static', ST_DRAWERS.static], ['cart', ST_DRAWERS.cart]], 'Price drawer at fare selection')}
     ${stSeg('m', [['A', 'A: Rooms'], ['B', 'B: Round trip'], ['C', 'C: Points']], 'Sprint 6 flow')}
     ${stSeg('fmt', ST_FMTS, 'Savings format on the card')}
     ${stSeg('am', ST_AMS, 'Amenities on the card')}
