@@ -10,20 +10,24 @@ import { marked } from 'marked';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PROTO = join(ROOT, 'prototypes/sprint4');
-export const CSS_FILES = ['tokens', 'icons', 'components'].map(n => join(ROOT, `css/${n}.css`)).concat(join(PROTO, 'proto.css'), join(PROTO, 'ads-next.css'), join(PROTO, 'stationmap.css'), join(PROTO, 'results.css'), join(PROTO, 'masters.css'), join(PROTO, 'wireframe.css'));
-export const JS_ORDER = ['data', 'core', 'screens', 'clear', 'flighty', 'guided', 'travelers', 'motion', 'interact', 'fields', 'profile', 'emails', 'applycoupon', 'familiar', 'overview', 'stationmap', 'mapdata', 'basemap', 'gmap', 'compare', 'compact', 'results', 'accommodations', 'chrome', 'boot'];
+export const CSS_FILES = ['tokens', 'icons', 'components'].map(n => join(ROOT, `css/${n}.css`)).concat(join(PROTO, 'proto.css'), join(PROTO, 'ads-next.css'), join(PROTO, 'stationmap.css'), join(PROTO, 'results.css'), join(PROTO, 'masters.css'), join(PROTO, 'study.css'));
+export const JS_ORDER = ['data', 'core', 'screens', 'clear', 'flighty', 'guided', 'travelers', 'motion', 'interact', 'fields', 'profile', 'emails', 'applycoupon', 'familiar', 'overview', 'stationmap', 'mapdata', 'basemap', 'gmap', 'compare', 'compact', 'results', 'accommodations', 'study', 'chrome', 'boot'];
 // js/ads-booking.js (shared booking components) runs first; the DS catalog inlines the same file
-export const JS_FILES = [join(ROOT, 'js/ads-booking.js')].concat(JS_ORDER.map(n => join(PROTO, `${n}.js`)));
+export const JS_FILES = [join(ROOT, 'js/ads-booking.js'), join(PROTO, 'vendor/qrcode.min.js')].concat(JS_ORDER.map(n => join(PROTO, `${n}.js`)));
 export const SHELL = join(PROTO, 'src.html');
 export const HANDOFF = join(PROTO, 'HANDOFF.md');
-export const LOGO = join(ROOT, 'logos/travelmark-horizontal.svg');
+// User testing branch: an unbranded wordmark and no brand arrows (the study prototype carries no Amtrak branding)
+export const LOGO = join(ROOT, 'logos/study-wordmark.svg');
 // Brand arrows in the New booking sheet header (Figma Sprint 4 node 3295:51258), inlined like the logo
-export const ARROWS = { __ARROW_RED__: join(ROOT, 'logos/brand-arrow-end-red.svg'), __ARROW_BLUE__: join(ROOT, 'logos/brand-arrow-end-blue.svg') };
+export const ARROWS = { __ARROW_RED__: join(ROOT, 'logos/study-blank.svg'), __ARROW_BLUE__: join(ROOT, 'logos/study-blank.svg') };
 // Book tab card photos, inlined as data URIs so the standalone page stays self-contained
 export const IMAGES = { __IMG_TRIPS__: join(PROTO, 'img/recommended-trips.jpg'), __IMG_NEAR__: join(PROTO, 'img/favorite-stations.jpg') };
 export const WATCHED = [...CSS_FILES, ...JS_FILES, SHELL, HANDOFF, LOGO, ...Object.values(ARROWS), ...Object.values(IMAGES)];
 
-const read = f => readFileSync(f, 'utf8');
+// User testing branch: the brand blue ramp becomes an unbranded teal everywhere (tokens and the few hard-coded values)
+const STUDY_HEX = { ddedfc: 'e7f5f3', bbdaf9: 'c6e8e3', '8dbef4': '94d3ca', '60a1ed': '5db8ad', '3483e6': '2f9c91', '1166d7': '138177', '064cb0': '0b675f', '073b8f': '0a534d', '082c6e': '0a423e', '071d4d': '062623', '051231': '051e1c' };
+const unbrand = s => s.replace(/#(ddedfc|bbdaf9|8dbef4|60a1ed|3483e6|1166d7|064cb0|073b8f|082c6e|071d4d|051231)\b/gi, (m, h) => '#' + STUDY_HEX[h.toLowerCase()]);
+const read = f => unbrand(readFileSync(f, 'utf8'));
 
 export function assemble() {
   const logo = read(LOGO).trim().replace(/width="\d+" height="\d+"/, 'aria-hidden="true" focusable="false"');

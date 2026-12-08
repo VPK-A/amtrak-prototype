@@ -1,0 +1,95 @@
+/* =====================================================================
+   Study skin (branch figma-make/sprint6-user-testing): the unbranded hi-fi design system for user testing
+   Search results user testing plan: "full color, real type and finished components (trip card, buttons, tabs,
+   sheets, form fields and the discount indicator), with no Amtrak logo, colors or typeface."
+   - Color: the brand blue ramp becomes teal at build time (scripts/sprint4-assemble.mjs, STUDY_HEX), so every
+     token and hard-coded value follows. Status colors (error red, success green, warning amber) stay as they are.
+   - Type: Figtree on every platform, so riders' iPhones and Android phones show the same face.
+   - Shape: slightly rounder cards and controls, a soft shadow on cards.
+   - Logo: a neutral "Rail" wordmark; the brand arrows in the New booking header are blank.
+   - Story tags ("Proposed · NMA-…", "Sprint 6 · …") and reviewer notes are hidden from riders. They stay in the
+     markup, so the tests keep their story mapping.
+   Only styles change here. Screens, rules and states are the same as figma-make/sprint5-wireframe.
+   ===================================================================== */
+:root, [data-theme], [data-platform] {
+  --ads-font-family: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --ads-radius-8: 10px; --ads-radius-12: 14px; --ads-radius-16: 18px;
+}
+:root, [data-theme] { --st-accent: #e2603f; --st-accent-ink: #b8401f; }
+body, .ads-root, .device, .device * { font-family: "Figtree", "Helvetica Neue", Arial, sans-serif !important; }
+.device { font-feature-settings: "tnum" 1; }
+.device .ads-btn { border-radius: 12px; }
+.device .ads-card, .device .s5-trip { border-radius: 14px; }
+:root:not([data-theme="dark"]) .device .s5-trip { box-shadow: 0 1px 2px rgba(8, 49, 46, .06), 0 4px 14px rgba(8, 49, 46, .06); }
+
+/* Riders never see story tags, out-of-scope banners or reviewer notes */
+.device .s5-tag, .device .s5-proposed, .device .snote, .device .info-draft { display: none !important; }
+
+/* The discount indicator on the card: a filled tint so it reads as finished, not as a wireframe flag */
+.device .s5k__callout { border-radius: 999px; }
+
+/* ---------- Study layer: savings formats and amenities on the card ---------- */
+.device .st-save { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.device .st-save s { color: var(--ads-content-text-tertiary); }
+.device .st-save b { font-weight: 700; }
+.device .st-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--ads-background-status-success-subtle, #e6f4ea); color: var(--ads-content-text-success, #1e6b34); font-weight: 600; font-size: 13px; }
+.device .st-amen { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0 2px; padding: 0; list-style: none; color: var(--ads-content-text-secondary); font-size: 13px; line-height: 18px; }
+.device .st-amen li { display: inline-flex; align-items: center; gap: 4px; }
+.device .st-amen .ads-icon { color: var(--ads-content-icon-primary); }
+.device .st-amen--icons { gap: 10px; }
+.device .st-step-save { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--ads-background-status-success-subtle, #e6f4ea); color: var(--ads-content-text-primary); font-size: 14px; line-height: 20px; }
+.device .st-step-save .ads-icon { color: var(--ads-content-icon-success, #1e6b34); flex: none; }
+
+/* ---------- Study screens (ranking and side-by-side comparisons): full-screen pages over the app ---------- */
+.st-page { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--ads-background-surface-page); color: var(--ads-content-text-primary); }
+.st-page__bar { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px; border-bottom: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-default); }
+.device:not(.is-full) .st-page__bar { padding-top: 50px; }
+.st-page__bar h2 { flex: 1; margin: 0; font-size: 17px; line-height: 22px; font-weight: 700; text-align: center; }
+.st-page__bar .ads-icon-btn, .st-page__spacer { width: 44px; height: 44px; flex: none; }
+.st-page__body { flex: 1; overflow: auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 24px); }
+.st-page__lede { margin: 0 0 16px; font-size: 15px; line-height: 21px; color: var(--ads-content-text-secondary); }
+.st-rank { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.st-rank button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px; border: 1.5px solid var(--ads-border-subtle); border-radius: 14px; background: var(--ads-background-surface-default); color: inherit; font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+.st-rank button[aria-pressed="true"] { border-color: var(--ads-border-brand); background: var(--ads-background-surface-selected); }
+.st-rank__n { margin-left: auto; display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 999px; background: var(--ads-background-interactive-primary); color: var(--ads-content-text-on-brand); font-size: 14px; font-weight: 700; }
+.st-rank__other { margin-top: 8px; }
+.st-rank__other input { width: 100%; }
+.st-rank__done { margin-top: 20px; padding: 14px; border-radius: 14px; background: var(--ads-background-surface-default); border: 1.5px dashed var(--ads-border-subtle); font-size: 14px; }
+.st-cmp { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.st-cmp > li { display: grid; gap: 6px; }
+.st-cmp__label { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ads-content-text-tertiary); }
+.st-cmp .s5-trip { margin: 0; pointer-events: none; }
+
+/* ---------- Study menu (note-taker) and the tester's phone QR code ---------- */
+.st-menu { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: end center; background: rgba(5, 30, 28, .45); font-family: "Figtree", Arial, sans-serif; }
+.st-menu[hidden] { display: none; }
+.st-menu__panel { width: min(520px, 100%); max-height: 92vh; overflow: auto; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); border-radius: 20px 20px 0 0; background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); }
+@media (min-width: 700px) { .st-menu { place-items: center; } .st-menu__panel { border-radius: 20px; } }
+.st-menu__head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.st-menu__head h2 { flex: 1; margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; }
+.st-menu__note { margin: 0 0 14px; font-size: 13px; line-height: 18px; color: var(--ads-content-text-secondary); }
+.st-menu h3 { margin: 18px 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ads-content-text-tertiary); }
+.st-menu__row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 12px; }
+.st-menu__row > span { font-size: 14px; font-weight: 600; }
+.st-menu .ads-segmented { display: flex; flex-wrap: wrap; }
+.st-menu .ads-segmented button { flex: 1 1 auto; min-height: 40px; }
+.st-menu__btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.st-rider { display: flex; align-items: center; gap: 12px; }
+.st-rider b { min-width: 3ch; font-size: 28px; line-height: 1; text-align: center; }
+.st-rot { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--ads-background-surface-sunken); font-size: 13px; line-height: 19px; }
+.st-qr { display: grid; justify-items: center; gap: 10px; margin: 8px 0 4px; }
+.st-qr__code { display: grid; place-items: center; width: min(300px, 78vw); aspect-ratio: 1; padding: 14px; border-radius: 16px; background: #fff; }
+.st-qr__code svg, .st-qr__code img { display: block; width: 100%; height: auto; }
+.st-qr__url { max-width: 100%; margin: 0; font-size: 12px; line-height: 16px; color: var(--ads-content-text-secondary); word-break: break-all; text-align: center; }
+.st-qr__warn { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ads-background-status-warning-subtle, #fff4d6); font-size: 13px; line-height: 18px; }
+.ctl .st-ctl { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--ads-background-surface-sunken); }
+.ctl .st-ctl p { margin: 0; font-size: 13px; line-height: 18px; color: var(--ads-content-text-secondary); }
+/* A floating button so the moderator can surface the QR code from any view, frame or full screen */
+.st-fab { position: fixed; right: 16px; bottom: 16px; z-index: 1500; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #0b675f; color: #fff; font: 600 15px/1 "Figtree", Arial, sans-serif; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); cursor: pointer; }
+.st-fab:focus-visible { outline: 3px solid #5db8ad; outline-offset: 2px; }
+body.view-full.st-rider-phone .st-fab { display: none; }
+/* Full screen hides everything outside the app (proto.css, 2 ids of specificity); the study menu and (for the moderator) the QR button stay */
+body.view-full > #stMenu#stMenu:not([hidden]) { display: grid !important; }
+body.view-full:not(.st-rider-phone) > #stFab#stFab { display: inline-flex !important; }
+/* A rider's phone has no way out of full screen: the app is all they see */
+body.st-rider-phone .full-exit { display: none !important; }

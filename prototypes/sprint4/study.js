@@ -1,0 +1,294 @@
+/* =====================================================================
+   Study layer (branch figma-make/sprint6-user-testing): the prototype changes the Search Results User Testing Plan
+   asks for, on top of the Sprint 6 prototype. Nothing here changes a business rule: it changes what the trip card says
+   about a discount, adds study screens, and sets up the session. See HANDOFF.md, "User testing build".
+   - Study settings: discount indicator wording A to D, pricing layout, savings format, savings repeat, amenities on
+     the card. The between-rider settings (wording, pricing layout, Sprint 6 flow) rotate by rider number.
+   - Study screens: amenity ranking, all 4 wordings side by side, the 4 savings formats, the 3 amenity card versions.
+   - Session: one search for everyone (New York to Washington, today, 1 adult and 1 senior), signed out.
+   - Tester's phone: a QR code that opens the prototype full screen on the rider's phone, with that rider's settings.
+   - The note-taker's study menu: press and hold the screen title for 1 second (Shift+S on a keyboard).
+   ===================================================================== */
+// The published prototype's link. The QR code opens this link plus the rider's settings (#full&r=…).
+const STUDY_URL = 'https://claude.ai/artifact/XxHvzLSE82ekU3hLWGZX3q';
+// The plan's 4 wordings (with its example amounts). On a card, C and D use that card's saving and percent.
+const ST_WORDS = { A: 'Discount applicable at cart', B: 'Senior discount applies', C: 'You save $7.90 with Senior', D: 'Senior: 10% off seats' };
+const ST_WORD_NOTE = { A: 'A neutral flag (control)', B: 'The discount named', C: 'The saving in dollars', D: 'The rule in brief' };
+// How the menu names each wording: C and D take each train's own amounts
+const ST_WORD_MENU = { A: ST_WORDS.A, B: ST_WORDS.B, C: 'You save $[amount] with Senior', D: 'Senior: [percent]% off seats' };
+const ST_FMTS = [['off', 'As designed'], ['badge', 'Badge only'], ['wasnow', 'Was/now price'], ['save', 'You save $'], ['pct', '% off']];
+const ST_AMS = [['none', 'No amenities'], ['icons', '3 icons'], ['labels', 'Icons with labels']];
+const ST_MODS = { A: ['Rooms', 'You want a private room for 2. Choose a fare and tell me what you’d pay.'], B: ['Round trip', 'You’re coming back on Sunday. Pick a return train. What’s the total for both ways?'], C: ['Points', 'You have Guest Rewards points. Use them for this trip. What happens to your discount if you pay with points?'] };
+// Amenities, in the order the ranking screen offers them (shuffled per rider) and the order the card shows them
+const ST_RANK = [['seat', 'Reserved seats'], ['luggage', 'Checked bags'], ['cafe', 'Café car'], ['lounge', 'Lounge access'], ['wifi', 'Free Wi-Fi'], ['pet', 'Pets allowed'], ['speaker-off', 'Quiet car']];
+// The card's top three: the likely top three until the rankings say otherwise (edit here after the first sessions)
+const ST_CARD_ORDER = ['wifi', 'cafe', 'speaker-off', 'luggage', 'seat', 'pet', 'lounge'];
+const ST_SHORT = { wifi: 'Wi-Fi', cafe: 'Café', 'speaker-off': 'Quiet car', luggage: 'Checked bags', seat: 'Reserved seat', pet: 'Pets', lounge: 'Lounge' };
+const ST_SUNDAY = '2026-11-01'; // the Sunday after the prototype's today (Wed, Oct 28)
+
+const STUDY = { r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false };
+const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: n % 2 ? 'static' : 'cart', m: 'ABC'[(n - 1) % 3] });
+const stRotate = (arr, n) => arr.map((_, i) => arr[(i + n - 1) % arr.length]);
+const stShuffle = (arr, seed) => { const a = [...arr]; let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function stApplyRider(n) { STUDY.r = Math.max(1, Math.min(99, n)); Object.assign(STUDY, stRot(STUDY.r)); TB.s5d = STUDY.p; }
+// Settings from the link the QR code opens: #full-r3-wC-pcart-mB (each part optional). The published page keeps
+// only a plain #name (letters, digits and hyphens), so the parts are joined with hyphens. #full&r=3&w=C… also works.
+function stFromHash() {
+  const h = location.hash.replace(/^#/, ''); if (!h) return false;
+  const q = {}; h.split(/[-&]/).slice(1).forEach(part => { const m = part.match(/^([rwpm])=?(.+)$/); if (m) q[m[1]] = m[2]; });
+  const n = +q.r;
+  if (n) stApplyRider(n);
+  if (/^[ABCD]$/.test(q.w || '')) STUDY.w = q.w;
+  if (['static', 'cart'].includes(q.p)) STUDY.p = TB.s5d = q.p;
+  if (/^[ABC]$/.test(q.m || '')) STUDY.m = q.m;
+  return /^full\b/.test(h);
+}
+const stLink = () => `${STUDY_URL || location.href.split('#')[0]}#full-r${STUDY.r}-w${STUDY.w}-p${STUDY.p}-m${STUDY.m}`;
+
+// ---------- Session set-up: one search for every rider ----------
+function stSession(mod) {
+  TB.v = 1; TB.dev = 'iphone'; TB.orient = 'portrait'; TB.s5v = 'f1'; TB.s5c = 'c1'; TB.s5d = STUDY.p; TB.s6bal = 'ok'; TB.s6lvl = 'both'; TB.s6ff = 'later';
+  VS[1] = makeVS('guest'); V().toast = null; V().net = 'online';
+  STUDY.page = null;
+  goLoc('ff');
+  const b = D().booking;
+  b.from = 'NYP'; b.to = 'WAS'; b.dep = TODAY_S; b.trip = 'ow'; b.ret = null;
+  b.pax = { adult: 1, senior: 1, ya: 0, youth: 0, child: 0, infant: 0 };
+  if (mod === 'B') { b.trip = 'rt'; b.ret = ST_SUNDAY; }
+  render();
+}
+
+// ---------- The trip card: discount wording, savings format, amenities ----------
+const stMoney = v => `$${(Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function stTripOf(card) {
+  const pane = card.closest('.pane'), ri = pane && pane.dataset.ri, st = nav().sheet && nav().sheet.stack, r = st && ri != null && st[+ri];
+  const leg = r && (r.p && r.p.leg === 'ret' || /ret/.test(r.s)) ? 'ret' : 'dep', b = D().booking;
+  try { return s5Trips(b, leg).list.find(t => t.id === card.dataset.trip) || null; } catch (e) { return null; }
+}
+// The discount at the card's lowest class: who it's for, the percent, the party's saving, and the party's total
+function stSaving(t) {
+  const b = D().booking; if (!t || !b.pax) return null;
+  const open = Object.entries(t.cls || {}).filter(([, p]) => p != null && p !== Infinity).sort((a, z) => a[1] - z[1]);
+  if (!open.length) return null;
+  const [cls, price] = open[0], pax = paxList(b);
+  let save = 0, pct = 0, name = '';
+  pax.forEach(x => { const r = s5RuleOf(b, x, cls, t); if (r.pct) { save += (cls === 'Rooms' ? price : price) * r.pct / 100; pct = Math.max(pct, r.pct); name = name || r.label; } });
+  const full = cls === 'Rooms' ? price : price * pax.length;
+  return save ? { cls, price, name, pct, save, full, net: full - save, n: pax.length } : null;
+}
+function stWord(w, s) {
+  if (w === 'A' || !s) return ST_WORDS.A;
+  if (w === 'B') return `${s.name} discount applies`;
+  if (w === 'C') return `You save ${stMoney(s.save)} with ${s.name}`;
+  return `${s.name}: ${s.pct}% off ${s.cls === 'Rooms' ? 'rooms' : 'seats'}`;
+}
+function stCallout(el, t, o) {
+  const s = stSaving(t), fmt = o.fmt || STUDY.fmt, w = o.w || STUDY.w;
+  let html, label;
+  if (fmt !== 'off' && s) {
+    const seats = s.cls === 'Rooms' ? 'room' : `${s.n} traveler${s.n > 1 ? 's' : ''}`;
+    if (fmt === 'badge') { html = `<span class="st-badge">${esc(s.name)} discount</span>`; label = `${s.name} discount`; }
+    else if (fmt === 'wasnow') { html = `<span class="st-save">${seats}: <s><span class="ads-sr-only">Was </span>${stMoney(s.full)}</s> <b><span class="ads-sr-only">Now </span>${stMoney(s.net)}</b></span>`; label = `${seats}: was ${stMoney(s.full)}, now ${stMoney(s.net)}`; }
+    else if (fmt === 'save') { html = `<span class="st-save">You save <b>${stMoney(s.save)}</b></span>`; label = `You save ${stMoney(s.save)}`; }
+    else { html = `<span class="st-save"><b>${s.pct}% off</b></span>`; label = `${s.pct}% off`; }
+  } else {
+    // The plan's wordings, word for word. C and D carry the amounts for this card ($7.90 and 10% are the plan's
+    // example), so the saving a rider reads always matches the total they're asked to state.
+    label = stWord(w, s); html = `<span>${esc(label)}</span>`;
+  }
+  el.innerHTML = `${ic('discount', 'ads-icon--sm')}${html}`;
+  el.setAttribute('aria-label', `${label}. About your discounts`);
+  el.dataset.stWord = fmt !== 'off' && s ? fmt : w;
+}
+function stAmenOf(t) {
+  const has = new Set(['seat', 'luggage', 'wifi', 'pet']);
+  if (t.unreserved) has.delete('seat');
+  if (t.svc === 'bus') return ['luggage'];
+  if (!/Thruway|bus/i.test(t.name)) has.add('cafe');
+  if ('Rooms' in (t.cls || {})) has.add('lounge');
+  if (/Northeast Regional|Acela/.test(t.name)) has.add('speaker-off');
+  return ST_CARD_ORDER.filter(k => has.has(k)).slice(0, 3);
+}
+function stAmen(card, t, am) {
+  $$('.st-amen', card).forEach(e => e.remove());
+  if (am === 'none' || !t || card.classList.contains('is-canceled')) return;
+  const list = stAmenOf(t), trip = $('.s5k__trip', card); if (!list.length || !trip) return;
+  const ul = document.createElement('ul'); ul.className = `st-amen st-amen--${am}`; ul.setAttribute('aria-label', 'Amenities');
+  ul.innerHTML = list.map(k => `<li>${ic(k, 'ads-icon--sm')}${am === 'labels' ? `<span>${ST_SHORT[k]}</span>` : `<span class="ads-sr-only">${ST_SHORT[k]}</span>`}</li>`).join('');
+  trip.after(ul);
+}
+function stDecorate(card, o = {}) {
+  const t = o.trip || stTripOf(card); if (!t) return;
+  const call = $('.s5k__callout', card); if (call) stCallout(call, t, o);
+  stAmen(card, t, o.am || STUDY.am);
+}
+// Savings on every step (setting "Savings repeat"): a line at the top of Accommodations and the Trip summary
+function stStepSave(dev) {
+  $$('.st-step-save', dev).forEach(e => e.remove());
+  if (STUDY.rep !== 'every') return;
+  $$('.pane', dev).forEach(p => {
+    const ri = p.dataset.ri, st = nav().sheet && nav().sheet.stack, r = st && st[+ri]; if (!r || !/^s5(fare|sum)/.test(r.s)) return;
+    const was = $('.s5-ffoot .s5-was, .s5-was', p), body = $('.pane__body', p); if (!body) return;
+    const b = D().booking, name = (s5DiscList(b, b.pay === 'points')[0] || [''])[0]; if (!name) return;
+    const num = el => { if (!el) return NaN; const c = el.cloneNode(true); $$('s, .ads-sr-only', c).forEach(x => x.remove()); return parseFloat(c.textContent.replace(/[^\d.]/g, '')); };
+    const amt = was ? parseFloat(was.textContent.replace(/[^\d.]/g, '')) - num($('.s5-ffoot__amt', p)) : NaN;
+    const txt = amt > 0 ? `You save <b>${stMoney(amt)}</b> with ${esc(name)} on this trip.` : `Your ${esc(name)} discount is included in your total.`;
+    const d = document.createElement('p'); d.className = 'st-step-save'; d.innerHTML = `${ic('discount', 'ads-icon--sm')}<span>${txt}</span>`;
+    body.prepend(d);
+  });
+}
+// The study build is unbranded: the few places the prototype names Amtrak say something neutral instead
+const ST_UNBRAND = [[/Amtrak Cascades/g, 'Cascades'], [/Contact Amtrak/g, 'Contact us'], [/an Amtrak agent/g, 'an agent'], [/Amtrak employee/g, 'Employee'], [/Amtrak can’t/g, 'we can’t'], [/every class Amtrak offers/g, 'every class we offer'], [/Amtrak trains/g, 'Trains'], [/\bAmtrak\b/g, 'Rail']];
+function stUnbrand(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) if (/Amtrak/.test(n.nodeValue)) n.nodeValue = ST_UNBRAND.reduce((s, [re, to]) => s.replace(re, to), n.nodeValue);
+  $$('[aria-label*="Amtrak"], [title*="Amtrak"], [alt*="Amtrak"]', root).forEach(e => ['aria-label', 'title', 'alt'].forEach(a => { const v = e.getAttribute(a); if (v && /Amtrak/.test(v)) e.setAttribute(a, ST_UNBRAND.reduce((s, [re, to]) => s.replace(re, to), v)); }));
+}
+
+// ---------- Study screens ----------
+function stSampleCard(o) {
+  const b = D().booking, res = s5Trips(b, 'dep'), all = s5Sorted(res.list), ctx = s5Ctx(b, all);
+  const t = all.find(x => x.id === 't4') || all.find(x => !x.status || x.status === 'ok');
+  return { html: s5FigCard(t, res, b, ctx), t };
+}
+function stPageHtml() {
+  const pg = STUDY.page, close = `<button class="ads-icon-btn" type="button" data-st="close-page" aria-label="Close">${ic('close')}</button>`;
+  const shell = (title, lede, body) => `<section class="st-page" role="dialog" aria-modal="true" aria-labelledby="st-page-t"><div class="st-page__bar"><span class="st-page__spacer"></span><h2 id="st-page-t">${title}</h2>${close}</div><div class="st-page__body">${lede ? `<p class="st-page__lede">${lede}</p>` : ''}${body}</div></section>`;
+  if (pg === 'rank') {
+    const items = stShuffle(ST_RANK, STUDY.r), sel = STUDY.rank;
+    const done = sel.length === 3 ? `<div class="st-rank__done" role="status"><b>Rider ${STUDY.r}:</b> ${sel.map((k, i) => `${i + 1}. ${k === 'other' ? `Other${STUDY.other ? ` (${esc(STUDY.other)})` : ''}` : ST_RANK.find(x => x[0] === k)[1]}`).join(' · ')}</div>` : '';
+    return shell('What matters to you?', 'Pick the three that would change which train you book. Tap them in order of importance.',
+      `<ul class="st-rank">${items.concat([['other', 'Other']]).map(([k, l]) => { const i = sel.indexOf(k); return `<li><button type="button" data-st="rank" data-k="${k}" aria-pressed="${i >= 0}">${k === 'other' ? ic('plus', 'ads-icon--sm') : ic(k)}<span>${l}</span>${i >= 0 ? `<span class="st-rank__n" aria-label="choice ${i + 1}">${i + 1}</span>` : ''}</button></li>`; }).join('')}</ul>${sel.includes('other') ? `<div class="ads-field st-rank__other"><label class="ads-field__label" for="st-other">Other</label><div class="ads-control"><input id="st-other" data-st="other" value="${esc(STUDY.other)}" autocomplete="off"></div></div>` : ''}${done}`);
+  }
+  const { html, t } = stSampleCard();
+  const card = (label, attrs) => `<li><span class="st-cmp__label">${label}</span><ul class="s5-list s5-list--fig" ${attrs}>${html}</ul></li>`;
+  if (pg === 'words') return shell('Discount messages', 'The same train, with 4 ways to say a discount applies.', `<ul class="st-cmp">${stRotate(['A', 'B', 'C', 'D'], STUDY.r).map((w, i) => card(`Version ${i + 1}`, `data-st-o='{"w":"${w}","fmt":"off","am":"none"}'`)).join('')}</ul>`);
+  if (pg === 'fmts') return shell('Ways to show savings', 'The same fare, shown 4 ways.', `<ul class="st-cmp">${stRotate(['badge', 'wasnow', 'save', 'pct'], STUDY.r).map((f, i) => card(`Version ${i + 1}`, `data-st-o='{"fmt":"${f}","am":"none"}'`)).join('')}</ul>`);
+  if (pg === 'amen') return shell('Trip card versions', 'The same train, with 3 levels of amenity detail.', `<ul class="st-cmp">${stRotate(['none', 'icons', 'labels'], STUDY.r).map((a, i) => card(`Version ${i + 1}`, `data-st-o='{"am":"${a}","fmt":"off"}'`)).join('')}</ul>`);
+  return '';
+}
+function stPage(dev) {
+  $$('.st-page', dev).forEach(e => e.remove());
+  if (!STUDY.page) return;
+  const app = $('.app', dev) || dev; app.insertAdjacentHTML('beforeend', stPageHtml());
+  const pg = $('.st-page', app), { t } = STUDY.page === 'rank' ? {} : stSampleCard();
+  $$('[data-st-o]', pg).forEach(ul => { const o = JSON.parse(ul.dataset.stO); $$('.s5-trip', ul).forEach(c => stDecorate(c, Object.assign({ trip: t }, o))); });
+  $$('.s5-trip button, .s5-trip a', pg).forEach(e => e.setAttribute('tabindex', '-1'));
+}
+
+// ---------- Render: decorate after every render ----------
+const _stRender = render;
+render = function () {
+  _stRender.apply(this, arguments);
+  const dev = $('#device'); if (!dev) return;
+  dev.classList.toggle('is-full', !!TB.full);
+  $$('.s5-trip[data-trip]', dev).forEach(c => { if (!c.closest('.st-page')) stDecorate(c); });
+  stStepSave(dev);
+  stPage(dev);
+  stUnbrand(dev);
+  stMenuSync();
+};
+
+// ---------- The study menu (note-taker) and the tester's phone QR code ----------
+function stSeg(key, opts, label) {
+  return `<div class="st-menu__row"><span id="st-l-${key}">${label}</span><div class="ads-segmented" role="group" aria-labelledby="st-l-${key}">${opts.map(([v, l]) => `<button type="button" data-st="set" data-key="${key}" data-v="${v}" aria-pressed="${STUDY[key] === v}">${l}</button>`).join('')}</div></div>`;
+}
+function stQrSvg(text) {
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return ''; }
+}
+function stMenuHtml() {
+  const rot = stRot(STUDY.r), mod = ST_MODS[STUDY.m];
+  if (STUDY.qr) {
+    const link = stLink();
+    return `<div class="st-menu__head"><h2 id="st-menu-t">Tester’s phone</h2><button class="ads-icon-btn" type="button" data-st="close" aria-label="Close">${ic('close')}</button></div>
+      <p class="st-menu__note">The rider scans this code with their phone’s camera. It opens the prototype full screen with rider ${STUDY.r}’s settings.</p>
+      <div class="st-menu__row"><span>Rider</span><div class="st-rider"><button class="ads-icon-btn" type="button" data-st="rider" data-d="-1" aria-label="Previous rider">${ic('minus')}</button><b aria-live="polite">${STUDY.r}</b><button class="ads-icon-btn" type="button" data-st="rider" data-d="1" aria-label="Next rider">${ic('plus')}</button></div></div>
+      <p class="st-rot">Discount wording <b>${STUDY.w}</b> (“${esc(ST_WORD_MENU[STUDY.w])}”) · Pricing <b>${STUDY.p === 'static' ? 'strikethrough by the price' : 'savings in the price drawer'}</b> · Sprint 6 flow <b>${STUDY.m}: ${mod[0]}</b></p>
+      <div class="st-qr"><div class="st-qr__code" role="img" aria-label="QR code for rider ${STUDY.r}">${stQrSvg(link)}</div><p class="st-qr__url">${esc(link)}</p>
+      ${STUDY_URL ? '' : '<p class="st-qr__warn">This copy isn’t the published prototype, so the code opens this page’s own address.</p>'}
+      <div class="st-menu__btns" style="width:100%"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="copy">Copy link</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="to-menu">Study settings</button></div></div>`;
+  }
+  return `<div class="st-menu__head"><h2 id="st-menu-t">Study settings</h2><button class="ads-icon-btn" type="button" data-st="close" aria-label="Close">${ic('close')}</button></div>
+    <p class="st-menu__note">For the note-taker. Riders don’t see this menu. Open it by pressing and holding the screen title for 1 second.</p>
+    <div class="st-menu__row"><span>Rider</span><div class="st-rider"><button class="ads-icon-btn" type="button" data-st="rider" data-d="-1" aria-label="Previous rider">${ic('minus')}</button><b aria-live="polite">${STUDY.r}</b><button class="ads-icon-btn" type="button" data-st="rider" data-d="1" aria-label="Next rider">${ic('plus')}</button></div></div>
+    <p class="st-rot">Rider ${STUDY.r}’s rotation: wording <b>${rot.w}</b>, pricing <b>${rot.p === 'static' ? 'strikethrough' : 'price drawer'}</b>, Sprint 6 flow <b>${rot.m}</b>. Changing the rider applies it.</p>
+    <h3>Between riders</h3>
+    ${stSeg('w', ['A', 'B', 'C', 'D'].map(k => [k, k]), `Discount wording: “${esc(ST_WORD_MENU[STUDY.w])}”`)}
+    ${stSeg('p', [['static', 'Strikethrough by the price'], ['cart', 'Savings in the price drawer']], 'Pricing layout')}
+    ${stSeg('m', [['A', 'A: Rooms'], ['B', 'B: Round trip'], ['C', 'C: Points']], 'Sprint 6 flow')}
+    <h3>Trip card</h3>
+    ${stSeg('fmt', ST_FMTS, 'Savings format')}
+    ${stSeg('am', ST_AMS, 'Amenities on the card')}
+    ${stSeg('rep', [['results', 'On results only'], ['every', 'On every step']], 'Savings repeat')}
+    <h3>Study screens</h3>
+    <div class="st-menu__btns"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="rank">Amenity ranking</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="words">4 discount wordings</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="amen">3 amenity cards</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="page" data-v="fmts">4 savings formats</button></div>
+    <h3>Start</h3>
+    <div class="st-menu__btns"><button class="ads-btn ads-btn--sm" type="button" data-st="start">Task 1: search ready</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="module">Sprint 6 flow ${STUDY.m}: ${ST_MODS[STUDY.m][0]}</button></div>
+    <p class="st-menu__note" style="margin-top:8px">Flow ${STUDY.m} script: “${esc(mod[1])}”</p>
+    <h3>Tester’s phone</h3>
+    <div class="st-menu__btns"><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-st="show-qr">Show QR code</button></div>`;
+}
+function stMenuSync() {
+  let m = $('#stMenu');
+  if (!STUDY.menu) { if (m) m.hidden = true; return; }
+  if (!m) { m = document.createElement('div'); m.id = 'stMenu'; m.className = 'st-menu ads-root'; document.body.appendChild(m); }
+  const focus = document.activeElement && m.contains(document.activeElement) ? document.activeElement.dataset.st + '|' + (document.activeElement.dataset.v || document.activeElement.dataset.d || '') : null;
+  m.dataset.theme = TB.theme; m.hidden = false;
+  m.innerHTML = `<div class="st-menu__panel" role="dialog" aria-modal="true" aria-labelledby="st-menu-t">${stMenuHtml()}</div>`;
+  const back = focus && $$('[data-st]', m).find(e => e.dataset.st + '|' + (e.dataset.v || e.dataset.d || '') === focus);
+  (back || $('[data-st="close"]', m)).focus();
+}
+function stOpenMenu(qr) { STUDY.menu = true; STUDY.qr = !!qr; stMenuSync(); }
+function stCloseMenu() { STUDY.menu = false; STUDY.qr = false; stMenuSync(); const f = $('#stFab'); if (f && !document.body.classList.contains('view-full')) f.focus(); }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-st]'); if (!el) return;
+  const a = el.dataset.st;
+  if (a === 'close') return stCloseMenu();
+  if (a === 'to-menu') { STUDY.qr = false; return stMenuSync(); }
+  if (a === 'show-qr') { STUDY.qr = true; return stMenuSync(); }
+  if (a === 'rider') { stApplyRider(STUDY.r + +el.dataset.d); STUDY.rank = []; STUDY.other = ''; return render(); }
+  if (a === 'set') { STUDY[el.dataset.key] = el.dataset.v; if (el.dataset.key === 'p') TB.s5d = el.dataset.v; return render(); }
+  if (a === 'page') { STUDY.page = el.dataset.v; STUDY.menu = false; render(); const c = $('#device .st-page [data-st="close-page"]'); if (c) c.focus(); return; }
+  if (a === 'close-page') { STUDY.page = null; return render(); }
+  if (a === 'start') { STUDY.menu = false; return stSession(); }
+  if (a === 'module') { STUDY.menu = false; return stSession(STUDY.m); }
+  if (a === 'rank') { const k = el.dataset.k, s = STUDY.rank, i = s.indexOf(k); if (i >= 0) s.splice(i, 1); else if (s.length < 3) s.push(k); render(); const btn = $(`#device .st-page [data-st="rank"][data-k="${k}"]`); if (btn) btn.focus(); return; }
+  if (a === 'copy') { const l = stLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { el.textContent = 'Copied'; }, () => { el.textContent = 'Select the link to copy'; }); return; }
+});
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.st === 'other') STUDY.other = e.target.value; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && STUDY.menu) { e.preventDefault(); return stCloseMenu(); }
+  if (e.key === 'Escape' && STUDY.page && !STUDY.menu) { e.preventDefault(); STUDY.page = null; return render(); }
+  if (e.shiftKey && (e.key === 'S' || e.key === 's') && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) { e.preventDefault(); stOpenMenu(false); }
+});
+// Press and hold the screen title (or the study page title) for 1 second
+{
+  let t = null, x0 = 0, y0 = 0;
+  const cancel = () => { clearTimeout(t); t = null; };
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#device .ads-navbar, #device .ads-sheet-header, #device .app-home__hi, #device .st-page__bar, #device .navbar, #device header')) return;
+    x0 = e.clientX; y0 = e.clientY; cancel(); t = setTimeout(() => { t = null; stOpenMenu(false); }, 1000);
+  });
+  document.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); });
+  ['pointerup', 'pointercancel', 'scroll'].forEach(n => document.addEventListener(n, cancel, true));
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#device .ads-navbar, #device .ads-sheet-header, #device .st-page__bar')) e.preventDefault(); });
+}
+// The moderator's switcher: a button that surfaces the QR code, and the same in the prototype controls
+{
+  const fab = document.createElement('button');
+  fab.type = 'button'; fab.id = 'stFab'; fab.className = 'st-fab'; fab.innerHTML = `${ic('qr-code')}Tester’s phone`;
+  fab.addEventListener('click', () => stOpenMenu(true));
+  document.body.appendChild(fab);
+  const ctl = $('#protoCtl .ctl__title');
+  if (ctl) ctl.insertAdjacentHTML('afterend', `<div class="st-ctl"><p><b>User testing.</b> Rider settings, study screens and the QR code for the rider’s phone.</p><button class="ads-btn ads-btn--sm ads-btn--block" type="button" id="stCtlQr">Show QR code for the tester’s phone</button><button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" id="stCtlMenu">Study settings</button></div>`);
+  if ($('#stCtlQr')) $('#stCtlQr').addEventListener('click', () => stOpenMenu(true));
+  if ($('#stCtlMenu')) $('#stCtlMenu').addEventListener('click', () => stOpenMenu(false));
+}
+// Start-up: a rider's phone (a small touch screen, or a link from the QR code) opens full screen on the session search
+{
+  const viaLink = stFromHash();
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 600;
+  if (viaLink || phone) { TB.full = true; document.body.classList.add('st-rider-phone'); }
+  setTimeout(() => stSession(), 0); // after boot.js wires the toolbar and the device
+}
