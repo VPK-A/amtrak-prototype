@@ -181,6 +181,19 @@ function markerHtml(g, sel, pos, placed) {
   // Station badge (Figma 3336:40155): a 36px disc with the station icon; the chosen one is tinted with a focus-blue edge
   return `<button class="map-pin${on ? ' is-selected' : ''}" type="button" data-a="map-pin" data-code="${s.code}" aria-pressed="${on}"${at} aria-label="${esc(`${s.city}, ${s.st} ${s.code}, ${s.name}. ${t.label}${dist}`)}">${ic(t.icon, 'map-pin__glyph')}</button>`;
 }
+// NMA-1084 Scenario 5: when the visible area has no stations, the map zooms out by itself, from the middle of the area
+// the person is looking at, until the nearest station is in view (radial search). No distance cap applies on the map:
+// the 150-mile cap belongs to the Near you list (NMA-1085). It runs after a pan or a zoom out; a deliberate zoom in
+// to an empty area keeps that zoom and shows the "No stations in this area" message, so people stay free to pan and zoom.
+function mapFitNearest(m) {
+  m.autoOut = null;
+  if (visibleMarkers(m).length) return false;
+  const c = { lat: m.lat, lon: m.lon }, n = STATIONS.filter(s => geoOf(s.code)).map(s => ({ code: s.code, mi: miles(c, geoOf(s.code)) })).sort((a, b) => a.mi - b.mi)[0];
+  if (!n) return false; const g = geoOf(n.code), z0 = m.z;
+  while (m.z > Z_MIN && (Math.abs(wx(g.lon, m.z) - wx(m.lon, m.z)) > MAP_BOX.w / 2 - 36 || Math.abs(wy(g.lat, m.z) - wy(m.lat, m.z)) > MAP_BOX.h / 2 - 48)) m.z--;
+  if (m.z === z0) return false;
+  m.autoOut = n.code; track('map_zoomed', { zoom: m.z, via: 'auto_nearest_station' }); return true;
+}
 function visibleMarkers(m) {
   const cx = wx(m.lon, m.z), cy = wy(m.lat, m.z), hw = MAP_BOX.w / 2 + 24, hh = MAP_BOX.h / 2 + 24;
   const pts = STATIONS.filter(s => geoOf(s.code)).map(s => { const g = geoOf(s.code); return { s, x: wx(g.lon, m.z) - cx, y: wy(g.lat, m.z) - cy }; }).filter(p => Math.abs(p.x) <= hw && Math.abs(p.y) <= hh);
@@ -364,7 +377,7 @@ function mapView(r, ri, field) {
       ${ctl}
     </div>
     ${off ? `<p class="ss-map__offline" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>${esc(NEAR_MSG.mapOffline)}</span></p>` : ''}
-    <p class="${inView ? 'ads-sr-only' : 'ss-map__count ss-map__empty'}" id="ss-map-count" role="status">${inView ? `${inView} station${inView === 1 ? '' : 's'} in view` : 'No stations in this area. Zoom out or move the map.'}</p>
+    <p class="${inView && !m.autoOut ? 'ads-sr-only' : 'ss-map__count ss-map__empty'}" id="ss-map-count" role="status">${m.autoOut && inView ? `No stations in that area, so the map zoomed out to the nearest one: ${esc(ST[m.autoOut].city)}, ${ST[m.autoOut].st}.` : inView ? `${inView} station${inView === 1 ? '' : 's'} in view` : 'No stations in this area. Zoom out or move the map.'}</p>
     ${card ? `<div class="ss-mapcard${sel ? ' ss-mapcard--listing' : ''}">${card}</div>` : ''}</div>`;
 }
 // The map's station listing (Figma 3336:40155): code, city and station, with Details (info) and Save (bookmark)
@@ -405,7 +418,7 @@ A['map-group'] = (t, ri) => {
   track('map_zoomed', { zoom: m.z, via: 'group' }); pendingFocus = '#map-card-t'; render();
 };
 A['map-unselect'] = () => { const r = routeAt(selIndex()); r.u.mapSel = null; r.u.mapGroup = null; r.u.mapJust = null; pendingFocus = '#ss-map'; render(); };
-A['map-zoom'] = t => { const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (+t.dataset.d))); track('map_zoomed', { zoom: m.z, via: 'button' }); pendingFocus = `[data-a="map-zoom"][data-d="${t.dataset.d}"]:not(:disabled), #ss-map`; render(); };
+A['map-zoom'] = t => { const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (+t.dataset.d))); if (+t.dataset.d < 0) mapFitNearest(m); else m.autoOut = null; track('map_zoomed', { zoom: m.z, via: 'button' }); pendingFocus = `[data-a="map-zoom"][data-d="${t.dataset.d}"]:not(:disabled), #ss-map`; render(); };
 A['map-retry'] = () => { loc().map = 'ok'; track('map_load_succeeded', { retry: 1 }); pendingFocus = '#ss-map'; render(); };
 A['map-locate'] = t => {
   const r = routeAt(selIndex());
@@ -445,7 +458,7 @@ document.addEventListener('pointerup', () => { if (!DRAG) return; const d = DRAG
 document.addEventListener('click', e => { if (SUPPRESS_CLICK && e.target.closest && e.target.closest('#device .ss-map')) { e.stopPropagation(); e.preventDefault(); SUPPRESS_CLICK = false; } }, true);
 function mapPanBy(dx, dy, via) {
   const r = routeAt(selIndex()); if (!r || !r.u.map) return; const m = r.u.map;
-  const x = wx(m.lon, m.z) + dx, y = wy(m.lat, m.z) + dy; m.lon = unx(x, m.z); m.lat = Math.max(-80, Math.min(80, uny(y, m.z))); m.why = 'moved';
+  const x = wx(m.lon, m.z) + dx, y = wy(m.lat, m.z) + dy; m.lon = unx(x, m.z); m.lat = Math.max(-80, Math.min(80, uny(y, m.z))); m.why = 'moved'; mapFitNearest(m);
   track('map_panned', { via, zoom: m.z }); pendingFocus = via === 'key' ? '#ss-map' : null; render();
 }
 // Escape on the map or its station panel clears the highlight (the panel has no close button); otherwise Escape goes Back
@@ -458,13 +471,13 @@ document.addEventListener('keydown', e => {
   const map = e.target.id === 'ss-map' && e.target.closest('#device'); if (!map) return;
   const k = { ArrowLeft: [-80, 0], ArrowRight: [80, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] }[e.key];
   if (k) { e.preventDefault(); mapPanBy(k[0], k[1], 'key'); return; }
-  if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (e.key === '-' ? -1 : 1))); track('map_zoomed', { zoom: m.z, via: 'key' }); pendingFocus = '#ss-map'; render(); }
+  if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (e.key === '-' ? -1 : 1))); if (e.key === '-') mapFitNearest(m); else m.autoOut = null; track('map_zoomed', { zoom: m.z, via: 'key' }); pendingFocus = '#ss-map'; render(); }
 });
 let WHEEL_T = 0;
 document.addEventListener('wheel', e => {
   const map = e.target.closest && e.target.closest('#device .ss-map'); if (!map || map.classList.contains('ss-map--google')) return; e.preventDefault();
   const now = performance.now(); if (now - WHEEL_T < 180) return; WHEEL_T = now;
-  const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (e.deltaY < 0 ? 1 : -1))); track('map_zoomed', { zoom: m.z, via: 'pinch_or_wheel' }); render();
+  const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (e.deltaY < 0 ? 1 : -1))); if (e.deltaY < 0) m.autoOut = null; else mapFitNearest(m); track('map_zoomed', { zoom: m.z, via: 'pinch_or_wheel' }); render();
 }, { passive: false });
 
 // ---------- Station details (from the map) ----------

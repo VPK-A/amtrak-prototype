@@ -76,7 +76,7 @@ exports.S = {
   'FF.11': h => h.ff('guest', "b.from=null;b.to=null;b.dep='2026-10-28';b.ret=null;b.trip='ow';b.pay='points';"),
   'FF.12': h => h.ff('triplink', "b.from=null;b.to=null;b.dep='2026-10-28';b.ret=null;b.trip='ow';setIntent(b,'corporate');"),
   'FF.13': h => h.ff('triplink', "b.from=null;b.to=null;b.dep='2026-10-28';b.ret=null;b.trip='ow';setIntent(b,'corporate');setIntent(b,'personal');"),
-  'FF.17': h => h.ff('passrider', "b.from=null;b.to=null;b.dep='2026-10-28';b.ret=null;b.trip='ow';b.prOn=true;b.prType='business';b.notice='Auto Train isn’t available for Pass Rider Business travel, so Lorton and Sanford were cleared. Choose your stations, or choose Leisure.';"),
+  'FF.17': h => h.ff('passrider', "b.from=null;b.to=null;b.dep='2026-10-28';b.ret=null;b.trip='ow';b.prOn=true;b.prType='business';b.notice='Auto Train isn’t available for Pass Rider Business travel, so Lorton and Sanford were cleared. Choose your stations, choose Leisure, or contact an Amtrak agent.';"),
   'ST.6': async h => { await h.ff('returning', "b.from='NYP';b.to=null;"); await h.click('#ff-to', 900); await h.ev(() => { D().fav = ['NYP', 'WAS']; D().rec = D().rec.filter(x => x.c !== 'WAS'); toast('Washington saved'); }); await h.w(300); },
   'ST.7': async h => { await h.ff('returning', "b.from=null;b.to=null;"); await h.click('#ff-from', 900); await h.ev(() => { D().fav = []; D().rec = [{ c: 'NYP', d: 0 }, { c: 'WAS', d: 2 }, { c: 'PHL', d: 5 }]; toast('New York removed from Saved and returned to recents.', 'info'); }); await h.w(300); },
   'ST.19': async h => { await h.ff('returning', "b.from='NYP';b.to=null;"); await h.ev(() => { loc().perm = 'denied'; V().locAlertOff = false; }); await h.click('#ff-to', 900); },
