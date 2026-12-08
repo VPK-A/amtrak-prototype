@@ -46,7 +46,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await pick('cat', 'station');
   ok(await ev(() => !!document.querySelector('#device input[value="station"]:checked + * , #device .ads-fieldset__options > .assist-branch')) && /Station assistance is included with this answer\./.test(await txt()) && await p.locator(D_ + '.assist-branch input[data-f="needs"]').count() === 1 && await p.locator(D_ + 'input[data-f="wc"], ' + D_ + 'input[value="animal"]').count() === 0, 'station: grouped beneath, included, only accessible seat, no wheelchair or animal');
   await confirm(); let r = await rec('adult-1'); ok(r.m.cat === 'station' && !r.m.needs.length, 'station without a seat confirms');
-  ok(/Station assistance included/.test(await card('adult-1')) && !/Passenger with disability/.test(await card('adult-1')), 'station summary; no disability discount');
+  ok(/Station assistance included/.test(await card('adult-1')) && !/Traveler with disability/.test(await card('adult-1')), 'station summary; no disability discount');
   await p.click(D_ + '[data-a="assist-edit"][data-t="adult-1"]'); await w(500); await pick('needs', 'seat'); await confirm();
   ok((await rec('adult-1')).m.needs.join() === 'seat' && /Accessible seat/.test(await card('adult-1')), 'station with a seat confirms');
 
@@ -82,8 +82,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(await p.locator(D_ + '.pdialog').count() === 0 && await top() === 'assist' && await both() && await p.locator(D_ + 'input[data-f="wc"][value="no"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 0, 'closing the modal: no selection, previous answers kept');
   await p.click(`${D_}label:has(input[name$="-wc"][value="yes"])`); await w(400);
   await p.click(D_ + '.pdialog [data-dlg="0"]'); await w(600);
-  ok(await top() === 'assist-mob', 'choosing Accessible seat continues to the questionnaire');
-  await finishMob();
+  ok(await top() === 'assist', 'Fare Finder: choosing Accessible seat applies it right away; no follow-up questions (NMA-27/28/29)');
   ok(await top() === 'assist' && await p.locator(D_ + 'input[data-f="wc"][value="yes"]:checked').count() === 1 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:checked').count() === 0 && await p.locator(D_ + 'input[data-f="needs"][value="animal"]:disabled').count() === 1 && /Large service animal was removed/.test(await txt()), 'keep seat: wheelchair Yes, large service animal removed and disabled, explained');
   ok(await p.locator(D_ + 'input[value="seat"]:disabled').count() === 0 && await p.locator(D_ + '[data-a="assist-keep"]').count() === 0, 'seat with wheelchair space, no conflict, no inline choice');
   ok(await p.locator(D_ + 'input[value="seat"]:checked').count() === 1, 'seat kept');

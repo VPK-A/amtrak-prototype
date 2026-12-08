@@ -26,7 +26,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(rows.filter(r => r.ro).map(r => r.l).join() === 'Name,Guest Rewards number' && rows.filter(r => r.ro).every(r => !r.chev) && rows.filter(r => !r.ro).every(r => r.chev), 'read-only rows plain; the rest have a chevron');
   ok(await ev(p => [...document.querySelectorAll(p + ' .ads-lock')].every(x => x.getBoundingClientRect().width <= 1), pane) && await p.locator(pane + ' .ads-lock').count() === 2, '“Can’t be changed” kept for screen readers only');
   const foot = await ev(p => [...document.querySelectorAll(p + ' .ads-group__foot')].map(f => f.textContent), pane);
-  ok(/Need to change your name\? Call us at 1-800-307-5000/.test(foot[0]) && foot.some(f => /Used for you as Traveler 1/.test(f)) && foot.some(f => /Used for Pass Rider booking/.test(f)), 'helper lines kept');
+  ok(/Need to change your name\? Call us at 1-800-USA-RAIL/.test(foot[0]) && foot.some(f => /Used for you as Traveler 1/.test(f)) && foot.some(f => /Used for Pass Rider booking/.test(f)), 'helper lines kept');
   await p.click(pane + ' [data-k="row-phone"]'); await w(600); ok(await ev(() => sheet().stack.at(-1).s === 'edit'), 'rows still open their editors');
   await ev(() => { const r = sheet().stack.at(-1); r.u.dirty = false; popTo(sheet().stack.length - 2); }); await w(400);
   await axe('light'); await open('dark'); await axe('dark');

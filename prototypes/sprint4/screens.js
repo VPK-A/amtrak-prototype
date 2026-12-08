@@ -696,9 +696,9 @@ function assistErrors(x, mode, who = 'Traveler 1') {
   if (x.cat === 'disability' && !x.dis.length) e.dis = AC.err.dis;
   if (x.cat === 'disability' && x.dis.includes('mobility') && !x.wc) e.wc = AC.err.wc;
   if (assistConflict(x)) e.needs = AC.err.conflict;
-  // NMA-29 (Profile and booking): the mobility questions must be answered once they apply. NMA-628 (Profile only).
-  if (!v2() && mobQ(x) && !mobAnswered(x, mobQ(x))) e.mob = AC.err.mob;
-  if (!v2() && x.cat === 'disability' && x.needs.includes('animal') && !saLargeDone(x)) e.saLarge = AC.err.saLarge;
+  // NMA-29 and NMA-628: the follow-up questions are asked only in Profile. The Fare Finder doesn't ask them (NMA-27/28); booking collects them later in Traveler information (NMA-618/619/616).
+  if (mode === 'profile' && !v2() && mobQ(x) && !mobAnswered(x, mobQ(x))) e.mob = AC.err.mob;
+  if (mode === 'profile' && !v2() && x.cat === 'disability' && x.needs.includes('animal') && !saLargeDone(x)) e.saLarge = AC.err.saLarge;
   if (mode === 'profile' && !v2() && !v1()) { // Figma PA.2: the Profile form no longer asks the service animal details
     const sq = saQ(x);
     if (sq === 'ask' && !x.sa) e.sa = AC.err.sa;
@@ -730,7 +730,7 @@ HOOKS.assist = (r, t) => {
       const drop = keep === 'seat' ? 'animal' : 'seat', after = JSON.parse(JSON.stringify(before));
       Object.assign(after, { wc: 'yes', needs: after.needs.filter(n => n !== drop) }); if (drop === 'animal') after.animal = '';
       const removed = AC.removed.needs(drop === 'seat' ? needLabel('seat') : AC.largeAnimal, AC.why.wcChoice); r.u.dirty = true;
-      if (v2()) { r.u.d = after; r.u.assistNote = removed; if (r.u.err) r.u.err = assistErrors(after, r.u.mode, assistWho(r).label); pendingFocus = focus; render(); return; } // the stepped variant has no follow-up page
+      if (v2() || r.u.mode !== 'profile') { r.u.d = after; r.u.assistNote = removed; if (r.u.err) r.u.err = assistErrors(after, r.u.mode, assistWho(r).label); pendingFocus = focus; render(); return; } // the stepped variant has no follow-up page
       r.u.mobPending = { after, q: mobQ(after), label: `${AC.wcQuestion} Yes`, removed };
       push('assist-mob', { pri, q: mobQ(after) }, pri); sheet().stack[sheet().stack.length - 1].opener = focus;
     };
@@ -738,12 +738,12 @@ HOOKS.assist = (r, t) => {
       actions: [[AC.pickSeat, 'secondary', pick('seat')], [AC.pickAnimal, 'secondary', pick('animal')]] }), 0);
     return;
   }
-  if (!v2() && before && t.dataset.f === 'needs' && t.value === 'animal' && t.checked && x.needs.includes('animal')) {
+  if (r.u.mode === 'profile' && !v2() && before && t.dataset.f === 'needs' && t.value === 'animal' && t.checked && x.needs.includes('animal')) {
     const pri = +riOf(t), focus = '[data-f="needs"][value="animal"]';
     r.u.mobPending = { after: JSON.parse(JSON.stringify(x)), q: 'large', label: AC.largeAnimal };
     r.u.d = before; r.u.assistNote = null;
     setTimeout(() => { push('assist-mob', { pri, q: 'large' }, pri); sheet().stack[sheet().stack.length - 1].opener = focus; }, 0);
-  } else if (!v2() && before && fill && ['needs', 'wc'].includes(t.dataset.f) && q && q !== mobQ(before)) {
+  } else if (r.u.mode === 'profile' && !v2() && before && fill && ['needs', 'wc'].includes(t.dataset.f) && q && q !== mobQ(before)) {
     const pri = +riOf(t), focus = `[data-f="${t.dataset.f}"][value="${t.value}"]`;
     r.u.mobPending = { after: JSON.parse(JSON.stringify(x)), q, label: t.dataset.f === 'needs' ? needLabel(t.value) : `${AC.wcQuestion} ${t.value === 'yes' ? 'Yes' : 'No'}` };
     r.u.d = before; r.u.assistNote = null; // nothing changes until the questions are finished
@@ -756,7 +756,7 @@ function needsBlock(r, x, idp, explain, e = {}) {
   const wcYes = x.wc === 'yes', comp = x.cat === 'companion', st = x.cat === 'station';
   const locked = false, conflict = assistConflict(x); // Figma 4734:249198: other needs stay selectable; a disability is still required to save
   const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS;
-  if (bookingMode && x.needs.includes('animal')) snote('Proposal, needs team confirmation: before search only large service animals are asked about. Small and medium service animal details move to the second questionnaire in Traveler information, after you choose a fare.');
+  if (bookingMode && x.needs.includes('animal')) snote('Proposal, needs team confirmation: before search only large service animals are asked about, with no follow-up questions. The task and size, and small or medium service animal details, are asked in Traveler information after you choose a fare (NMA-616, not built).');
   const opts = items.map(([k, l, s]) => {
     let dis = locked, why = '';
     if (!conflict && wcYes && k === 'seat' && bigAnimal(x)) { dis = true; why = bookingMode ? AC.seatBlockedLarge : AC.seatBlocked; }
@@ -790,7 +790,7 @@ function mobRow(x, q, idp, e, r) {
   return selRow({ id: `${idp}-mob`, label: AC.mobTitle, icon: 'wheelchair-space', done, value: done ? esc(q === 'sit' ? AC.devShort[x.dev] : mobSummary(x, q)) : '', err: e.mob, tag: done && fromProfileAns(r, pr => mobQ(pr) === q && mobAnswered(pr, q) && mobSummary(pr, q) === mobSummary(x, q)) });
 }
 function detailsBlock(r, x, idp, e) {
-  if (v2() || paFigma(r)) return ''; // Figma PA.2: no Mobility needs card or Service animal details on the Profile form
+  if (v2() || paFigma(r) || r.u.mode !== 'profile') return ''; // Fare Finder/booking: no follow-up questions (NMA-27/28/29/628). Figma PA.2: no Mobility needs card or Service animal details on the Profile form
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
   let h = '', top = (mq ? mobRow(x, mq, idp, e, r) : '') + (big ? saRow(x, idp, e, r) : '');
@@ -844,7 +844,7 @@ function assistForm(r, ri, o) {
   if (x.cat === 'companion') branch = needsBlock(r, x, idp, false, e);
   if (o.mode === 'booking') snote('Proposal, needs team confirmation: there’s no “I do not need assistance” option. Confirm with nothing selected to request no assistance. A personal companion isn’t paired with a traveler here; who they accompany is collected in Traveler information. Each traveler with a disability may still bring one.');
   if (o.mode === 'booking' && x.cat === 'companion') ref('997');
-  if (x.cat === 'disability' || x.cat === 'station') snote(o.mode === 'booking' ? 'NMA-29: checking Accessible seat or answering the wheelchair-space question opens the mobility questions on their own page; the answer fills only when they’re finished. Service animal details are asked in Profile (NMA-628) and later in Traveler information (NMA-616, not built). Live station-assistance availability is NMA-620 (Sprint 7).' : 'NMA-29: checking Accessible seat or answering the wheelchair-space question opens the mobility questions on their own page; the answer fills only when they’re finished. NMA-628: the service animal questions appear under the other needs. Question wording is a draft.');
+  if (x.cat === 'disability' || x.cat === 'station') snote(o.mode === 'booking' ? 'NMA-27, 28, 29 and 628: the Fare Finder doesn’t ask the mobility or service animal follow-up questions. They’re asked in Profile, and in booking later in Traveler information (NMA-618, 619 and 616, not built). Live station-assistance availability is NMA-620 (Sprint 7).' : 'NMA-29: checking Accessible seat or answering the wheelchair-space question opens the mobility questions on their own page; the answer fills only when they’re finished. NMA-628: the service animal questions appear under the other needs. Question wording is a draft.');
   // Conditional changes are announced from one live region at the top of the form
   const nErr = Object.keys(r.u.err || {}).length;
   const errTop = nErr ? `<div class="ads-alert ads-alert--error assist-errsum" role="alert">${ic('alert-diamond', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${nErr === 1 ? '1 answer is missing' : `${nErr} answers are missing`}</p><p class="ads-alert__description ads-body-small">Answer the ${nErr === 1 ? 'question' : 'questions'} marked below to save.</p></div></div>` : '';
@@ -873,7 +873,7 @@ function assistSummaryItems(m) {
   return out;
 }
 function assistSummaryCard(m, o) {
-  return `<div class="ads-summary${o.editing ? ' ads-summary--editing' : ''}"><div class="ads-summary__head"><div><p class="ads-summary__title">${o.title}</p>${o.fromProfile ? '<span class="ads-lock">From your profile</span>' : ''}</div>${o.edit ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="${o.edit}">Edit</button>` : ''}</div><ul class="ads-summary__list">${assistSummaryItems(m).map(t => `<li>${ic('check')}<span>${esc(t)}</span></li>`).join('')}</ul>${o.booking && m.cat === 'disability' ? `<p class="ads-body-small ads-text-secondary">${pwdApplies(D().booking) ? 'Passenger with disability discount applies to this booking.' : 'Passenger discounts aren’t used for this kind of booking, so the Passenger with disability discount doesn’t apply.'}</p>` : ''}</div>`;
+  return `<div class="ads-summary${o.editing ? ' ads-summary--editing' : ''}"><div class="ads-summary__head"><div><p class="ads-summary__title">${o.title}</p>${o.fromProfile ? '<span class="ads-lock">From your profile</span>' : ''}</div>${o.edit ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="${o.edit}">Edit</button>` : ''}</div><ul class="ads-summary__list">${assistSummaryItems(m).map(t => `<li>${ic('check')}<span>${esc(t)}</span></li>`).join('')}</ul>${o.booking && m.cat === 'disability' ? `<p class="ads-body-small ads-text-secondary">${pwdApplies(D().booking) ? 'Traveler with disability discount applies to this booking.' : 'Passenger discounts aren’t used for this kind of booking, so the Traveler with disability discount doesn’t apply.'}</p>` : ''}</div>`;
 }
 
 // ---- Wizard (V2) ----
@@ -893,7 +893,7 @@ function wizard(r, ri, mode, title) {
   ref(mode === 'booking' ? '615' : '26', '27', '28', '995', '996');
   let content = '';
   const why = t => `<p class="ghint">${ic('info-circle', 'ads-icon--sm')}<span>${t}</span></p>`;
-  if (r.u.step === 'cat') content = why(mode === 'booking' ? 'Your answer decides the next questions and whether the Passenger with disability discount applies.' : 'Saved assistance is used when you book. Choosing “I have a disability” also saves the Passenger with disability discount.') + catBlock(r, x, idp, mode, e) + (mode === 'profile' && x.cat ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-clear-draft">Clear selection</button>` : '');
+  if (r.u.step === 'cat') content = why(mode === 'booking' ? 'Your answer decides the next questions and whether the Traveler with disability discount applies.' : 'Saved assistance is used when you book. Choosing “I have a disability” also saves the Traveler with disability discount.') + catBlock(r, x, idp, mode, e) + (mode === 'profile' && x.cat ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-clear-draft">Clear selection</button>` : '');
   if (r.u.step === 'dis') content = why('Choose all that apply. Reduced mobility adds one question about wheelchair space.') + disBlock(r, x, idp, e);
   if (r.u.step === 'wc') content = why('Wheelchair space changes which seat options you can combine.') + wcBlock(r, x, idp, e);
   if (r.u.step === 'needs') content = needsBlock(r, x, idp, true);
@@ -1008,7 +1008,7 @@ function profileRows(r, ri, opts = {}) {
   return `${group('Name', [
     `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Name</span><span class="ads-group__value">${esc(p.first)} ${p.mi ? esc(p.mi) + ' ' : ''}${esc(p.last)}</span></span>${lockChip}</div>`,
     `<div class="ads-group__row"><span class="ads-group__text"><span class="ads-group__label">Guest Rewards number</span><span class="ads-group__value">${esc(d.profile.agr)}</span></span>${lockChip}</div>`, miRow].filter(Boolean),
-    'Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:18003075000">1-800-307-5000</a>')}
+    'Need to change your name? Call us at <a class="ads-link ads-link--sm" href="tel:+18008727245">1-800-USA-RAIL</a>')}
     ${group('Contact', [grow({ a: 'change-email', label: 'Email', value: esc(p.email), k: 'row-email' }), grow({ a: 'edit', data: 'data-field="phone"', label: 'Phone', value: esc(fmtPhone(p.phone).replace(/^Mobile /, '')), empty: fmtPhone(p.phone) === 'Not added', current: cur === 'phone', k: 'row-phone' }), grow({ a: 'edit', data: 'data-field="address"', label: 'Billing address', value: p.address.street ? fmtAddress(p.address) : 'Not added', empty: !p.address.street, current: cur === 'address', k: 'row-address' }), grow({ a: 'edit', data: 'data-field="dob"', label: 'Date of birth', value: p.dob || (v2() ? 'Optional · not added' : 'Not added'), empty: !p.dob, current: cur === 'dob', k: 'row-dob' })])}
     ${group('Discounts', [grow({ a: 'push', data: 'data-s="discounts"', label: 'Passenger discounts', value: d.discount.type === 'none' ? 'Not added' : DISCOUNTS[d.discount.type].label, empty: d.discount.type === 'none', k: 'row-disc' })])}
     ${group('Assistance', [grow({ a: 'push', data: 'data-s="assist-profile"', label: 'Assistance requests', value: assistProfileValue(d), empty: assistProfileValue(d) === 'Not added', k: 'row-assist' })], 'Used for you as Traveler 1 when you book. Changes for one trip don’t change it.')}
@@ -1062,8 +1062,12 @@ function editorInline(r, ri, field) {
 const edShell = (r, title, body, saveA = 'edit-save') => ({ title, kind: 'push', backIcon: true, cls: 'pane--ed', body, foot: busyBtn(r, 'Save', 'Saving', `data-a="${saveA}"`), footCls: 'ads-actionfooter', offlineText: 'You’re seeing your last saved details. Saving changes needs a connection.' });
 SCR.edit = (r, ri) => {
   const o = EDITORS[r.p.field](r, ri, false);
-  const sh = edShell(r, PFIELDS[r.p.field], o.body); if (o.footExtra) sh.foot += o.footExtra; return sh;
+  const sh = edShell(r, PFIELDS[r.p.field], o.body); if (o.footExtra) sh.foot += o.footExtra;
+  else if (v1()) sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="ed-clear">Clear</button>`; // master gallery ED.1, ED.3, ED.8: Save, then a Clear link
+  return sh;
 };
+// Clear (master gallery): empties what's typed in this editor; nothing is saved until Save
+A['ed-clear'] = (t, ri) => { const r = edRoute(ri), d = r.u.d || {}; Object.keys(d).forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); r.u.err = null; r.u.dirty = true; pendingFocus = '[data-a="ed-clear"]'; render(); };
 // Which route an editor action targets: a pushed editor, or V3's inline editor inside Profile
 function edRoute(ri) { const r = routeAt(ri); return r && r.s === 'profile' ? r.u.edit : r; }
 A['edit-inline-cancel'] = (t, ri) => { const r = routeAt(ri), f = r.u.inline; r.u.inline = null; r.u.edit = null; pendingFocus = `[data-k="row-${f}"]`; render(); };
@@ -1169,7 +1173,7 @@ function validDob(s) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s); if (!m) 
 EDITORS.dob = (r, ri, inline) => {
   const p = D().profile; if (!r.u.d) r.u.d = { dob: p.dob }; const e = r.u.err || {};
   ref('919');
-  const body = `${intro('Optional. Use month, day and year, for example 04/15/1988.')}${netAlert(r)}${fieldHtml({ id: 'ed-dob', f: 'dob', label: 'Date of birth', value: r.u.d.dob, opt: true, placeholder: 'MM/DD/YYYY', inputmode: 'numeric', autocomplete: 'bday', max: 10, err: e.dob })}${p.dob ? `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="dob-remove">Remove date of birth</button>` : ''}`;
+  const body = `${intro('Optional. Use month, day and year, for example 04/15/1988.')}${netAlert(r)}${fieldHtml({ id: 'ed-dob', f: 'dob', label: 'Date of birth', value: r.u.d.dob, opt: true, placeholder: 'MM/DD/YYYY', inputmode: 'numeric', autocomplete: 'bday', max: 10, err: e.dob })}${p.dob && !v1() ? `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="dob-remove">Remove date of birth</button>` : ''}`;
   snote('Earliest and latest allowed dates of birth aren’t defined (Q6). The prototype rejects future dates.');
   return { body, unchanged: (r.u.d.dob || '') === (p.dob || ''), saveDisabled: (r.u.d.dob || '') === (p.dob || ''), noSaveWhy: 'Make a change to save.' };
 };
@@ -1208,7 +1212,7 @@ A['disc-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, d = D();
   if (x.type === d.discount.type && (x.type !== 'rpa' || x.rpa === d.discount.rpa)) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; render(); return; } // nothing to save
   if (x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '')) { r.u.err = { rpa: 'Check your membership number. Maximum 10 digits without spaces.' }; pendingFocus = '#rpa-id'; render(); return; }
-  if (x.type === 'pwd' && d.assist.cat !== 'disability') { r.u.alert = { kind: 'custom', tone: 'error', title: 'Passenger with disability can’t be saved yet', text: 'Save assistance with “I have a disability” first.' }; pendingFocus = '[data-a="go-assist"]'; render(); return; }
+  if (x.type === 'pwd' && d.assist.cat !== 'disability') { r.u.alert = { kind: 'custom', tone: 'error', title: 'Traveler with disability can’t be saved yet', text: 'Save assistance with “I have a disability” first.' }; pendingFocus = '[data-a="go-assist"]'; render(); return; }
   r.u.err = {};
   runSave(r, () => { d.discount = { type: x.type, rpa: x.type === 'rpa' ? x.rpa : '' }; d.booking.disc = ['military', 'rpa'].includes(x.type) ? x.type : 'none'; }, () => { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; toast('Discount preference saved'); });
 };
@@ -1224,8 +1228,8 @@ SCR.rules = () => {
 // =====================================================================
 function pwdPreview(m) {
   const d = D(), cur = d.discount.type;
-  if (m.cat === 'disability' && cur !== 'pwd') return `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">Saving also sets your discount to <b>Passenger with disability</b>${cur !== 'none' ? `, replacing ${DISCOUNTS[cur].label}` : ''}. ${q(9)}</p></div></div>`;
-  if (m.cat !== 'disability' && cur === 'pwd') return `<div class="ads-alert ads-alert--warning" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">Saving removes your <b>Passenger with disability</b> discount. ${q(9)}</p></div></div>`;
+  if (m.cat === 'disability' && cur !== 'pwd') return `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">Saving also sets your discount to <b>Traveler with disability</b>${cur !== 'none' ? `, replacing ${DISCOUNTS[cur].label}` : ''}. ${q(9)}</p></div></div>`;
+  if (m.cat !== 'disability' && cur === 'pwd') return `<div class="ads-alert ads-alert--warning" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">Saving removes your <b>Traveler with disability</b> discount. ${q(9)}</p></div></div>`;
   return '';
 }
 SCR['assist-profile'] = (r, ri) => {
@@ -1240,7 +1244,7 @@ SCR['assist-profile'] = (r, ri) => {
   if (!r.u.d || r.u.d.cat === undefined) { r.u.d = toDraft(saved); r.u.mode = 'profile'; }
   const form = `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa' })}${r.u.d.cat ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-clear-draft">Clear selection</button>` : ''}${pwdPreview(fromDraft(r.u.d))}`;
   if (v3() && IPAD()) return { title: 'Assistance', kind: 'push', wide: true, body: `<div class="split2"><div class="split2__main">${assistSummaryCard(saved, { title: 'Saved now' })}</div><div class="split2__side"><div class="edpane">${form}</div></div></div>`, foot: `<div class="wizfoot"><button class="ads-btn ads-btn--secondary" type="button" data-a="assist-p-cancel">Cancel</button>${busyBtn(r, 'Save', 'Saving', 'data-a="assist-save"')}</div>` };
-  if (v1()) { const sh = edShell(r, 'Assistance requests', `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa' })}<div class="ads-sr-only">${pwdPreview(fromDraft(r.u.d))}</div>`, 'assist-save'); sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft">Clear</button>`; return sh; } // Figma PA.1: Save, then a secondary Clear
+  if (v1()) { const sh = edShell(r, 'Assistance requests', `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa', head: '<h3 class="assist-who">Traveler 1</h3>' })}<div class="ads-sr-only">${pwdPreview(fromDraft(r.u.d))}</div>`, 'assist-save'); sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft">Clear</button>`; return sh; } // Figma PA.1: Save, then a secondary Clear
   return { title: 'Assistance', kind: saved.cat ? 'editor' : 'push', cancelA: 'assist-p-cancel', save: saved.cat ? { a: 'assist-save', busy: !!r.u.busy } : null, body: form, foot: busyBtn(r, 'Save', 'Saving', 'data-a="assist-save"') };
 };
 // Profile (Figma PA.2): choosing the wheelchair answer that is already selected reopens its mobility questions to change them
@@ -1258,8 +1262,8 @@ A['assist-save'] = (t, ri) => {
   const m = fromDraft(x), d = D();
   runSave(r, () => {
     const before = d.discount.type; let msg = m.cat ? 'Your assistance is saved to your profile.' : 'Assistance cleared. Nothing is saved.';
-    if (m.cat === 'disability' && before !== 'pwd') { d.discount = { type: 'pwd', rpa: '' }; msg += ` Your discount is now Passenger with disability${before !== 'none' ? `, which replaced ${DISCOUNTS[before].label}` : ''}.`; }
-    if (m.cat !== 'disability' && before === 'pwd') { d.discount = { type: 'none', rpa: '' }; msg += ' The Passenger with disability discount was removed.'; }
+    if (m.cat === 'disability' && before !== 'pwd') { d.discount = { type: 'pwd', rpa: '' }; msg += ` Your discount is now Traveler with disability${before !== 'none' ? `, which replaced ${DISCOUNTS[before].label}` : ''}.`; }
+    if (m.cat !== 'disability' && before === 'pwd') { d.discount = { type: 'none', rpa: '' }; msg += ' The Traveler with disability discount was removed.'; }
     d.assist = m; if (!d.booking.assistDone || d.booking.assistFromProfile) { d.booking.assist = clone(m); d.booking.assistDone = !!m.cat; d.booking.assistOn = !!m.cat; d.booking.assistFromProfile = !!m.cat; d.booking.ask = m.cat ? { 'adult-1': true, 'pr-you': true } : {}; }
     return msg;
   }, msg => { r.u.dirty = false; if (v1()) { r.u.d = undefined; popTo(+ri - 1); pendingFocus = '[data-k="row-assist"]'; toast(msg); return; } r.u.editing = false; r.u.d = undefined; r.u.step = null; r.u.savedMsg = msg; r.u.returnTo = r.p.returnTo; pendingFocus = 'title'; render(); });

@@ -198,7 +198,7 @@ A['assist-confirm'] = (t, ri) => {
   const e = assistErrors(x, 'booking', who);
   if (x.cat === 'companion' && !companionOpen(b, key)) e.cat = 'A personal companion needs another traveler with a disability, and each of them may bring one.';
   if (Object.keys(e).length) { r.u.err = e; if (v2()) r.u.step = e.cat ? 'cat' : e.dis ? 'dis' : 'wc'; render(); focusFirstError(); return; }
-  // Replacing a different discount with Passenger with disability asks first (design review). Only when a discount is
+  // Replacing a different discount with Traveler with disability asks first (design review). Only when a discount is
   // actually replaced: not when none was selected, when PWD already applies, or for station help without a disability.
   // Existing eligibility and precedence rules are unchanged (assistDiscount decides what applies).
   const trav = travelerList(b).find(z => z.key === key) || { key, type: 'adult', n: 1 };
@@ -207,7 +207,7 @@ A['assist-confirm'] = (t, ri) => {
   const replacing = willPwd && before && !['none', 'pwd'].includes(before);
   if (replacing && !r.u.replaceOk) {
     return dialog({ title: 'Replace your discount?', returnFocus: '[data-a="assist-confirm"]',
-      body: `The Passenger with disability discount will replace your ${esc(TDISC_LABEL[before] || before)} discount. Only one discount can be applied per traveler.`,
+      body: `The Traveler with disability discount will replace your ${esc(TDISC_LABEL[before] || before)} discount. Only one discount can be applied per traveler.`,
       actions: [['Replace discount', 'primary', () => { r.u.replaceOk = true; A['assist-confirm'](t, ri); }], ['Keep editing', 'secondary', null]] });
   }
   r.u.replaceOk = false;

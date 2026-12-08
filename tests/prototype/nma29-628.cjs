@@ -81,21 +81,17 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await card('aid'); await next(); ok(await top() === 'assist-profile', 'answering returns to the form');
   await save(); ok(await ev(() => D().assist.cat === 'station' && D().assist.mob === 'aid'), 'saving then stores the answers');
 
-  // ---- NMA-29 in the booking flow (traveler details) ----
+  // ---- Fare Finder / booking: no follow-up questions (NMA-27, 28, 29, 628; asked later in Traveler information, NMA-618/619/616) ----
   await ev(() => { TB.v = 1; VS[1] = makeVS('returning'); goLoc('travelers'); }); await w(600);
   await p.click(D_ + '#ask-adult-1', { force: true }); await w(900);
   await pick('cat', 'disability'); await pick('dis', 'mobility'); await pick('wc', 'yes');
-  ok(await top() === 'assist-mob' && /Traveler 1|Adult/.test(await txt()), 'booking: wheelchair space opens the device questions for the traveler');
-  await p.click(D_ + '[data-a="back"]'); await w(500); ok(await top() === 'assist' && (await ev(() => sheet().stack.at(-1).u.d.wc)) === '', 'booking: abandoning leaves it unfilled');
-  await pick('wc', 'yes'); await card('scooter'); await next();
-  ok(await row() && /Scooter/.test(await txt()) && await ev(() => !!document.querySelector('#device .assist-mobrow__btn[data-a="assist-mob-open"]')) && /About wheelchair space/.test(await txt()) && /Do you have other needs\?/.test(await txt()), 'booking: the form keeps its Mobility needs card, links and wording');
-  await pick('dis', 'vision'); await pick('needs', 'animal');
-  ok(await top() === 'assist-mob' && await ev(() => [...document.querySelectorAll('#device section.pane')].pop().querySelector('h1, h2').textContent.trim()) === 'Large service animal', 'booking: Large service animal opens its page');
-  await p.fill(D_ + '#mobq-satask', 'Guiding'); await card('medium'); await next();
-  ok(/Guiding · Medium/.test(await txt()), 'booking: the skill or task and size are shown on the form');
+  ok(await top() === 'assist' && (await ev(() => sheet().stack.at(-1).u.d.wc)) === 'yes', 'booking: wheelchair space is filled right away; no device questions');
+  await pick('needs', 'seat'); ok(await top() === 'assist' && (await ev(() => sheet().stack.at(-1).u.d.needs)).includes('seat'), 'booking: Accessible seat opens no follow-up page');
+  ok(!(await row()) && await ev(() => !document.querySelector('#device [data-a="assist-mob-open"]')), 'booking: the form has no Mobility needs or service animal rows');
+  await pick('needs', 'seat'); await pick('dis', 'vision'); await pick('needs', 'animal');
+  ok(await top() === 'assist' && (await ev(() => sheet().stack.at(-1).u.d.needs)).includes('animal'), 'booking: Large service animal opens no follow-up page');
   await p.click(D_ + '[data-a="assist-confirm"]'); await w(600);
-  ok(await ev(() => { const m = assistRec(D().booking, 'adult-1').m; return m.saTask === 'Guiding' && m.saSize === 'medium' && m.animal === 'large' && assistSummaryItems(m).includes('Service animal (medium) trained to: Guiding'); }), 'booking: skill or task and size saved and summarised');
-  ok(await ev(() => assistRec(D().booking, 'adult-1').m.dev === 'scooter'), 'booking: the device answer is saved with the traveler’s assistance');
+  ok(await ev(() => { const m = assistRec(D().booking, 'adult-1').m; return m && m.animal === 'large' && m.wc === true && !m.dev && !m.saTask; }), 'booking: saves without the follow-up answers');
 
   // ---- NMA-628 ----
   await open({ cat: 'disability', dis: ['hearing'] }); q = await qs();

@@ -58,7 +58,7 @@
 
 /* Button Group with a Link: Save is the Button; Clear is a centred Link (Body, link colour, underlined),
    16px below it. Applies to the footer Clear actions (dates, assistance, billing address, results filters). */
-.ds-next.device.device--m .psheet .pane__foot .ads-btn--secondary:is([data-a="calx-clear"], [data-a="assist-clear-draft"], [data-a="addr-remove"], [data-a="s5-sf-clear"]) {
+.ds-next.device.device--m .psheet .pane__foot .ads-btn--secondary:is([data-a="calx-clear"], [data-a="assist-clear-draft"], [data-a="addr-remove"], [data-a="s5-sf-clear"], [data-a="ed-clear"]) {
   min-height: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none;
   font-size: 17px; line-height: 12px; font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-link, #064cb0);
   text-decoration: underline; text-underline-offset: 3px; justify-self: center; align-self: center; width: auto; margin: 0 auto; }
@@ -221,7 +221,6 @@
 .ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
 
 /* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
-.ds-next.device.device--m .psheet .pane--assist .assist-who--solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-next.device.device--m .psheet .pane--assist .assistform .ads-fieldset > p.ads-helper[id$="-needs-why"]:not(.assist-note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ds-next.device.device--m .psheet .pane--assist .wcq .ads-fieldset__options > * { flex: 1 1 0; }
 .ds-next.device.device--m .psheet .pane--assist .assistform > .ads-fieldset { margin-top: 2px; }
@@ -282,3 +281,68 @@
 /* with a station card open at the bottom of the map, the message moves to the top so they never overlap */
 .ds-next.device.device--m .ss-map-wrap--upd:has(.ss-mapcard) :is(.ss-map__empty, .ss-map__offline) { top: 12px; bottom: auto; right: calc(var(--ads-size-interactive-md) + var(--ads-space-24)); }
 .ds-next.device.device--m .ss-map-wrap--upd .ss-map__empty + .ss-map__offline, .ds-next.device.device--m .ss-map-wrap--upd .ss-map__offline:has(~ .ss-map__empty) { bottom: 77px; }
+
+/* =====================================================================================================
+   Master gallery QA (Figma "Screen gallery" 9539:101094, 2026-12): measured against the gallery renders,
+   iPhone portrait 390 x 844. Styling only.
+   ===================================================================================================== */
+/* Button Group: 20px padding plus the 20px home-indicator area, so the last control ends 40px above the edge */
+.ds-next.device.device--m.device--iphone.device--portrait .psheet .pane__foot,
+.ds-next.device.device--m.device--iphone.device--portrait .psheet .pane__foot.ads-actionfooter { padding-bottom: 40px; }
+/* Fare Finder: groups 16px apart; a row's label sits 8px above its 50px row */
+.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form { gap: 16px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-fieldwrap + .ads-selectrow { margin-top: -2px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-selectrow .ads-selectrow__label { margin-bottom: -5px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-selectrow + .ads-selectrow { margin-top: -2px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-selectrow.dcode .ads-selectrow__label { margin-bottom: -3px; }
+/* the Fare Finder tabs keep 16px to the stations */
+.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .trip-tabs:first-child { margin-bottom: 0; }
+/* Assistance and Assistance requests (AS.1, PA.1): "Traveler 1" in Body Emphasis 12px under the header, the
+   question label 20px under it, 44px options from y=180; an option with a helper is 111px */
+.ds-next.device.device--m .psheet .pane--ed .assist-who { margin: -2px 0 -16px; font-size: 17px; line-height: 25.5px; font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
+.ds-next.device.device--m .psheet .pane--ed .assistform > .ads-fieldset:first-of-type { margin-top: 0; }
+.ds-next.device.device--m .psheet .pane--ed .assistform > .ads-fieldset:first-of-type > legend { margin-bottom: 7.5px; }
+.ds-next.device.device--m .psheet .pane--ed .assistform > .ads-fieldset:first-of-type { gap: 0; }
+.ds-next.device.device--m .psheet .assist-opt:not(.is-selected):has(.ads-choice__supporting) { padding-bottom: 9px; }
+/* footer Clear link: Body, no tracking */
+.ds-next.device.device--m .psheet .pane__foot .ads-btn--secondary:is([data-a="calx-clear"], [data-a="assist-clear-draft"], [data-a="addr-remove"], [data-a="s5-sf-clear"], [data-a="ed-clear"]) { letter-spacing: 0; }
+.ds-next.device.device--m .psheet .pane--assist .assistform > .ads-fieldset:first-of-type > legend { position: relative; top: 1.5px; }
+/* Select date (DT.1): the date card is 81px like the Fare Finder's; the edited half keeps its text where it was
+   (the 2px outline is drawn inside); month title and grid 1 / 1.5px tighter */
+.ds-next.device.device--m .psheet .calx-group .ads-fieldgroup__field,
+.ds-next.device.device--m .psheet .calx-group .ads-fieldgroup__field[aria-current="true"],
+.ds-next.device.device--m .psheet .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { box-sizing: border-box; height: 79px; padding: 8.5px 12px 0; gap: 4.3px; justify-content: flex-start; }
+.ds-next.device.device--m .psheet .calx-group .ads-dategroup__sub { margin-top: 1.5px; }
+.ds-next.device.device--m .psheet .pane--calx .calx-head { gap: 14px; }
+.ds-next.device.device--m .psheet .pane--calx .calx-month > h3 { margin-bottom: 7.5px; }
+.ds-next.device.device--m .psheet .pane--calx .ads-calendar.calx { gap: 21px; }
+.ds-next.device.device--m .psheet .pane--calx .calx-month:first-child > h3 { margin-top: 7px; }
+/* Select station (ST.1): the list card starts 20px under the search field; section headers inset 16px; a long
+   station name stays on one line and truncates, so every row is 62px */
+.ds-next.device.device--m .psheet .ss-search.ss-search--upd { padding-bottom: 17px; }
+.ds-next.device.device--m .psheet .stsection > .ads-stationrow__header { padding-inline: 16px; }
+.ds-next.device.device--m .psheet .stsection > .ads-stationrow__header > span:first-child { margin-left: 0; padding-left: 0; }
+.ds-next.device.device--m .psheet .ads-stationrow__text { min-width: 0; }
+.ds-next.device.device--m .psheet .ads-stationrow__detail { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-next.device.device--m .psheet .stsection + .stsection { margin-top: 1px; }
+/* Passenger discounts (DS.1): options start 8px under the label and repeat every 69px; helper 3px under its label */
+.ds-next.device.device--m .psheet .pane--ed .ads-fieldset:not(.assistform *) > legend + .ads-fieldset__options { margin-top: 4px; }
+.ds-next.device.device--m .psheet .pane--ed .ads-fieldset:not(.assistform *) > .ads-fieldset__options > .ads-choice:has(.ads-choice__supporting) { margin-bottom: 11.5px; }
+.ds-next.device.device--m .psheet .pane--ed .ads-fieldset:not(.assistform *) > .ads-fieldset__options > .ads-choice .ads-choice__supporting { margin-top: 3px; }
+.ds-next.device.device--m .psheet .pane--ed .ads-fieldset:not(.assistform *) ~ [data-topic="rules"] { margin-top: -23px; }
+/* Select travelers (TR.1): the "Children & infants" label sits 1.5px higher; the traveler card 1.5px closer to its heading */
+.ds-next.device.device--m .psheet .ffc-count.ffc-kids { padding-top: 14.4px; }
+.ds-next.device.device--m .psheet .ffc-count.ffc-kids .ffc-count__text { gap: 9.6px; }
+.ds-next.device.device--m .psheet .fam-travelers { gap: 6.5px; }
+/* Apply code (AP.1): content starts 13px under the header */
+.ds-next.device.device--m .psheet .apc-field { margin-top: 4px; }
+.ds-next.device.device--m .psheet .apc-yours { gap: 4.5px; }
+/* My coupons (CP.1): the same list as Apply code: Field Label heading 13px under the header, card 9px under it, text inset 16px */
+.ds-next.device.device--m .psheet .cpn-avail { padding-top: 5.5px; gap: 4.5px; }
+.ds-next.device.device--m .psheet .cpn-avail > .cpn-h { margin: 0; padding-top: 1px; font-size: 15px; line-height: 12px; font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-secondary); }
+.ds-next.device.device--m .psheet .cpl-list > .cpl { padding-left: 16px; }
+.ds-next.device.device--m .psheet .cpl-list > .cpl { box-sizing: border-box; height: 107px; padding-top: 13px; padding-bottom: 10px; }
+/* Profile (PF.1): row text 2px lower inside the same 57px rows */
+.ds-next.device.device--m .psheet .pane--profile .ads-group__row { padding-top: 10px; padding-bottom: 5px; }
+.ds-next.device.device--m .psheet .pane--profile .ads-group__row:first-child { padding-bottom: 4px; }
+.ds-next.device.device--m .psheet .pane--ed .assist-opt .ads-choice__supporting { position: relative; top: -2px; }
