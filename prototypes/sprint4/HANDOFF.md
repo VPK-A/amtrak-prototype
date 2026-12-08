@@ -2,6 +2,13 @@
 
 ## Review scope (current)
 
+**Trip cards and header (Dec 8, 2026; Figma Sprint 5 863:13407 and ADS Modal Header 3241:39587).**
+- **Trip cards:** the discount line reads "Discount will be applied to cart". The new-train badge reads "New train". Sold out, "N left at this price" and "Self-transfer required" use the info blue.
+- **Header on search results and Accommodations:** 44px round Back and Close buttons, with a centered pill that shows the route, an edit icon and the trip line (leg, date, travelers).
+  - On results the pill opens the filled Fare Finder (Edit search). On Accommodations it opens "Revise your search?" (NMA-1815). Close leaves the booking.
+  - `core.js` takes a new screen option, `titleBtn: { a, label }`, which turns the title into the pill button.
+- **Fare selection fix:** choosing a class or fare on a phone could scroll the whole sheet away and blank the screen. The scrolling body is now the containing block for its visually hidden inputs (`.pane--s5 .pane__scroll { position: relative; }`).
+
 **Master screens (Figma "NEW - Master Screens", node 9042:233343).** On iPhone portrait, the prototype follows the maximal master screens. The overrides are in `masters.css`, which loads last and is scoped to `.psheet` on iPhone portrait, so iPad, landscape and the other versions keep their layouts.
 - **Modals:** every modal is full screen with no sheet or grabber. The header is 112px tall with 36px outlined circular buttons. The title is 20/600 on root screens and 17/600 on pushed screens. Footers have a 20px inset, a top border, and Clear as a centered link.
 - **Fare Finder (1a, 1b):** the trip tabs sit 8px under the header. Pay with points uses a 32px row. The Auto Train alert sits 16px below the Pass Rider row and 15px above the station card.
