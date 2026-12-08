@@ -1,0 +1,914 @@
+/* Sprint 5 · Fare search results. Layout only: every surface, colour, radius and type size is an ADS token,
+   and every control is an existing component (Card, Badge, Alert, Button, Link, Accordion, Radio). */
+.pane--s5 .pane__body { display: flex; flex-direction: column; gap: var(--ads-space-16); padding: var(--ads-space-12) var(--ads-space-20) var(--ads-space-20); }
+.s5-head { display: flex; flex-direction: column; gap: var(--ads-space-4); }
+.s5-head p { margin: 0; }
+.s5-head__route { font-size: var(--ads-type-body-size); color: var(--ads-content-text-primary); }
+.s5-head__meta, .s5-head__step { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-head__step { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-8); font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
+.s5-tag { font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); white-space: nowrap; }
+.s5-tools { display: flex; flex-direction: column; gap: var(--ads-space-4); }
+.s5-tools__note { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-tools__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ads-space-12); }
+.s5-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--ads-space-12); }
+.s5-trip { gap: var(--ads-space-12); padding: var(--ads-space-12); border-radius: var(--ads-radius-8); }
+.s5-trip__main { display: flex; flex-direction: column; gap: var(--ads-space-8); width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--ads-radius-4); }
+.s5-trip__main:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: 2px; }
+.s5-trip__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ads-space-8); }
+.s5-trip__svc { display: flex; align-items: center; gap: var(--ads-space-8); min-width: 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); overflow-wrap: anywhere; }
+.s5-trip__svc b { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
+.s5-trip__svc .ads-icon { flex: none; color: var(--ads-content-icon-secondary); }
+.s5-trip__badges { display: flex; flex-wrap: wrap; gap: var(--ads-space-4); }
+.s5-trip__times { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ads-space-8); font-size: var(--ads-type-h4-headline-size); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.s5-trip__times b { font-weight: var(--ads-font-weight-semibold); }
+.s5-was { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-now { color: var(--ads-content-text-warning); }
+.s5-arrow { color: var(--ads-content-text-secondary); }
+.s5-day { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-trip__meta { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-trip__flags { display: flex; flex-direction: column; gap: var(--ads-space-4); }
+.s5-flag { display: inline-flex; align-items: center; gap: var(--ads-space-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-primary); }
+.s5-disc { margin: 0; flex-wrap: wrap; }
+.s5-classes { display: flex; gap: var(--ads-space-8); padding-top: var(--ads-space-12); border-top: 1px solid var(--ads-border-subtle); }
+.ds-next .s5-class, .s5-class { flex: 1 1 0; min-width: 0; height: auto; min-height: var(--ads-size-interactive-lg); flex-direction: column; gap: 2px; padding: var(--ads-space-8); letter-spacing: 0; }
+.s5-class__name { font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
+.s5-class__price { font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); white-space: nowrap; }
+.s5-class:disabled .s5-class__name, .s5-class:disabled .s5-class__price { color: inherit; font-weight: var(--ads-font-weight-regular); font-size: var(--ads-type-body-small-size); }
+.s5-trip.is-canceled .s5-trip__times { color: var(--ads-content-text-secondary); text-decoration: line-through; }
+.s5-search { border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); }
+.s5-fares { display: flex; flex-direction: column; border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-raised); }
+.s5-fares__row + .s5-fares__row { border-top: 1px solid var(--ads-border-subtle); }
+.s5-fares .ads-group__value { white-space: normal; }
+.s5-sortset { border: 0; margin: 0; padding: 0; }
+
+.s5-t { display: inline-flex; flex-direction: column; white-space: nowrap; }
+.s5-proposed { margin: 0; display: flex; flex-wrap: wrap; gap: var(--ads-space-4); }
+
+/* Trip card: content plus a Details link (the card itself is not a button) */
+.s5-trip__main { cursor: default; }
+.s5-details { flex: none; display: inline-flex; align-items: center; gap: var(--ads-space-4); }
+/* Trip details sheet: Services and Route tabs */
+.s5-dpanel { display: flex; flex-direction: column; gap: var(--ads-space-12); padding-top: var(--ads-space-16); }
+.s5-dsum { gap: var(--ads-space-8); }
+.s5-dsum__name { display: flex; align-items: center; gap: var(--ads-space-8); }
+.s5-dsum__icons { margin: 0; display: flex; flex-wrap: wrap; gap: var(--ads-space-12); color: var(--ads-content-icon-secondary); }
+.s5-dsum__cls { margin: 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-dsec { margin: var(--ads-space-8) 0 0; }
+.s5-amen { display: flex; flex-direction: column; }
+.s5-amen__label { display: inline-flex; align-items: center; gap: var(--ads-space-12); }
+.s5-amen .ads-accordion__panel p { margin: 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+/* Choose a fare */
+.s5-fsum { padding: var(--ads-space-12); gap: var(--ads-space-8); }
+.s5-fsum p { margin: 0; }
+.s5-fsum__route { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-fsum__times { font-size: var(--ads-type-body-size); }
+.s5-ctab { flex-direction: column; gap: 0; height: auto; min-height: var(--ads-size-interactive-lg); padding-block: var(--ads-space-8); }
+.s5-ctab__name { font-size: var(--ads-type-body-small-size); }
+.s5-ctab__price { font-size: var(--ads-type-body-size); }
+/* Discount pricing on the class tabs: every tab starts at the top, the struck full price sits on its own line above the
+   discounted price, and “a room” drops to a small line under a struck room price, so the three tabs line up */
+.s5-ctabs:has(.s5-ctab__was) .s5-ctab { justify-content: flex-start; }
+.s5-ctabs:has(.s5-ctab__was) .s5-ctab__price:not(:has(.s5-ctab__was)) { padding-top: calc(var(--ads-type-caption-size) * 1.5); }
+.s5-ctab__was { display: block; line-height: 1.5; font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); }
+.s5-ctab__price:has(.s5-ctab__was) .s5-ctab__unit { display: block; font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
+.s5-ctab:disabled { color: var(--ads-content-text-disabled); cursor: not-allowed; }
+.s5-cpanel { display: flex; flex-direction: column; gap: var(--ads-space-16); }
+.s5-cinfo { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--ads-space-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-cinfo li { display: flex; align-items: center; gap: var(--ads-space-8); }
+.s5-cinfo .ads-icon { color: var(--ads-content-icon-success); }
+.s5-fset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--ads-space-8); }
+.s5-fopt { align-items: flex-start; padding: var(--ads-space-8) var(--ads-space-12) var(--ads-space-12) 0; border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); }
+.s5-fopt.is-selected { border-color: var(--ads-border-brand); background: var(--ads-background-surface-selected); }
+.s5-fopt .ads-choice__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: var(--ads-space-12); }
+.s5-fopt__head { display: flex; justify-content: space-between; gap: var(--ads-space-12); font-weight: var(--ads-font-weight-semibold); }
+.s5-fopt__price { text-align: right; white-space: nowrap; }
+.s5-fopt__unit { display: block; font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
+.s5-ffoot > span { display: flex; flex-direction: column; }
+.s5-ffoot__label { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-ffoot__amt { font-size: var(--ads-type-h4-headline-size); line-height: 1.2; }
+.s5-ffoot__sub { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-ffoot .ads-btn { flex: none; min-width: 140px; }
+
+/* Results drawer: Pay with points and, on the return leg, each leg's cost and the trip total */
+.s5-drawer { display: flex; flex-direction: column; gap: var(--ads-space-8); width: 100%; }
+.s5-drawer + .s5-ffoot { margin-top: var(--ads-space-8); }
+.s5-tot { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--ads-type-body-small-size); }
+.s5-tot__row { display: flex; justify-content: space-between; gap: var(--ads-space-12); color: var(--ads-content-text-secondary); }
+.s5-tot__row dt, .s5-tot__row dd { margin: 0; }
+.s5-tot__row--total { padding-top: var(--ads-space-4); border-top: 1px solid var(--ads-border-default); color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); font-size: var(--ads-type-body-size); }
+/* Trip total: an accordion in the drawer, collapsed by default */
+.s5-totacc { border-bottom: 1px solid var(--ads-border-subtle); }
+.s5-totacc > summary { padding: 0; }
+.s5-totacc .ads-accordion__panel { padding: 0 0 var(--ads-space-12); }
+.s5-totacc__sum { flex: 1; display: flex; justify-content: space-between; gap: var(--ads-space-12); font-size: var(--ads-type-body-size); color: var(--ads-content-text-primary); }
+
+/* Concept Update 1: Compare classes sheet (rows of features, one value per class) */
+.s5-cmp__head { position: sticky; top: 0; z-index: 1; display: flex; gap: var(--ads-space-8); padding: var(--ads-space-8) 0; border-bottom: 2px solid var(--ads-border-strong, var(--ads-content-text-primary)); background: var(--ads-background-surface-raised); }
+.s5-cmp__col { flex: 1; min-width: 0; text-align: center; font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
+.s5-cmp__all { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-4); margin-top: var(--ads-space-12); }
+.s5-cmp__row { padding: var(--ads-space-12) 0; border-bottom: 1px solid var(--ads-border-subtle); }
+.s5-cmp__feat { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-8); }
+.s5-cmp__vals { display: flex; gap: var(--ads-space-8); margin: 0; }
+.s5-cmp__val { flex: 1; min-width: 0; }
+.s5-cmp__val dd { margin: 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-primary); text-align: center; }
+/* Concept Update 2: the experience on each class button */
+.s5-class__exp { font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); line-height: 1.25; }
+.s5-class__icons { display: flex; justify-content: center; gap: var(--ads-space-8); color: var(--ads-content-icon-secondary); }
+.s5-class:disabled .s5-class__icons, .s5-class:disabled .s5-class__exp { opacity: .6; }
+
+/* NMA-755 Sale on a class, NMA-762 low inventory at a price (both from the back end, per class) */
+.s5-class__sale, .s5-class__left, .s5-fopt__sale, .s5-fopt__left { font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-semibold); }
+.s5-class__sale, .s5-fopt__sale { color: var(--ads-content-text-info); }
+.s5-class__left, .s5-fopt__left { color: var(--ads-content-text-error); }
+
+/* Discount pricing concept: full price struck through, discounted price after it */
+.s5-strike { font-weight: var(--ads-font-weight-regular); font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-netp { font-weight: var(--ads-font-weight-semibold); }
+
+/* Multi-segment: trip segments and class combinations */
+.s5-segs, .s5-combos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--ads-space-8); }
+.s5-seg { padding: var(--ads-space-12); gap: var(--ads-space-4); }
+.s5-seg__top { display: flex; justify-content: space-between; gap: var(--ads-space-8); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-seg__train { display: flex; align-items: center; gap: var(--ads-space-8); }
+.s5-seg__route { margin: 0; display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--ads-space-8); font-size: var(--ads-type-body-small-size); }
+.s5-seg__route span:last-child { text-align: right; }
+.s5-lay { display: flex; align-items: center; gap: var(--ads-space-8); padding: 0 var(--ads-space-12); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-combo { padding: var(--ads-space-16); gap: var(--ads-space-8); }
+.s5-combo__price { margin: 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-combo__price b { font-size: var(--ads-type-h4-headline-size); color: var(--ads-content-text-primary); }
+.s5-combo__title { margin: 0; font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); }
+.s5-combo__segs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: var(--ads-type-body-small-size); }
+.s5-combo__amen > summary { padding-inline: 0; }
+.s5-combo__amen .ads-accordion__panel { padding-inline: 0; }
+.s5-combo__amen .ads-accordion__panel p { margin: 0 0 var(--ads-space-4); font-size: var(--ads-type-body-small-size); }
+.s5-combo .ads-group, .s5-combo .ads-group__body { margin: 0; border: 0; box-shadow: none; background: none; }
+.s5-combo .ads-group__row { padding-inline: 0; border-top: 1px solid var(--ads-border-subtle); }
+
+/* Room type choice (before the fare type) */
+.s5-room.is-sold { opacity: .6; }
+.s5-room__need { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
+.s5-roomall { margin: var(--ads-space-8) 0 0; font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-semibold); }
+
+/* Full-screen results (a modal, not a drawer) */
+.device .psheet.psheet--full { top: 0 !important; left: 0; right: 0; border-radius: 0; padding-top: 50px; }
+.device--iphone.device--landscape .psheet.psheet--full { left: 0 !important; right: 0 !important; padding-top: 0; }
+.device--ipad .psheet.psheet--full, .device--ipad.device--landscape .psheet.psheet--full { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; border-radius: 0 !important; padding-top: 24px; }
+/* Header: route and date in the navbar */
+.ads-navbar__sub { display: block; margin-top: 2px; font-size: var(--ads-type-caption-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); white-space: normal; }
+.pane--s5 .ads-navbar__title { font-size: var(--ads-type-body-size); line-height: 1.25; white-space: normal; text-align: center; }
+/* Card hierarchy: price first */
+.s5-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ads-space-12); }
+.s5-from { margin: 0; flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.15; }
+.s5-from__lab, .s5-from__unit { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-from__amt { font-size: var(--ads-type-h3-headline-size); font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); display: flex; flex-direction: column; align-items: flex-end; }
+.s5-from__amt .s5-strike { font-size: var(--ads-type-caption-size); }
+.s5-from__na { font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-secondary); }
+.s5-hero .s5-trip__times { font-size: var(--ads-type-body-size); flex-wrap: wrap; padding-top: var(--ads-space-4); }
+.s5-t { flex-direction: row; align-items: baseline; gap: var(--ads-space-4); }
+.s5-t .s5-was { font-size: var(--ads-type-caption-size); }
+.s5-trip__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-4) var(--ads-space-8); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-trip__line .s5-trip__svc { color: var(--ads-content-text-primary); }
+.s5-trip__line .s5-details { margin-left: auto; }
+.s5-class__price { font-size: var(--ads-type-body-emphasis-size); }
+/* Sprint 6 tag */
+.s5-s6 .ads-alert { border-width: 2px; }
+/* Concept Update 3: rails */
+.s5-rail { display: flex; flex-direction: column; gap: var(--ads-space-8); }
+.s5-rail + .s5-rail { margin-top: var(--ads-space-16); }
+.s5-rail__h { margin: 0; display: flex; align-items: center; gap: var(--ads-space-8); font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); }
+.s5-rail__n { min-width: 22px; padding: 0 var(--ads-space-8); border-radius: var(--ads-radius-full); background: var(--ads-background-surface-sunken); font-size: var(--ads-type-caption-size); text-align: center; }
+.s5-rail__list { margin: 0 calc(-1 * var(--ads-space-20)); padding: var(--ads-space-4) var(--ads-space-20) var(--ads-space-8); list-style: none; display: flex; gap: var(--ads-space-12); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--ads-space-20); }
+.s5-rail__list > .s5-trip { flex: 0 0 82%; max-width: 320px; scroll-snap-align: start; }
+.s5-rail__list:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); }
+/* Concept Update 4: departure board */
+.s5-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-8); }
+.s5-jumps__l { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-board { gap: var(--ads-space-8); }
+.s5-row { padding: 0; overflow: hidden; }
+.s5-row__head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12); padding: var(--ads-space-12); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.s5-row__head:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: -2px; }
+.s5-row__l { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.s5-row__l .s5-trip__times { font-size: var(--ads-type-body-size); }
+.s5-row__meta { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-row__r { flex: none; display: flex; align-items: center; gap: var(--ads-space-8); }
+.s5-row__r .s5-from__amt { font-size: var(--ads-type-h4-headline-size); }
+.s5-row__chev { transition: transform var(--ads-duration-base) var(--ads-ease); }
+.s5-row.is-open .s5-row__chev { transform: rotate(180deg); }
+.s5-row__body { display: flex; flex-direction: column; gap: var(--ads-space-8); padding: 0 var(--ads-space-12) var(--ads-space-12); }
+.s5-row__more { display: flex; justify-content: flex-end; }
+
+/* Sprint 5 update (stories as of 2026-11-19): sort and filter, alerts, route details, Sprint 6 tags */
+.s5-tag--s6 { color: var(--ads-content-text-secondary); }
+.s5-sf__h { font-size: var(--ads-type-h4-headline-size); font-weight: var(--ads-type-h4-headline-weight); line-height: var(--ads-type-h4-headline-line-height); margin: var(--ads-space-16) 0 0; }
+.s5-sortset + .s5-sortset { margin-top: var(--ads-space-16); }
+.s5-sortset .ads-group__title { margin-bottom: var(--ads-space-8); }
+.info-sheet { overflow: clip; } /* focus moving inside the sheet must never scroll the sheet itself */
+.s5-sf__actions { display: grid; gap: var(--ads-space-8); position: sticky; bottom: calc(-1 * var(--ads-space-24)); margin: var(--ads-space-8) calc(-1 * var(--ads-space-20)) calc(-1 * var(--ads-space-24)); padding: var(--ads-space-12) var(--ads-space-20) var(--ads-space-24); background: var(--ads-background-surface-default); border-top: 1px solid var(--ads-border-default); }
+.s5-sf__n { margin-left: var(--ads-space-4); }
+.s5-sf__shown { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); margin: var(--ads-space-4) 0 0; flex-basis: 100%; }
+.s5-nofilt { display: grid; gap: var(--ads-space-8); justify-items: start; padding: var(--ads-space-16); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-12); background: var(--ads-background-surface-default); }
+.s5-nofilt p { margin: 0; }
+.s5-alerts { margin-bottom: var(--ads-space-16); }
+.s5-alerts__h { font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-semibold); margin: 0 0 var(--ads-space-8); }
+.s5-alerts__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ads-space-8); }
+.s5-alert { display: flex; gap: var(--ads-space-8); padding: var(--ads-space-8) var(--ads-space-12); border-radius: var(--ads-radius-8); border: 1px solid var(--ads-border-default); background: var(--ads-background-surface-default); }
+.s5-alert--warning { border-color: var(--ads-border-status-warning, var(--ads-border-default)); }
+.s5-alert__body { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--ads-space-8); font-size: var(--ads-type-body-small-size); }
+.s5-alert__body .linkbtn { margin-left: auto; }
+.s5-alert__type { flex-basis: 100%; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5-seg { margin-top: var(--ads-space-16); }
+.s5-seg__h { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-8); }
+.s5-stops { list-style: none; margin: 0 0 var(--ads-space-8); padding: 0 0 0 var(--ads-space-12); border-left: 2px solid var(--ads-border-default); display: grid; gap: var(--ads-space-12); }
+.s5-stop { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--ads-space-8); font-size: var(--ads-type-body-small-size); }
+.s5-stop--mid { color: var(--ads-content-text-secondary); }
+.s5-stop__t { font-weight: var(--ads-font-weight-semibold); }
+.s5-seg__ns, .s5-seg__tot { font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-semibold); margin: var(--ads-space-8) 0 0; }
+.s5-conn { display: flex; gap: var(--ads-space-8); margin: var(--ads-space-12) 0 0; padding: var(--ads-space-12); border-radius: var(--ads-radius-8); background: var(--ads-background-surface-sunken); font-size: var(--ads-type-body-small-size); }
+.s5-alert__body b { flex: 1 1 0; min-width: 0; }
+.s5-seg__h { flex-wrap: wrap; }
+.s5-seg__op { flex-basis: 100%; padding-left: calc(var(--ads-icon-size-sm, 16px) + var(--ads-space-8)); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+/* NMA-975: guest sign-in on results; NMA-764: discount info; NMA-1094: arrival date */
+.s5-signin { margin: 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5-disc { align-items: center; }
+.s5-disc__i { flex: none; margin-block: -6px; }
+.s5-day__n { color: var(--ads-content-text-tertiary); }
+.s5-prt { display: grid; gap: 0; margin-block: var(--ads-space-12); border: 1px solid var(--ads-border-default); font-size: var(--ads-type-body-small-size); line-height: 1.4; }
+.s5-prt__r { display: grid; grid-template-columns: 1fr 1.3fr 1.1fr; gap: var(--ads-space-8); padding: var(--ads-space-8) var(--ads-space-12); border-top: 1px solid var(--ads-border-default); }
+.s5-prt__r:first-child { border-top: 0; }
+.s5-prt__r--h { font-weight: 600; background: var(--ads-background-surface-sunken); }
+.s5-prt__r [role="rowheader"] { font-weight: 600; }
+.s5-disc { flex-wrap: nowrap; }
+.s5-disc > span { flex: 1 1 auto; min-width: 0; }
+
+/* ===== Figma search results concepts (Sprint 5 file: 271:15789, 185:3835, 245:11345) ===== */
+.s5v .s5-list { gap: var(--ads-space-16); }
+.s5f.s5-trip { padding: 0; gap: 0; border-radius: var(--ads-radius-4); border: 1px solid var(--ads-border-strong, #534b45); background: var(--ads-background-surface-default); overflow: hidden; box-shadow: none; }
+.s5f__head { display: flex; align-items: center; gap: var(--ads-space-8); min-height: 48px; padding: var(--ads-space-8) var(--ads-space-12); border: 0; border-bottom: 1px solid var(--ads-border-default); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-size: var(--ads-type-body-small-size); text-align: start; width: 100%; }
+.s5f__head--btn { cursor: pointer; }
+.s5f__head--btn:focus-visible { outline: 2px solid var(--ads-border-focus); outline-offset: -2px; }
+.s5f__name { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.3; }
+.s5f__plus { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); font-weight: 400; }
+.s5f__chev { flex: none; color: var(--ads-content-icon-secondary, currentColor); }
+.s5f__info { flex: none; margin-inline-start: calc(var(--ads-space-4) * -1); }
+.s5f__name:has(+ .s5f__info) { flex: 0 1 auto; }
+.s5f__canceled { margin-inline-start: auto; font-weight: 600; font-size: 15px; color: var(--ads-content-text-error); }
+/* Concept 1: every service header is tinted; Concept 3: Acela is branded, others stay white */
+.s5f--f1 .s5f__head, .s5f--f3.is-acela .s5f__head { background: var(--ads-background-status-info-subtle, #ddedfc); border-bottom-color: transparent; }
+.s5f--f1.s5-trip { border-color: var(--ads-border-default); }
+.s5f__body { display: flex; flex-direction: column; gap: var(--ads-space-8); padding: var(--ads-space-12); }
+.s5f__tags { margin-bottom: 0; }
+.s5f__attrs { display: flex; flex-wrap: wrap; gap: var(--ads-space-8) var(--ads-space-24); margin: 0; padding: var(--ads-space-12); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5f__attrs > span { display: inline-flex; align-items: center; gap: var(--ads-space-8); }
+.s5f__times { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--ads-space-8); align-items: start; }
+.s5f__col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.s5f__col--z { text-align: end; align-items: flex-end; }
+.s5f__date, .s5f__stn, .s5f__dur, .s5f__lay { font-size: var(--ads-type-caption-size); line-height: 1.4; color: var(--ads-content-text-secondary); }
+.s5f__time { font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--ads-content-text-primary); white-space: nowrap; }
+.s5f__was { font-size: var(--ads-type-caption-size); font-weight: 600; color: var(--ads-content-text-secondary); }
+.s5f__mid { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 2px; min-width: 76px; text-align: center; }
+.s5f__arrow { position: relative; display: flex; align-items: center; justify-content: center; width: 68px; height: 20px; color: var(--ads-content-text-primary); }
+.s5f__arrow::before { content: ''; position: absolute; inset-inline: 0; top: 50%; border-top: 1px solid var(--ads-content-text-tertiary, #6d645e); }
+.s5f__arrow::after { content: ''; position: absolute; inset-inline-end: 0; top: 50%; width: 6px; height: 6px; border-top: 1px solid var(--ads-content-text-tertiary, #6d645e); border-inline-end: 1px solid var(--ads-content-text-tertiary, #6d645e); transform: translateY(-50%) rotate(45deg); }
+.s5f__arrow .ads-icon { position: relative; z-index: 1; background: var(--ads-background-surface-default); border-radius: 50%; padding: 1px; box-sizing: content-box; }
+.s5f__bar { margin: 0; padding: var(--ads-space-4) var(--ads-space-8); border: 1px solid; border-radius: var(--ads-radius-2, 2px); text-align: center; font-size: var(--ads-type-body-small-size); font-weight: 600; }
+.s5f__bar--error { background: var(--ads-background-status-error-subtle, #fdebe8); border-color: var(--ads-border-status-error); color: var(--ads-content-text-error); }
+.s5f__bar--warn { background: var(--ads-background-status-warning-subtle, #fff4d6); border-color: var(--ads-border-status-warning, #e59700); color: var(--ads-content-text-primary); }
+.s5f__delay { margin: 0; font-size: var(--ads-type-body-small-size); font-weight: 600; color: var(--ads-content-text-warning, #b84a00); }
+.s5f .s5-disc { margin: 0; }
+.s5f--f1 .s5-disc { justify-content: center; }
+.s5f--f1 .s5-disc > span { flex: 0 1 auto; }
+.s5f__cap { margin: 0; padding: var(--ads-space-8) var(--ads-space-12) 0; text-align: center; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+/* Fare buttons: class, price, then the sale and urgency lines (Figma: Sale in green, urgency in orange) */
+.s5f .s5-classes { display: flex; gap: var(--ads-space-8); padding: 0 var(--ads-space-12) var(--ads-space-12); margin: 0; }
+.s5f .s5-class, .ds-next .s5f .s5-class { border-radius: var(--ads-radius-2, 2px); border: 1px solid var(--ads-border-strong, #534b45); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); padding: var(--ads-space-8) var(--ads-space-4); min-height: 60px; gap: 0; box-shadow: none; }
+.s5f .s5-class__name { font-size: var(--ads-type-caption-size); font-weight: 400; color: var(--ads-content-text-secondary); }
+.s5f .s5-class__price { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ads-content-text-primary); }
+.s5f .s5-class__sale { font-size: var(--ads-type-caption-size); font-weight: 400; color: var(--ads-content-text-success, #1a7a37); }
+.s5f .s5-class__left { font-size: var(--ads-type-caption-size); font-weight: 400; line-height: 1.3; color: var(--ads-content-text-warning, #b84a00); }
+.s5f .s5-class:disabled { background: var(--ads-background-surface-page); border-color: var(--ads-border-default); }
+.s5f .s5-class:disabled .s5-class__price { font-size: var(--ads-type-body-small-size); font-weight: 600; color: var(--ads-content-text-secondary); }
+/* Concept 2: fares are joined cells along the bottom edge of the card */
+.s5f--f2 .s5-classes { gap: 0; padding: 0; margin-top: var(--ads-space-8); border-top: 1px solid var(--ads-border-strong, #534b45); }
+.s5f--f2 .s5-class, .ds-next .s5f--f2 .s5-class { border: 0; border-radius: 0; }
+.s5f--f2 .s5-class + .s5-class { border-inline-start: 1px solid var(--ads-border-strong, #534b45); }
+.s5f--f2.s5-trip { border-color: var(--ads-border-default); }
+.s5f--f2 .s5f__head, .s5f--f3 .s5f__head { border-bottom-color: transparent; padding-bottom: 0; }
+.s5f--f3 .s5f__head { border-bottom: 1px solid var(--ads-border-default); padding-bottom: var(--ads-space-8); }
+.s5f-bar { display: flex; align-items: center; gap: var(--ads-space-12); margin-bottom: var(--ads-space-12); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5f-bar__n { margin-inline-end: auto; }
+.pane--s5:has(.s5v--f2) .s5-tools__links [data-a="s5-sf-open"] { display: none; }
+/* Concept 1 opened */
+.s5f__more { padding: 0 var(--ads-space-12) var(--ads-space-12); border-bottom: 1px solid var(--ads-border-default); }
+.s5f__sumh { margin: 0 0 var(--ads-space-8); font-size: var(--ads-type-caption-size); font-weight: 600; color: var(--ads-content-text-primary); }
+.s5f__sum { list-style: none; margin: 0 0 var(--ads-space-12); padding: var(--ads-space-4) var(--ads-space-12); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); }
+.s5f__sum li { display: flex; align-items: center; gap: var(--ads-space-8); padding: var(--ads-space-4) 0; font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5f__sumr { margin-inline-start: auto; font-size: var(--ads-type-caption-size); }
+.s5f.is-open .s5f__cap { padding-top: var(--ads-space-12); }
+.s5f .s5-disc > span { flex: 0 1 auto; }
+.s5f .s5-disc { padding: 0; min-height: 0; gap: var(--ads-space-4); }
+.s5f-bar__f, .ds-next .s5f-bar__f { min-height: 36px; height: 36px; padding-inline: var(--ads-space-16); }
+.s5f__more .ads-tabs { display: flex; }
+.s5f__more .ads-tab { font-size: 15px; white-space: nowrap; padding-inline: var(--ads-space-4); }
+/* Figma indicators: text under the duration; opened Concept 1 panels (271:15789) */
+.s5f__ind { font-size: var(--ads-type-caption-size); line-height: 1.4; color: var(--ads-content-text-link, #064cb0); }
+.s5f__panel { padding-top: var(--ads-space-16); }
+.s5fa { border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); }
+.s5fa__h { margin: 0; padding: var(--ads-space-12) var(--ads-space-12) var(--ads-space-4); font-size: 15px; font-weight: 600; }
+.s5fa__sel { margin: 0 var(--ads-space-12) var(--ads-space-8); width: auto; max-width: 240px; }
+.s5fa__one { margin: 0; padding: 0 var(--ads-space-12) var(--ads-space-8); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5fa__item { border: 0; border-top: 1px solid var(--ads-border-default); border-radius: 0; }
+.s5fa__item:first-of-type { border-top: 0; }
+.s5fa__item summary { font-size: var(--ads-type-body-small-size); font-weight: 600; }
+.s5fa__item .ads-accordion__panel p { margin: 0; font-size: var(--ads-type-caption-size); line-height: 1.5; color: var(--ads-content-text-secondary); }
+.s5fr__svc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-8); font-size: var(--ads-type-body-small-size); }
+.s5fr__tl { list-style: none; margin: 0 0 var(--ads-space-12); padding: 0 0 0 var(--ads-space-24); position: relative; }
+.s5fr__tl::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 26px; border-left: 2px solid var(--ads-content-text-secondary, #534b45); }
+.s5fr__stop { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: var(--ads-space-8); padding-block: var(--ads-space-4); font-size: var(--ads-type-body-small-size); line-height: 1.5; }
+.s5fr__stop::before { content: ''; position: absolute; left: -20px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--ads-content-text-secondary, #534b45); }
+.s5fr__stop:last-child::before { top: auto; bottom: 22px; }
+.s5fr__stop--mid::before { width: 6px; height: 6px; left: -19px; top: 12px; background: var(--ads-background-surface-default); border: 1px solid var(--ads-content-text-secondary, #534b45); }
+.s5fr__lab { grid-column: 1 / -1; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5fr__n { color: var(--ads-content-text-primary); }
+.s5fr__t { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-primary); white-space: nowrap; text-align: end; padding-top: 2px; }
+.s5fr__gap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-block: var(--ads-space-8); font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5fr__lay { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: var(--ads-space-8); margin: 0 0 var(--ads-space-12); padding-left: var(--ads-space-24); font-size: var(--ads-type-body-small-size); }
+.s5fr__lay::before { content: ''; position: absolute; left: 4px; top: 22px; width: 8px; height: 8px; border-radius: 50%; background: var(--ads-content-text-link, #064cb0); }
+.s5fr__lay::after { content: ''; position: absolute; left: 7px; top: 6px; bottom: 0; border-left: 2px dotted var(--ads-content-text-link, #064cb0); }
+.s5fr__self { grid-column: 1 / -1; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5fr__tot { margin: 0; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+.s5f__arrow .ads-icon { flex: none; width: 16px; height: 16px; }
+.s5f--f1 .s5f__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s5fa__sel select, .ds-next .s5fa__sel select { font-size: var(--ads-type-body-small-size); min-height: 36px; height: 36px; padding-block: 0; }
+.s5fr__gap .ads-link, .ds-next .s5fr__gap .ads-link { font-size: var(--ads-type-caption-size); min-height: 0; padding: 0; text-decoration: none; }
+
+/* ===== Figma QA pass: geometry from the Sprint 5 file (271:15789, 199:6729, 192:3912). Text is leading-trimmed
+   (cap height to baseline) like the Figma text styles, so the gaps below are the Figma auto-layout values. ===== */
+.s5f__date, .s5f__time, .s5f__stn, .s5f__dur, .s5f__lay, .s5f__ind, .s5f__was, .s5f__sumh, .s5f__cap, .s5f .s5-class__sale, .s5f .s5-class__left { display: block; text-box: trim-both cap alphabetic; }
+.s5f__head { min-height: 0; height: 48px; padding: 0 var(--ads-space-12); gap: var(--ads-space-4); }
+.s5f__name { font-size: var(--ads-type-body-small-size); line-height: 1.2; }
+.s5f__name b { font-weight: 600; }
+.s5f__body { padding: var(--ads-space-16) var(--ads-space-12) var(--ads-space-12); gap: var(--ads-space-12); }
+.s5f__times { grid-template-columns: 120px 68px 120px; justify-content: space-between; gap: 0; }
+.s5f__col { gap: var(--ads-space-12); }
+.s5f__time { line-height: 1; }
+.s5f__col .s5f__was { margin-top: -2px; }
+.s5f__mid { min-width: 0; width: 68px; padding-top: 0; gap: var(--ads-space-12); }
+.s5f__arrow { height: 12px; }
+.s5f__arrow .ads-icon { margin-block: -6px; padding: 4px; }
+.s5f .s5-classes { padding: 0 var(--ads-space-12) var(--ads-space-12); }
+.s5f .s5-class, .ds-next .s5f .s5-class { min-height: 64px; height: 64px; padding: 9px var(--ads-space-4) 9px; justify-content: flex-start; }
+.s5f .s5-class__name { line-height: 17px; }
+.s5f .s5-class__price { line-height: 21px; }
+.s5f .s5-class:has(.s5-class__sale):has(.s5-class__left) { height: auto; }
+.s5f .s5-class__sale + .s5-class__left { margin-top: var(--ads-space-4); }
+/* Concept 1 opened */
+.s5f.is-open .s5f__body { padding-bottom: 0; }
+.s5f__more { padding: var(--ads-space-20) var(--ads-space-12) var(--ads-space-16); }
+.s5f__sumh { margin: 0 0 var(--ads-space-8); font-weight: 400; }
+.s5f__sum { display: flex; flex-direction: column; gap: var(--ads-space-12); margin: 0 0 var(--ads-space-16); padding: var(--ads-space-12) var(--ads-space-8); }
+.s5f__sum li { padding: 0; gap: var(--ads-space-4); line-height: 16px; min-height: 16px; }
+.s5f__more .ads-tabs { min-height: 36px; height: 36px; }
+.s5f__more .ads-tab { min-height: 36px; height: 36px; font-size: var(--ads-type-body-small-size); padding-block: 0; }
+.s5fa__h { padding: var(--ads-space-12) var(--ads-space-12) var(--ads-space-8); line-height: 1.2; }
+.s5fa__sel { width: 188px; max-width: none; margin: 0 var(--ads-space-12) 0; }
+.s5fa__sel + .s5fa__item, .s5fa__one + .s5fa__item { border-top: 0; }
+.s5fa__item summary { min-height: 44px; padding-inline: var(--ads-space-16); }
+.s5fa__item .s5-amen__label { gap: var(--ads-space-4); }
+.s5fa__item .ads-accordion__panel { padding: 0 var(--ads-space-16) var(--ads-space-16); }
+.s5fa__item .ads-accordion__panel p { line-height: 14px; }
+.s5f.is-open .s5f__cap { padding: 17px var(--ads-space-12) var(--ads-space-12); }
+/* Route Details: 20px between a service title, its segment and the layover */
+.s5fr__svc { margin-bottom: var(--ads-space-20); line-height: 16px; gap: var(--ads-space-4); }
+.s5fr__svc b { font-weight: 600; }
+.s5fr__tl { margin-bottom: var(--ads-space-20); }
+.s5fr__lay { margin-bottom: var(--ads-space-20); }
+/* Concept 3 (card option 1): 40px header, attributes box with two equal columns, 16px to the times */
+.s5f--f3 .s5f__head { height: 40px; padding-bottom: 0; }
+.s5f--f2 .s5f__body, .s5f--f3 .s5f__body { padding-top: var(--ads-space-12); gap: var(--ads-space-16); }
+.s5f__attrs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ads-space-16) 0; padding: var(--ads-space-12); line-height: 16px; }
+.s5f__attrs > span { gap: var(--ads-space-4); }
+/* Concept 2 (filter option 1): title row, 24px to the attributes, joined 56px fare cells */
+.s5f--f2 .s5f__head { height: 32px; padding: var(--ads-space-16) var(--ads-space-12) 0; align-items: flex-start; }
+.s5f--f2 .s5f__body { padding-top: var(--ads-space-24); padding-bottom: 0; }
+.s5f--f2 .s5f__time { font-size: 17px; }
+.s5f--f2 .s5f__cap { padding: var(--ads-space-24) var(--ads-space-12) var(--ads-space-12); }
+.s5f--f2 .s5-classes { margin-top: 0; }
+.s5f--f2 .s5-class, .ds-next .s5f--f2 .s5-class { min-height: 56px; height: auto; padding: var(--ads-space-8) var(--ads-space-4); }
+.s5f-bar { margin-bottom: var(--ads-space-16); min-height: 16px; }
+.s5f__arrow .ads-icon { background: currentColor; padding: 0; margin: 0; border-radius: 0; box-sizing: border-box; }
+.s5f__moon { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-block: -6px; background: var(--ads-background-surface-default); }
+.s5fa__sel, .ds-next .s5fa__sel { min-height: 36px; height: 36px; }
+.s5fa__sel select, .ds-next .s5fa__sel select { font-size: var(--ads-type-body-small-size); min-height: 34px; height: 34px; }
+.s5f__info, .ds-next .s5f__info, .s5f .s5-disc__i, .ds-next .s5f .s5-disc__i { width: 20px; height: 20px; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+.s5f .s5-disc { min-height: 16px; align-items: center; }
+/* Results header per Figma: route in Body Small Emphasis, details in Caption */
+.pane--s5 .ads-navbar__title { font-size: var(--ads-type-body-small-size); line-height: 1.3; font-weight: 600; }
+.pane--s5 .ads-navbar__sub { font-size: var(--ads-type-caption-size); font-weight: 400; }
+.ds-next .psheet .pane--s5 .ads-navbar .ads-navbar__title, .pane--s5 .ads-navbar .ads-navbar__title { font-size: var(--ads-type-body-small-size) !important; line-height: 1.3 !important; font-weight: 600; }
+
+/* Figma header actions and exact card height */
+.s5f .s5-classes { border-top: 0; padding-top: 0; }
+.s5f--f2 .s5-classes { border-top: 1px solid var(--ads-border-strong, #534b45); }
+.s5f__time { height: 14px; }
+.s5f--f2 .s5f__time { height: 12px; }
+.s5-hbtn, .ds-next .s5-hbtn { min-height: 36px; height: 36px; border-radius: var(--ads-radius-2, 2px); padding-inline: var(--ads-space-12); font-size: var(--ads-type-body-small-size); letter-spacing: 0; white-space: nowrap; }
+.s5-hbtn--menu, .ds-next .s5-hbtn--menu { position: relative; width: 36px; min-width: 36px; padding: 0; color: var(--ads-content-text-primary); border-color: var(--ads-border-strong, #534b45); }
+.s5-hbtn__dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--ads-background-interactive-primary); }
+.pane--s5:has(.s5v--f1) .s5-tools__links { display: none; }
+.s5-menu { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); }
+.s5-menu li + li { border-top: 1px solid var(--ads-border-default); }
+.s5-menu__row { display: flex; align-items: center; gap: var(--ads-space-12); width: 100%; min-height: 60px; padding: var(--ads-space-12) var(--ads-space-16); border: 0; background: none; color: var(--ads-content-text-primary); font: inherit; text-align: start; cursor: pointer; }
+.s5-menu__row:focus-visible { outline: 2px solid var(--ads-border-focus); outline-offset: -2px; }
+.s5-menu__l { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.s5-menu__l b { font-weight: 600; font-size: var(--ads-type-body-size); }
+.s5-menu__l span { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.pane--s5 .ads-navbar:has(.s5-hbtn) { display: flex; align-items: center; gap: var(--ads-space-8); }
+.pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__title { position: static; transform: none; flex: 1 1 auto; min-width: 0; max-width: none; margin: 0; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__sub { overflow: hidden; text-overflow: ellipsis; }
+.pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__lead, .pane--s5 .ads-navbar:has(.s5-hbtn) .ads-navbar__trail { position: static; flex: none; }
+
+/* ===== Card QA against Figma (colours sampled from 271:15789, 245:11345, 245:11344) ===== */
+/* Text: dates, stations, duration and layovers are text-tertiary; the arrow is the disabled-border grey */
+.s5f__date, .s5f__stn, .s5f__dur, .s5f__lay { color: var(--ads-content-text-tertiary); }
+.s5f__arrow::before, .s5f__arrow::after { border-color: var(--ads-border-disabled); }
+.s5f__was { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
+.s5f__ind { color: var(--ads-content-text-info); }
+/* Borders: card and fare buttons use border-default; Concept 2 cards and all inner boxes use border-subtle */
+.s5f.s5-trip, .s5f--f1.s5-trip, .s5f--f3.s5-trip { border-color: var(--ads-border-default); }
+.s5f--f2.s5-trip { border-color: var(--ads-border-subtle); }
+.s5f__attrs { border-color: var(--ads-border-subtle); }
+.s5f--f3 .s5f__head, .s5f--f3.is-acela .s5f__head { border-bottom: 1px solid var(--ads-border-default); }
+.s5f .s5-class, .ds-next .s5f .s5-class { border-color: var(--ads-border-default); border-radius: var(--ads-radius-4); box-shadow: var(--ads-shadow-elevation-xs); }
+.s5f .s5-class:disabled, .ds-next .s5f .s5-class:disabled { border-color: var(--ads-border-disabled); box-shadow: none; background: var(--ads-background-surface-page); }
+.s5f--f2 .s5-classes { border-top-color: var(--ads-border-subtle); }
+.s5f--f2 .s5-class, .ds-next .s5f--f2 .s5-class { box-shadow: none; border-radius: 0; }
+.s5f--f2 .s5-class + .s5-class { border-inline-start-color: var(--ads-border-subtle); }
+/* Status bar (Concept 1): 28px, 4px radius, the label in the status colour */
+.s5f__bar { display: flex; align-items: center; justify-content: center; height: 28px; padding: 0 var(--ads-space-8); border-radius: var(--ads-radius-4); line-height: 1; }
+.s5f__bar--warn { background: var(--ads-background-status-warning-subtle); border-color: var(--ads-color-amber-700, #bc4d00); color: var(--ads-content-text-warning, #bc4d00); }
+.s5f__bar--error { background: var(--ads-background-status-error-subtle); border-color: var(--ads-border-status-error); color: var(--ads-content-text-error); }
+/* Discount line: the Figma "Discount applicable" treatment (info blue, Body Small), keeping the discount's name */
+.s5f .s5-disc, .s5f .s5-disc > span { color: var(--ads-content-text-info); font-size: var(--ads-type-body-small-size); line-height: 16px; }
+.s5f .s5-disc > .ads-icon { color: var(--ads-content-icon-info); width: 16px; height: 16px; margin: 0; }
+.s5f--f2 .s5-disc, .s5f--f3 .s5-disc, .s5f--f2 .s5-disc > span, .s5f--f3 .s5-disc > span { color: var(--ads-content-text-secondary); }
+.s5f--f2 .s5-disc > .ads-icon, .s5f--f3 .s5-disc > .ads-icon { color: var(--ads-content-text-secondary); }
+/* Compact canceled card (Concepts 2 and 3) */
+.s5f__cx { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ads-space-12); margin: 0; }
+.s5f__cxt { font-size: 17px; font-weight: 400; line-height: 1.2; color: var(--ads-content-text-tertiary); }
+.s5f__cxm { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-tertiary); white-space: nowrap; }
+.s5f.is-canceled .s5f__body { padding-block: var(--ads-space-12); }
+.s5f--f2.is-canceled .s5f__head { height: 40px; padding-top: var(--ads-space-12); }
+.s5f--f3.is-canceled .s5f__head { border-bottom-color: transparent; }
+.s5f__canceled { font-size: var(--ads-type-body-small-size); }
+
+/* Card QA, second pass */
+.s5f--f1.s5-trip { border-radius: var(--ads-radius-8); }
+.s5f .s5-class:disabled .s5-class__name { font-size: var(--ads-type-caption-size); font-weight: 400; color: var(--ads-content-text-tertiary); }
+.s5f .s5-class:disabled .s5-class__price { font-size: var(--ads-type-body-small-size); font-weight: 600; color: var(--ads-content-text-tertiary); line-height: 21px; }
+.s5f .s5-disc { min-height: 16px; height: 16px; }
+.s5f .s5-disc__i, .ds-next .s5f .s5-disc__i { width: 16px; height: 16px; }
+.s5f__attrd { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--ads-space-4); margin: 0; padding: 0; }
+.s5f__attrd > span { flex: 0 1 auto; }
+.s5f.s5-trip, .s5f--f2.s5-trip, .s5f--f3.s5-trip { border-radius: var(--ads-radius-8); }
+
+/* ===== Gallery QA pass against the Figma exports (V1, Filter options Option 1, Card options 1 and 5) ===== */
+/* Results header: white bar, 36px outlined back button, 36px grey-outlined action, 20px side margins */
+.device .psheet.psheet--full:has(.pane--s5) { background-image: linear-gradient(var(--ads-background-surface-default), var(--ads-background-surface-default)); background-repeat: no-repeat; background-size: 100% 64px; }
+.ds-next .psheet .pane--s5 .ads-navbar, .pane--s5 .ads-navbar { min-height: 61px; padding: var(--ads-space-12) var(--ads-space-20) 13px; background: var(--ads-background-surface-default); }
+.ds-next .psheet .pane--s5 .ads-navbar__lead, .pane--s5 .ads-navbar__lead { width: 36px; height: 36px; }
+.ds-next .psheet .pane--s5 .ads-navbar__iconback, .pane--s5 .ads-navbar__iconback { position: relative; width: 36px; height: 36px; min-width: 0; min-height: 0; margin: 0; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-default); box-shadow: none; }
+.ds-next .psheet .pane--s5 .ads-navbar__iconback::before, .pane--s5 .ads-navbar__iconback::before { content: none; }
+.pane--s5 .ads-navbar__iconback::after { content: ''; position: absolute; inset: -4px; } /* keeps a 44px touch target */
+.s5-hbtn, .ds-next .s5-hbtn { border-radius: var(--ads-radius-4); border-color: var(--ads-border-default); color: var(--ads-content-text-secondary); background: var(--ads-background-surface-default); }
+.s5-hbtn--menu, .ds-next .s5-hbtn--menu { border-color: var(--ads-border-default); color: var(--ads-content-text-secondary); }
+/* Pay with points footer: 56px bar, Body Small title over a Caption line */
+.pane--s5 .pane__foot:has(> .s5-drawer:only-child) { padding: var(--ads-space-12) var(--ads-space-20); }
+.s5-drawer .ads-pointsrow { min-height: 32px; }
+.s5-drawer .ads-pointsrow__text { gap: 0; }
+.s5-drawer .ads-pointsrow__title { font-size: var(--ads-type-body-small-size); line-height: 16px; }
+.s5-drawer .ads-pointsrow__sub { font-size: var(--ads-type-caption-size); line-height: 16px; }
+.s5-drawer .ads-pointsrow .ads-switch { margin-block: -6px; }
+/* Card: the overnight moon sits in an outlined circle on the arrow; the sale and urgency lines clear the price */
+.s5f__moon { box-sizing: border-box; border: 1px solid var(--ads-border-subtle); border-radius: 50%; }
+.s5f .s5-class, .ds-next .s5f .s5-class { padding-top: var(--ads-space-8); }
+.s5f .s5-class__price + .s5-class__sale, .s5f .s5-class__price + .s5-class__left { margin-top: 3px; }
+.s5f__attrs { border-radius: var(--ads-radius-8); }
+/* Concept 1 opened: inner boxes use border-subtle and an 8px radius; secondary and tertiary text as in Figma */
+.s5f__sum { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); }
+.s5f__sumr { color: var(--ads-content-text-tertiary); }
+.s5fa { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
+.s5fa__h { color: var(--ads-content-text-secondary); }
+.s5fa__sel select, .ds-next .s5fa__sel select { color: var(--ads-content-text-tertiary); padding-inline: var(--ads-space-12) var(--ads-space-32); }
+.s5fa__item { border-top-color: var(--ads-border-subtle); }
+.s5fa__item .ads-accordion__panel p { line-height: 1.5; color: var(--ads-content-text-tertiary); }
+.s5f__more { padding-bottom: var(--ads-space-12); border-bottom-color: var(--ads-border-subtle); }
+.s5f__cap { color: var(--ads-content-text-tertiary); }
+.s5f.is-open .s5f__cap { padding: 14px var(--ads-space-12); }
+/* Route Details: grey service titles, tertiary labels, a dotted run of line across the stops, a lighter-blue layover */
+.s5fr__svc { color: var(--ads-content-text-secondary); }
+.s5fr__lab, .s5fr__gap, .s5fr__tot, .s5fr__self { color: var(--ads-content-text-tertiary); }
+.s5fr__t { padding-inline-end: var(--ads-space-8); }
+.s5fr__tl::before { border-left-color: var(--ads-border-default); }
+.s5fr__gap { position: relative; }
+.s5fr__gap::before { content: ''; position: absolute; left: -17px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(to bottom, var(--ads-background-surface-default) 0 2px, transparent 2px 4px); }
+.s5fr__lay::before { background: var(--ads-color-blue-400); }
+.s5fr__lay::after { border-left-color: var(--ads-color-blue-400); }
+/* Sort and filter sheet, after the Figma "Filters" and "Sort by" sheets: collapsible groups with a chevron,
+   44px radio and checkbox rows, full-width dividers, and the primary button in a white footer */
+.s5-sf { margin: calc(-1 * var(--ads-space-16)) calc(-1 * var(--ads-space-20)) 0; }
+.s5-sfg { border-bottom: 1px solid var(--ads-border-subtle); }
+.s5-sfg__h { margin: 0; font-size: var(--ads-type-h4-headline-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.2; }
+.s5-sfg__btn { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-16); width: 100%; min-height: 60px; padding: 0 var(--ads-space-24) 0 var(--ads-space-20); border: 0; background: none; color: var(--ads-content-text-primary); font: inherit; text-align: start; cursor: pointer; }
+.s5-sfg__btn:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: -2px; }
+.s5-sfg__btn .ads-icon { flex: none; color: var(--ads-content-icon-primary); }
+.s5-sfg__n { font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-secondary); }
+.s5-sfg__p { padding: 0 var(--ads-space-20) var(--ads-space-20); }
+.s5-sfg__p[hidden] { display: none; }
+.s5-sf__actions { display: flex; gap: var(--ads-space-8); margin-top: 0; padding: var(--ads-space-20); border-top-color: var(--ads-border-subtle); }
+.s5-sf__actions .s5-sf__save { flex: 1 1 auto; }
+.s5-sf__actions .s5-sf__clear { flex: none; }
+/* Options menu: the same subtle box as the other inner lists */
+.s5-menu { border-color: var(--ads-border-subtle); border-radius: var(--ads-radius-8); overflow: hidden; }
+.s5-menu li + li { border-top-color: var(--ads-border-subtle); }
+/* Concept 1: the header keeps a chevron so the card reads as openable (owner decision; Figma shows none) */
+.s5f__head--btn .s5f__chev { flex: none; margin-inline-start: auto; color: var(--ads-content-icon-secondary, currentColor); }
+.s5-proposed:empty { display: none; }
+
+/* ---------- Concept 2 trip card (Figma "Trip Card Component", 312:17679) ----------
+   One card: a tinted service header, the times row with the arrow, then one button per class of service.
+   Sizes follow the Figma component: 16px padding, 8px gaps, 12px between trimmed text lines. */
+.ads-icon--route-acela { --ads-icon: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg%3E %3Cpath d='M19.844 2.496L19.574 2.505L19.287 2.529L18.984 2.553L18.663 2.595L18.328 2.644L17.975 2.717L17.607 2.79L17.222 2.88L16.819 2.979L16.41 3.093L15.976 3.208L15.55 3.338L14.697 3.632L13.827 3.96L12.958 4.344L12.073 4.753L11.631 4.973L11.197 5.219L10.746 5.455L10.303 5.717L9.417 6.273L8.959 6.551L8.508 6.854L7.607 7.483L6.688 8.154L5.77 8.872L4.836 9.625L4.369 10.017L3.91 10.426L3.434 10.835L2.492 11.693L2.024 12.15L2 12.838L2.008 13.516L2.033 14.161L2.073 14.791L2.131 15.389L2.164 15.682L2.212 15.977L2.319 16.533L2.443 17.072L2.582 17.58L2.738 18.07L2.91 18.527L3.114 18.977L3.213 19.18L3.328 19.386L3.565 19.786L3.819 20.154L4.107 20.514L4.311 20.735L4.533 20.93L4.762 21.095L5.008 21.241L5.254 21.347L5.524 21.43L5.795 21.478L6.09 21.504L6.377 21.487L6.688 21.445L7 21.372L7.336 21.274L7.663 21.144L8.016 20.98L8.377 20.792L8.754 20.579L9.361 20.138L9.968 19.704L9.385 19.508L8.836 19.32L8.312 19.124L7.819 18.945L7.344 18.748L6.902 18.568L6.483 18.38L6.098 18.2L5.729 18.012L5.393 17.832L5.073 17.653L4.795 17.473L4.533 17.293L4.303 17.113L4.09 16.933L3.918 16.762L3.754 16.581L3.623 16.41L3.517 16.23L3.443 16.066L3.385 15.886L3.361 15.724V15.551L3.393 15.389L3.443 15.217L3.525 15.053L3.623 14.89L3.762 14.726L3.918 14.562L4.107 14.407L4.311 14.244L4.557 14.096L4.385 14.244L4.246 14.407L4.18 14.48L4.131 14.562L4.041 14.726L3.967 14.873L3.927 15.029L3.91 15.175L3.918 15.339L3.943 15.486L4 15.634L4.073 15.78L4.18 15.935L4.303 16.075L4.459 16.222L4.631 16.369L4.836 16.516L5.049 16.646L5.295 16.795L5.565 16.925L5.869 17.072L6.18 17.203L6.344 17.269L6.524 17.341L6.893 17.473L7.295 17.62L7.705 17.75L8.147 17.882L8.607 18.012L8.844 18.077L9.098 18.151L9.344 18.208L9.607 18.275L10.148 18.405L10.705 18.535L11.295 18.666L11.451 18.52L11.622 18.38L11.795 18.225L11.983 18.07L12.164 17.898L12.361 17.725L12.762 17.366L13.18 16.958L13.393 16.745L13.622 16.533L13.844 16.304L14.082 16.075L14.565 15.592V15.575L13.927 15.592L13.312 15.617H13.008L12.164 15.64H11.098L10.844 15.634H10.607L10.368 15.625H10.148L9.697 15.601L9.278 15.575L8.877 15.543L8.508 15.519L8.156 15.47L7.836 15.43L7.533 15.38L7.262 15.33L7.122 15.29L7 15.257L6.762 15.191L6.344 15.053L6.156 14.963L6 14.88L5.861 14.791L5.746 14.71L5.639 14.603L5.557 14.505L5.5 14.39L5.459 14.285L5.434 14.161V14.047L5.459 13.925L5.5 13.801L5.507 13.908L5.541 14.023L5.59 14.12L5.663 14.219L5.754 14.301L5.803 14.342L5.869 14.39L5.926 14.423L6 14.464L6.156 14.538L6.327 14.595L6.516 14.652L6.615 14.669L6.729 14.694L6.967 14.742L7.221 14.775L7.492 14.807L7.787 14.824L8.107 14.848H8.434L8.787 14.856L9.156 14.848L9.558 14.84L9.754 14.824L9.968 14.815L10.402 14.8L10.853 14.767L11.336 14.735L11.82 14.685L12.336 14.635L12.869 14.579L13.139 14.546L13.426 14.522L13.705 14.48L14 14.448L14.598 14.375L15.212 14.293L15.852 14.211L15.983 14.047L16.049 13.966L16.082 13.925L16.123 13.892L16.401 13.573L16.672 13.246L16.951 12.928L17.213 12.592L17.344 12.42L17.483 12.257L18.008 11.579L18.377 11.039L18.508 10.867L19 10.148L19.476 9.404L19.705 9.02L19.943 8.644H18.993L18.058 8.693L17.122 8.758L16.213 8.865L15.303 8.987L14.41 9.15L13.517 9.33L12.64 9.56L11.763 9.796L10.902 10.075L10.041 10.377L9.205 10.72L8.368 11.08L7.549 11.48L6.729 11.905L5.934 12.364L6.697 11.759L7.492 11.186L8.312 10.639L9.164 10.123L9.59 9.862L10.032 9.616L10.934 9.15L11.861 8.701L12.828 8.284L13.803 7.883L14.819 7.515L15.852 7.165L16.926 6.845L18.008 6.543L19.132 6.273L20.279 6.02L20.861 5.905L21.46 5.807L21.606 5.48L21.763 5.153L21.836 4.908L21.902 4.679L21.943 4.458L21.983 4.262L21.992 4.065L22 3.885L21.983 3.714L21.959 3.559L21.902 3.404L21.844 3.265L21.763 3.134L21.672 3.028L21.557 2.921L21.434 2.831L21.295 2.75L21.139 2.692L20.95 2.627L20.762 2.578L20.558 2.537L20.337 2.52L20.098 2.496H19.844Z' fill='%23051231'/%3E %3C/g%3E %3C/svg%3E"); }
+.ads-icon--trip-multiple-acela { --ads-icon: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg%3E %3Cg%3E %3Cpath d='M20.6034 8.0149L20.4285 8.02073L20.2426 8.03628L20.0463 8.05183L19.8384 8.07903L19.6214 8.11077L19.3927 8.15806L19.1543 8.20535L18.9049 8.26365L18.6439 8.32778L18.379 8.40162L18.0978 8.47612L17.8219 8.56033L17.2693 8.75077L16.7058 8.96324L16.1428 9.21199L15.5696 9.47693L15.2833 9.61944L15.0021 9.77879L14.71 9.93166L14.423 10.1014L13.8491 10.4615L13.5524 10.6416L13.2603 10.8379L12.6766 11.2453L12.0813 11.68L11.4867 12.1451L10.8816 12.6329L10.5791 12.8868L10.2818 13.1517L9.97346 13.4167L9.36326 13.9725L9.0601 14.2685L9.04456 14.7142L9.04974 15.1534L9.06593 15.5712L9.09185 15.9793L9.12942 16.3666L9.15079 16.5564L9.18189 16.7475L9.2512 17.1077L9.33152 17.4568L9.42156 17.7859L9.52261 18.1033L9.63403 18.3993L9.76618 18.6908L9.83031 18.8223L9.9048 18.9558L10.0583 19.2149L10.2229 19.4533L10.4094 19.6865L10.5416 19.8296L10.6854 19.9559L10.8337 20.0628L10.9931 20.1574L11.1524 20.2261L11.3273 20.2798L11.5029 20.3109L11.6939 20.3278L11.8799 20.3167L12.0813 20.2895L12.2834 20.2423L12.5011 20.1788L12.7129 20.0946L12.9416 19.9883L13.1754 19.8665L13.4196 19.7286L13.8128 19.4429L14.206 19.1618L13.8284 19.0348L13.4727 18.913L13.1333 18.7861L12.8139 18.6701L12.5063 18.5425L12.2199 18.4259L11.9485 18.3041L11.6991 18.1875L11.4601 18.0657L11.2424 17.9491L11.0352 17.8332L10.8551 17.7166L10.6854 17.6L10.5364 17.4834L10.3984 17.3668L10.287 17.256L10.1808 17.1388L10.0959 17.028L10.0272 16.9114L9.97929 16.8052L9.94172 16.6886L9.92618 16.5836V16.4716L9.9469 16.3666L9.97929 16.2552L10.0324 16.149L10.0959 16.0434L10.1859 15.9372L10.287 15.8309L10.4094 15.7305L10.5416 15.6249L10.7009 15.5291L10.5895 15.6249L10.4995 15.7305L10.4567 15.7778L10.425 15.8309L10.3667 15.9372L10.3187 16.0324L10.2928 16.1334L10.2818 16.228L10.287 16.3342L10.3032 16.4295L10.3401 16.5253L10.3874 16.6199L10.4567 16.7203L10.5364 16.811L10.6374 16.9062L10.7488 17.0014L10.8816 17.0967L11.0196 17.1809L11.179 17.2774L11.3539 17.3616L11.5508 17.4568L11.7522 17.5417L11.8585 17.5844L11.9751 17.6311L12.2141 17.7166L12.4745 17.8118L12.7401 17.896L13.0264 17.9815L13.3244 18.0657L13.4779 18.1078L13.6424 18.1558L13.8018 18.1927L13.9722 18.2361L14.3226 18.3203L14.6834 18.4045L15.0656 18.4894L15.1667 18.3948L15.2774 18.3041L15.3895 18.2037L15.5113 18.1033L15.6285 17.9919L15.7561 17.8798L16.0159 17.6473L16.2867 17.383L16.4246 17.245L16.573 17.1077L16.7168 16.9593L16.8709 16.811L17.1838 16.4981V16.4871L16.7705 16.4981L16.3722 16.5143H16.1752L15.6285 16.5292H14.938L14.7735 16.5253H14.6199L14.4651 16.5195H14.3226L14.0305 16.504L13.759 16.4871L13.4993 16.4664L13.2603 16.4508L13.0322 16.4191L12.825 16.3932L12.6287 16.3608L12.4531 16.3284L12.3624 16.3025L12.2834 16.2811L12.1292 16.2384L11.8585 16.149L11.7367 16.0907L11.6356 16.0369L11.5456 15.9793L11.4711 15.9268L11.4018 15.8575L11.3487 15.794L11.3118 15.7195L11.2852 15.6515L11.269 15.5712V15.4973L11.2852 15.4183L11.3118 15.338L11.3163 15.4073L11.3383 15.4818L11.3701 15.5446L11.4173 15.6087L11.4763 15.6619L11.508 15.6884L11.5508 15.7195L11.5877 15.7409L11.6356 15.7674L11.7367 15.8154L11.8475 15.8523L11.9699 15.8892L12.034 15.9002L12.1079 15.9164L12.262 15.9475L12.4266 15.9689L12.6021 15.9896L12.7932 16.0006L13.0005 16.0162H13.2123L13.441 16.0214L13.68 16.0162L13.9404 16.011L14.0674 16.0006L14.206 15.9948L14.4871 15.9851L14.7793 15.9637L15.0922 15.943L15.4057 15.9106L15.7399 15.8782L16.0852 15.8419L16.2601 15.8206L16.446 15.805L16.6267 15.7778L16.8178 15.7571L17.2052 15.7098L17.6029 15.6567L18.0175 15.6036L18.1024 15.4973L18.1451 15.4448L18.1665 15.4183L18.193 15.3969L18.3731 15.1903L18.5487 14.9785L18.7294 14.7725L18.8991 14.5548L18.984 14.4434L19.074 14.3378L19.4141 13.8986L19.6531 13.5488L19.738 13.4374L20.0567 12.9717L20.365 12.4897L20.5134 12.241L20.6675 11.9974H20.0522L19.4465 12.0291L18.8402 12.0713L18.2513 12.1406L17.6619 12.2196L17.0834 12.3252L16.505 12.4418L15.9369 12.5908L15.3688 12.7436L14.811 12.9244L14.2533 13.12L13.7118 13.3422L13.1696 13.5754L12.639 13.8345L12.1079 14.1098L11.5929 14.4071L12.0871 14.0152L12.6021 13.644L13.1333 13.2897L13.6852 12.9555L13.9611 12.7864L14.2475 12.627L14.8318 12.3252L15.4322 12.0343L16.0586 11.7642L16.6902 11.5045L17.3483 11.2661L18.0175 11.0394L18.7132 10.8321L19.4141 10.6364L20.1422 10.4615L20.8852 10.2977L21.2622 10.2232L21.6502 10.1597L21.7448 9.94786L21.8465 9.73603L21.8938 9.57733L21.9365 9.42899L21.9631 9.28583L21.989 9.15887L21.9948 9.03126L22 8.91466L21.989 8.80389L21.9734 8.70349L21.9365 8.60308L21.8989 8.51304L21.8465 8.42818L21.7875 8.35952L21.713 8.29021L21.6334 8.23191L21.5433 8.17944L21.4423 8.14187L21.3198 8.09976L21.1981 8.06802L21.0659 8.04146L20.9228 8.03045L20.7679 8.0149H20.6034Z' fill='%23051231'/%3E %3Cpath d='M8.29672 18.1181L8.30405 18.141L8.40484 18.459L8.414 18.4874L8.425 18.5158L8.54961 18.8484L8.5661 18.8832L8.69804 19.1746L8.70446 19.1892L8.71179 19.2048L8.77593 19.3358L8.79059 19.3652L8.80616 19.3936L8.88038 19.5273L8.88771 19.5402L8.89596 19.553L8.93627 19.6208H2.92374C2.74663 19.6208 2.62602 19.5453 2.56274 19.3936C2.49946 19.2417 2.53148 19.1023 2.65803 18.9758L3.53123 18.1026H8.29214L8.29672 18.1181Z' fill='%23051231'/%3E %3Cpath d='M8.08689 3.67597C11.124 3.67597 11.8786 3.5636 13.0457 4.51619C14.19 5.45018 14.1623 7.28502 14.1608 8.89501L14.1388 8.90601L14.1132 8.92158L13.8255 9.09109L13.7998 9.10759L13.24 9.45852L12.944 9.63902L12.9202 9.65276L12.8982 9.66742L12.6059 9.8635L12.5977 9.86992L12.5885 9.87542L12.0048 10.2832L11.9847 10.2978L11.3891 10.7321L11.3735 10.744L11.3589 10.7559L10.7642 11.2205L10.7569 11.226L10.7505 11.2315L10.1457 11.7199L10.1366 11.7263L10.1274 11.7345L9.82505 11.9883L9.8113 11.9993L9.79848 12.0103L9.51718 12.2614L9.20932 12.5271L9.19649 12.5372L9.18366 12.5491L9.09479 12.6288C9.04296 12.5328 8.97595 12.4431 8.89321 12.3603C8.67181 12.139 8.40313 12.0277 8.08689 12.0277C7.77052 12.0277 7.50113 12.1389 7.27967 12.3603C7.05832 12.5818 6.94798 12.8513 6.94798 13.1676C6.94808 13.4836 7.05843 13.7525 7.27967 13.9739C7.45247 14.1467 7.65472 14.2511 7.88532 14.2891L7.87157 14.7005V14.728L7.87707 15.1668V15.1824L7.87799 15.198L7.89356 15.6158L7.92105 16.0529L7.92288 16.073L7.92472 16.0923L7.96228 16.4799L7.9632 16.4881L7.96412 16.4973L7.98519 16.6869L7.98885 16.7162L7.99344 16.7447L8.02367 16.9352L8.02642 16.9517L8.03009 16.9691L8.09972 17.3292L8.10247 17.343H4.28989L5.04948 16.5843H4.67014C3.93616 16.5843 3.30973 16.3243 2.79089 15.8055C2.27205 15.2866 2.01206 14.6602 2.01206 13.9262V8.99122C2.01206 7.35879 1.81817 5.46881 2.98513 4.51619C4.15222 3.56359 5.04973 3.67597 8.08689 3.67597ZM4.00036 7.47205C3.74138 7.47205 3.53142 7.68225 3.53123 7.94118V9.74989H12.6426V7.94118C12.6424 7.68226 12.4324 7.47207 12.1734 7.47205H4.00036Z' fill-rule='evenodd' clip-rule='evenodd' fill='%23051231'/%3E %3C/g%3E %3C/g%3E %3C/svg%3E"); }
+.s5k.s5-trip, .ds-next .s5k.s5-trip { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-default, #897f78); border-radius: var(--ads-radius-8, 8px); box-shadow: none; }
+.s5k p { margin: 0; }
+.s5k__head, .ds-next .s5k__head { appearance: none; display: flex; align-items: center; gap: var(--ads-space-4, 4px); width: 100%; height: 40px; min-height: 0; margin: 0; padding: var(--ads-space-8, 8px) var(--ads-space-16, 16px); border: 0; border-radius: 0; background: #e5e5e5; color: var(--ads-content-text-primary, #051231); font: inherit; text-align: start; cursor: pointer; }
+.s5k.is-acela .s5k__head { background: #ddedfc; }
+.s5k__head:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: -2px; }
+.s5k__head > .ads-icon { flex: none; width: 24px; height: 24px; }
+.s5k__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5k__plus { flex: none; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); white-space: nowrap; }
+.s5k__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--ads-space-8, 8px); padding: var(--ads-space-16, 16px); }
+.s5k__status, .s5k__date, .s5k__time, .s5k__was, .s5k__stn, .s5k__dur, .s5k__type, .s5k__callout > span, .s5k .s5-class > span { display: block; text-box: trim-both cap alphabetic; }
+.s5k__status { padding-bottom: var(--ads-space-8, 8px); text-align: end; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.s5k__status--warn { color: var(--ads-content-text-warning, #bc4d00); }
+.s5k__status--error { color: var(--ads-content-text-error, #b20609); }
+.s5k__trip { display: flex; align-items: flex-start; justify-content: space-between; }
+.s5k__col { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); width: 100px; min-width: 0; }
+.s5k__col--z { align-items: flex-end; text-align: end; }
+.s5k__col > * { width: 100%; }
+.s5k__date, .s5k__stn, .s5k__dur { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5k__stn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s5k__time { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-primary, #051231); white-space: nowrap; }
+.s5k__was { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-decoration: line-through; }
+.s5k__mid { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-12, 12px); width: 80px; flex: none; }
+.s5k__dur { width: 100%; text-align: center; white-space: nowrap; }
+.s5k__arrow { position: relative; width: 100%; height: 12px; background: url("data:image/svg+xml,%3Csvg width='81' height='7.36396' viewBox='0 0 81 7.36396' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath d='M0.5 3.18198C0.223858 3.18198 0 3.40584 0 3.68198C0 3.95812 0.223858 4.18198 0.5 4.18198V3.68198V3.18198ZM0.5 3.68198V4.18198H80.5V3.68198V3.18198H0.5V3.68198ZM80.8536 4.03553C81.0488 3.84027 81.0488 3.52369 80.8536 3.32843L77.6716 0.146447C77.4763 -0.0488155 77.1597 -0.0488155 76.9645 0.146447C76.7692 0.341709 76.7692 0.658291 76.9645 0.853554L79.7929 3.68198L76.9645 6.51041C76.7692 6.70567 76.7692 7.02225 76.9645 7.21751C77.1597 7.41278 77.4763 7.41278 77.6716 7.21751L80.8536 4.03553Z' fill='%23534B45'/%3E %3C/svg%3E") center / 81px 7.364px no-repeat; }
+.s5k__arrow--dash { background-image: url("data:image/svg+xml,%3Csvg width='81' height='7.36396' viewBox='0 0 81 7.36396' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cpath d='M0.5 3.18198C0.223858 3.18198 0 3.40584 0 3.68198C0 3.95812 0.223858 4.18198 0.5 4.18198V3.68198V3.18198ZM0.5 3.68198V4.18198H4.65584V3.68198V3.18198H0.5V3.68198ZM7.77273 3.68198V4.18198H16.0844V3.68198V3.18198H7.77273V3.68198ZM19.2013 3.68198V4.18198H27.513V3.68198V3.18198H19.2013V3.68198ZM30.6299 3.68198V4.18198H38.9416V3.68198V3.18198H30.6299V3.68198ZM42.0584 3.68198V4.18198H50.3701V3.68198V3.18198H42.0584V3.68198ZM53.487 3.68198V4.18198H61.7987V3.68198V3.18198H53.487V3.68198ZM64.9156 3.68198V4.18198H73.2273V3.68198V3.18198H64.9156V3.68198ZM76.3442 3.68198V4.18198H80.5V3.68198V3.18198H76.3442V3.68198ZM80.8536 4.03553C81.0488 3.84027 81.0488 3.52369 80.8536 3.32843L77.6716 0.146447C77.4763 -0.0488155 77.1597 -0.0488155 76.9645 0.146447C76.7692 0.341709 76.7692 0.658291 76.9645 0.853554L79.7929 3.68198L76.9645 6.51041C76.7692 6.70567 76.7692 7.02225 76.9645 7.21751C77.1597 7.41278 77.4763 7.41278 77.6716 7.21751L80.8536 4.03553Z' fill='%23534B45'/%3E %3C/svg%3E"); }
+.s5k__moon { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; transform: translate(-50%, -50%); background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 50%; color: var(--ads-content-text-primary, #051231); }
+.s5k__moon .ads-icon { width: 16px; height: 16px; }
+.s5k__type { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-info, #1166d7); text-align: center; white-space: nowrap; }
+.s5k__cos { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding-top: var(--ads-space-8, 8px); }
+.s5k__callout, .ds-next .s5k__callout { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--ads-space-4, 4px); min-height: 0; height: 16px; margin: 0; padding: 0; border: 0; border-radius: var(--ads-radius-4, 4px); background: none; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-success, #1d7e38); cursor: pointer; }
+.s5k__callout .ads-icon { width: 16px; height: 16px; }
+.s5k__callout:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+.s5k .s5-classes, .ds-next .s5k .s5-classes { display: flex; align-items: stretch; gap: var(--ads-space-8, 8px); width: 100%; margin: 0; padding: 0; border: 0; }
+.s5k .s5-class, .ds-next .s5k .s5-class { flex: 1 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--ads-space-8, 8px); min-width: 0; min-height: 0; height: auto; margin: 0; padding: var(--ads-space-12, 12px) var(--ads-space-8, 8px); box-sizing: border-box; background: var(--ads-background-interactive-secondary, #fff); border: 1px solid var(--ads-border-brand, #064cb0); border-radius: var(--ads-radius-4, 4px); box-shadow: none; text-align: center; font-weight: 400; }
+.s5k .s5-class:active, .ds-next .s5k .s5-class:active { background: var(--ads-background-interactive-secondary-active, #bbdaf9); }
+.s5k .s5-class:focus-visible, .ds-next .s5k .s5-class:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 3px; }
+.s5k .s5-class__name { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+.s5k .s5-class__price { font-size: 20px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-link, #064cb0); white-space: nowrap; }
+.s5k .s5-class__sale, .s5k .s5-class__left { font-size: 11px; font-weight: 400; line-height: 1.5; }
+.s5k .s5-class__sale { color: var(--ads-content-text-success, #1d7e38); }
+.s5k .s5-class__left { color: var(--ads-content-text-info, #1166d7); }
+.s5k .s5-class__sale + .s5-class__left { display: none; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 64px; background: var(--ads-background-interactive-secondary-disabled, #f7f4f2); border-color: var(--ads-border-disabled, #c2b9b2); opacity: 1; }
+.s5k .s5-class:disabled .s5-class__price { flex: 1 0 0; display: flex; flex-direction: column; justify-content: center; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+/* Concept 2 card QA: trimmed text boxes take the whole-pixel heights Figma lays out with (time and price 14, struck time 9,
+   status 9), ellipsised lines keep their descenders, and a sold-out class keeps the label colour and sits level with its neighbour */
+.s5k__time, .s5k .s5-class__price { height: 14px; }
+.s5k__was { height: 9px; }
+.s5k__date, .s5k__stn, .s5k__dur, .s5k__type, .s5k .s5-class__name, .s5k .s5-class__sale, .s5k .s5-class__left { height: 8px; }
+.s5k__status { box-sizing: border-box; height: 17px; }
+.s5k__stn { height: 16px; padding-block: 4px; margin-block: -4px; }
+.s5k__name { padding-block: 4px; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 56px; }
+.s5k .s5-class:disabled .s5-class__name, .ds-next .s5k .s5-class:disabled .s5-class__name { font-size: 11px; font-weight: 400; color: var(--ads-content-text-secondary, #534b45); }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { height: auto; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); text-box: none; }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { flex: 1 0 14px; display: block; height: 14px; line-height: 14px; }
+/* Dark theme: the Figma card is light only; the header tints and the arrow take dark-surface equivalents so text keeps its contrast */
+[data-theme="dark"] .s5k__head, [data-theme="dark"] .ds-next .s5k__head { background: var(--ads-background-surface-subtle, #2a2f3a); }
+[data-theme="dark"] .s5k.is-acela .s5k__head { background: var(--ads-background-surface-selected, #17335c); }
+[data-theme="dark"] .s5k__arrow { filter: invert(1) brightness(1.6); }
+[data-theme="dark"] .s5k__moon { filter: invert(1) brightness(1.6); }
+
+/* ---------- Search results controls (Figma "Filter options", 415:7965) ----------
+   Concept 1 = Option 1 (Filter in the header; a card with Compare classes, Sort by and Pay with).
+   Concept 2 = Option 2 (Filters and Sort in a bar that stays in view; chips; Pay with; Compare classes). */
+.s5c__link, .ds-next .s5c__link { min-height: 0; height: 16px; padding: 0; font-size: 13px; font-weight: 400; line-height: 16px; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-decoration-thickness: 6%; white-space: nowrap; }
+.s5c { display: flex; flex-direction: column; gap: var(--ads-space-20, 20px); padding: var(--ads-space-16, 16px); background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5c__links { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); }
+.s5c__alone { margin: 0; display: flex; height: 16px; }
+.s5p { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5p__l { margin: 0; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); text-box: trim-both cap alphabetic; }
+.s5p__seg { display: flex; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-4, 4px); }
+.s5p__opt, .ds-next .s5p__opt { appearance: none; flex: 1 0 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 28px; min-height: 0; min-width: 0; margin: 0; padding: 0 var(--ads-space-12, 12px); border: 2px solid transparent; border-radius: 0; background: none; font: inherit; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); cursor: pointer; }
+.s5p__opt:first-child { border-radius: 4px 0 0 4px; }
+.s5p__opt:last-child { border-radius: 0 4px 4px 0; }
+.s5p__opt[aria-checked="true"], .ds-next .s5p__opt[aria-checked="true"] { border-color: var(--ads-border-brand, #064cb0); font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.s5p__opt:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+/* the touch target reaches 44px without changing the 28px control */
+.s5p__opt { position: relative; }
+.s5p__opt::after { content: ''; position: absolute; inset: -10px 0; }
+.s5n { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: 0; min-height: 8px; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5n__t { display: inline-flex; align-items: center; gap: var(--ads-space-4, 4px); min-width: 0; }
+.s5n__n { flex: none; white-space: nowrap; }
+.s5n .s5n__i, .ds-next .s5n .s5n__i { width: 24px; height: 24px; min-width: 0; min-height: 0; margin-block: -8px; }
+.s5b { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: calc(-1 * var(--ads-space-12, 12px)) calc(-1 * var(--ads-space-20, 20px)) 0; padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5b .s5c__link { height: 9px; line-height: 9px; }
+.s5chips { display: flex; flex-wrap: wrap; gap: var(--ads-space-8, 8px); margin: var(--ads-space-4, 4px) 0 0; padding: 0; list-style: none; }
+.s5chip, .ds-next .s5chip { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--ads-space-4, 4px); min-width: 24px; min-height: 0; height: 24px; margin: 0; padding: var(--ads-space-4, 4px) var(--ads-space-8, 8px); border: 0; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font: inherit; font-size: 13px; font-weight: 600; line-height: 16px; cursor: pointer; position: relative; }
+.s5chip::after { content: ''; position: absolute; inset: -10px 0; }
+.s5chip .ads-icon { width: 16px; height: 16px; }
+.s5chip:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 2px; }
+.s5v--f2 { margin-top: 0; }
+/* Header Filter button: 88 x 36, default border, 13px semibold with the button tracking */
+.ds-next .psheet .pane--s5 .ads-navbar .s5-hbtn--filter, .s5-hbtn--filter { box-sizing: border-box; min-width: 88px; width: auto; height: 36px; min-height: 36px; padding: 0 var(--ads-space-12, 12px); border: 1px solid var(--ads-border-default, #897f78); border-radius: var(--ads-radius-4, 4px); background: transparent; box-shadow: none; font-size: 13px; font-weight: 600; letter-spacing: 0.52px; color: var(--ads-content-text-secondary, #534b45); white-space: nowrap; }
+/* Filters and Sort by sheets: Save across the foot, Clear all under it once something is chosen */
+.s5-sf__actions--stack { display: flex; flex-direction: column; align-items: stretch; gap: var(--ads-space-12, 12px); }
+.s5-sf__clearlink { align-self: center; }
+.s5-sf--sort { padding-block: var(--ads-space-4, 4px); }
+.s5-cmp__more { margin: var(--ads-space-12, 12px) 0 0; }
+/* Concept 1: the card header opens the card in place */
+.s5k__head--exp .s5k__chev { margin-inline-start: auto; flex: none; width: 24px; height: 24px; }
+.s5k .s5f__more, .ds-next .s5k .s5f__more { padding: var(--ads-space-8, 8px) 0 0; border: 0; }
+.s5k__cap { align-self: stretch; margin: 0; text-align: center; font-size: 11px; line-height: 1.5; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5k.is-open .s5k__cos { border-top: 1px solid var(--ads-border-subtle, #ded7d2); margin-top: var(--ads-space-8, 8px); padding-top: var(--ads-space-16, 16px); }
+[data-theme="dark"] .s5chip { background: var(--ads-background-status-info); color: var(--ads-content-text-on-info); }
+
+/* ---------- Search results master screen (Figma 538:27680) ----------
+   Card: subtle border, sunken header, a badge line with the status at its end, "from" prices, seats left and a Sale tag.
+   Controls: Compare classes and Sort by over a Pay with points switch. Content column: 390 on phones, 572 / 546 on tablets. */
+.s5k.s5-trip, .ds-next .s5k.s5-trip { border-color: var(--ads-border-subtle, #ded7d2); }
+.s5k__head, .ds-next .s5k__head { background: var(--ads-background-surface-sunken, #ded7d2); }
+.s5k__tags { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8, 8px); margin: 0; padding-bottom: var(--ads-space-8, 8px); height: 17px; box-sizing: border-box; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.s5k__badges { display: flex; align-items: center; gap: var(--ads-space-4, 4px); min-width: 0; color: var(--ads-content-text-info, #1166d7); white-space: nowrap; }
+.s5k__badges > span, .s5k__tags .s5k__status { display: block; text-box: trim-both cap alphabetic; }
+.s5k__tags .s5k__status { height: auto; padding: 0; margin-inline-start: auto; white-space: nowrap; }
+.s5k .s5-class, .ds-next .s5k .s5-class { position: relative; height: 76px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px) var(--ads-space-24, 24px); overflow: visible; }
+.s5k .s5-class__price, .ds-next .s5k .s5-class__price { display: flex; align-items: flex-end; justify-content: center; gap: var(--ads-space-4, 4px); width: 100%; height: 14px; text-box: none; }
+.s5k .s5-class__from { display: block; font-size: 11px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5k .s5-class__amt { display: block; font-size: 20px; font-weight: 600; line-height: 1.2; text-box: trim-both cap alphabetic; }
+.s5k .s5-class__left, .ds-next .s5k .s5-class__left { position: absolute; left: 0; right: 0; bottom: 7px; display: block !important; height: 8px; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
+.s5k .s5-class__sale, .ds-next .s5k .s5-class__sale { position: absolute; top: -1px; right: -1px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 17px; padding: var(--ads-space-4, 4px); background: var(--ads-background-status-success-subtle, #f1faeb); border: 1px solid var(--ads-border-status-success, #1d7e38); border-radius: 0 var(--ads-radius-4, 4px) 0 2px; color: var(--ads-content-text-success, #1d7e38); font-size: 11px; line-height: 1.5; text-box: none; }
+.s5k .s5-class:disabled, .ds-next .s5k .s5-class:disabled { min-height: 76px; }
+.s5k .s5-class:disabled .s5-class__price, .ds-next .s5k .s5-class:disabled .s5-class__price { flex: none; display: block; height: 9px; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5c { gap: var(--ads-space-16, 16px); }
+.s5pw { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); min-height: 32px; }
+.s5pw__t { display: flex; flex-direction: column; justify-content: center; gap: var(--ads-space-8, 8px); min-width: 0; }
+.s5pw__l { display: block; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); text-box: trim-both cap alphabetic; }
+.s5pw__s { display: block; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5pw__sw, .ds-next .s5pw__sw { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; min-height: 0; gap: 0; }
+.s5pw__sw .ads-switch__track { width: 44px; height: 24px; background: var(--ads-content-text-secondary, #534b45); }
+.s5pw__sw input:checked + .ads-switch__track { background: var(--ads-border-brand, #064cb0); }
+/* Content column: tablets 572 (portrait) and 546 (landscape); a phone in landscape keeps the 390 column */
+.device--ipad.ds-next .psheet .pane--s5 .pane__body { width: 100%; max-width: 572px; margin-inline: auto; padding-inline: 0 !important; box-sizing: border-box; }
+.device--ipad.device--landscape.ds-next .psheet .pane--s5 .pane__body { max-width: 546px; }
+.device--iphone.device--landscape.ds-next .psheet .pane--s5 .pane__body { width: 100%; max-width: 390px; margin-inline: auto; box-sizing: border-box; }
+[data-theme="dark"] .s5k__head, [data-theme="dark"] .ds-next .s5k__head { background: var(--ads-background-surface-sunken, #2a2f3a); }
+/* Master screen offsets: controls 20px under the header (2px taken by the shell's taller header), an 8px results line */
+.s5c { margin-top: 11px; }
+.s5n { height: 8px; min-height: 0; align-items: center; }
+.s5n__t, .s5n__n { line-height: 8px; }
+/* Discount pricing (rooms on results): "from" and the struck full price share the first line, the discounted price
+   sits below, and the row grows to fit, so three classes still fit across */
+/* Every class in the row grows with the discounted one, so the buttons stay the same size; class names stay level at the top */
+.s5k .s5-classes:has(.s5-class__price--disc) .s5-class, .ds-next .s5k .s5-classes:has(.s5-class__price--disc) .s5-class { height: auto; min-height: 76px; justify-content: flex-start; }
+.s5k .s5-class__price.s5-class__price--disc { height: auto; flex-wrap: wrap; align-items: baseline; row-gap: 6px; }
+.s5k .s5-class__was { font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5k .s5-class__price--disc .s5-class__amt { flex-basis: 100%; text-align: center; font-size: 17px; }
+/* Price breakdown under the fare options (traveler-type discount pricing) */
+.s5-brk { margin-top: var(--ads-space-16); }
+.s5-brk .s5-tot { margin-top: var(--ads-space-8); gap: var(--ads-space-4); }
+.s5-brk__note { margin: var(--ads-space-8) 0 0; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
+/* Full price variant: "Savings applied in cart" on a fare or room type */
+.ads-choice__supporting.s5-fopt__save { display: flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
+/* Savings applied in cart: the expanding breakdown above the price */
+.s5-savacc__lab { display: inline-flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
+.s5-savacc .s5-was { font-weight: var(--ads-font-weight-regular); }
+.s5-savacc .s5-totacc__sum { align-items: center; font-size: var(--ads-type-body-small-size); }
+.s5-savacc__lab, .s5-savacc .s5-totacc__sum > b { white-space: nowrap; }
+.s5-savacc__lab .ads-icon { color: inherit; }
+.s5-savacc .s5-totacc__sum > b .s5-was { font-size: var(--ads-type-caption-size); }
+.s5-savacc .ads-accordion__panel { padding-top: var(--ads-space-8); }
+.s5-savacc .s5-tot__row--total { font-size: var(--ads-type-body-size); }
+/* Savings drawer: closed shows "Savings applied" with the struck and new price; open shows "Total savings" and the amount saved */
+.s5-savacc[open] .s5-sav--closed, .s5-savacc:not([open]) .s5-sav--open { display: none; }
+.s5-savacc .s5-tot__row .s5-was { font-size: inherit; }
+.s5-savacc .s5-tot__row dd { white-space: nowrap; }
+.s5-savacc .s5-tot__row { align-items: baseline; } .s5-savacc .s5-tot__row dd { flex: none; text-align: right; } .s5-savacc .s5-tot__row dt { min-width: 0; }
+/* No-drawer concept: a fixed savings line above the price (no divider, tight to the price) */
+.s5-savbar { display: flex; align-items: center; gap: var(--ads-space-4); width: 100%; margin: 0 0 var(--ads-space-4); font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-primary); }
+.s5-savbar .ads-icon { color: var(--ads-content-text-success, #1d7e38); }
+.s5-savbar .s5-was { font-size: inherit; }
+.s5-rttot { display: flex; justify-content: space-between; gap: var(--ads-space-12); margin: 0; font-size: var(--ads-type-body-size); color: var(--ads-content-text-primary); }
+/* No-drawer concept: the discount icon in front of a price that has a discount applied */
+.s5-ffoot__amt:has(.s5-ffoot__ic) { display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--ads-space-4); }
+.s5-rttot b { display: inline-flex; align-items: center; gap: var(--ads-space-4); }
+.s5-ffoot__ic { flex: none; }
+
+/* =====================================================================
+   Search results, Figma 836:30665 (2 Dec 2026): Top Navigation with 36px round Back and Edit, a Compare classes and
+   Sort & Filter band, Pay with points on its own card, and cards whose header opens Trip Details.
+   ===================================================================== */
+.pane--s5res .ads-navbar, .pane--s5trip .ads-navbar, .ds-next .psheet .pane--s5res .ads-navbar, .ds-next .psheet .pane--s5trip .ads-navbar { display: flex; align-items: center; justify-content: space-between; gap: 0; min-height: 0; height: auto; padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.pane--s5res .ads-navbar__lead, .pane--s5res .ads-navbar__trail, .pane--s5trip .ads-navbar__lead, .pane--s5trip .ads-navbar__trail { position: static; flex: none; display: flex; transform: none; inset: auto; }
+.pane--s5res .ads-navbar__iconback, .pane--s5trip .ads-navbar__iconback, .s5-nbtn, .ds-next .pane--s5res .ads-navbar__iconback, .ds-next .pane--s5trip .ads-navbar__iconback, .ds-next .s5-nbtn { box-sizing: border-box; width: 36px; height: 36px; min-width: 36px; min-height: 36px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); color: var(--ads-content-icon-primary, #051231); }
+.pane--s5res .ads-navbar__iconback .ads-icon, .pane--s5trip .ads-navbar__iconback .ads-icon, .s5-nbtn .ads-icon { width: 24px; height: 24px; }
+.pane--s5res .ads-navbar__title, .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { position: static; transform: none; flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: var(--ads-space-8, 8px); display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ads-content-text-primary, #051231); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; }
+.pane--s5res .ads-navbar__sub, .ds-next .psheet .pane--s5res .ads-navbar__sub { display: block; margin: 0; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); overflow: hidden; text-overflow: ellipsis; text-box: trim-both cap alphabetic; }
+.pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { text-align: start; }
+.pane--s5trip .ads-navbar__trail { display: none; }
+/* Filter Header: two links on a white band that stays under the navigation */
+.s5fh { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); margin: calc(-1 * var(--ads-space-12, 12px)) calc(-1 * var(--ads-space-20, 20px)) calc(-1 * var(--ads-space-4, 4px)); padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5fh__link, .ds-next .s5fh__link { appearance: none; min-height: 0; height: 10px; margin: 0; padding: 0; border: 0; background: none; display: inline-flex; align-items: center; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-underline-position: from-font; white-space: nowrap; cursor: pointer; position: relative; }
+.s5fh__link::after { content: ''; position: absolute; inset: -17px -8px; }
+.s5fh__link:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: 6px; }
+.device--ipad .s5fh { margin-inline: 0; }
+.s5c.s5c--pay { margin-top: 0; padding: var(--ads-space-12, 12px); gap: 0; }
+/* Card header: the whole header is the way into Trip Details; no chevron */
+.s5k__head--page { cursor: pointer; text-align: start; }
+.s5k__head--page:focus-visible { outline: 2px solid var(--ads-border-focus, #1166d7); outline-offset: -2px; }
+.pane--s5res .s5k, .ds-next .pane--s5res .s5k { border-color: var(--ads-border-default, #897f78); }
+/* =====================================================================
+   Trip Details page (Figma 723:33638) and its loading skeleton (Figma 833:54129)
+   ===================================================================== */
+.pane--s5trip .pane__body, .ds-next .psheet .pane--s5trip .pane__body { padding: 0 !important; gap: 0; background: var(--ads-background-surface-page, #f7f4f2); }
+.s5tp { display: flex; flex-direction: column; }
+.s5tp__head, .ds-next .s5tp__head { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--ads-background-surface-default, #fff); }
+.s5tp__band, .ds-next .s5tp__band { margin: 0; height: 40px; border-radius: 0; cursor: default; }
+.s5tp__times { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5tp__times .s5k__stn { white-space: normal; overflow: visible; text-overflow: clip; text-box: none; line-height: 1.5; margin-block: -4px; }
+.s5tp__wrap { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); }
+.s5tp__card { background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5tp__tabs, .ds-next .s5tp__tabs { padding-top: var(--ads-space-12, 12px); margin: 0; }
+.s5tp__tabs .ads-tab, .ds-next .s5tp__tabs .ads-tab { height: 36px; min-height: 36px; font-size: 13px; }
+.s5tp__panel { padding: var(--ads-space-16, 16px); display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); }
+/* Route timeline: a 20px track (1px line, 5.33px dots, dashes between stops) beside each row */
+.s5tr { margin: 0; }
+.s5tr__tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.s5tr__row { display: flex; align-items: stretch; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5tr__track { position: relative; flex: none; width: 20px; }
+.s5tr__track::before { content: ''; position: absolute; left: 5.5px; top: 0; bottom: 0; width: 1px; background: var(--ads-content-text-secondary, #534b45); }
+.s5tr__row--start .s5tr__track::before { top: 12px; }
+.s5tr__row--start .s5tr__track::after, .s5tr__row--end .s5tr__track::after { content: ''; position: absolute; left: 3.33px; width: 5.33px; height: 5.33px; border-radius: 50%; background: var(--ads-content-text-secondary, #534b45); }
+.s5tr__row--start .s5tr__track::after { top: 9.33px; }
+.s5tr__row--end .s5tr__track::before { bottom: 48px; }
+.s5tr__row--end .s5tr__track::after { bottom: 45.33px; }
+.s5tr__row--gap .s5tr__track::before, .s5tr__row--stop .s5tr__track::before { background: repeating-linear-gradient(to bottom, var(--ads-content-text-secondary, #534b45) 0 2px, transparent 2px 4px); }
+.s5tr__body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding-bottom: var(--ads-space-20, 20px); }
+.s5tr__row--stop { padding-bottom: 0; }
+.s5tr__row--stop > .s5tr__val { flex: 1 1 0; min-width: 0; padding-bottom: var(--ads-space-12, 12px); }
+.s5tr__svc { display: flex; align-items: center; gap: var(--ads-space-4, 4px); height: 24px; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5tr__svc b { font-weight: 600; text-box: trim-both cap alphabetic; }
+.s5tr__svc .ads-icon { width: 16px; height: 16px; }
+.s5tr__op { font-size: 11px; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__lab { font-size: 11px; font-weight: 400; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__val { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ads-space-8, 8px); }
+.s5tr__stn { flex: 1 1 0; min-width: 0; max-width: 180px; display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); }
+.s5tr__stn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-box: trim-both cap alphabetic; }
+.s5tr__t { flex: none; min-width: 110px; text-align: end; font-size: 13px; color: var(--ads-content-text-tertiary, #6d645e); text-box: trim-both cap alphabetic; }
+.s5tr__t b { font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.s5tr__stops { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ads-space-12, 12px); }
+.s5tr__stops b { font-weight: 600; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.s5tr__stops .ads-link, .ds-next .s5tr__stops .ads-link { min-height: 0; height: auto; padding: 0; font-size: 13px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; position: relative; }
+.s5tr__stops .ads-link::after { content: ''; position: absolute; inset: -14px -8px; }
+.s5tr__lay { margin: 0 0 var(--ads-space-20, 20px); padding: var(--ads-space-12, 12px); display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); background: var(--ads-background-surface-page, #f7f4f2); border-radius: var(--ads-radius-4, 4px); font-size: 13px; line-height: 1.5; }
+.s5tr__self { font-size: 11px; color: var(--ads-content-text-secondary, #534b45); }
+.s5tr__tot { margin: 0; font-size: 13px; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5tp__panel > .s5tr:last-of-type .s5tr__row--end .s5tr__body { padding-bottom: var(--ads-space-20, 20px); }
+/* Classes at the foot: caption, then the same class buttons as the card */
+.pane--s5trip .pane__foot, .ds-next .psheet .pane--s5trip .pane__foot { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding: var(--ads-space-12, 12px) var(--ads-space-20, 20px) var(--ads-space-32, 32px) !important; background: var(--ads-background-surface-raised, #fff); border-top: 1px solid var(--ads-border-subtle, #ded7d2); box-shadow: none; }
+.pane--s5trip .pane__foot:empty { display: none; }
+.s5tp__cap { margin: 0; height: 12px; width: 100%; font-size: 11px; font-weight: 400; line-height: 12px; text-align: center; color: var(--ads-content-text-secondary, #534b45); }
+.s5tp__cos, .ds-next .s5tp__cos { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
+/* Skeleton: placeholder blocks in the sunken colour with a light band sweeping across */
+.s5sk { display: block; background: var(--ads-background-surface-sunken, #ded7d2); border-radius: var(--ads-radius-4, 4px); position: relative; overflow: hidden; }
+.s5sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%); animation: s5sk-shimmer 1.3s ease-in-out infinite; }
+@keyframes s5sk-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .s5sk::after { animation: none; display: none; } }
+[data-theme="dark"] .s5sk::after { background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .12) 50%, transparent 100%); }
+.s5tp__band.s5sk { height: 40px; border-radius: 0; }
+.s5sk--bar { height: 13px; }
+.s5tp__times--sk { flex-direction: row; align-items: center; justify-content: space-between; height: 88px; box-sizing: border-box; padding-block: 25px; }
+.s5tp__skcol { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.s5tp__skcol--z { align-items: flex-end; }
+.s5tp--loading .s5tp__wrap { padding: 16px 18px; }
+.s5sk--card { height: 274px; border-radius: var(--ads-radius-8, 8px); }
+.pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px; align-items: stretch; }
+.s5sk--cap { height: 13px; }
+.s5tp__skbtns { display: flex; gap: 8px; padding-inline: 2px; }
+.s5sk--btn { flex: 1 1 0; height: 97px; border-radius: var(--ads-radius-8, 8px); }
+
+/* Class of service button (Figma .classOfServiceButton in 836:30665 and 723:33638): 92px tall, "from" stacked above
+   the price, the seats-left line 11px from the foot */
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class, .ds-next .pane--s5trip .s5k .s5-class { height: auto; min-height: 92px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px) var(--ads-space-24, 24px); gap: var(--ads-space-8, 8px); justify-content: flex-start; }
+.pane--s5res .s5k .s5-class__price, .pane--s5trip .s5k .s5-class__price, .ds-next .pane--s5res .s5k .s5-class__price, .ds-next .pane--s5trip .s5k .s5-class__price { flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--ads-space-8, 8px); height: auto; }
+.pane--s5res .s5k .s5-class__left, .pane--s5trip .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left, .ds-next .pane--s5trip .s5k .s5-class__left { bottom: 7px; }
+.pane--s5res .s5k .s5-class:disabled, .pane--s5trip .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5trip .s5k .s5-class:disabled { min-height: 92px; height: auto; align-self: stretch; }
+.pane--s5res .s5k .s5-class:disabled .s5-class__price, .pane--s5trip .s5k .s5-class:disabled .s5-class__price, .ds-next .pane--s5res .s5k .s5-class:disabled .s5-class__price, .ds-next .pane--s5trip .s5k .s5-class:disabled .s5-class__price { flex: none; display: block; height: 9px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); text-box: trim-both cap alphabetic; }
+.pane--s5res .s5k .s5-classes, .pane--s5trip .s5k .s5-classes { align-items: stretch; }
+.pane--s5trip .s5tp__cos .s5-classes, .ds-next .pane--s5trip .s5tp__cos .s5-classes { padding: 0; margin: 0; border: 0; }
+/* The device status bar is 50px tall where Figma's is 39px, so the header row sits 5px under it to land where Figma has it */
+.device--iphone.device--portrait .psheet--full .pane--s5res .ads-navbar, .device--iphone.device--portrait .psheet--full .pane--s5trip .ads-navbar { padding-top: 5px; }
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class { box-sizing: border-box; }
+/* Header title block is 36px tall like the buttons beside it (Figma lets the two trimmed lines sit inside that height) */
+.pane--s5res .ads-navbar__title, .pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { box-sizing: border-box; height: 36px; padding-block: 0; justify-content: center; overflow: visible; }
+.ds-next .psheet .pane--s5res .ads-navbar .s5-nbtn, .ds-next .psheet .pane--s5res .ads-navbar .ads-navbar__iconback, .ds-next .psheet .pane--s5trip .ads-navbar .ads-navbar__iconback { border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 9999px; background: var(--ads-background-interactive-secondary, #fff); width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+/* Trip Details times: three even columns; the station name wraps instead of truncating */
+.s5tp__times .s5k__trip { height: auto; align-items: flex-start; }
+.s5tp__times .s5k__col { flex: 1 1 0; min-width: 0; height: auto; }
+.s5tp__times .s5k__mid { flex: 1 1 0; min-width: 80px; max-width: 120px; }
+.s5tp__times .s5k__stn { height: auto; max-width: none; width: 100%; margin-block: -4px 0; }
+.pane--s5res .s5k .s5-class, .pane--s5trip .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class, .ds-next .pane--s5trip .s5k .s5-class { height: 92px; }
+.pane--s5res .s5k .s5-classes:has(.s5-class__price--disc) .s5-class, .pane--s5trip .s5k .s5-classes:has(.s5-class__price--disc) .s5-class { height: auto; }
+/* Trip Details: title centred on the screen; an empty 36px slot on the right balances the Back button */
+.pane--s5trip .ads-navbar__title, .ds-next .psheet .pane--s5trip .ads-navbar__title { text-align: center; align-items: center; }
+.pane--s5trip .ads-navbar__trail { display: flex; width: 36px; }
+
+/* Concept 1 results (Figma 863:13407, 3 Dec 2026): New badge in the card header, the discount line beside the status,
+   flexible columns (middle 80–120px), solid arrow with transfers, and self-transfer under the transfer count */
+.pane--s5res .s5k__head { justify-content: flex-start; }
+.s5k__new { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; margin-inline-start: auto; padding: 4px 8px; box-sizing: border-box; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+[data-theme="dark"] .s5k__new { background: var(--ads-background-status-info, #8ec2ff); color: var(--ads-content-text-on-info, #051231); }
+div.s5k__tags { height: 22px; }
+div.s5k__tags .s5k__callout { flex: none; height: 14px; }
+.pane--s5res .s5k__trip .s5k__col { flex: 1 0 0; width: auto; min-width: 1px; }
+.pane--s5res .s5k__trip .s5k__mid { flex: 1 0 0; width: auto; min-width: 80px; max-width: 120px; }
+.s5k__self { display: block; text-box: trim-both cap alphabetic; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
+/* Class buttons (Figma 863:13407): 20px padding top and bottom, 88px with name and price; "N left at this price" sits
+   8px under the price and wraps in a narrow button, and buttons in a row share the tallest height */
+.pane--s5res .s5k .s5-class, .ds-next .pane--s5res .s5k .s5-class { height: auto; min-height: 88px; padding: var(--ads-space-20, 20px) var(--ads-space-8, 8px); }
+.pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled { min-height: 88px; }
+.pane--s5res .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left { position: static; height: auto; white-space: normal; line-height: 1.5; text-box: trim-both cap alphabetic; }
+/* Figma rows: the status row is always 22px; times keep Figma's 12px cap box (the fallback font's caps are taller) */
+.pane--s5res .s5k__tags { height: 22px; }
+.pane--s5res .s5k__trip .s5k__time { height: 12px; display: flex; align-items: center; }
+.pane--s5res .s5k__trip .s5k__col--z .s5k__time { justify-content: flex-end; }
+.pane--s5res .s5k .s5-classes:not(:has(.s5-class__left)):not(:has(.s5-class__price--disc)) .s5-class { height: 88px; }
+.pane--s5res .s5c.s5c--pay { margin-top: 5px; } /* 12px under the Compare classes band (Figma contentContainer y 12) */
+/* Figma 863:13407 header: one 1px border/subtle stroke (no extra inset shadow), 36px buttons centred in a 40px row
+   that starts 16px under the status bar, and 16px below it, so the navigation ends at 112px */
+.pane--s5res .ads-navbar, .ds-next .psheet .pane--s5res .ads-navbar { box-shadow: none; border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.device--iphone.device--portrait .psheet--full .pane--s5res .ads-navbar { padding-top: 8px; padding-bottom: 17px; }
+.pane--s5res .ads-navbar__title, .ds-next .psheet .pane--s5res .ads-navbar__title { gap: 3px; margin-top: -1px; } /* the title's line box isn't trimmed: these put its caps at 62px and the subtitle at 79px, as in Figma */
+.pane--s5res .s5fh__link, .ds-next .pane--s5res .s5fh__link { text-decoration-thickness: from-font; text-underline-offset: auto; text-underline-position: from-font; } /* Figma links: underline from the font */
+.pane--s5res .ads-navbar__sub, .ds-next .psheet .pane--s5res .ads-navbar__sub { padding-block: 4px; margin-block: -4px; } /* keep the trimmed cap box but stop overflow from clipping commas and descenders */
+/* NMA-1109 same-day round trip: the return list's note and the state when no return train is left */
+.s5-sameday { display: flex; align-items: flex-start; gap: var(--ads-space-8); margin: 0; color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-sameday .ads-icon { flex: none; margin-top: 2px; }
+.s5-noret__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); }
+/* NMA-756 class comparison: classes not on these trains, and the private room types */
+.s5-cmp__col small { display: block; font-size: var(--ads-type-caption-size, 12px); font-weight: var(--ads-font-weight-regular, 400); color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-cmp__col--off, .s5-cmp__val--off dd { color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-cmp__rooms-t { margin: var(--ads-space-24) 0 var(--ads-space-8); }
+.s5-cmp__rooms { list-style: none; margin: 0 0 var(--ads-space-12); padding: 0; display: grid; gap: var(--ads-space-8); }
+.s5-cmp__room { padding: var(--ads-space-12); border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-8, 8px); }
+.s5-cmp__room p { margin: 0; }
+.s5-cmp__room .s5-cmp__rname b { font-size: var(--ads-type-body-size, 16px); font-weight: var(--ads-font-weight-semibold, 600); }
+.s5-cmp__rname { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ads-space-4) var(--ads-space-8); margin-bottom: var(--ads-space-4) !important; }
+.s5-cmp__rname span { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
+.s5-cmp__all { display: block; }
+.s5-cmp__all .ads-icon { vertical-align: -3px; }
+
+/* ---------- Sprint 6 · Accommodations (accommodations.js) ---------- */
+.s6-trip { margin-bottom: var(--ads-space-8); }
+.s6-trip .s5k__main { padding-bottom: var(--ads-space-12); }
+.s6-who { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-16); font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary); }
+.s6-sec { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
+.s6-sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8); }
+.s6-sec__head .s5-dsec { margin: 0; }
+.s6-note { margin: 0; }
+.s6-note.s5n { height: auto; min-height: 0; justify-content: flex-start; }
+.s6-note.s5n .s5n__t { display: block; line-height: 1.5; }
+.s6-note.s5n .s5n__i { display: inline-flex; vertical-align: middle; margin-inline-start: var(--ads-space-4); }
+.s6-note:not(.s5n) { display: block; }
+.s6-note:not(.s5n) .ads-icon-btn { display: inline-flex; vertical-align: middle; }
+.s6-cos { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Selected class: the design system's selected surface with a brand border (as the selected fare card and segmented control) */
+.s6-cos .s5-class.is-selected, .ds-next .s6-cos .s5-class.is-selected { border-color: var(--ads-border-brand); background: var(--ads-background-surface-selected); box-shadow: inset 0 0 0 1px var(--ads-border-brand); }
+.s6-notices { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
+.s6-buns { margin-bottom: var(--ads-space-16); }
+.s6-buns > .ads-helper, .s6-lvls > .ads-helper { margin-bottom: var(--ads-space-8); }
+/* A bundle is one card: the choice, and under it (when selected) its room and amenity details */
+.s6-bunc { border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); }
+.s6-bunc.is-selected { border-color: var(--ads-border-brand); background: var(--ads-background-surface-selected); }
+.s6-bunc > .s6-bun, .s6-bunc > .s6-bun.is-selected { border: 0; background: none; }
+.s6-bun .s5-fopt__head { flex-direction: column; gap: 2px; }
+.s6-bun .s5-fopt__price { text-align: left; white-space: normal; }
+.s6-bun .s5-fopt__unit { display: inline; }
+.s6-bun__detail { display: flex; flex-direction: column; margin: 0 var(--ads-space-12) var(--ads-space-4); border-top: 1px solid var(--ads-border-subtle); }
+.s6-room__auto { color: var(--ads-content-text-success); }
+/* On the selected surface the low-inventory line uses the error text token, as on the selected fare card (contrast) */
+.s6-cos .s5-class.is-selected .s5-class__left, .ds-next .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-error); }
+/* Selected class text uses the primary text color, as the selected segmented control does (contrast in dark) */
+.s6-cos .s5-class.is-selected .s5-class__price, .s6-cos .s5-class.is-selected .s5-class__from, .s6-cos .s5-class.is-selected .s5-class__amt, .s6-cos .s5-class.is-selected .s5-class__name { color: var(--ads-content-text-primary); }

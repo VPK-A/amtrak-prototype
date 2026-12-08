@@ -2,13 +2,76 @@
 
 ## Review scope (current)
 
-Two concepts are in review: **1 · Familiar** and **3 · Overview**. They keep their names, numbers and interaction models, and share the same scenarios, business rules and booking data, so they can be compared directly. **2 · Guided** and **4 · Compact** are archived. They still work from *Archive* in the toolbar and from the *Archive* groups at the end of the Flow menu, but they aren't part of the review and aren't re-checked when the shared code changes.
+**Master screens (Figma "NEW - Master Screens", node 9042:233343).** On iPhone portrait, the prototype follows the maximal master screens. The overrides are in `masters.css`, which loads last and is scoped to `.psheet` on iPhone portrait, so iPad, landscape and the other versions keep their layouts.
+- **Modals:** every modal is full screen with no sheet or grabber. The header is 112px tall with 36px outlined circular buttons. The title is 20/600 on root screens and 17/600 on pushed screens. Footers have a 20px inset, a top border, and Clear as a centered link.
+- **Fare Finder (1a, 1b):** the trip tabs sit 8px under the header. Pay with points uses a 32px row. The Auto Train alert sits 16px below the Pass Rider row and 15px above the station card.
+- **Station list and map (2, 3, 4, 11):**
+  - Location and nearby-search alerts (NMA-1085) follow the Alert component: 16px under the search field and 16px above the list card, radius 2 with a 4px top border, 24px icon, 16/12 content padding with 12px between title (Body - Emphasis), description and link. The action is always the Alert link (Open settings, Retry, Explore map), never a button.
+  - The station list matches the master: the Near you list is an inset card, rows are 82px tall, the search placeholder is tertiary, and the swap button has a shadow.
+  - The map tabs are inset 20px, and the zoom and locate controls sit 20px in from the map's top-right corner.
+  - The station cluster card matches the master's header (title 17/600, subtitle 11px, 36px circular close) and row insets.
+  - The map itself stays schematic because the build uses no Maps API key, so the master's map tiles can't be matched.
+- **Dates (5a):** the footer button reads **Save** (was "Save selection").
+- **Travelers (TR.12) and Pass Rider (TR.3):**
+  - Counts list: radius 8, 16px insets, 108×36 counters, and full-width dividers in the children group.
+  - Traveler cards: 40px header, full-width divider between Discount and Assistance, 16/12 spacing, and 16px between cards.
+  - Card titles are capitalized ("Traveler 1: Adult"). A saved assistance card shows only the Assistance label, the summary card and Remove assistance (it no longer repeats the question).
+  - The signed-in Pass Rider is "Alex Rivera (you)".
+  - Pass Rider section labels are 15/600.
+- **Apply code (8):** coupon rows match the master, and the footer reads **Save** (was "Apply").
+- **Profile (9) and Billing address (10):** groups are 20px apart, field labels are 15px, and "(optional)" and "*" markers are 11px.
+- **Search:** placeholders are singular ("Search arrival station").
+- **Not built (flagged):**
+  - Master 5b shows the date picker as a partial bottom sheet over a dimmed screen. That conflicts with the full-screen rule the other masters follow (5a included), so the prototype keeps 5a's full-screen version.
+  - Master 3 puts the map under the New booking header and trip tabs. In the prototype, the map stays under Select station › Map, so the flow doesn't change.
+  - The maximal Travelers master shows the 8-seat banner and a child error together with two adults. No real booking produces that combination, so the prototype shows each only when its rule applies.
+
+One New booking design is in review: the modal from Figma Sprint 4 (node 3295:51258). The Familiar / Brand forward switch was removed, along with Concept 3's booking screens; there's no concept toggle in the prototype controls. **2 · Guided** and **4 · Compact** stay archived (reachable only from their demo entries).
+
+**New booking modal (Figma 3295:51258)**
+- Navy sheet header with a 36px outlined circular close, "New booking" in H3 semibold and the brand arrows (12px top radius); One-way / Round-trip tabs; From and To stacked in one field group with the circular swap button; departure and return side by side; Travelers and Coupon or promotional code as selector rows; an action footer with Pay with points (a switch) and Find trains.
+- Components live in the design system: `css/components.css` › Booking components and `js/ads-booking.js` (the markup renderers, shared with the DS catalog's *New booking (iOS)* section in `docs/`).
+- Kept: every booking rule and validation (station, return date, travelers, assistance, Pass Rider travel type, TripLink, Auto Train), exit confirmation, booking modes for eligible members above the tabs.
+- Changed interaction: the code is entered on its own screen (the row opens it; Done returns). Code results from Find trains show under the row. Pay with points is a switch instead of Cash / Points radios; turning it on still hides the code.
+- The sheet uses the iOS type layer (`data-platform="ios"`); dates read 01/01/2027 with the weekday below, as in the design.
+
+**Design-review revisions (dates, discount replacement, navigation)**
+- **Dates:** two consecutive months show together on a portrait phone; later months scroll vertically through the whole 335-day window (`WINDOW_DAYS`). Vertical scrolling is this revision's direction; the review didn't settle the scrolling direction. Departure and Return are two tabs that show both choices; switching keeps the other date. Today, departure, return, the days between and unavailable days are distinct (with a legend). A new departure after the chosen return keeps the return but flags it ("Choose again") with guidance, and Done waits for a new return. The picker edits a draft: Done saves and returns to Fare Finder; Back returns without saving. No Close X.
+- **Replace your discount?:** confirming assistance that would replace a traveler's different discount with Passenger with disability asks first. Replace discount saves the answers, applies the discount and returns to Traveler selection; Keep editing returns to the questionnaire with every answer kept and the old discount unchanged. Not shown when no discount was selected, when Passenger with disability already applies, or for station help without a disability. The traveler card says "Applied based on this traveler's assistance information. It replaced the … discount." Eligibility and precedence rules are unchanged; switching between several eligible discounts remains an open product question.
+- **Navigation:** only Fare Finder has the X. Station search, Dates, Traveler selection, Assistance, the code screen and search results go Back one level (Assistance → Traveler selection; the others → Fare Finder). Done and Confirm save; Back keeps what was saved and never asks to abandon (Traveler selection's Back drops unsaved changes, as Cancel did; Assistance still asks "Discard changes?" when answers were changed). Search results → Back returns to Fare Finder with every selection. Leaving Fare Finder before anything is in the cart goes to Book with no warning, and Fare Finder reopens with the saved search (including a typed code). With an item in the cart, "Abandon booking?" offers Continue booking (keeps the cart, same screen) and Abandon booking (clears the cart and a typed code, returns to Book).
+- **Simulated cart:** results aren't in Sprint 4, so the results hand-off has a sample train with "Add to cart" to make the abandon rule reviewable. It changes no fares, availability or cart eligibility rules.
+
+**Station selection, Profile editing and Apply code (latest)**
+- Station selection (From / To setting): choosing a station moves to the other field only while that field is empty; otherwise it returns to Fare Finder. So the first pass is From → To → Fare Finder, and reopening just To (or just From) returns as soon as a station is chosen, keeping the other. On the map, Select returns to the station list when another station is still needed, or to Fare Finder when both are set; this is annotated as needing alignment with the user story and Product. "Favorites" is "Saved" throughout station selection (header, list name, bookmark button name, messages); the bookmark icon is unchanged.
+- Profile editing: every editable row is one button with a chevron and no extra action text (Email no longer shows "Change"). Each opens its own third-level screen with Cancel and Save, on iPhone and iPad (editors no longer open beside the Profile list on iPad). Assistance requests opens the questionnaire directly as a Cancel / Save editor (no summary screen with its own Edit) and returns to Profile on Save; Cancel with changes asks Discard changes?. Employee pass, Phone, Billing address, Date of birth, Middle initial and Passenger discounts open their editors as before; Email opens verification, then the change.
+- Code: the Fare Finder row reads "Apply code" and the code screen is titled "Apply code" (field placeholder "Enter code"); the search hand-off lists "Code". The separate screen, manual entry and saved-code selection are unchanged.
+
+**Station selector:** From / To in the selector, which stays open until both stations are chosen (design decision; the Prototype controls option and the single-field mode are retired).
+
+**Select station** (station selector from New booking, Train status and Multi-Ride), matched to Figma Sprint 4 node 3295:51259
+- Header: chevron Back and centered "Select station" (the field being edited is named for screen readers). List / Map tabs (text only). iOS type layer, no grabber.
+- List view: the From / To group with the field being edited outlined (tap the other field to edit it instead; the swap button swaps both stations), "Search station", then Near you (when location is allowed), Saved and Recents (with Clear recents) as full-width sections with 60px rows: code, city, station name, info and bookmark. Recents don't show when a station was used. View full list is pinned in the footer. With no recents (for example after Clear recents), the Recents section is hidden (NMA-984); this differs from Figma 3837:126616, which keeps the heading.
+- Nearby stations (Gabby's feedback; Figma 3849:154376, 3849:164332, 3896:173633): there is no "Nearby stations" link; the location permission decides what shows.
+  1. Allowed at launch: nearby stations show by default (found once per session, then shown straight away).
+  2. Denied: the default view with a dismissible "Location isn't allowed" warning alert and an "Open settings" link.
+  3. Open settings: the app's location settings (simulated "Amtrak Location Preferences": Always, Only While Using the App, Never). Allowing shows nearby stations.
+  4. Alert dismissed, or still denied after Settings: the default view, without the alert, for the rest of the session.
+  Not asked yet: the default view (the OS prompt happens at app launch and isn't simulated). Errors when allowed (Location Services off, location not found, nearby data, offline, nothing within 150 miles) still show their messages. Try each state with Prototype controls › Location permission.
+- Map view: the station listing from Figma 3336:40155 (code, city, station, info and save), with Select in the sheet footer. See *Station selection map view* below.
+- Choosing a station fills the field being edited; the selector moves to the other field only while that field is empty (announced, focus in Search station), otherwise it returns to the screen that opened it. Back leaves at any point and keeps what's been chosen. Train status searches one station, so it has no From / To group and returns after one choice.
+
+**Apply coupon** (New booking › Coupon or promotional code), matched to Figma Sprint 4 node 3346:47066
+- Header: icon-only Back (chevron) and "Apply coupon"; Back returns to Fare Finder without saving and keeps the booking. No X, no grabber. iOS type layer.
+- "Coupon or promotional code" field with the codes information beside the label, a clear button inside the field and "Codes should be 4 or 14 characters long." Then "Your coupons": one bordered list of the account's active, unused codes (name, benefit, "Expires MM/DD/YYYY", "Code: …") with an info button per row that opens the coupon's details. Upgrade coupons are left out (still in My coupons).
+- Choosing a row puts its code in the field; choosing another simply replaces it, with no confirmation (the "Replace your code?" dialog was removed). Apply puts the field's code on the booking and returns to Fare Finder; an empty field removes the code. Inline errors keep the value: wrong length, used coupon, expired coupon. A typed code stays with this booking only and isn't saved to the account; every code is still checked against the trip when you find trains.
+- Details keeps this page's scroll position and the typed code on Back. Loading and error follow the toolbar Network setting; empty and guest states say where saved coupons come from.
+
 
 The sections below this one are the history of the exploration, and some still describe all four versions.
 
 ### 1. Confirmed stakeholder feedback
 
-- Advance Concepts 1 (Familiar) and 3 (Overview). Keep their names, numbering and distinct approaches, with comparable features and booking data.
+- (Superseded) Advance Concepts 1 (Familiar) and 3 (Overview). Replaced by one New booking design from Figma node 3295:51258.
 - Remove Concepts 2 and 4 from the review switcher and keep their implementation in an archive.
 - Booking is a focused modal with the bottom navigation hidden; stacked station fields; fewer repeated labels; scrolling is fine; design-system styling; selections are kept when returning from nested screens.
 - Assistance is answered per traveler, from Traveler selection, with no assistance check on the Fare Finder.
@@ -20,11 +83,12 @@ The sections below this one are the history of the exploration, and some still d
 Approved items (assigned or tagged to VK count as approved): NMA-607, 608, 1060, 613, 611, 612, 973, 615, 995, 996, 1016, 623, 118, 984; 622, 1017 and 1018 through comments; 997 with its CORE caveat. In grooming: 614, 624, 600, 697, 980. Awaiting approval: 20, 1019. Approval doesn't mean a feature was already built; the requirements round below lists what was added.
 
 **Requirements round (this update), Concepts 1 and 3:**
-- **Core Fare Finder and calendar (607, 608, 1060):** one-way and today by default; round-trip starts today/today; different stations; one calendar for both dates; past dates and returns before departure disabled; a return before a new departure is cleared with a notice; day names; Auto Train pairing; no prices. The 335-day window stays configurable and flagged (Q4). Favorites and recents (118, 984) are unchanged; station ranking (600) stays provisional (Q1).
+- **Core Fare Finder and calendar (607, 608, 1060):** one-way and today by default; round-trip starts today/today; different stations; one calendar for both dates; past dates disabled, and dates before the departure disabled while choosing a return (same-day return allowed); the New booking date card is pinned above the calendar with the field being filled outlined, and round-trip taps alternate Departure and Return; a new departure after the return moves the return to that day; day names; Auto Train pairing; no prices. The 335-day window stays configurable and flagged (Q4). Favorites and recents (118, 984) are unchanged; station ranking (600) stays provisional (Q1).
 - **Discount code (613):** an always-visible optional *Discount code* field after the traveler summary, before Pay with and Find trains (placement proposed, Q21). Guests and members type a code; members can pick a saved code from a pop-up, soonest expiry first, with a toast. States: entered, checking, applied (kept when you come back), invalid format (not sent), not eligible, couldn't check (Try again and Remove), and trip changed (checked again). A failed or unchecked code is never shown as applied. Removing a profile code keeps it in My coupons. Hidden for points; not used for TripLink Corporate or Pass Rider. Format and offline conflicts: Q23. Responses are simulated: see the notes panel tips.
 - **Travelers (611):** 1 adult by default; CORE age bands; at most 8 occupied seats, where a lap infant rides 1:1 with an Adult, Senior or Young adult and each extra infant takes a seat at the child fare; the 9-to-14 and group guidance; zero travelers blocked; Youth and Child need an Adult or Senior; a Young adult may travel alone but not with a Youth, Child or Infant unless an Adult or Senior is on the booking. The Young adult with Infant conflict (BR7 vs BR9) is isolated in Q10 and not counted as verified.
 - **Discounts (612):** one discount per traveler, choices per type (seat infants can be changed, lap infants can't); a profile discount carries to Traveler 1; a disability saved in the profile sets PWD for Traveler 1; assistance answers set PWD or Companion. Summaries list only discounts that apply (no *No discount*).
 - **Assistance (973, 615, 995, 996, 997):** stakeholder feedback: there's no *Traveler with disability or need help?* check on the Fare Finder in Concepts 1 and 3. Each traveler adds assistance in Traveler selection (Familiar: the traveler's card; Overview: the traveler's Edit), and only travelers who need help answer. This departs from NMA-973 and NMA-615 BR1.2, which need updating (Q7). Opening a traveler's questions needs a connection the first time; once loaded they can be finished offline. The questionnaire keeps its required choices, the wheelchair-space question, mutually exclusive needs and one personal companion per traveler with a disability. Booking assistance isn't prefilled from the profile, and there's no Save to profile or carry-over after signing in, because NMA-614 is in grooming.
+- **Select travelers Clear (owner decision, 4 Dec 2026):** Standard and Pass Rider both show Save, then a Clear text link (master TR.0 draws Clear only on Standard). Clear puts the screen back to a new booking's defaults: 1 adult, the profile's discount and assistance for a signed-in member, Leisure and just the member for a Pass Rider. Stations, dates, booking type and codes stay. The screen stays open; Back still undoes it and Save keeps it. Apply code's footer button now says Apply (master AP.0).
 - **Employee and corporate (622, 623, 1016, 1017, 1018):**
   - TripLink is on by default for linked Concur accounts, with 1 traveler and no points, discounts or codes, and assistance is still allowed. Auto Train shows an error after Find trains, with *Switch to Personal*. Switching back restores the travelers set aside and the payment choice.
   - Pass Rider is on by default for eligible users. The switch reads *Pass Rider / Regular*.
@@ -69,7 +133,7 @@ Approved items (assigned or tagged to VK count as approved): NMA-607, 608, 1060,
 - **Booking modes:** Q12 Corporate Auto Train and PWD in restricted modes, Q13 Pass Rider travelers, Q16 Pass Rider identifiers and dependent age, Q24 pending approvals (1019, 20).
 - **Other:** Q20 fares on the calendar (removed), Q22 navigation while booking.
 
-**Undefined stories:** NMA-620, 621, 628 and 629 are labeled placeholders only. NMA-29 is partly defined. NMA-44 and 609 are cancelled.
+**Undefined stories:** NMA-620, 621, 628 and 629 are labeled placeholders only. NMA-29 is partly defined. NMA-44 and 609 are canceled.
 
 ### Known issues for the next update
 
@@ -108,14 +172,14 @@ How conflicts were decided: stories and grooming notes first, then the App Shell
 
 | Source | Status | Used for |
 |---|---|---|
-| NMA_Sprint_4_Combined.docx: 66 issues (44 user stories, 2 of them cancelled; 1 feature; 1 task; 20 sub-tasks) | Read in full; inventory in `PLAN.md` §0 | Requirements, rules, copy, open questions |
+| NMA_Sprint_4_Combined.docx: 66 issues (44 user stories, 2 of them canceled; 1 feature; 1 task; 20 sub-tasks) | Read in full; inventory in `PLAN.md` §0 | Requirements, rules, copy, open questions |
 | IA App Shell Overview (PDF), summarized in `ia/app-shell.json` | Read | Destinations, header, sheets, landing rules |
 | ADS library (`css/`, `tokens/`, `icons/`) | In repo | Every component and token |
 | Core Flow Figma (`dkrhpF1qtC3EKeynFLnj3U`, node 7:96076) | Read through the Figma connection (screenshots and layer list) | Fare Finder layout, Traveler Selection, the PWD questionnaire's structure |
 
 Most of Core Flow is out of Sprint 4 scope: search results, fare families, ancillaries, checkout, cancel/modify, private rooms. Only these parts were used: the App PWD flow, *Book* and *Search_Trigger*.
 
-Stories with no content: NMA-620 (in-station assistance availability), NMA-621 (about accessible travel), NMA-628 (service animal info), NMA-629 (wheeled mobility device specs). They are shown as labeled placeholders only, with no invented copy or behavior. NMA-29 is partly defined and awaiting clarification (Q18). Cancelled NMA-44 and NMA-609 aren't built; Auto Train pairing stays through NMA-607 and 608. NMA-310 and its 14 delivery sub-tasks, and the 6 PO-review sub-tasks, aren't UI. NMA-992 is a back-end email with no app screen.
+Stories with no content: NMA-620 (in-station assistance availability), NMA-621 (about accessible travel), NMA-628 (service animal info), NMA-629 (wheeled mobility device specs). They are shown as labeled placeholders only, with no invented copy or behavior. NMA-29 is partly defined and awaiting clarification (Q18). Canceled NMA-44 and NMA-609 aren't built; Auto Train pairing stays through NMA-607 and 608. NMA-310 and its 14 delivery sub-tasks, and the 6 PO-review sub-tasks, aren't UI. NMA-992 is a back-end email with no app screen.
 
 Fare Finder coverage is the same in all four versions: traveler types and counts (NMA-611), a discount per traveler (612), coupon and promo codes (613), Use Points (624), TripLink (622) and Pass Rider (623, 1016–1019), and assistance for every traveler (615, 973, 995–997, 1019). Each version presents them its own way. Version 1 shows booking modes as plain labeled controls above its form.
 
@@ -222,7 +286,7 @@ Key: **S** = state shown. Story IDs are in brackets.
 
 - [x] One reusable code screen: enter code, loading, invalid, expired, resend (with confirmation and a cooldown), success [980, 21]
 - [x] Return routing per trigger: change email goes back to Profile with the new email; sign-in goes back to the previous screen; an unverified-account action goes back to the editor and finishes the save [980 S4, S9; 21 BR9]
-- [x] A failed or cancelled verification leaves the old value in place [980 rules; 21 BR5 AC6]
+- [x] A failed or canceled verification leaves the old value in place [980 rules; 21 BR5 AC6]
 - [x] "Verify it's you" (email and password) when the token has expired; it has no Forgot password or Join link [21 BR3]
 - [x] Channel (email or text) and the reauthentication policy are shown as **unresolved demonstrations**, not approved policy [980]
 
@@ -400,7 +464,7 @@ Unresolved requirements:
 
 ## Version 4 Fare Finder (Flighty-inspired)
 
-A compact, directly editable Fare Finder. It follows Flighty's *Add Flight* sheet: a large heading, a white rounded sheet, compact grey route and date controls, aligned information rows and little color. Flighty's flight tracking, live status, map and globe, and airline filters aren't used, and nothing appears before the existing search handoff (no train results or fare previews). Versions 1, 2 and 3 are unchanged. Version 4 shares Version 3's sheets, rules and variants; its Profile and Account work as in Version 1.
+A compact, directly editable Fare Finder. It follows Flighty's *Add Flight* sheet: a large heading, a white rounded sheet, compact gray route and date controls, aligned information rows and little color. Flighty's flight tracking, live status, map and globe, and airline filters aren't used, and nothing appears before the existing search handoff (no train results or fare previews). Versions 1, 2 and 3 are unchanged. Version 4 shares Version 3's sheets, rules and variants; its Profile and Account work as in Version 1.
 
 **Layout, top to bottom**
 
@@ -720,3 +784,390 @@ The densest of the four, without hiding anything required (`compact.js`).
 - **Version 3:** the status box (*items to finish*, *ready*) is removed. Problems still show on each traveler's row.
 - **No hover states in the device:** the app is for phones and tablets, so the page drops every hover style when it loads, except on the prototype controls outside the device. Press, focus and selected states are unchanged. The design system CSS itself is untouched.
 - **Sentence case throughout:** labels, buttons, titles and toolbar text use sentence case (for example *New booking*, *Find trains*, *Traveler selection*, *My coupons*, *Station assistance*, *2 adults, 1 child*). Proper names keep their capitals: Amtrak, Guest Rewards, Select Plus, TripLink, Pass Rider, Companion Pass, Business Pass, Auto Train, Northeast Regional, Fare Finder, stations and places. Styles that forced labels into capitals are turned off when the page loads; the ADS CSS itself is untouched.
+
+## Assistance questionnaire: proposal awaiting team confirmation
+
+These changes are proposals. Each is marked in the prototype's notes as needing team confirmation.
+
+- **No "I do not need assistance" option.** The three types are optional. Confirming with nothing selected means no assistance is requested, and the traveler's card goes back to *Add assistance*. *Clear selection* empties every answer; confirming after that removes the request and updates the summary.
+- **Service animals before search: large only.** Before search, the questionnaire asks only about a *Large service animal*, with no size question. Small and medium service animal details move to the second questionnaire in Traveler information, after a fare is chosen. An earlier small or medium answer isn't lost: it's kept on the traveler (`animalLater`), and the summary says it'll be confirmed in Traveler information. The wheelchair-space rule still applies: an accessible seat or a large service animal, not both.
+- **Wheelchair space with an accessible seat and a large service animal (NMA-995).** If both are selected and someone answers Yes to wheelchair space, a modal asks them to choose *Accessible seat* or *Large service animal*. A choice drops the other one and continues to the mobility questions. Closing the modal (X or Escape) changes nothing: wheelchair space stays unanswered or No, and both needs stay selected. The step-by-step questionnaire uses the same modal and applies the choice in place. The old inline choice (Keep accessible seat / Keep large service animal) is removed; if saved answers already have both, Save is blocked with an error and both checkboxes stay enabled so one can be cleared.
+- **Companions aren't paired with a traveler (decision).** NMA-615 asks only for the 1-to-1 rule, not for choosing who a companion accompanies, so there's no *Personal companion to* dropdown and no helper text. The rule is checked by count: there can't be more personal companions than travelers with a disability. The companion option is unavailable, with its reason, until another traveler has a disability that doesn't have a companion yet. Find trains is blocked if a disability is removed and that leaves too many companions. A valid companion gets the *Companion* discount. Companion status shows once, in the assistance summary, without naming a traveler.
+- **Traveler type is carried through.** Every label and summary uses the type chosen in traveler selection, for example *Traveler 2 · Senior*. The questionnaire never asks Adult or Senior again. To change the type, go back to traveler selection.
+- **Checks:** `tests/prototype/assistance.cjs` covers each of these points.
+
+## Pass Rider traveler selection
+
+- In Leisure, each eligible rider on the pass is listed by name under *People on your pass*, with an ADS checkbox in place of the 0–1 counter. The signed-in traveler is first, marked *You*. A rider is either selected or not, so nobody can be added twice.
+- *Companions* keep the counter, with the companion passes left beneath it.
+- At the 8-traveler limit, riders who aren't selected are disabled; selected riders can still be cleared.
+- Selections and the companion count are kept on the booking, so they survive Done, reopening and Back. Answers given for a rider stay with them if they're cleared and selected again.
+- **Checks:** `tests/prototype/passrider-select.cjs`.
+
+## Station selection map view (Figma Sprint 4 node 3336:40155)
+
+- The List and Map tabs run the full width of the sheet, and the map starts right beneath them, edge to edge.
+- **Station badges:** 36px white discs with the station icon. The chosen station is tinted with a focus-blue edge. Code labels on the map are gone; each badge's accessible name still gives city, code, station and type.
+- **Controls:** zoom in and zoom out share one bordered box, with *my location* in its own box below, 20px from the top right.
+- **Station listing:** tapping a station shows the code, city and station 20px above the bottom of the map, with info (Details) and bookmark (Save) icon buttons. Escape, or tapping the badge again, clears it.
+- **Select** sits in the sheet footer and appears once a station is chosen.
+- The From / To map card, with fields inside it, is replaced by this listing; From / To stays in List view.
+
+## Profile (Figma Sprint 4 node 3376:68484)
+
+- **Header:** icon-only Back, centered *Profile* title and a plain close, with no grabber.
+- **Groups:** Name, Contact, Discounts, Assistance, Amtrak employee and Coupons. Each has a 13px semibold heading 12px above an ADS List (raised surface, subtle edge, 4px corners), with 24px between groups. Helper lines sit under Name, Assistance and Amtrak employee.
+- **Rows:** a small label above the value, with a chevron on every editable row. Empty values read *Not added*. Phone shows only the number.
+- **Read-only rows** (Name, Guest Rewards number) are plain, with no chevron. Screen readers still hear *Can't be changed*.
+- **Dark mode:** row labels use text-secondary, because text-tertiary falls below 4.5:1 on the raised surface.
+- Every row still opens its own editor, as before.
+- **Checks:** `tests/prototype/profile-figma.cjs`.
+
+## Settled design decisions (comparison controls retired)
+
+The comparison options in Prototype controls were removed, and the prototype keeps the recommended design of each:
+
+- **Traveler assistance:** the "Traveler with disability or need help?" copy stays in each traveler's card.
+- **Station selector:** From / To in the selector, which stays open until both stations are chosen. The single-field mode is retired; any earlier note about choosing a station selector setting no longer applies.
+- **Pass Rider travelers:** in Leisure, one checkbox per named rider; Companions keep the counter. Business Pass controls on the Fare Finder are replaced by the tabs below.
+
+## Booking type switch and Pass Rider Business / Leisure tabs
+
+- **Fare Finder:** one switch above the trip tabs, styled exactly like *Pay with points* (the same pointsRow): *TripLink corporate booking* for TripLink members, *Pass Rider booking* for Pass Rider members. It's on by default (NMA-622 AC2, NMA-623 AC2). Turning it off books regular fares, and points, passenger discounts and codes come back. Both have a description line under the title, in the same style: *Corporate fares for you only…* and *Employee pass travel for you and eligible family. Points, passenger discounts and codes aren’t used.*; when off, *Off: regular fares, with points, passenger discounts and codes.* A dependent 15 or younger can't start Pass Rider travel (NMA-1017), so they see no switch and book regular fares.
+- **No dual accounts:** a member is never both a TripLink traveler and a Pass Rider, so the dual scenario was removed and Q26 is resolved.
+- **Business or Leisure** is chosen with tabs at the top of Traveler selection, for employees with a Business Pass (design decision; the Booking type dropdown option and the Prototype controls › Pass Rider travel type setting were retired). In Leisure, named riders are checkboxes, with the Companions counter; selections are kept when switching tabs. In Business, you travel alone and Auto Train stations are cleared as before. Back undoes the choice along with the other traveler changes.
+- **Nothing preselected** (NMA-1016 AC2): until Business or Leisure is chosen, the Travelers row reads *Choose Business or Leisure*, neither tab is selected and the panel asks for a choice, Done waits, and Find trains stays disabled with *Choose Business or Leisure in Travelers to find trains.*
+- **Members without a Business Pass** (retirees, spouses, dependents, employees without one) get Leisure: no tabs,.
+- **Checks:** `tests/prototype/booking-modes.cjs`.
+
+## Profile editors and My coupons (Figma Sprint 4 nodes 3418:113979, 3427:120590, 3427:124991, 3430:129513, 3430:133325, 3430:137973, 3430:140680, 3430:147004)
+
+- **Every editor** (Middle initial, Phone, Billing address, Date of birth, Passenger discounts, Assistance requests, Employee pass) has a chevron Back, the title, a plain close, and **Save in the action footer**, with no grabber. Cancel and the header Save are gone. Save is always available: with nothing changed it returns to Profile; otherwise the editor's checks run as before. Back with unsaved changes still asks *Discard changes?*.
+- **Middle initial:** one full-width field with its helper; no marker.
+- **Phone:** a *Mobile phone number* card: Phone number (helper *Must be 10 digits; numbers only.*), then Number type (US/Canada, International, stacked) and its helper. *Add phone number* (secondary, full width) adds an *Other phone numbers* card with Home, Business and Extension.
+- **Billing address:** one column (State, then ZIP code). Required markers are kept, as requested. *Remove billing address* is a full-width destructive button.
+- **Date of birth:** one optional field with the MM/DD/YYYY placeholder; the open question about allowed dates (Q6) moved to the screen notes.
+- **Passenger discounts:** descriptions without *Eligibility details: content pending.*
+- **Assistance requests:** the two types, with no empty-state line.
+- **Employee pass:** title *Employee pass*; Relationship, Pass number (*Must be 9 digits.*) and Personal index number (*Must be 3 digits.*); required markers kept, as requested.
+- **My coupons:** chevron Back and title (no close); the intro line; a card with *Coupon or promotional code* (info beside the label, clear inside the field, *Coupon codes should be 14 characters long.*) and *Add*; *Available* as one bordered list (name, code, expiry, benefit, info button for details); *Used and expired* as an accordion, collapsed; Save in the footer adds a typed code and returns to Profile. Only 14-character coupon codes can be added; 4-character promotion codes are entered in New booking › Apply code. The per-coupon Apply buttons are gone, as in the design; codes are still applied from New booking › Apply code.
+- **Checks:** `tests/prototype/profile-editors.cjs`.
+
+## Assistance questionnaire (Figma Sprint 4 node 3486:197156)
+
+- **Header:** chevron Back and *Assistance*, with no close and no grabber. **Footer:** *Save* (primary) and *Clear* (destructive), both full width. Clear empties the answers; Save keeps the existing rules (nothing selected means no assistance).
+- **Content:** the traveler as a heading, then *Type of assistance*. The chosen type sits in a bordered card with its follow-up questions indented inside: *Select applicable disabilities* \* (required), then *Do you have other needs?* (optional), with *About service animals* under Large service animal. The other types are plain radios below.
+- **Kept where the design conflicts with a rule or an earlier decision:**
+  - **Personal companion unavailable:** the design greys the option and shows its usual description. NMA-615 requires the reason to be shown, so the prototype keeps *Not available yet: another traveler on this booking needs to choose "I have a disability" first.*
+  - **Traveler label:** the design shows *Traveler 1*. The earlier decision carries the traveler type into every label, so the heading reads *Traveler 1 · Adult* (or *· Senior*, or the Pass Rider's name).
+  - **Other needs locked:** the design greys them with no explanation. The reason (*Select at least one disability above to choose other needs.*) is kept for screen readers only, so the disabled state is still explained (WCAG 1.3.1, 3.3.2).
+- **Checks:** `tests/prototype/assistance.cjs`.
+
+## Saved coupons are 14-character coupon codes
+
+- Every sample coupon saved to the account (available, used and expired) has a 14-character code, and its details screen shows *Type: Coupon code*. The *Fall Northeast sale* coupon's code is now 60310045672211 (it was the 4-character V123). A coupon added in My coupons is also a *Coupon code*.
+- 4-character promotion codes are still typed in New booking › Apply code (try HALF); they aren't saved to the account.
+- **Checks:** `tests/prototype/profile-editors.cjs` (details type and code length for every saved coupon).
+
+## Station fields, Pass Rider details and assistance Clear
+
+- **Station fields:** the empty From and To fields read *Select departure station* and *Select arrival station*, on New booking and in the selector. Station rows tag the other end of the trip as *Departure station* or *Arrival station*.
+- **Search isn't made active:** opening the selector puts focus on its title. After the first station is chosen, focus moves to the other field, which is outlined and announced, not to search. Tapping the field being edited keeps focus on it. Search gets focus only when someone taps it (or clears it).
+- **Pass Rider traveler details:** the *From your pass record · Date of birth …* line is gone, since no story asks for it. Saved details still prefill Traveler information.
+- **Assistance questionnaire:** *Clear* is a secondary button, not destructive.
+
+## Select dates (Figma Sprint 4 node 3554:123276), Pass Rider default and required markers
+
+- **Select dates:** chevron Back and *Select dates* (*Select date* for one way), with no close and no grabber. Weekday letters are pinned above the months, with a rule under them. Months scroll vertically with centered headings. Today has a dot under the number; past days and days outside the window are grayed (no strike-through). Chosen dates are filled brand discs, with the days between tinted. The footer has *Save selection* and a secondary *Clear*. The Departure / Return tabs and the legend are gone.
+  - **How a round trip is chosen:** the first tap sets departure and the next sets return; after that a tap changes departure again. While choosing a return, a date before the departure moves the departure instead. Opening from Return goes straight to choosing the return. Screen readers hear which date is next.
+  - **Rules kept:** past dates and dates beyond the 335-day window are unavailable (Q4). A return can't be before the departure. A new departure after the chosen return flags the return with guidance and never changes it silently. Save selection waits for the dates it needs, with the reason (*Choose a departure date.*, *Choose a return date.*). Clear empties the selection. Back leaves without saving.
+- **Pass Rider default travel type: Leisure (decided).** Business Pass holders start with Leisure selected in Traveler selection, where Leisure is the left tab and Business the right. The former Prototype control (None / Leisure) was retired. The screen notes still flag the conflict with NMA-1016 AC2, which says neither is preselected.
+- **Required fields:** the "Required" tag is replaced by the ADS required marker, an asterisk (\*) in the warning text color. On fields it's hidden from screen readers because the control carries `aria-required`; on group legends screen readers hear "(required)".
+- **Checks:** `tests/prototype/design-review.cjs` (dates), `booking-modes.cjs` (Pass Rider default), `profile-editors.cjs` (asterisks).
+
+- **TripLink Traveler selection:** the fixed *1 adult · You — Corporate bookings are for the TripLink traveler only…* card is removed. The screen starts with the traveler's details (discount not used, assistance); the Fare Finder's Travelers row still says corporate bookings are for you only.
+
+## Master Screens alignment (Figma 591:23658, gallery 3948:275810)
+
+Styling only, in `ads-next.css` › "Master Screens alignment". No screen behavior changed.
+
+- New booking `.sheetHeader`: plain page surface, H3 title on the left, Close on the right as a raised circle (interactive-secondary with elevation-sm), border/subtle rule. The navy band and brand arrows are gone.
+- Pushed screens: the Back button is a chevron-only Icon Button (it keeps its "Back to …" accessible name), the title is 17px semibold and centered, and there's no grabber on the sheet.
+- Station and Date inputs: prompts are Body Small text-tertiary and the weekday is Caption.
+- Button Group footer: surface-raised background, border/subtle on top, 20px padding.
+- Traveler counts: a List card (surface-default, border/subtle, radius/4) with 16 × 12 rows and a Small Counter (36px). The section heading is Body emphasis.
+- Assistance radios: resting circles use icon-secondary.
+- Coupon card order: name, code, expiry, then the benefit as Caption.
+- iPad: a fixed 572 × 760 modal, centered, the same size on every pushed screen.
+- Pass Rider: Leisure is the default and its tab is on the left (brought over from explore/header-variants).
+
+Copy now matches the design:
+- Travelers: the title is "Select travelers" and the button is "Save".
+- My coupons: the button is "Apply" (it still saves the coupons list).
+- Apply code: the field prompt is "Apply code".
+- Assistance: the heading is "Traveler 1". The passenger type is dropped, but a named traveler (Pass Rider, corporate "You") keeps the name.
+
+- iPad: no split screen. Each pushed screen replaces the one before it inside one centered modal, in portrait and landscape (Figma iOS Tablet frames). The split rules are still there for the other versions.
+
+Layout check against the board outlines (56 states, iPhone 390 × 844):
+- New booking: the Pass Rider / TripLink switch row sits under the One-way / Round-trip tabs, as in FF.24 and FF.29.
+- Every sheet starts 58px down. Footers are 85px with one button. Pushed screens have 20px above the content and 24px between sections (Select travelers, Profile).
+- Pass Rider Leisure (TR.1): the tabs lead the screen (the "Travelers" heading is for screen readers only), then "Travelers on your pass" over one list card holding the riders ("Alex Rivera (You)") and the Companions counter.
+- Traveler details: the heading is "Traveler details" and cards are titled "Traveler 1: adult" or "Traveler 1: Alex Rivera".
+- Profile rows are tightened to about 57px.
+
+Still to review: the Counter Small steps (36px) pass WCAG 2.5.8 AA (24px) but are under Apple's 44pt guideline and the WCAG 2.5.5 AAA 44px target.
+
+## Sprint 5 · Fare search results
+
+Branch `figma-make/sprint5-search-results`. Find trains now opens real results instead of the Sprint 4 placeholder. Code is in `results.js` and `results.css`; the route name is still `handoff` so Sprint 4 navigation and tests keep working. Trips, fares and content are mock data standing in for the back end and AEM.
+
+To try the outcomes, use the new prototype control **Search outcome (Sprint 5)**.
+
+**Stories as of 2026-11-19 (Jira Sprint 5, label Ready-for-Design), built**
+
+Checked against Jira on 2026-11-19. Sprint 5 now has 13 stories Ready for Design, NMA-764 still in grooming, and four canceled (NMA-1105, 1138, 1141, 1169). Several stories moved to Sprint 6.
+
+| Story | What's in the prototype |
+|---|---|
+| NMA-748 One-way results | Compact header (route, date, travelers, number of trains). Every trip returned is listed, including delayed, canceled and sold out. Default order: most direct, earliest departure, shortest, lowest fare. Discounts never filter trips. Offline: results stay, choosing a fare is blocked. |
+| NMA-1094 Trip card | Train name and number (the service icon was removed from the card by design request; the service type is still announced to screen readers), departure and arrival, "+1 day", duration, Direct or number of segments with layover, Overnight (direct and multi-segment), Delayed with scheduled and updated times, Canceled, self-transfer. |
+| NMA-1096 Classes of service (regular and TripLink) | Coach, Business, First or Private rooms in that order, lowest fare each, sold-out classes shown and disabled, unoffered classes hidden. First only on Acela. Multi-segment trips use the same card and prices (NMA-1138 canceled). TripLink uses the same card; the back end returns the corporate fare (NMA-1141 canceled). |
+| NMA-759 Unsuccessful searches | Dialogs for no trains on the date (names the next date and offers it) and route not served. Technical failure uses the existing retry alert. Fare Finder values are always kept. The "assistance not available at the station" case moved to NMA-620 (Sprint 7), so its dialog and outcome were removed. |
+| NMA-1098 Pricing (not Pass Rider) | A one-line note on the results screen and an info sheet for seat and room prices. Pass Rider shows its own policy instead (NMA-1140). |
+| NMA-755 Trip tags | "Lowest fare", "Fastest trip", "Sale" and, new, **"New train"** badges, flagged by the back end. Every tied option gets the badge. With one result there's no Lowest fare or Fastest trip, but Sale and New train still show. No badges on canceled or fully sold-out trips; delayed trips keep theirs. Badges apply to points prices too. Pass Rider: no Sale; Pass Rider business: no Lowest fare. Round trips get badges per leg. New train is on Northeast Regional 125 in the mock and can be turned off in one place (`S5_NEW_TRAIN_ON`), as the story asks. Sale is a fare type on Choose a fare (unchanged). |
+| NMA-761 Cash or points (approved 2026-11-18) | Pay with points in the results drawer switches prices without a new search, either way; the active mode shows in the note above the trips. Not offered for Pass Rider or TripLink. With a promo code or coupon, switching to points goes ahead and the results say the code isn't used with points (it comes back in cash); passenger discounts still apply. |
+| NMA-758 Sort and filter | A "Sort and filter" link (hidden when there's one trip) opens a sheet: **Sort by** Most direct (default), Departure time, Shortest trip, Lowest fare (one choice); **Filter by** Time of day (12a–6a, 6a–12p, 12p–6p, 6p–12a), Route, Class of service and Add-ons (Bike, Pet, Golf), each listing only what the trips offer. Filters combine; within a group a trip matches any choice. "Show N trains" saves; closing discards; "Clear all" resets. The link shows the number of filters on, and the results say "Showing 2 of 11 trains · sorted by …". No match shows "No trains match your filters" with Clear filters. Works offline. |
+| NMA-762 Low inventory | The back end's message for one class at its displayed fare: "Only 2 seats left at this price" on the class (rooms: "Only 1 room left at this price"), and on that fare when choosing it. More than one class on a card can show it. Never calculated by the app. |
+| NMA-760 Service and station alerts | Search outcome "Trains found, with service and station alerts". Alerts are listed above the trips in the order the story sets: service alerts, station alerts (origin and destination), then passenger service notices. All are visible at once (no swiping between them), each opens its full text in the app, and none blocks choosing a trip. Sample content; alerts and their expiry come from AEM. |
+| NMA-1093 Route details | "Details" opens Trip details on the **Route** tab: first and last stop of each segment with date and time, "Show all N stops" to expand, "Nonstop · 2h 36m" for a nonstop train, each segment of a multi-segment trip separately with the "Connection in … · 45m" between them, self-transfer guidance, "Operated by a partner bus company" for Thruway buses, "Times can change before your trip", and an offline note that the times might not be the latest. Open: the label for time between segments (Connection or Layover). |
+| NMA-1140 Pass Rider classes and policy | Classes offered come from the back end. Business travel shows $0 on every class offered. Leisure shows retail fares ("Retail fares, before your Pass Rider discount"); within 1 hour of departure the back end returns the discounted fare. An info button opens the Pass Rider pricing policy (sample text, from AEM). Discount details on results are NMA-764. |
+| NMA-1095 Border crossing | An alert and a card flag on cross-border trips only, with a "What to expect" sheet. |
+
+**Sprint 6 stories assigned to VK, checked against Jira on 2026-12-04**
+
+The four Sprint 6 stories most recently assigned to VK, built into the Sprint 5 results. Search results card layout is unchanged.
+
+| Story | Jira status | What changed in the prototype |
+|---|---|---|
+| NMA-1109 Round-trip results (approved 2026-11-30) | Departure list, then the return list once a fare is chosen (BR#1.4, BR#2.1); "Step 1 of 2" and "Step 2 of 2" name the leg (BR#1.2, BR#2.3). | **New, AC#3 same-day round trip:** when the return date is the departure date, the return list keeps only trains that leave at least 45 minutes after the chosen departure arrives (delay included). The buffer is one constant (`S5_RT_BUFFER`), configurable in AEM per the story. The app filters the full set the back end already sent; no new call. The return list says so ("Same-day return: showing trains that leave at least 45 minutes after your departure arrives at 8:44 AM. 3 earlier trains aren't shown."). When no return train is left, the list is replaced by "No return trains after your departure arrives" with **Choose another departure** (back to the Departure results, search and filters kept) and **Change return date** (Fare Finder). Returns on a later date aren't narrowed. |
+| NMA-756 Service class comparison (approved 2026-12-03) | Replaces the canceled NMA-1169, so Concept Update 1's "Compare classes" now has a story. | "Compare classes" is on results in every concept (Concepts 3 and 4 had "Fare types" there), for every traveler type including Pass Rider and guests, in dollars or points, and offline. The sheet is tagged Sprint 6 · NMA-756. It now lists every class Amtrak offers (Coach, Business, First, Private rooms), with classes not on these trains marked "Not on these trains"; adds a **Boarding** row (priority boarding for First and rooms, from AC2); and adds a **Private rooms** section comparing Roomette, Bedroom and Family Room, plus what every room includes. The "Compare fares" link inside it was removed (see NMA-1097). |
+| NMA-1097 Fare types awareness (updated 2026-12-03) | Entry point is now the Accommodations screen, not results. Pass Rider fares are unique, so Pass Riders don't need it. Content is static and offline. | Results no longer link to the fare comparison (the Concept 1 legacy links, the Options menu and the Compare classes sheet). "Compare fare types" stays on Choose a fare and is hidden for Pass Rider. |
+| NMA-975 Sign in while in the app (updated 2026-12-03) | AC#3 keep the in-app context; offline shows a no-connectivity message and the user can't proceed. | Already built: "Sign in" on results keeps the search, filters and selections. Offline, it shows "You're offline. Connect to sign in." and stays on results. Now covered by a test. |
+
+**Flags from this pass**
+
+- NMA-756: static comparison of every class (as NMA-1097 decided for fares) or only the classes on the route? Where do Bundles fit? The story says they combine classes and aren't a class. Photos or seat layouts are allowed by the story but not in the content yet.
+- NMA-1097: the 2026-12-02 comment asks whether fare comparison changes with the new Bundles approach. Unanswered.
+- NMA-1109: same-day filtering uses the departure's expected arrival (scheduled plus delay). Confirm whether it should be the scheduled arrival. The dollars and points switch shows on both legs here; today's app shows it on the outbound list only.
+
+**Moved to Sprint 6 (shown with a "Sprint 6 · NMA-…" tag)**
+
+- NMA-1092 Available services: the Services tab in Trip details, tagged Sprint 6. Route is now the default tab.
+- NMA-757 Fare hold: the "Fare hold expired after 30 minutes (Sprint 6)" outcome and its dialog, tagged Sprint 6.
+- NMA-705 Buy Points: now built on Accommodations (see Sprint 6 · Accommodations below).
+
+**Proposed designs (still in grooming; "Proposed · …" tag on screen)**
+
+- NMA-764 "applies" indicator on a card when a code or traveler discount is in the search. In points, only passenger discounts show, and the results tell the customer the code isn't used (meeting: inform customers when discounts are removed; keep eligible passenger discounts with points).
+- Fare selection (no story yet): choosing a class opens **Choose a fare**, following the current app's pattern. It shows the trip summary, class tabs with prices (sold-out classes disabled), what the class includes, fare options as radio cards with their price and rules (Value and Flex; First has Flex only; Pass Rider shows "Pass Rider fare" with no price), and a footer with the total for all travelers (rooms: per room) and **Continue**. Continue adds to the simulated cart; on a round trip it goes to the Return step first. A **Trip summary** follows with each leg and a handoff note: add-ons, seats, traveler details and checkout aren't part of Sprint 5.
+- NMA-1138 is consolidated into NMA-1096 (the story is now marked NOT NEEDED): multi-segment trips use the same card and prices as single-segment ones, with no "from"; differences are in the route information.
+
+**Open points**
+
+- NMA-755: where the Sale badge sits (trip and class here).
+- NMA-1094: final hierarchy.
+- NMA-748 AC#4: canceled trains are returned today only for the agent channel, so showing them needs a back-end change request.
+- NMA-759 BR#1.2: for round trips, the case where both dates have no trains isn't designed.
+- Concept Update 1 (Compare classes) is a selected direction, but NMA-1169 Class of Services Comparison was canceled on 2026-11-19, so its comparison sheet needs a story.
+
+**Cross-border trips and the results drawer**
+
+- New stations: Toronto (TWO, Union Station), Montreal (MTR, Central Station) and Vancouver (VAC, Pacific Central Station), with map pins. Searches that cross the border return the real corridors: Adirondack (New York, Albany ↔ Montreal), Maple Leaf (New York, Albany ↔ Toronto), Amtrak Cascades and Thruway buses (Seattle, Portland ↔ Vancouver). Other U.S. stations connect through New York or Seattle. The border alert and card flags now come from the stations, not only from the test control. Montreal ↔ Toronto returns "route not served" because Amtrak doesn't sell travel between two Canadian stations.
+- Proposed (NMA-761, NMA-1109): Departure and Return results have a drawer with **Pay with points** (regular and personal bookings only). On the Return step it also shows "Trip total so far" as an accordion, collapsed by default; opening it shows the departure cost and "Return: Choose a fare". On the return fare screen the same accordion shows the trip total, opening to both legs, and the footer shows the return price beside Continue. Open or closed is kept while you browse.
+- Points searches don't take codes (NMA-613). Turning on points with a code asks "Use points and remove your code?" (Use points / Keep my code). **Flag:** confirm this is the wanted behavior, since Sprint 4 only hides the code field on Fare Finder.
+
+**Results: header, full screen, price-first card, Sprint 6 tag (all concepts)**
+
+- **Header:** the route ("NYP New York → PHL Philadelphia") is the screen title. Under it: "Departure · Wed, Oct 28 · 1 adult · 9 trains" (NMA-748 AC1). On a round trip, "Step 1 of 2" stays at the top of the body.
+- **Full screen:** results and every step after them (class combinations, Choose a fare, Trip summary) open as a full-screen modal instead of a drawer, on iPhone and iPad.
+- **Card hierarchy:** the trip's lowest price leads the card, top right and largest ("From $69 per traveler"; rooms "for N rooms"). Times sit beside it, then a line with duration, Direct or segments and the train name and number, then Details, flags and the classes.
+  - Canceled, Sold out and Pass Rider fare show in the price spot.
+  - Delayed trips keep the scheduled time struck through beside the updated time.
+  - Badges stay above.
+  - The class buttons keep their prices, sale and low-inventory messages.
+- **Sprint 6 tag:** class combinations, Choose a fare (room types and fare types) and the Trip summary carry a warning-style "Sprint 6 · Out of scope for Sprint 5" banner at the top. It also shows in the wireframe branch, which hides only the Proposed tags.
+
+**Concept Update 3: rails by type of trip.** Trips are grouped into horizontal rails, each scrolling sideways: Direct trains, Multiple trains, then Trips with a bus. Each rail keeps the default order, so the most direct trips still come first (NMA-748 AC6). Every trip is shown with the same card, and empty rails are hidden.
+
+**Concept Update 4: departure board.** Each trip is one dense row: times, duration, train, badges and its lowest price. A row opens in place to its flags, classes and Details. "Jump to" chips (Lowest fare, Fastest trip, Earliest) open that trip's row and move focus to it without reordering the list, so the default order holds.
+
+**Results concepts: moving forward with Concept Updates 1, 3 and 4 (decided 2026-11-20)**
+
+Current and Concept Update 2 (experience on each class button) are retired from the prototype. The control **Results concept (Sprint 5)** now offers only:
+
+- **Concept Update 1: compare classes (the default).** "Compare classes" replaces "Compare fare types" on results; fare types are compared on Choose a fare instead. It opens a sheet comparing each class on these trains side by side: seat, legroom, food and drink, lounge and Guest Rewards points. Features that are the same in every class (Wi-Fi, bags) are a single footnote.
+- **Concept Update 3: rails by type of trip** (above).
+- **Concept Update 4: departure board** (above).
+
+All three stay tagged Proposed. **Flags:** NMA-1169 Class of Services Comparison was canceled on 2026-11-19, so Concept Update 1's comparison has no story yet. NMA-1097 (fare comparison table, now Sprint 6) puts fare types on results; Concept Update 1 moves them to Choose a fare, and Concepts 3 and 4 keep a "Fare types" link on results.
+
+**Multi-segment trips: segments, class combinations, then fare types (proposed)**
+
+The results card for a multi-segment trip keeps the same layout and prices as a direct trip (NMA-1096, with NMA-1138 consolidated into it). Tapping a class opens **Choose your classes**:
+
+- **Your trip segments:** one card per segment ("Segment 1 of 3", station codes, train number and name, departure and arrival time and city), with the layover between segments (city and length, plus "Self-transfer: change stations" where it applies).
+- **Class combinations** for the class tapped: each card shows "From $X per traveler" (rooms: "a room"), the combination ("Private room + Private room + Coach"), each segment's class and quantity ("NYP → PHL: 1 room", "CHI → WAS: 1 Coach seat"), "Amenities by segment", and **Select a fare type**.
+- The cheapest combination is the price on the results card, so the card stays accurate. Coach is a single all-Coach combination. A class that only some segments offer falls back to Coach on the others.
+- **Select a fare type** opens Choose a fare with the combination shown in place of the class tabs. Value and Flex, the trip total, the round-trip Return step and the trip summary all use the combination.
+- Direct trips still go straight to Choose a fare.
+- **Party size rules:** seats are priced per traveler. A private room holds up to 2 travelers, so a party needs one room for every 2 travelers who take a seat (lap infants share), for example 3 travelers need 2 rooms. A room's price is for the room, so the party's room total is the room price times the rooms needed (NMA-1098: room prices are totals).
+  - Results: a room price is the total for the rooms the party needs; on a multi-segment trip it's the cheapest combination.
+  - Combinations show each segment's quantity ("2 rooms for 3 travelers", "3 Coach seats") and, when they include rooms, the total for the party ("From $689 total for 3 travelers, 2 rooms"). Seat-only combinations stay per traveler.
+  - Choose a fare: direct rooms say "3 travelers need 2 rooms"; a combination's Value and Flex are party totals; the footer says "for 3 travelers, 2 rooms". The trip total and summary use the same amounts.
+- **Flags:** combinations and their prices come from the back end; the prototype's are sample data. Confirm the room rule for groups: the reference screenshots show one room per traveler (for example "3 Roomette"), while this uses up to 2 travelers per room. Room prices aren't struck through in the discount concept because they already include discounts.
+
+**Discount pricing concept: strikethrough for one traveler (design exploration)**
+
+Use the prototype control **Discount pricing (Sprint 5)** to switch between **Current** and **Strikethrough for one traveler**.
+
+- **Current:** seat prices are shown before discounts, and a card says "Code FALL applies" or "Your traveler discount applies".
+- **Strikethrough, one traveler:** each seat price shows the full price struck through, then the discounted price (for example ~~$34~~ $27). The note above the trips and each card name the discount ("Seat prices include Code FALL"). Choose a fare shows the same on each fare, and the total says "with Code FALL". The trip total and trip summary use the discounted price.
+- **Which discount:** an applied promo code or coupon first. In points, codes don't apply (NMA-761), so only a traveler discount type counts: Military, Rail Passenger Association, Senior, Passenger with disability, Companion or Child fare.
+- **More than one traveler:** keeps the current pattern.
+- **Rooms:** unchanged, because room prices already include discounts (NMA-1098).
+- **Flags:** NMA-1098 says seat prices are shown before discounts, so this concept needs that rule changed. Discount amounts are sample values; the back end prices discounts, including codes limited to a train or class (for example "20% off Northeast Regional Coach", which the prototype applies to every seat).
+
+**Private rooms: room type first, then fare type**
+
+For private rooms, Choose a fare starts with **Room type**, as on the current site. The fare type comes after it.
+
+- **Roomette:** up to 2 adults; shared restroom and shower.
+- **Bedroom:** up to 2 adults; 2× the space of a Roomette; private in-room sink, restroom and shower.
+- **Family Room:** up to 2 adults and 2 children; spans the width of the car; shared restroom and shower.
+- Each type shows its total for the party and how many rooms that is ("$345 for 1 room"). When more than one is needed, it says so ("3 travelers need 2 Roomettes"). Sold-out types show "Sold out" and can't be chosen; in the mock, the Crescent's Family Room is sold out.
+- **Rooms needed:** Roomettes and Bedrooms hold up to 2 travelers who take a seat (lap infants share). Family Rooms hold up to 2 adults and 2 children, so a family of 4 needs 1 Family Room or 2 Roomettes.
+- **Included in all rooms:** seating by day and berths by night; meals and an attendant; lounge access and priority boarding at select stations; bedding and linens.
+- The chosen room type sets the fare prices, the total, the trip total and the trip summary ("1 Bedroom for 1 traveler"). On a multi-segment combination, the room type applies to every segment with a room. The card shows the lowest available room total.
+- **Flags:** room-type prices are sample multipliers of the Roomette price. Which room types each train offers and their availability come from the back end. Confirm the capacity rules for larger groups and Family Rooms.
+
+**Fare types by class and route (from the fare-type definitions)**
+
+| Class | Fare types offered | Seat choice |
+|---|---|---|
+| Coach, reserved (all routes) | Value, Flex, Flex+ (Sale first when the class has a sale) | Not offered |
+| Coach, reserved (Cascades) | Value, Flex, Flex+ (+ Sale) | Sale: auto-assigned. Value: for a fee. Flex: for a lower fee. Flex+: included. |
+| Business | Value, Flex, Flex+ (+ Sale) | Sale: not offered. Value: for a fee. Flex: for a lower fee. Flex+: included. |
+| Coach, unreserved (Capitol Corridor in the mock: Sacramento, Emeryville, Oakland) | Flex (+ Sale) | Not offered |
+| First, private rooms | Unchanged for now: First offers Flex (+ Sale); rooms offer Value and Flex | — |
+
+- Every fare earns 100% Guest Rewards points and includes 1 free personal item.
+- **Changes:** not permitted on Sale and Value; permitted on Flex and Flex+.
+- **Cancellation:** 50% fee on Sale, 30% fee on Value, no fee on Flex and Flex+.
+- **Bags:** 1 free carry-on (2 with Flex+). Free checked bags: none on Sale and Value, 1 on Flex, 2 on Flex+. $20 per extra bag.
+- Each fare option on Choose a fare lists its changes, cancellation, seat choice (where offered) and bag allowance. Compare fare types shows the four fare types side by side.
+- The first fare listed is the class's lowest price, which is the price on the card.
+- **Flags:**
+  - First and private rooms aren't in the fare-type definitions.
+  - Seat-choice prices ($ and $$) and the bag fees per service line are still inputs.
+  - The prototype treats Capitol Corridor as the unreserved example.
+
+**Questions for the fare selection design**
+
+- Fare names, rules and price differences are sample content. Which fare types does each class offer, and does the back end send their rules?
+- Should the footer total include discounts, or say "before discounts" as it does now?
+- Should points show here when Pay with points is on? The footer shows points; the radio cards show the same unit as results.
+
+**Sprint 4 rules kept**
+
+- All Fare Finder validation, code checks and the Pass Rider and assistance checks still run before any Sprint 5 outcome.
+- "Add to cart" is still simulated, with the same cart label, so the abandon-booking confirmation behaves as before.
+- Continuing without assistance doesn't delete the traveler's saved answers; it only leaves them out of that search.
+- No new components: the screen uses Card, Badge, Alert, Button, Link, Accordion, Radio, the info sheet and the dialog.
+
+## Sprint 6 · Accommodations
+
+Choosing a class on the results opens **Accommodations** (it replaces the Sprint 5 "Choose a fare" proposal and the class combinations screen). Tag on screen: "Sprint 6 · Accommodations". Stories, all approved 2026-12-04 unless noted:
+
+- NMA-1772: the class chosen on the results is selected, with its lowest fare.
+- NMA-1712: the trip card as on the results (no class buttons), Trip details, and a travelers line. Offline, opening Trip details shows a toast.
+- NMA-1713 / NMA-1819: Class of service buttons (Sold out disabled, Sale and low-inventory tags), Compare classes. Multi-segment trips show **bundles** inline, one per room type, cheapest first, each listing every segment, with About the room and Amenities by segment. Pass Rider sees one Pass Rider fare (business travel $0) and no fare radios.
+- NMA-1714: fare types per class or bundle; unreserved Coach and partner bus notices.
+- NMA-1715: room types with low inventory and Sold out. An Accessible Bedroom is offered when a traveler has a disability, or the trip is today or tomorrow (inventory release), and is selected for a party with a disability.
+- NMA-1716: upper or lower level on Superliner trains (mocked on the Capitol Limited segment of trip t11). Upper is the default; a party with a disability gets lower with a note; a warning shows when a level is sold out.
+- NMA-1717: "Seat prices are per traveler, one way. Room prices are for the rooms your travelers need." with an info sheet; the same words as the results.
+- NMA-773 / NMA-1091: the mini cart (total, travelers and rooms) beside Continue; the trip summary shows the bundle, fare and level.
+- NMA-705: Pay with points in the footer for signed-in, points-eligible travelers. Fewer than 100 points on Continue opens "Switch to cash" or "Buy points"; Buy points asks "Leave this booking?" first.
+- NMA-691: a guest turning on points is asked to sign in; success turns points on, abandoning keeps cash.
+- NMA-1815: Back returns to the results with the selection kept; the pencil asks "Revise your search?" before going back to the Fare Finder.
+- NMA-1836 (status FUNNEL): the return leg uses the same Accommodations screen and rules.
+
+**Design system alignment (refinement pass)**
+
+- Class buttons use the results card's button: name, "from" over the amount, the Sale tag and "N left at this price".
+- The selected class uses the selected surface with a brand border and primary text, as the selected fare card and segmented control do.
+- The price note is the results note (small text with the info button).
+- A bundle is one card: the choice, and under it, when selected, About the room and Amenities by segment. The price sits under the bundle name so long names don't wrap beside it.
+- No new components or tokens; business rules are unchanged.
+
+**New prototype controls**
+
+- Points balance, signed in (Sprint 6): 12,450 points or 60 points (fewer than 100).
+- Superliner levels (Sprint 6): both available, lower sold out, upper sold out.
+- Points on Fare Finder, guest (Sprint 6): defaults to the Sprint 4 rule (sign in after choosing a fare); the other option asks to sign in when points are turned on (NMA-691).
+
+**Conflicts and open questions**
+
+- NMA-691 vs Sprint 4 refinement 7: the story asks a guest to sign in when they turn on points on the Fare Finder; Sprint 4 says sign in after choosing a fare. Kept the Sprint 4 rule as the default and put NMA-691's version behind the control. Needs a decision.
+- Sold-out room types: shown disabled; Caitlin to confirm S3P can return them.
+- After signing in for points: should TripLink or Pass Rider defaults apply (Ravi's question)?
+- The 15-minute session timeout during sign-in (Brian's scenario) isn't modeled.
+- Bundle identity: the prototype keys bundles by room type and position; confirm the back end gives a stable key so a selection survives Back.
+- Superliner levels are mocked on one segment only.
+
+**Tests**: `tests/prototype/sprint6-accommodations.cjs`. `sprint5-results.cjs` was updated where Sprint 6 changed the screen on purpose (title, tag, class buttons, bundles instead of class combinations, Revise search).
+
+## Master alignment and placeholder map
+
+- **New booking errors:** the Auto Train notice sits above the trip tabs, and being offline at Find trains shows a red toast instead of a banner.
+- **Assistance:** follow-up answers (Mobility needs, Large service animal) are labeled select rows with a chevron; "From profile" shows while the answer still matches the profile. The traveler heading shows only when there's more than one traveler. The accessible seat or large service animal rule is unchanged.
+- **Mobility needs:** Save is always available and shows "Choose an option to continue." when nothing is chosen. Clear resets the page's answers.
+- **Station map:** without a Google key the map is an offline stand-in built from Natural Earth data. See GOOGLE-MAPS.md.
+
+
+## Full-screen pages on iPhone landscape and iPad (master layouts)
+
+- On iPhone landscape, iPad portrait and iPad landscape, booking screens are full-screen pages instead of a sheet or centered card: status bar, white header with a centered title, a centered content column (350px iPhone landscape, 572px iPad portrait, 544px iPad landscape) and a full-width white footer with the buttons in the column. iPhone portrait is unchanged.
+- The portrait master tuning (iOS station codes, text-link Clear, red offline bar, field sizes) now applies in every layout.
+- Select station: the header spans the page; the tabs and map stay in the column. On iPad the map's station cards span the map.
+- The Pay with points switch keeps its 32px master height with a 44px touch area.
+- Mobility needs intro reads "If you’re traveling without a wheelchair…", as in the master.
+- Not changed (on hold): Station details.
+
+## Fare Finder pre-fill from the last search (NMA-600 scenario 9)
+
+- A returning user (signed in, with an earlier search) opens New booking with From and To filled from the most recent search (New York to Washington in the sample data). First-time users and guests see the hint text.
+- Each Find trains with both stations saves that pair for the next booking. Signing out clears it.
+- The story's reset (6 hours or midnight) is not simulated; the prototype has no clock. The story wording for that rule is ambiguous and needs confirming.
+- No new elements: the filled station fields are the existing ones.
+
+## Profile: Middle initial joins the name
+
+- The row, editor and field are labeled "Middle initial" and take one letter, added once (NMA-19 BR2 AC4).
+- On save, the initial joins the name ("Alex J Rivera") in Profile, on the Account sheet and in the member's own traveler name (Pass Rider "Travelers on your pass", traveler summaries, the Mobility needs heading), and the Middle initial row is hidden. The confirmation dialog says how the name will read.
+- A "Middle name" label with a full-name entry was tried on 5 December 2026 and reverted the same day.
+
+## Scroll position between screens
+
+- Going forward starts the next screen at the top: opening a screen, Save, Done, choosing a value (a station, a date), Find trains. This includes the screen a Save returns to.
+- Back, Close, Cancel and Escape keep the previous screen where it was.
+- Choosing Discard in the "Discard changes?" dialog counts as going forward: the screen it lands on starts at the top. Keep editing stays on the editor.
+- After a Save, keyboard focus still returns to the row that opened the editor; that row can now be below the visible area until the user scrolls.
+
+## Alerts and toasts follow the masters
+
+- **Alerts** (info, warning, error, success) are the master alert: content-column width with a 4px status rule on top, at the top of the screen's content. Moved to the top: the search error and "taking longer" alerts on New booking (they share the Auto Train notice slot above the trip tabs) and the offline alert on Select travelers. A new alert scrolls the screen to the top so it is seen.
+- **Offline note on a screen** (search results and others) is now that same warning alert at the top of the content, not a separate strip under the header.
+- **Toasts** are one bar everywhere: content-column width on iPhone (left-aligned text, icon on the left), hugging its text and centered on iPad, 24px above the footer or tab bar of the screen on top, or 24px above the bottom edge when there is neither. Red for errors, including every "You're offline. Connect to…" message; dark blue for the rest.
+- **Map messages** ("No stations in this area…", the offline note) are the same bar at the bottom of the map, as in master 3. With a station card open they move to the top of the map so the two never overlap.
+- Left where they are, because they stand in for a section's content: the location and nearby-stations messages inside the station list, and "The map couldn't load" inside the map area.

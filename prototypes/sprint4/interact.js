@@ -13,21 +13,24 @@
 // ---------- Supporting information content ----------
 const INFO = {
   codes: {
-    title: 'About discount codes',
-    body: () => `<p>Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion.</p><p>Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains.</p><p>Codes can’t be used when you pay with points, for TripLink Corporate bookings or for Pass Rider travel.</p>`
+    title: 'About coupon and promotion codes',
+    body: () => `<p>Promo codes have 4 letters or numbers. Coupon codes have 14 and can give a percentage or dollar amount off, or a free companion.</p><p>Each code has a type, benefit, expiry date and its own restrictions, and most can’t be combined with other discounts. We check the code against your train, dates and travelers when you find trains.</p><p>Codes can’t be used when you pay with points, for TripLink Corporate bookings or for Pass Rider travel.</p><p class="info-draft">Prototype: promo codes to try are ${PROMO_CODES.map(c => `${c.code} (${c.benefit})`).join(', ')}.</p>`
   },
   'youth-alone': {
     title: 'Traveling alone?',
-    body: () => `<p>The rules for youths traveling without an adult (unaccompanied minors) will come from AEM. They aren’t in this prototype.</p><p>In the app, a youth needs an adult or senior on the same booking.</p>${q(10)}`
+    body: () => `<p>A youth needs an adult or senior on the same booking in the app.</p>${snote('Unaccompanied minor rules will come from AEM.')}${q(10)}`
   },
-  // NMA-628 and NMA-621 have no defined content: placeholders only, no invented copy or behavior
+  // Accessible travel information (NMA-621) has no defined content: placeholders only, no invented copy
+  'accessible-seats': { title: 'Accessible seats', body: () => `<div class="info-pending"><b>About accessible seats</b><span>Content pending</span></div>${snote('Content will come from AEM (NMA-621).')}<p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>` },
+  'station-assistance': { title: 'Station assistance', body: () => `<div class="info-pending"><b>About station assistance</b><span>Content pending</span></div>${snote('Content will come from AEM (NMA-621).')}<p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>` },
+  'wheelchair-space': { title: 'Wheelchair space', body: () => `<div class="info-pending"><b>About wheelchair space</b><span>Content pending</span></div>${snote('Content will come from AEM (NMA-621).')}<p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>` },
   'service-animals': {
     title: 'Service animals',
-    body: () => `<div class="info-art" aria-hidden="true">${ic('service-dog')}</div><div class="info-pending"><b>Content not defined yet</b><span>Service animal information has no content or rules in Sprint 4. It will come from AEM.</span></div><p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>`
+    body: () => `<div class="info-art" aria-hidden="true">${ic('service-dog')}</div><div class="info-pending"><b>Service animal information</b><span>Content pending</span></div>${snote('Service animal information content will come from AEM (NMA-621). The service animal questions themselves are NMA-628, in Profile.')}<p>${infoLink('accessible-travel', 'About accessible travel', 'push')}</p>`
   },
   'accessible-travel': {
     title: 'Accessible travel',
-    body: () => `<div class="info-pending"><b>Content not defined yet</b><span>About accessible travel with Amtrak has no content in Sprint 4. It will come from AEM.</span></div>`
+    body: () => `<div class="info-pending"><b>Accessible travel with Amtrak</b><span>Content pending</span></div>${snote('Accessible travel content will come from AEM.')}`
   },
   rules: { title: 'Discount rules', body: () => SCR.rules().body }
 };
@@ -42,7 +45,7 @@ function infoTopic(topic) {
 // page itself is NMA-604, outside Sprint 4, so only the data the app already has is shown (Q3).
 function stationInfo(code) {
   const s = ST[code]; if (!s) return { title: 'Station', body: () => '' };
-  return { title: `${s.city}, ${s.st}`, body: () => `<dl class="cpn-dl"><dt>Station</dt><dd>${esc(s.name)}</dd><dt>Code</dt><dd>${s.code}</dd><dt>City</dt><dd>${esc(s.city)}, ${esc(s.state)}</dd><dt>ZIP code</dt><dd>${s.zip}</dd>${s.aliases.length ? `<dt>Also known as</dt><dd>${esc(s.aliases.join(', '))}</dd>` : ''}${s.tag ? `<dt>Service</dt><dd>${esc(s.tag)} only</dd>` : ''}</dl><div class="info-pending"><b>Station details page not in Sprint 4</b><span>Hours, accessibility, parking and amenities belong to the station details page, which isn’t part of Sprint 4. ${q(3)}</span></div>` };
+  return { title: `${s.city}, ${s.st}`, body: () => { const g = typeof geoOf === 'function' ? geoOf(code) : null; /* Facility, Street address, Parking: sample data kept with the map (Figma ST.21) */ return `<dl class="cpn-dl stinfo-dl"><dt>Station</dt><dd>${esc(s.name)}</dd>${g ? `<dt>Facility</dt><dd>${esc(STATION_TYPES[g.type].label)}</dd>` : ''}<dt>Code</dt><dd>${s.code}</dd>${g && g.address ? `<dt>Street address</dt><dd>${esc(g.address.split(',')[0])}</dd>` : ''}<dt>City</dt><dd>${esc(s.city)}, ${esc(s.state)}</dd><dt>ZIP code</dt><dd>${s.zip}</dd>${s.aliases.length ? `<dt>Also known as</dt><dd>${esc(s.aliases.join(', '))}</dd>` : ''}${s.tag ? `<dt>Service</dt><dd>${esc(s.tag)} only</dd>` : ''}${g && g.parking ? `<dt>Parking</dt><dd>${esc(g.parking)}</dd>` : ''}</dl>${snote('The station details page isn’t part of Sprint 4. Hours, accessibility and amenities content is pending; facility, street address and parking are sample data.')}${q(3)}`; } };
 }
 // A link that opens supporting information (or, inside the sheet, goes one level deeper)
 function infoLink(topic, label, mode = 'open') {
@@ -56,8 +59,10 @@ function openInfo(topic, returnFocus, silent) {
 }
 function renderInfo(o, covered) {
   const topic = o.stack[o.stack.length - 1], t = infoTopic(topic), depth = o.stack.length;
-  const back = depth > 1 ? `<button class="ads-navbar__btn" type="button" data-a="info-back" aria-label="Back to ${esc(infoTopic(o.stack[depth - 2]).title)}">${ic('chevron-left')}<span>Back</span></button>` : '';
-  return `<div class="info-layer" ${covered ? 'inert' : ''}><div class="info-scrim" data-a="info-close" aria-hidden="true"></div><div class="info-sheet" role="dialog" aria-modal="true" aria-labelledby="info-t">${IPAD() ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="info-head"><div class="info-head__lead">${back}</div><h2 class="info-title" id="info-t" tabindex="-1" data-title>${esc(t.title)}</h2><div class="info-head__trail"><button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Close ${esc(t.title)}">${ic('close', 'ads-icon--sm')}</button></div></div><div class="info-body" data-scroll="info-${topic.replace(':', '-')}" data-info-depth="${depth}">${t.body()}</div></div></div>`;
+  const full = v1() && topic === 'rules', dlg = v1() && !IPAD() && (topic.startsWith('station:') || topic.startsWith('coupon:') || ['youth-alone', 'accessible-seats', 'station-assistance', 'wheelchair-space', 'service-animals', 'accessible-travel'].includes(topic)); // also TR.3, AS.6 // master gallery ST.5: station details are a centered dialog
+   // master gallery RL.1: Discount rules is a full-height sheet with Back and Close
+  const back = full && depth <= 1 ? `<button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Back">${ic('chevron-left', 'ads-icon--sm')}</button>` : depth > 1 ? `<button class="ads-navbar__btn" type="button" data-a="info-back" aria-label="Back to ${esc(infoTopic(o.stack[depth - 2]).title)}">${ic('chevron-left')}<span>Back</span></button>` : '';
+  return `<div class="info-layer" ${covered ? 'inert' : ''}><div class="info-scrim" data-a="info-close" aria-hidden="true"></div><div class="info-sheet${full ? ' info-sheet--full' : ''}${dlg ? ' info-sheet--dlg' : ''}" role="dialog" aria-modal="true" aria-labelledby="info-t">${IPAD() ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="info-head"><div class="info-head__lead">${back}</div><h2 class="info-title" id="info-t" tabindex="-1" data-title>${esc(t.title)}</h2><div class="info-head__trail"><button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Close ${esc(t.title)}">${ic('close', 'ads-icon--sm')}</button></div></div><div class="info-body" tabindex="0" role="region" aria-labelledby="info-t" data-scroll="info-${topic.replace(':', '-')}" data-info-depth="${depth}">${t.body()}</div></div></div>`;
 }
 A.info = t => openInfo(t.dataset.topic, t.dataset.k ? `[data-k="${t.dataset.k}"]` : `[data-a="${t.dataset.a}"][data-topic="${t.dataset.topic}"]`);
 A['info-push'] = t => { nav().info.stack.push(t.dataset.topic); pendingFocus = 'title'; render(); };
@@ -74,3 +79,21 @@ A['pick-station'] = (t, ri) => {
   if (stationFocus() && t && t.getBoundingClientRect) MOTION.field = { rect: rectIn(t), at: performance.now() };
   pickStationBeforeFocus(t, ri);
 };
+
+// ---------- Toast position (Figma ST.9, ST.12, FF.8, PF.2) ----------
+// 24px above the bottom edge of the screen, or 24px above the sticky footer or tab bar when one is showing there.
+function placeToast() {
+  const dev = $('#device'), wrap = dev && $('.toast-wrap', dev); if (!wrap) return;
+  let gap = 24;
+  if (wrap.firstElementChild) {
+    const d = dev.getBoundingClientRect(), z = d.height / dev.offsetHeight || 1; // the device can be scaled to fit the window
+    // the footer of the screen on top (not one sliding away underneath), else the tab bar
+    const panes = $$('.psheet .pane', dev).filter(e => !e.closest('.navstage__under')), top = panes[panes.length - 1];
+    const cands = top ? $$('.pane__foot, .ads-actionfooter', top) : nav().sheet ? [] : $$('.ads-tabbar', dev);
+    const foot = cands.filter(e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > d.bottom - 8 * z && b.top > d.top + d.height / 2; })[0];
+    if (foot && !nav().info) gap = Math.round((d.bottom - foot.getBoundingClientRect().top) / z) + 24;
+  }
+  wrap.style.bottom = gap + 'px';
+}
+const renderBeforeToastPlace = render;
+render = function () { renderBeforeToastPlace.apply(this, arguments); placeToast(); };

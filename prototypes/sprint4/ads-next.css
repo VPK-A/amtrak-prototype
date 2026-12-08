@@ -1,0 +1,1136 @@
+/* ADS Next: this branch's only design system
+   The concept normalized against ADS Next (Global) and Mobile ADS. Every rule is scoped to .ds-next, which
+   the device always carries on this branch; the shared ADS files underneath stay as they are.
+   - Text Input field/station and field/large (60px) as picker triggers, labels outside: radius/4,
+     border/default 1px; focus thickens the field's own border to 2px border/focus with no layout or corner
+     change; border/brand while its picker is open; border/status-error with the message on that field's helper.
+   - Swap: Tertiary Button, icon only. Close: borderless Icon Button. Find trains: Primary, Default 44px.
+   - Button focus ring 2px, 4px outside. Sheet and iPad modal radius/12; cards and grouped rows radius/8. */
+
+/* Text Input · field/large and field/station as a picker trigger */
+.ds-next .ads-fieldbtn { display: flex; align-items: center; gap: var(--ads-space-12); width: 100%; min-height: var(--ads-size-interactive-lg); padding: var(--ads-space-8) var(--ads-space-12); flex-wrap: nowrap;
+  border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; text-align: left; cursor: pointer; box-shadow: none; }
+.ds-next .ads-fieldbtn:hover { background: var(--ads-background-surface-default); }
+.ds-next .ads-fieldbtn[aria-expanded="true"], .ds-next .ads-fieldbtn[aria-current="true"] { border-color: var(--ads-border-brand); background: var(--ads-background-surface-default); }
+.ds-next .ads-fieldbtn[aria-invalid="true"] { border-color: var(--ads-border-status-error); box-shadow: none; }
+.ads-root .ds-next .ads-fieldbtn:focus-visible, .ds-next .ads-fieldbtn.ads-fieldbtn:focus-visible { outline: none; border-color: var(--ads-border-focus); box-shadow: inset 0 0 0 1px var(--ads-border-focus); }
+.ds-next .ads-fieldbtn:disabled { cursor: not-allowed; border-color: var(--ads-border-disabled); background: var(--ads-background-interactive-secondary-disabled); color: var(--ads-content-text-disabled); }
+.ds-next .ads-fieldbtn__trail { flex: none; margin-left: auto; color: var(--ads-content-icon-secondary); }
+
+/* Route field: two labelled station fields and a Tertiary icon-only swap Button beside them */
+.ds-next .ads-routefield { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "from swap" "to swap"; column-gap: var(--ads-space-8); row-gap: var(--ads-space-12); align-items: start; border: 0; border-radius: 0; background: none; }
+.ds-next .ads-routefield__from { grid-area: from; }
+.ds-next .ads-routefield__to { grid-area: to; }
+.ds-next .ads-routefield__swap { grid-area: swap; position: static; transform: none; align-self: center; margin-top: var(--ads-space-24); z-index: auto; border: 1px solid var(--_border); border-radius: var(--ads-radius-4); background: var(--_bg); }
+.ds-next .ads-routefield__swap:hover { background: var(--_bg-hover); }
+.ds-next .ads-routefield__swap:disabled { background: var(--ads-background-interactive-secondary-disabled); border-color: var(--ads-border-disabled); }
+.ds-next .ads-routefield__code { flex: none; width: auto; min-width: 48px; font-size: var(--ads-type-h4-headline-size); line-height: var(--ads-type-h4-headline-line-height); font-weight: var(--ads-type-h4-headline-weight); letter-spacing: normal; }
+.ds-next .ads-routefield__body { flex: 1; min-width: 0; }
+.ds-next .ads-routefield__city { font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-primary); }
+
+/* Date fields: Text Input with a trailing calendar icon; stacked at phone width so nothing truncates */
+
+/* Travelers: field/large with a leading icon and trailing chevron */
+
+/* Buttons, Radio Group, cards and surfaces */
+.ads-root .ds-next .ads-btn:focus-visible, .ds-next .ads-btn.ads-btn:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: var(--ads-space-4); }
+.ds-next .payset .paychoice { min-height: 0; padding-block: 0; }
+.ds-next .ads-group__body { border-radius: var(--ads-radius-8); }
+.ds-next .psheet { border-radius: var(--ads-radius-12) var(--ads-radius-12) 0 0; }
+.ds-next.device--ipad .psheet { border-radius: var(--ads-radius-12); }
+
+/* Saved codes: List with one .list/row (ADS Next List anatomy)
+   Surface background/surface-raised, 1px border/subtle, radius/4. Row 44px (size/interactive-md), space/12 at
+   the sides and space/8 between parts. First line Body 16px content/text-primary, second line Caption 12px
+   content/text-tertiary; both truncate rather than wrap. Trailing slot: the 24px chevron. Hover
+   background/surface-hover; focus is a 2px border/focus ring inset on the row's own bounds. */
+.ds-next .dcode .ads-group__body { border-radius: var(--ads-radius-4); border: 1px solid var(--ads-border-subtle); background: var(--ads-background-surface-raised); }
+.ds-next .dcode .ads-group__row { min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-12); gap: var(--ads-space-8); border-radius: 0; }
+.ds-next .dcode button.ads-group__row:hover { background: var(--ads-background-surface-hover); }
+.ads-root .ds-next .dcode button.ads-group__row:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: calc(-1 * var(--ads-focus-ring-width)); }
+.ds-next .dcode .ads-group__text { gap: 0; }
+.ds-next .dcode .ads-group__label { font-size: var(--ads-type-body-size); line-height: 1.25; color: var(--ads-content-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-next .dcode .ads-group__value { font-size: var(--ads-type-caption-size); line-height: var(--ads-type-caption-line-height); color: var(--ads-content-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* see the List contrast note */
+.ds-next .dcode .ads-group__row > .ads-icon--chevron-right { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); color: var(--ads-content-icon-secondary); }
+
+/* =====================================================================================================
+   ADS Next rollout across the concept (every screen except Top and Bottom Navigation)
+   Shared component definitions, scoped to .ds-next. Navigation (.ads-appheader, .ads-navbar, .app-ipadnav,
+   tab bars) is excluded with the NAV guard below, so it renders exactly as in Current.
+   Verified rules: radius/4 controls, radius/8 cards and message panels, radius/12 modals and sheets;
+   border/default 1px on resting controls, border/subtle on decorative containers and dividers;
+   border/focus 2px only for focus, never changing size or corners.
+   ===================================================================================================== */
+
+/* Controls · Icon Button (radius/4, no rest fill; hover fills the target). Not in navigation. */
+.ds-next .ads-icon-btn:not(:is(.ads-navbar, .ads-appheader, .app-ipadnav, .app-tabbar) *) { border-radius: var(--ads-radius-4); }
+.ds-next .ads-icon-btn--round:not(:is(.ads-navbar, .ads-appheader, .app-ipadnav, .app-tabbar) *) { background: transparent; }
+.ds-next .device .ads-icon-btn--sm.ads-icon-btn--round:not(:is(.ads-navbar, .ads-appheader, .app-ipadnav, .app-tabbar) *)::before,
+.ds-next.device .ads-icon-btn--sm.ads-icon-btn--round:not(:is(.ads-navbar, .ads-appheader, .app-ipadnav, .app-tabbar) *)::before { content: none; }
+.ds-next .ads-control__clear, .ds-next .ss-back { border-radius: var(--ads-radius-4); background: transparent; }
+.ds-next .ads-stationrow__star { border-radius: var(--ads-radius-4); }
+
+/* Controls · Search (station search): Text Input field/default with a leading magnifier; radius/4, border/default */
+.ds-next .ads-control--pill { border-radius: var(--ads-radius-4); }
+.ds-next .pane--sheet .ss-search .ads-control, .ds-next .ss-search .ads-control { height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-12); background: var(--ads-background-surface-default); box-shadow: inset 0 0 0 var(--_border-w) var(--_border); border: 0; }
+.ds-next .pane--sheet .ss-search .ads-control:focus-within { box-shadow: inset 0 0 0 2px var(--ads-border-focus); }
+.ds-next .ss-search--focus .ads-control { padding-left: var(--ads-space-4); }
+
+/* Controls · Select trigger: Booking type entry (opens a sheet) */
+.ds-next .mode-entry { border-radius: var(--ads-radius-4); }
+
+/* Controls · Text Input field/large trigger: Book › New booking entry */
+.ds-next .bk-new { border-radius: var(--ads-radius-4); border: 1px solid var(--ads-border-default); box-shadow: none; min-height: var(--ads-size-interactive-lg); }
+.ds-next .bk-new:focus-visible { outline: none; border-color: var(--ads-border-focus); box-shadow: inset 0 0 0 1px var(--ads-border-focus); }
+
+/* Controls · Text Input as six cells (verification code): radius/4 cells; the field's own border shows focus */
+.ds-next .ads-codeinput__cell { border-radius: var(--ads-radius-4); }
+.ds-next .ads-codeinput:focus-within { outline: none; }
+
+/* Controls · read-only value in place of a select (fixed passenger discount): read-only field, radius/4 */
+.ds-next .ffc-fixedval { border-radius: var(--ads-radius-4); }
+
+/* Controls · segmented choice (Travel type). No ADS segmented control exists (proposed extension):
+   one control boundary at radius/4 with border/default; the chosen option takes background/surface-selected,
+   an inset border/brand and the emphasis weight, so selection never relies on color alone. */
+.ds-next .ads-segmented:not(.ctl *) { border-radius: var(--ads-radius-4); border: 1px solid var(--ads-border-default); background: var(--ads-background-surface-default); padding: 0; }
+.ds-next .ads-segmented:not(.ctl *) > button { border-radius: 0; }
+.ds-next .ads-segmented:not(.ctl *) > button[aria-pressed="true"] { background: var(--ads-background-surface-selected); box-shadow: inset 0 0 0 1px var(--ads-border-brand); color: var(--ads-content-text-primary); font-weight: var(--ads-type-body-emphasis-weight); }
+.ds-next .ads-segmented:not(.ctl *).has-ind > .seg-ind, .ds-next .ads-segmented:not(.ctl *) > .seg-ind { display: none; }
+
+/* Radio Group: no container box around the set (the wheelchair question) */
+.ds-next .wcq { padding: 0; border: 0; border-radius: 0; background: none; }
+
+/* Cards and message panels: radius/8, 1px border/subtle */
+.ds-next :is(.fam-card, .ov-list, .ov-pr, .ffc-fixedcard, .ads-summary, .ss-route, .info-pending, .cpn, .cpn-skel, .atl__list, .bk-card, .bk-list, .inlinepanel, .ads-card) { border-radius: var(--ads-radius-8); }
+.ds-next .info-pending { border-color: var(--ads-border-subtle); }
+.ds-next .fam-card__title { border-radius: 0; }
+
+/* Alert, offline banner and mode notes: message panels at radius/8 */
+.ds-next .ads-alert { border-radius: var(--ads-radius-8); }
+
+/* Toast: no ADS toast exists (proposed extension) — a short message panel at radius/8 */
+.ds-next .ads-toast { border-radius: var(--ads-radius-8); }
+
+/* Badge: radius/full, status background, no border ("From your profile") */
+.ds-next .ads-lock { border: 0; background: var(--ads-background-status-neutral); color: var(--ads-content-text-on-neutral); }
+
+/* List (every grouped list): surface-raised, 1px border/subtle, radius/4; 44px rows, space/12 sides;
+   first line Body 16 text-primary; second line Caption 12 (text-secondary: see contrast note); dividers border/subtle */
+.ds-next .ads-group__body { border-radius: var(--ads-radius-4); background: var(--ads-background-surface-raised); border: 1px solid var(--ads-border-subtle); }
+.ds-next .ads-group__row { min-height: var(--ads-size-interactive-md); padding: var(--ads-space-8) var(--ads-space-12); gap: var(--ads-space-8); }
+.ds-next .ads-group__label { font-size: var(--ads-type-body-size); color: var(--ads-content-text-primary); }
+.ds-next .ads-group__value { font-size: var(--ads-type-caption-size); line-height: var(--ads-type-caption-line-height); color: var(--ads-content-text-secondary); } /* DS conflict: the List spec says text-tertiary, which falls under 4.5:1 on surface-raised in dark; text-secondary passes in both themes */
+.ads-root .ds-next button.ads-group__row:focus-visible, .ads-root .ds-next a.ads-group__row:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: calc(-1 * var(--ads-focus-ring-width)); }
+.ds-next .ads-group__body.rulesbody { border-radius: var(--ads-radius-8); }
+
+/* Modals and sheets: radius/12 (iPhone sheets on their top corners; iPad centered at radius/12) */
+.ds-next .pcover, .ds-next .info-sheet { border-radius: var(--ads-radius-12) var(--ads-radius-12) 0 0; }
+.ds-next.device--ipad .pcover, .ds-next.device--ipad .info-sheet { border-radius: var(--ads-radius-12); }
+
+/* Icon colour by role (equal roles, equal treatment)
+   decorative leading icon · content/icon-secondary   navigation chevron · content/icon-secondary
+   selected check / chosen favorite · content/icon-brand   info status · content/icon-info (unchanged)
+   error · content/icon-error (unchanged)   disabled · content/icon-disabled (unchanged) */
+.ds-next .ads-stationrow__star:not([aria-pressed="true"]) { color: var(--ads-content-icon-secondary); }
+.ds-next .ads-stationrow__star[aria-pressed="true"], .ds-next .ss-check { color: var(--ads-content-icon-brand); }
+.ds-next :is(.dcode__info, .ss-details) { color: var(--ads-content-icon-primary); }
+/* List row pressed (proposed extension: the List defines rest, hover, selected and disabled; on touch there is
+   no hover, so pressed uses background/surface-active, the same as the station row's pressed state) */
+.ds-next button.ads-group__row:active, .ds-next a.ads-group__row:active { background: var(--ads-background-surface-active); }
+
+/* Station search route summary: two Text Input station fields (as New booking), labels outside. The field
+   being chosen is selected (border/brand, aria-current="step"); the other is a resting field that switches
+   to it. Replaces the custom two-row card with a left accent bar, which was not an ADS pattern. */
+.ds-next .ss-route { display: flex; flex-direction: column; gap: var(--ads-space-12); border: 0; border-radius: 0; background: none; overflow: visible; }
+.ds-next .ss-route__item.is-active { background: var(--ads-background-surface-default); box-shadow: none; border-color: var(--ads-border-brand); cursor: default; }
+.ds-next .ss-route__item.is-active .ads-routefield__hint { color: var(--ads-content-text-tertiary); font-weight: var(--ads-font-weight-regular); }
+.ds-next .text-large .ss-route__item, .ds-next.text-large .ss-route__item { flex-wrap: nowrap; }
+.ds-next .ads-group__lead { color: var(--ads-content-icon-secondary); }
+.ds-next :is(.ads-group__row, .ads-fieldbtn, .bk-link) > .ads-icon--chevron-right { color: var(--ads-content-icon-secondary); }
+
+/* =====================================================================================================
+   Master Screens alignment (Figma 591:23658 and the Master Screen Gallery 3948:275810)
+   Values taken from the design's own components (.sheetHeader, Station Input, Date Input, List, Counter,
+   Button Group). Styling only; no screen behaviour changes here.
+   ===================================================================================================== */
+
+/* .sheetHeader (root of a sheet): page surface, H3 title on the left, Close on the right as a raised
+   circular Icon Button (interactive-secondary + elevation-sm), border/subtle under it, space/20 padding. */
+.ds-next .ads-sheet-header { min-height: 76px; padding: var(--ads-space-20); background: var(--ads-background-surface-page); color: var(--ads-content-text-primary); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); } /* inside stroke, as in Figma: 76px total */
+.ds-next .ads-sheet-header__brand { display: none; }
+.ds-next .ads-sheet-header__title { flex: 1 1 auto; order: 1; color: var(--ads-content-text-primary); }
+.ds-next .ads-sheet-header > .ads-icon-btn.ads-sheet-header__close { order: 2; border: 0; background: var(--ads-background-interactive-secondary); color: var(--ads-content-icon-primary); box-shadow: var(--ads-shadow-elevation-sm); }
+.ds-next .ads-sheet-header__close:hover { background: var(--ads-background-surface-hover); }
+.ds-next .ads-sheet-header__close:active { background: var(--ads-background-surface-active); }
+.ds-next .ads-sheet-header__close:focus-visible { outline-color: var(--ads-border-focus); }
+
+/* Pushed screen header: icon-only Back (chevron-left, 44px target) and an H4 title centred; no grabber */
+.ds-next .ads-navbar { min-height: 60px; padding: var(--ads-space-16) var(--ads-space-20) 0; }
+.ds-next .ads-navbar__iconback { margin-left: calc(-1 * var(--ads-space-12)); color: var(--ads-content-icon-primary); background: none; }
+.ds-next .ads-navbar__title { font-size: var(--ads-type-body-emphasis-size); line-height: 1.2; font-weight: var(--ads-font-weight-semibold); } /* H4 on iOS is the Body size (17) */
+.ds-next .psheet .ads-sheet__grabber { display: none; }
+
+/* Station Input and Date Input: Field Label above, the prompt in Body Small text-tertiary, weekday in Caption */
+.ds-next .ads-fieldgroup__placeholder { font-size: var(--ads-type-body-small-size); line-height: var(--ads-type-body-small-line-height); }
+.ds-next .ads-dategroup__sub { font-size: var(--ads-type-caption-size); }
+
+/* Button Group (sheet footer): surface-raised, border/subtle on top, space/20 all round */
+.ds-next .pane__foot { padding: var(--ads-space-20); background: var(--ads-background-surface-raised); }
+
+/* Traveler counts: a List (surface-default, border/subtle, radius/4) of option rows at space/16 × space/12,
+   divided by border/subtle; the Counter is Small (36px) with the value in Body Small emphasis. The section
+   heading is Body emphasis in text-secondary, not an overline. */
+.ds-next .ffc-counts:not(.ffc-counts--riders) { border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); overflow: hidden; }
+.ds-next .ffc-counts:not(.ffc-counts--riders) .ffc-count { padding: var(--ads-space-16) var(--ads-space-12); }
+.ds-next .ffc-counts:not(.ffc-counts--riders) > :last-child, .ds-next .ffc-counts:not(.ffc-counts--riders) > :last-child .ffc-count:last-child { border-bottom: 0; }
+.ds-next .ffc-count__label { font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-primary); }
+.ds-next .ffc-count__sub { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-tertiary); }
+.ds-next .ffc-count .ads-counter { height: var(--ads-size-interactive-sm); }
+.ds-next .ffc-count .ads-counter__step, .ds-next .ffc-count .ads-counter__value { width: var(--ads-size-interactive-sm); }
+.ds-next .ffc-count .ads-counter__value { font-size: var(--ads-type-body-small-size); }
+.ds-next .ffc-count .ads-counter .ads-icon { width: var(--ads-size-icon-sm); height: var(--ads-size-icon-sm); }
+.ds-next .ffc-h { margin: 0 0 var(--ads-space-12); font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); letter-spacing: 0; font-weight: var(--ads-type-body-emphasis-weight); text-transform: none; }
+
+/* iPad modal (Template/iOS/Tablet): a fixed 572 × 760 sheet centred on the scrim, the same size on every pushed
+   screen so the frame never jumps; landscape keeps the 90% height cap. */
+.ds-next.device--ipad .psheet:not(.psheet--split):not(.psheet--fl) { width: min(572px, 92%); height: min(760px, 86%); }
+.ds-next.device--ipad.device--landscape .psheet:not(.psheet--split):not(.psheet--fl) { height: min(760px, 90%); }
+
+/* Radio Group (Assistance): resting circles in content/icon-secondary; only the chosen one is brand */
+.ds-next .assist-opt .ads-choice input:not(:checked):not(:disabled) + .ads-choice__control { color: var(--ads-content-icon-secondary); }
+/* Coupon card (Apply code): name and code emphasised, expiry in Body, benefit as Caption text-tertiary */
+.ds-next .apc-benefit { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); } /* text-secondary: tertiary falls under 4.5:1 on the selected row in dark */
+.ds-next .apc-code { color: var(--ads-content-text-primary); }
+
+/* Layout measured against the Master Screens outlines (591:23658), iPhone 390 × 844 */
+.ds-next.device--iphone .psheet:not(.psheet--brand) { top: 58px; }  /* every sheet starts 58px down, like New booking */
+.ds-next.device--iphone.device--portrait .psheet .pane__foot { padding-bottom: var(--ads-space-20); } /* Button Group: space/20 all round (85px with one button) */
+.ds-next .travsel { gap: var(--ads-space-24); padding-top: var(--ads-space-12); } /* content starts space/20 under the header; sections 24 apart */
+.ds-next :is(.pane--profile) .pane__body { padding-top: var(--ads-space-20); }
+.ds-next .ss-upd .ss-head { padding-top: var(--ads-space-8); } /* .sheetHeader is 60px: space/16 above a 44px row */
+/* Pass Rider Leisure (Figma TR.1): "Travelers on your pass" over one List card holding each rider (checkbox,
+   name in Body) and the Companions counter row; rows divided by border/subtle */
+.ds-next .pr-onpass { margin: var(--ads-space-12) 0; }
+.ds-next .pr-card { border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); overflow: hidden; }
+.ds-next .pr-card .ffc-rider { padding: var(--ads-space-4) var(--ads-space-12); }
+.ds-next .pr-card .ffc-rider .ads-choice__control { margin-left: calc(-1 * var(--ads-space-12)); }
+.ds-next .pr-card .ffc-rider .ads-choice__label > span:first-child { font-weight: var(--ads-font-weight-regular); }
+.ds-next .pr-card .ffc-count { padding: var(--ads-space-16) var(--ads-space-12); border-bottom: 0; }
+/* Profile rows: label Caption, value Body Small, tighter leading (Figma PF.1 rows ~57px) */
+.ds-next .pane--profile .ads-group__label, .ds-next .pane--profile .ads-group__value { line-height: 1.3; }
+
+/* ===== Design QA pass (Sprint 4 Figma, iOS · Mobile · Portrait) =====
+   1. iOS type scale on every iPhone screen. The device carries data-platform="ios" (core.js), and the Figma iOS
+      text styles use 150% line height (120% for headlines), no tracking, and +4% on the Button style. */
+.ds-next[data-platform="ios"], .ds-next [data-platform="ios"] {
+  font-family: var(--ads-font-family);
+  --ads-type-h3-headline-line-height: 1.2; --ads-type-h3-headline-letter-spacing: 0; --ads-type-h3-headline-weight: var(--ads-font-weight-semibold);
+  --ads-type-h4-headline-line-height: 1.2; --ads-type-h4-headline-letter-spacing: 0;
+  --ads-type-body-line-height: 1.5; --ads-type-body-letter-spacing: 0;
+  --ads-type-body-emphasis-line-height: 1.5; --ads-type-body-emphasis-letter-spacing: 0;
+  --ads-type-body-small-line-height: 1.5; --ads-type-body-small-letter-spacing: 0;
+  --ads-type-body-small-emphasis-line-height: 1.5; --ads-type-body-small-emphasis-letter-spacing: 0;
+  --ads-type-field-label-line-height: 1.5; --ads-type-field-label-letter-spacing: 0; --ads-type-field-label-weight: var(--ads-font-weight-semibold);
+  --ads-type-button-line-height: 1.5; --ads-type-button-letter-spacing: 0.04em;
+  --ads-type-button-small-line-height: 1.5; --ads-type-button-small-letter-spacing: 0.04em;
+  --ads-type-caption-line-height: 1.5; --ads-type-caption-letter-spacing: 0;
+}
+/* 2. Sheet header (.sheetHeader): 76px, space/20 inset, a border/subtle rule underneath, and Back / Close as the
+      Small Icon Button: a 36px round surface with a light shadow, kept inside a 44px touch target. */
+.ds-next .psheet .ads-navbar { min-height: 76px; padding: var(--ads-space-16) var(--ads-space-16); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ds-next .psheet .ads-navbar__title { font-size: var(--ads-type-h4-headline-size); line-height: 1.2; }
+.ds-next .psheet .ads-navbar .ads-icon-btn, .ds-next.device .psheet .ads-navbar .ads-icon-btn--round { position: relative; border: 0; isolation: isolate; margin: 0; background: none; color: var(--ads-content-icon-primary); }
+.ds-next .psheet .ads-navbar .ads-icon-btn::before, .ds-next.device .psheet .ads-navbar .ads-icon-btn.ads-icon-btn--round::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: var(--ads-radius-full); background: var(--ads-background-interactive-secondary); box-shadow: var(--ads-shadow-elevation-sm); }
+.ds-next .psheet .ads-navbar .ads-icon-btn:hover::before { background: var(--ads-background-surface-hover); }
+.ds-next .psheet .ads-navbar .ads-icon-btn:active::before { background: var(--ads-background-surface-active); }
+/* 3. Content sits on the 20px Template margin, starting space/12 under the header rule. */
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl) > .pane__scroll > .pane__body { padding-left: var(--ads-space-20); padding-right: var(--ads-space-20); }
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl):has(> .ads-navbar) > .pane__scroll > .pane__body { padding-top: var(--ads-space-12); }
+.ds-next .travsel { padding-top: 0; }
+.ds-next :is(.pane--profile) .pane__body { padding-top: var(--ads-space-12); }
+/* 4. Row heights: List Button container 50px, Checkbox rows 45px, Profile List Button rows 57px, Radio rows 44px. */
+.ds-next .ads-selectrow__btn { min-height: 50px; padding-block: 11px; }
+.ds-next .pr-card .ads-choice { min-height: 45px; padding-block: 0; align-items: center; }
+.ds-next .pane--profile .ads-group__row { min-height: 57px; padding-block: 10px; }
+.ds-next .pane--profile .ads-group__label + .ads-group__value, .ds-next .pane--profile .ads-group__label { line-height: 1.5; }
+/* Select station uses the same .sheetHeader: 76px, the round Back, a full-width rule, then the List/Map tabs 16px below */
+.ds-next .ss-upd .ss-head--c { margin: -8px calc(-1 * var(--ads-space-20)) var(--ads-space-16); padding: var(--ads-space-16); min-height: 76px; box-sizing: border-box; box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.ds-next .ss-upd .ss-head--c .ss-head__back { position: relative; isolation: isolate; margin: 0; background: none; color: var(--ads-content-icon-primary); }
+.ds-next .ss-upd .ss-head--c .ss-head__back::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: var(--ads-radius-full); background: var(--ads-background-interactive-secondary); box-shadow: var(--ads-shadow-elevation-sm); }
+.ds-next .pane--profile .ads-group__row { padding-block: 9px; }
+/* Tabs sit directly under the header rule (Figma: Tabs at y=134 on New booking, Select station and Select travelers) */
+.ds-next .psheet .pane__body:has(> .ads-bookingsheet__form:first-child > .ads-tabs:first-child),
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl) > .pane__scroll > .pane__body:has(> .travsel .pr-tabs) { padding-top: 0; }
+.ds-next .pr-tabs { margin-top: 0; }
+.ds-next .ss-upd .ss-head--c { margin-bottom: 0; }
+
+/* ===== Design QA pass 2 (second table) ===== */
+/* Traveler card (Figma TR.1 / TR.11): radius/4; an "Assistance" Field Label above the question; a full-width
+   secondary Button (44px, Button style) */
+.ds-next .fam-card { border-radius: var(--ads-radius-4); }
+.ds-next .fam-card > .fam-card__title { border-radius: var(--ads-radius-4) var(--ads-radius-4) 0 0; }
+.tassist__field { margin: 0; font-size: var(--ads-type-field-label-size); line-height: var(--ads-type-field-label-line-height); font-weight: var(--ads-type-field-label-weight); color: var(--ads-content-text-secondary); }
+.ds-next .tassist__acts { flex-direction: column; align-items: stretch; }
+.ds-next .tassist__acts .ads-btn { width: 100%; min-height: var(--ads-size-interactive-md); font-size: var(--ads-type-button-size); line-height: var(--ads-type-button-line-height); letter-spacing: var(--ads-type-button-letter-spacing); }
+.ds-next .tassist__acts .ads-btn .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+.ds-next .ads-control--select.is-disabled { --_bg: var(--ads-background-interactive-secondary-disabled); }
+.ds-next .ads-control--select.is-disabled select { color: var(--ads-content-text-disabled); background: var(--ads-background-interactive-secondary-disabled); cursor: not-allowed; }
+.ds-next .ads-control--select.is-disabled .ads-icon { color: var(--ads-content-icon-disabled); }
+/* Swap: Button · Secondary · Icon only (44px, radius/4, 1px border); brand border and icon when it can swap */
+.ds-next .ads-swap-btn { border-radius: var(--ads-radius-4); background: var(--ads-background-interactive-secondary); border: 1px solid var(--ads-border-brand); color: var(--ads-content-icon-brand); box-shadow: none; }
+.ds-next .ads-swap-btn:hover { background: var(--ads-background-surface-hover); }
+.ds-next .ads-swap-btn:active { background: var(--ads-background-surface-active); }
+.ds-next .ads-swap-btn:disabled { background: var(--ads-background-interactive-secondary-disabled); border-color: var(--ads-border-disabled); color: var(--ads-content-icon-disabled); }
+/* Coupon list items (Figma AP.1 / CP.1): code in Body Small Emphasis, expiry in Body Small; info icons in icon-secondary */
+.ds-next :is(.apc-code, .apc-line, .cpl__code, .cpl__exp) { font-size: var(--ads-type-body-small-size); line-height: 1.5; }
+.ds-next :is(.apc-code, .cpl__code) { font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); }
+.ds-next .cpl__exp { color: var(--ads-content-text-primary); }
+.ds-next :is(.cpl__info, [data-a="apc-details"], .apc-labelinfo) { color: var(--ads-content-icon-secondary); }
+/* Radio Group (Assistance, Profile assistance): options stack at 44px; only the chosen option opens its questions */
+.ds-next .assist-opt:not(.is-selected) { padding-bottom: 0; }
+/* Links on their own line use the Link default (Body) */
+.ds-next .info-entry .ads-link, .ds-next .linkbtn.ads-link--sm[data-topic="rules"] { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
+/* Change email (Figma VF.1–VF.7): Amtrak's web sign-in pages, in the web type scale and Early Sans */
+.ds-next .pane--b2c { --ads-font-family: "Early Sans Variable", Arial, sans-serif; font-family: var(--ads-font-family);
+  --ads-type-body-size: 16px; --ads-type-body-line-height: 1.5; --ads-type-body-small-size: 14px; --ads-type-body-small-line-height: 1.5;
+  --ads-type-field-label-size: 14px; --ads-type-caption-size: 12px; --ads-type-button-size: 16px; background: var(--ads-background-surface-page); }
+.ds-next .psheet .pane--b2c .ads-navbar, .ds-next .pane--b2c .ads-navbar { min-height: 44px; padding: var(--ads-space-8) var(--ads-space-12) 0; box-shadow: none; background: transparent; }
+.ds-next .pane--b2c .pane__body { padding: 0 var(--ads-space-12) 28px; }
+.b2c { display: flex; flex-direction: column; gap: var(--ads-space-20); }
+.b2c__logo { display: flex; justify-content: center; margin-bottom: var(--ads-space-8); color: var(--ads-content-icon-brand); }
+.b2c__logo svg { width: 180px; height: auto; }
+.b2c__h { margin: 0; font-size: 32px; line-height: 1.2; font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-primary); }
+.b2c__h:focus { outline: none; }
+.b2c__intro { margin: -8px 0 0; font-size: 16px; line-height: 1.5; color: var(--ads-content-text-secondary); }
+.b2c__ro { gap: var(--ads-space-12); padding-left: var(--ads-space-12); background: var(--ads-background-surface-sunken); border-color: transparent; color: var(--ads-content-icon-secondary); }
+.b2c__ro input { background: transparent; color: var(--ads-content-text-secondary); padding-left: 0; }
+.b2c__acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--ads-space-16); }
+.b2c__resend { align-self: center; font-size: 16px; }
+.b2c__wait { margin: 0; font-size: 16px; color: var(--ads-content-text-secondary); }
+
+/* ===== Design QA pass 3 ===== */
+/* A field in error keeps its error border while focused (Figma AP.3, DS.2); the 2px width still shows focus */
+.ds-next .ads-control--error:focus-within { --_border: var(--ads-border-status-error); --_border-w: 2px; }
+/* Clear inside a field: the plain 24px close icon in icon-primary */
+.ds-next [data-a="apc-clear"] { color: var(--ads-content-icon-primary); }
+/* Business tab: "Travelers on your pass" matches the Leisure heading (Body Emphasis, text-secondary) */
+.ds-next .ffc-riders__legend { margin: 0 0 var(--ads-space-12); padding: 0; font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); font-weight: var(--ads-type-body-emphasis-weight); color: var(--ads-content-text-secondary); text-transform: none; letter-spacing: 0; }
+/* Discount rules (Figma RL.1): group titles in Body Emphasis text-secondary; each type a 60px Accordion (Default) row in Body Emphasis */
+.ds-next .pane:has(.rules) .ads-accordion--sm > summary { min-height: 60px; padding: 0 var(--ads-space-12); font-size: var(--ads-type-body-size); font-weight: var(--ads-type-body-emphasis-weight); }
+.ds-next .pane:has(.rules) .ads-group__title { font-size: var(--ads-type-body-size); font-weight: var(--ads-type-body-emphasis-weight); color: var(--ads-content-text-secondary); }
+
+
+/* ===== Design QA pass 4: spacing measured against Figma text positions =====
+   Figma's text styles trim to cap height and baseline, so its gaps are measured from the letters. These
+   offsets bring the prototype's letters to the same positions while keeping full line boxes. */
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl):has(> .ads-navbar) > .pane__scroll > .pane__body { padding-top: var(--ads-space-8); }
+.ds-next :is(.pane--profile) .pane__body { padding-top: var(--ads-space-8); }
+/* Text Input / Select: Field Label 8px above the field (letters to field), helper 8px below, inputs 24px apart */
+.ds-next .ads-field > .ads-field__label, .ds-next .ads-field > .apc-label { margin-bottom: -6px; }
+.ds-next .ads-field + .ads-field { margin-top: -4px; }
+/* Profile groups: title to list 12px, label to value 4px, helper under the list, groups 24px apart (letters) */
+.ds-next .pane--profile .ads-group { gap: 7px; }
+.ds-next .pane--profile .ads-group__value { margin-top: 2px; }
+.ds-next .pane--profile .ads-group__row { padding-block: 8px; }
+.ds-next .pane--profile .ads-group__foot { margin-bottom: -5px; }
+.ds-next .pane--profile .pane__body { gap: 19px; }
+/* Radio Group, Passenger discounts (Figma DS.1): options 53px apart, helper 4px under its label, legend 8px above */
+.ds-next .ads-fieldset > .ads-field-label { margin-bottom: 4px; }
+.ds-next .pane--ed .ads-fieldset__options > .ads-choice .ads-choice__supporting { margin-top: 3px; }
+.ds-next .pane--ed .ads-fieldset__options > .ads-choice:has(.ads-choice__supporting) { margin-bottom: -5px; }
+.ds-next .pane--ed .ads-fieldset + .ads-link, .ds-next .pane--ed .ads-fieldset ~ [data-topic="rules"] { margin-top: -9px; }
+/* Assistance (Figma AS.10, PA.1): "Type of assistance" 24px under the traveler; options with a helper keep 16px below it */
+.ds-next .assist-who { margin-bottom: -12px; }
+.ds-next .assist-opt:not(.is-selected):has(.ads-choice__supporting) { padding-bottom: 10px; }
+/* Coupon List Item (Figma AP.1 / CP.1): 107px items; title, code, expiry and benefit 22 / 21 / 21px apart; heading 12px above the list */
+.ds-next .apc-h, .ds-next .cpn-h { margin-bottom: -7px; }
+.ds-next .apc-pick { padding-top: 11px; padding-bottom: 13px; }
+.ds-next :is(.apc-code, .cpl__code) { margin-top: -2px; }
+.ds-next :is(.apc-line, .cpl__exp) { margin-top: -3px; }
+.ds-next .cpl { padding: 11px 16px 13px 20px; }
+/* Phone editor card (Figma ED.5): title, Number type and the number 32 / 48px apart; the type helper 8px under the radios */
+.ds-next .ed-card { gap: 10px; }
+.ds-next .ed-card .ads-fieldset > .ads-helper { margin-top: -5px; }
+/* New booking selector rows (Figma FF.1 List Button): Field Label 8px above the row */
+.ds-next .ads-selectrow__label { margin-bottom: -4px; }
+/* Select dates (Figma DT.1): month titles 24px under the weekday row */
+.ds-next .pane--calx .calx .ads-calendar__month:first-of-type h3 { margin-top: 12px; }
+/* Select station (Figma ST.1): List / Map tabs on the 20px margin */
+.ds-next .ss-upd .ss-views .ads-tabs, .ds-next .ss-upd .ads-tabs { margin-left: 0; margin-right: 0; }
+/* Discount rules (Figma RL.1): group titles on the margin, rows 60px with 20px text inset */
+.ds-next .pane:has(.rules) .ads-group__title { padding-left: 0; padding-right: 0; }
+.ds-next .pane:has(.rules) .ads-accordion--sm > summary { min-height: 59px; padding: 0 var(--ads-space-12) 0 var(--ads-space-20); }
+/* Change email: Cancel sits in the logo row, so the page starts like Figma VF.1 */
+.ds-next .pane--b2c .ads-navbar { position: absolute; z-index: 2; top: 0; left: 0; }
+.ds-next .pane--b2c .pane__body { padding-top: var(--ads-space-12); }
+.ds-next .ads-selectrow + .ads-selectrow { margin-top: -6px; }
+.ds-next .cpn-avail + .cpn-acc { margin-top: -9px; }
+.ds-next .ads-selectrow.dcode .ads-selectrow__label { margin-bottom: -2px; }
+
+
+/* ===== Travelers, rebuilt from the Figma auto-layout (TR.1, TR.8, TR.11–TR.27) =====
+   Method for new work: text is trimmed to cap height and baseline (as every Figma text style is), so padding
+   and gap values are copied 1:1 from Figma and are always spacing tokens. No per-element offsets. */
+.ds-next .travsel :is(.ffc-h, .ffc-count__label, .ffc-count__sub, .fam-card__title, .fam-row__label, .tassist__field, .tassist__label, .tassist__help, .pr-tabs__help, .ffc-riders__legend), .ds-next .travsel .fam-row > .ads-helper:not(.ads-helper--error) { display: block; margin: 0; text-box: trim-both cap alphabetic; }
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl):has(> .ads-navbar) > .pane__scroll > .pane__body:has(> .travsel) { padding-top: var(--ads-space-12); }
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl):has(> .ads-navbar) > .pane__scroll > .pane__body:has(> .travsel .pr-tabs) { padding-top: 0; }
+.ds-next .travsel { gap: var(--ads-space-24); padding-top: 0; }
+.ds-next .travsel > section, .ds-next .travsel .fam-travelers { gap: var(--ads-space-12); margin: 0; }
+.ds-next .travsel > section:has(.pr-tabs__help) { gap: var(--ads-space-24); }
+.ds-next .travsel > section:has(.pr-tabs__help) > div:not([class]) { display: flex; flex-direction: column; gap: var(--ads-space-12); }
+.ds-next .travsel .pr-tabs { margin: 0; }
+.ds-next .travsel .pr-tabs__help { font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-primary); }
+.ds-next .travsel .ffc-h { line-height: 1.5; }
+/* List rows (.list/row): space/16 × space/12, name and age range space/8 apart; the Counter is 108 × 36 */
+.ds-next .travsel .ffc-counts .ffc-count { min-height: 0; padding: var(--ads-space-16) var(--ads-space-12); gap: var(--ads-space-8); align-items: center; }
+.ds-next .travsel .ffc-count__text { gap: var(--ads-space-8); align-self: center; }
+.ds-next .travsel .ffc-count__label { line-height: 1.5; }
+.ds-next .travsel .ffc-count__sub { font-size: var(--ads-type-caption-size); line-height: 1.5; color: var(--ads-content-text-tertiary); }
+.ds-next .travsel .ffc-count .ads-counter { box-sizing: border-box; width: 108px; height: var(--ads-size-interactive-sm); }
+.ds-next .travsel .ffc-count .ads-counter__step, .ds-next .travsel .ffc-count .ads-counter__value { flex: 1 1 0; width: auto; }
+/* Business: the one rider row is the same List card */
+.ds-next .travsel fieldset.ffc-riders:not(.pr-card *) > .ffc-riders__legend { margin-bottom: var(--ads-space-12); line-height: 1.5; }
+.ds-next .travsel fieldset.ffc-riders:not(.pr-card *) > .ads-choice { min-height: 45px; padding: 0 var(--ads-space-12); align-items: center; border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); }
+.ds-next .travsel .ads-choice:has(input:disabled) .ads-choice__label { font-weight: var(--ads-font-weight-regular); }
+/* Link (Default): Body, underlined; the 44px target is kept without adding to the layout */
+.ds-next .travsel .info-entry { margin: 0; line-height: 0; }
+.ds-next .travsel .info-entry .ads-link { position: relative; display: inline-block; min-height: 0; height: auto; padding: 0; margin: 0; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.ds-next .travsel .info-entry .ads-link::after { content: ""; position: absolute; inset: -16px 0; }
+/* travelerDetails card: header space/16 (44px), content space/16 with space/20 between blocks; the Select block
+   ends with space/12 and a border/subtle rule inset to the content */
+.ds-next .travsel .fam-cards { gap: var(--ads-space-12); }
+.ds-next .travsel .fam-card__title { padding: var(--ads-space-16); line-height: 1.2; }
+.ds-next .travsel .fam-row { margin: var(--ads-space-16) var(--ads-space-16) 0; padding: 0 0 var(--ads-space-12); gap: var(--ads-space-8); border-top: 0; border-bottom: 1px solid var(--ads-border-subtle); }
+.ds-next .travsel .fam-row + .fam-row { margin-top: var(--ads-space-20); }
+.ds-next .travsel .fam-row.fam-row--assist { margin-bottom: var(--ads-space-16); padding: 0; border: 0; }
+.ds-next .travsel .fam-row > .ads-helper:not(.ads-helper--error) { font-size: var(--ads-type-caption-size); line-height: 1.5; color: var(--ads-content-text-secondary); }
+.ds-next .travsel .fam-row select:has(option[value="none"]:checked) { color: var(--ads-content-text-tertiary); }
+/* Assistance block: Field Label, space/20, question (Body) and helper (Body Small, text-tertiary) space/12 apart, space/20, Button */
+.ds-next .travsel .tassist { gap: 0; }
+.ds-next .travsel .tassist__label { margin-top: var(--ads-space-20); line-height: 1.5; color: var(--ads-content-text-primary); }
+.ds-next .travsel .tassist__help { margin-top: var(--ads-space-12); font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-tertiary); }
+.ds-next .travsel .tassist__saved, .ds-next .travsel .tassist__acts { margin-top: var(--ads-space-20); }
+
+/* Text color and size corrections from the element-by-element audit against Figma */
+.ds-next .ads-stationgroup__city { color: var(--ads-content-text-primary); }
+.ds-next .apc-h { color: var(--ads-content-text-secondary); }
+.ds-next .apc-benefit { color: var(--ads-content-text-tertiary); }
+.ds-next .is-selected .apc-benefit, .ds-next [aria-pressed="true"] .apc-benefit { color: var(--ads-content-text-secondary); }
+.ds-next .cpl__benefit { font-size: var(--ads-type-caption-size); color: var(--ads-content-text-tertiary); }
+/* .sheetHeader (secondary) is 77px in Figma: 76 plus its 1px rule */
+.ds-next .psheet .ads-navbar { min-height: 77px; }
+.ds-next .travsel .ffc-kids[aria-expanded="false"] { border-bottom: 0; }
+.ds-next .travsel .ffc-kids { padding-bottom: 15px; }
+.ds-next .travsel .ffc-kids .ads-icon { width: var(--ads-size-icon-sm); height: var(--ads-size-icon-sm); margin-right: var(--ads-space-4); }
+.ds-next .ads-control--select.is-disabled { --_border: var(--ads-border-disabled); }
+/* Saved assistance (Figma TR.8 / TR.17): label with the "From profile" tag, a List Button that opens the answers, Remove assistance */
+.ds-next .travsel .tassist__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8); min-height: 20px; }
+.ds-next .travsel .tassist__card { display: flex; align-items: center; gap: var(--ads-space-8); width: 100%; margin-top: var(--ads-space-8); padding: var(--ads-space-16) var(--ads-space-12); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); color: var(--ads-content-icon-brand); font: inherit; text-align: left; cursor: pointer; }
+.ds-next .travsel .tassist__card:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: 2px; }
+.ds-next .travsel .tassist__cardlines { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--ads-space-12); }
+.ds-next .travsel .tassist__cardtitle { display: block; font-size: var(--ads-type-body-size); line-height: 1.5; color: var(--ads-content-text-primary); text-box: trim-both cap alphabetic; }
+.ds-next .travsel .tassist__cardsub { display: block; font-size: var(--ads-type-caption-size); line-height: 1.5; color: var(--ads-content-text-tertiary); text-box: trim-both cap alphabetic; }
+.ds-next .travsel .ffc-rider :is(.ads-choice__label, .ads-choice__label *) { font-weight: var(--ads-font-weight-regular); }
+/* the 77px header moves content down 1px; non-trimmed screens start 1px (Profile 4px) higher to stay on Figma's positions */
+.ds-next .psheet .pane:not(.pane--sheet):not(.pane--fl):has(> .ads-navbar) > .pane__scroll > .pane__body:not(:has(> .travsel)) { padding-top: 7px; }
+.ds-next .psheet .pane.pane--profile:has(> .ads-navbar) > .pane__scroll > .pane__body { padding-top: var(--ads-space-4); }
+
+/* ===== Full-prototype review against Figma: shared components ===== */
+/* Modal (Figma ST.8, ED.2, ED.9, AS.9, FF.26): radius/12, 24px inset, title H4 with a close button, body in Body
+   text-secondary, actions 12px apart with the main action first */
+.ds-next .pdialog { width: min(350px, 100%); padding: 0 0 var(--ads-space-16); gap: var(--ads-space-16); border-radius: var(--ads-radius-12); }
+.ds-next .pdialog__text { padding: var(--ads-space-8) var(--ads-space-24) 0; }
+.ds-next .pdialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ads-space-16); margin-right: calc(-1 * var(--ads-space-16)); }
+.ds-next .pdialog__head h2 { margin: var(--ads-space-12) 0 var(--ads-space-12); font-size: var(--ads-type-h4-headline-size); line-height: 1.2; }
+.ds-next .pdialog__close { flex: none; color: var(--ads-content-icon-primary); background: none; }
+.ds-next .pdialog p { font-size: var(--ads-type-body-size); line-height: 1.5; color: var(--ads-content-text-secondary); }
+.ds-next .pdialog__actions { flex-direction: column; gap: var(--ads-space-12); padding: 0 var(--ads-space-24); }
+.ds-next .pdialog__actions .ads-btn--secondary, .ds-next .pdialog__actions .ads-btn--tertiary { order: 1; }
+/* Info sheet (Figma ST.21, TR.15, AP.4, AP.6, CP.4): the same .sheetHeader, no grabber, round close */
+.ds-next .info-sheet > .ads-sheet__grabber { display: none; }
+.ds-next.device:not(.device--ipad) .info-head, .ds-next .info-head { min-height: 77px; padding: var(--ads-space-16); box-shadow: inset 0 -1px 0 var(--ads-border-subtle); border-bottom: 0; }
+.ds-next .info-title { font-size: var(--ads-type-h4-headline-size); line-height: 1.2; }
+.ds-next.device .info-head .ads-icon-btn--round { position: relative; isolation: isolate; background: none; color: var(--ads-content-icon-primary); }
+.ds-next.device .info-head .ads-icon-btn--round::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: var(--ads-radius-full); background: var(--ads-background-interactive-secondary); box-shadow: var(--ads-shadow-elevation-sm); }
+.ds-next.device .info-head .ads-icon-btn--round .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+/* Data Row (horizontal): label and value in Body Small, two equal columns, rows 16px apart */
+.ds-next .cpn-dl { grid-template-columns: 1fr 1fr; gap: var(--ads-space-12) var(--ads-space-8); }
+.ds-next .cpn-dl dt, .ds-next .cpn-dl dd { font-size: var(--ads-type-body-small-size); line-height: 1.5; }
+.ds-next .cpn-dl dt { color: var(--ads-content-text-secondary); }
+.ds-next .cpn-dl dd { color: var(--ads-content-text-primary); }
+.ds-next .cpn-dl--end dd { text-align: right; }
+.cpn-dl__name { margin: 0 0 var(--ads-space-16); font-size: var(--ads-type-body-size); line-height: 1.2; font-weight: var(--ads-type-body-emphasis-weight); color: var(--ads-content-text-primary); }
+/* Selected List Item (Figma AP.5): surface-selected across the row, no side bar */
+.ds-next .apc-row.is-selected { box-shadow: none; }
+/* Wheelchair question (Figma AS.3): a Field Label with its required marker beside it, no icon */
+.ds-next .wcq legend { display: block; float: none; }
+.ds-next .wcq legend .ads-icon { display: none; }
+/* A group in error is outlined (Figma AS.4) without moving the layout */
+.ds-next .assistform fieldset:has(> .ads-helper--error) { outline: 1px solid var(--ads-border-status-error); outline-offset: var(--ads-space-8); border-radius: var(--ads-radius-2); }
+/* Station and date field labels keep their color when the group is in error (Figma FF.5) */
+.ds-next .ads-fieldgroup__field[aria-invalid="true"] .ads-fieldgroup__label { color: var(--ads-content-text-secondary); }
+/* Mobility needs and service animal questions (Figma AS.15, AS.16): plain Radio Group options, no tinted cards */
+.ds-next .mobq__opts { gap: 0; }
+.ds-next .mobq__card:not(.mobq__card--field) { padding: 0; background: none; border: 0; }
+.ds-next .mobq__card:not(.mobq__card--field) .ads-choice { min-height: 55px; }
+.ds-next .stinfo-dl dd { text-align: left; }
+
+/* ===== Error styling per Figma (ED.4, AS.4, TR.5, TR.14, VF.3) ===== */
+/* .helper[error]: a 24px alert-diamond, 4px gap, Caption in text-error */
+.ds-next .ads-helper--error { gap: var(--ads-space-4); align-items: center; font-size: var(--ads-type-caption-size); line-height: 1.5; color: var(--ads-content-text-error); }
+.ds-next .ads-helper--error > .ads-icon { flex: none; width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); margin-block: -4px; color: var(--ads-content-icon-error); }
+/* Group in error: a 1px border/status-error box around the group (padding 12 / 20) */
+.ds-next .assistform fieldset:has(> .ads-helper--error) { outline: 1px solid var(--ads-border-status-error); outline-offset: var(--ads-space-12); border-radius: 0; }
+/* List in error: the List outline turns border/status-error; a row in error is outlined with its message inside */
+.ds-next .travsel .pr-card:has(~ .ffc-problems), .ds-next .travsel .ffc-counts:has(~ .ffc-problems) { border-color: var(--ads-border-status-error); }
+.ds-next .travsel .ffc-count:has(.fam-counterr) { outline: 1px solid var(--ads-border-status-error); outline-offset: -1px; flex-wrap: wrap; }
+.ds-next .travsel .ffc-count .fam-counterr { flex: 1 0 100%; }
+.ds-next .travsel .ffc-problems { margin-top: 0; }
+/* Dates (Figma DT.3): Save selection keeps the primary look while it waits for a date; the reason is shown above it */
+.ds-next .pane--calx .pane__foot .ads-btn:not(.ads-btn--secondary):disabled { background: var(--ads-background-interactive-primary); color: var(--ads-content-text-on-brand); opacity: 1; }
+.prpolicy { margin: 0; font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-primary); }
+
+/* ===== Remaining states pass (FF.6, FF.9, FF.10, ST.19, DT.3, TR.14, TR.19) ===== */
+/* FF.6: a missing station outlines only that half of the station card */
+.ds-next .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"]):not(:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"])) { border-color: var(--ads-border-default); box-shadow: none; outline: 0; }
+.ds-next .ads-stationgroup.ads-fieldgroup--error > .ads-fieldgroup__field[aria-invalid="true"] { outline: 1px solid var(--ads-border-status-error); outline-offset: 0; }
+/* FF.9 / FF.12: booking notices are the Figma Alert: Body text, top accent, square */
+.ds-next .ads-bookingsheet__form > .ads-alert, .ds-next .pane__body > .ads-alert { border: 0; border-top: 3px solid var(--ads-border-status-info, #3483e6); border-radius: 0; padding: var(--ads-space-12) var(--ads-space-8) var(--ads-space-12) var(--ads-space-12); }
+.ds-next .ads-bookingsheet__form > .ads-alert .ads-alert__description { font-size: var(--ads-type-body-size); line-height: 1.5; }
+/* FF.10: the booking-type footnote is Body Small */
+.ds-next .ss-note.v1modes__none { font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-secondary); }
+/* ST.19 / ST.23: Cancel is a small underlined link; the Auto Train tag is neutral */
+.ds-next .ss-cancel { font-size: var(--ads-type-body-small-size); font-weight: 400; letter-spacing: 0; text-decoration: underline; padding-inline: var(--ads-space-8) 0; min-width: 0; }
+.ds-next .ads-stationrow__tag.ads-badge { background: var(--ads-background-surface-sunken); color: var(--ads-content-text-primary); border: 0; font-weight: 600; }
+/* DT.3: Save selection keeps its primary colour while a date is still needed */
+.ds-next .pane--calx .pane__foot .ads-btn.ads-btn--block:not(.ads-btn--secondary):disabled { background: var(--ads-background-interactive-primary) !important; color: var(--ads-content-text-on-brand) !important; border-color: transparent !important; opacity: 1 !important; }
+/* TR.14: the row error runs full width under the label and counter */
+.ds-next .travsel .ffc-count:has(.fam-counterr) { position: relative; padding-bottom: calc(var(--ads-space-12) + 34px); }
+.ds-next .travsel .ffc-count:has(.fam-counterr) .ffc-count__why { position: absolute; left: var(--ads-space-12); right: var(--ads-space-12); bottom: var(--ads-space-12); }
+.ds-next .travsel .ffc-count .fam-counterr { margin: 0; }
+/* TR.5 / TR.14: the reason is shown beside the list, so the footer copy is for assistive tech only */
+.ds-next .travsel .pane__foot > #trav-why, .ds-next .pane:has(.travsel) .pane__foot > #trav-why { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+/* TR.19: "From profile" is a square tag */
+.ds-next .travsel .ads-lock { border-radius: var(--ads-radius-2, 2px); font-weight: 600; color: var(--ads-content-text-primary); padding: var(--ads-space-4) var(--ads-space-8); }
+.ds-next .ads-bookingsheet__form > .ads-alert .ads-alert__content { padding: 0 var(--ads-space-8); }
+.ds-next .ads-bookingsheet__form > .ads-alert .ads-alert__icon { margin-top: 0; }
+.ds-next .ads-bookingsheet__form > .ads-alert { align-items: flex-start; }
+.ds-next .travsel .ffc-count:has(.fam-counterr) { padding-bottom: calc(var(--ads-space-12) + 40px); }
+
+
+/* ===== Gallery QA SHARED: shared components: toasts, sheets, alerts, select rows, error borders (Sprint 4 gallery, 2026-11) ===== */
+/* SHARED-begin */
+/* Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2, PF.5): brand-blue panel, 40px, radius/4, 20px white icon, 13px text.
+   It sits 24px above the bottom edge, or 24px above a sticky footer or the tab bar (placeToast in interact.js). */
+.ds-next .toast-wrap, .ds-next .sheet-layer ~ .toast-wrap, .ds-next .cover-layer ~ .toast-wrap, .ds-next.device--ipad .toast-wrap, .ds-next.device--iphone.device--landscape .toast-wrap { bottom: 24px; }
+.ds-next .ads-toast { min-height: 40px; gap: var(--ads-space-8); padding: var(--ads-space-8) var(--ads-space-16); border-radius: var(--ads-radius-4); background: var(--ads-color-blue-700); color: var(--ads-content-text-on-brand); box-shadow: var(--ads-shadow-elevation-md); font-size: var(--ads-type-body-small-size); line-height: 20px; }
+.ds-next .ads-toast .ads-icon, .ds-next .ads-toast--success .ads-icon { width: 20px; height: 20px; color: var(--ads-content-icon-on-brand); }
+/* Third pass (2026-11-29), measured on FF.8, ST.9, ST.10, ST.12: 20px side padding and a 24px icon (the toast is 12px wider) */
+.ds-next .ads-toast { padding-inline: var(--ads-space-20); }
+.ds-next .ads-toast .ads-icon, .ds-next .ads-toast--success .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); margin-block: -2px; }
+.ds-next .ads-toast--busy .ads-icon { animation: ads-toast-spin 0.9s linear infinite; }
+@keyframes ads-toast-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .ds-next .ads-toast--busy .ads-icon { animation: none; } }
+
+/* Info sheets (Figma AP.4, AP.6, CP.4, ST.21, ST.22, TR.15): the warm page surface, so the round white Close button
+   (36px, shadow) in the header reads on every sheet */
+.ds-next .info-sheet { background: var(--ads-background-surface-page); }
+.ds-next.device .info-sheet .info-head .ads-icon-btn--round::before { content: ""; }
+
+/* Alerts (Figma FF.9, FF.12, AP.7, AS.8, VF.3–VF.7, ST.14, TR.4): a flat banner. 4px top border in the status colour,
+   no side or bottom border, square corners, status-subtle fill, 24px icon on the first text line, body-size text. */
+.ds-next.device .ads-alert, .ds-next .ads-bookingsheet__form > .ads-alert, .ds-next .pane__body > .ads-alert { align-items: flex-start; padding: 0 var(--ads-space-8) 0 var(--ads-space-12); border: 0; border-top: 4px solid var(--_border); border-radius: 0; }
+.ds-next.device .ads-alert .ads-alert__icon { flex: none; width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); margin-top: var(--ads-space-12); }
+.ds-next.device .ads-alert .ads-alert__content { gap: 0; padding: var(--ads-space-12) var(--ads-space-8) var(--ads-space-12) var(--ads-space-12); }
+.ds-next.device .ads-alert .ads-alert__title { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
+.ds-next.device .ads-alert .ads-alert__description { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
+.ds-next.device .ads-alert .ads-alert__content > div:has(> .ads-btn) { margin-top: var(--ads-space-8); }
+/* A close X sits level with the first text line */
+.ds-next.device .ads-alert > .ads-icon-btn { flex: none; margin-top: 2px; color: var(--ads-content-icon-primary); }
+.ds-next.device .ads-alert > .ads-icon-btn .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+/* A link action inside an alert is a small underlined link (Figma AP.7 "Reload", ST.14 "Open settings") */
+.ds-next.device .ads-alert .linkbtn { min-height: 0; margin-top: 0; font-size: var(--ads-type-body-small-size); line-height: 20px; }
+.ds-next.device .ads-alert .ads-alert__description .ads-link { font-size: inherit; }
+/* The web verification pages float the banner on a soft shadow (Figma VF.3–VF.7) */
+.ds-next .b2c .ads-alert { box-shadow: var(--ads-shadow-elevation-sm); }
+/* Traveler limit (Figma TR.4, TR.16): the warning sits at the top of the Travelers screen */
+.ds-next .trav-limit { margin-bottom: 0; }
+.ds-next #prr-limit.trav-limit { margin-bottom: var(--ads-space-12); }
+
+/* Apply code, coupons couldn't load (Figma AP.7): three solid blocks stand in for the coupons */
+.apc-skels { display: flex; flex-direction: column; gap: var(--ads-space-12); }
+.apc-skel { height: 136px; border-radius: var(--ads-radius-8); background: var(--ads-color-neutral-200); }
+
+/* Select rows with a supporting line (Figma FF.17, FF.18): 55px tall, 11px supporting line */
+.ds-next .ads-selectrow__btn:has(.ads-selectrow__sub) { padding-block: var(--ads-space-8); }
+.ds-next .ads-selectrow__sub { font-size: var(--ads-type-caption-size); line-height: 1.3; }
+
+/* Field errors: a 1px border in the status-error colour (Figma FF.4, FF.5, AP.3, DS.2), not border + inner ring */
+.ds-next .ads-fieldgroup--error { box-shadow: none; }
+/* Both stations missing: the group's own 1px border carries the error, without a second ring on each half */
+.ds-next .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"]) > .ads-fieldgroup__field[aria-invalid="true"] { outline: 0; }
+.ds-next .ads-selectrow__btn[aria-invalid="true"] { box-shadow: none; }
+.ds-next .ads-control--error:focus-within { --_border-w: 1px; }
+.ds-next .ads-codeinput--error .ads-codeinput__cell { box-shadow: inset 0 0 0 1px var(--ads-border-status-error); }
+
+/* "Send new code" on the verification pages (Figma VF.2, VF.4): a plain underlined link, no button chrome */
+.ds-next .b2c__resend { appearance: none; -webkit-appearance: none; min-height: var(--ads-space-24); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; font-size: var(--ads-type-body-size); line-height: 1.5; color: var(--ads-content-text-link); text-decoration: underline; cursor: pointer; }
+.ds-next .b2c__resend:hover { color: var(--ads-content-text-link-hover); }
+.ds-next .b2c__resend:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: 2px; }
+/* Link-styled buttons never show browser button chrome (the location "Change" control did) */
+.ds-next button.ads-link { appearance: none; background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+.ds-next .ss-place { align-items: center; }
+.ds-next .ss-place__change { flex: none; min-height: var(--ads-size-interactive-sm, 32px); padding-inline: var(--ads-space-4); font-size: var(--ads-type-body-small-size); }
+/* ---- Second pass (2026-11-28) ---- */
+/* Dialogs (Figma Modal: FF.20, FF.26, ST.8, AS.9, AS.13, ED.2, ED.9): 350px wide with 20px side margins, radius 12.
+   Header padding 8/8/0/24 with a 44px close and the title centred on it; body text secondary, 8px above and below;
+   footer padding 12/24/16/24 with a 12px gap. On the phone the dialog is centred on the sheet (58px from the top). */
+.ds-next .dialog-layer { padding: var(--ads-space-20); }
+body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { padding-top: calc(58px + var(--ads-space-20)); }
+.ds-next .pdialog { width: min(350px, 100%); gap: 0; padding: 0 0 var(--ads-space-16); border-radius: var(--ads-radius-12); }
+.ds-next .pdialog__text { padding: var(--ads-space-8) var(--ads-space-24) var(--ads-space-8); }
+.ds-next .pdialog__head { align-items: center; min-height: 44px; }
+.ds-next .pdialog__head h2 { position: relative; top: -1px; margin: 0; text-wrap: balance; }
+.ds-next .pdialog__close { width: 44px; height: 44px; min-width: 44px; }
+.ds-next .pdialog p { margin-top: var(--ads-space-8); line-height: 26px; }
+.ds-next .pdialog__actions { padding: var(--ads-space-12) var(--ads-space-24) 0; gap: var(--ads-space-12); }
+
+/* Pushed screens (Figma TR, AS, PF, ED, AP, DT): the back button sits 1px and the title 2.5px higher in the 77px bar */
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > * { position: relative; top: -1px; }
+.ds-next .psheet .pane:not(.pane--b2c) > .ads-navbar > .ads-navbar__title { top: -2.5px; }
+
+/* Select rows (Figma List Button): the Figma container is 48px (55px with a supporting line) with its 1px stroke
+   outside, so the bordered row measures 50px (57px) */
+.ds-next .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+
+/* A focused field in the error state keeps its 1px error border and gains the 2px focus ring outside it */
+.ds-next .ads-control--error:focus-within { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus); outline-offset: 1px; }
+/* Station halves in the error state: the 1px error line stays (as an inset line) and keyboard focus draws the 2px ring */
+.ds-next .ads-stationgroup.ads-fieldgroup--error > .ads-fieldgroup__field[aria-invalid="true"]:focus-visible { outline: var(--ads-focus-ring-width, 2px) solid var(--ads-border-focus) !important; outline-offset: -3px !important; box-shadow: inset 0 0 0 1px var(--ads-border-status-error); z-index: 1; }
+/* Info sheet header: same optical position as the pushed-screen bar (Figma AP.6, ST.21, TR.15) */
+.ds-next .info-head > * { position: relative; top: -1px; }
+.ds-next .info-head > .info-title { top: -2.5px; }
+/* Text-only info sheets (Figma AP.6, TR.15): first line 12px under the rule, 26px lines, a blank line between paragraphs */
+.ds-next .info-body:has(> p:first-child) { padding-top: var(--ads-space-4); }
+.ds-next .info-body > p { line-height: 26px; }
+.ds-next .info-body > p + p { margin-top: 14px; }
+/* Alerts, measured again on FF.12, ST.14, TR.16: text on 26px lines; text, icon and close X start 2px higher, the banner is 4px shorter,
+   and the close X sits 8px further right (24px glyph ending 16px from the edge) */
+.ds-next.device .ads-alert, .ds-next .ads-bookingsheet__form > .ads-alert, .ds-next .pane__body > .ads-alert { padding-right: 0; }
+.ds-next.device .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ads-alert .ads-alert__content { padding-block: 9px; }
+.ds-next.device .ads-alert .ads-alert__title, .ds-next.device .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next.device .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next.device .ads-alert:not(:has(> .ads-icon-btn)) .ads-alert__content { padding-right: var(--ads-space-16); }
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ads-alert .linkbtn { margin-top: -2px; }
+/* SHARED-end */
+
+/* . */
+/* . */
+/* . */
+/* . */
+
+
+/* ===== Gallery QA FF: Fare Finder (Sprint 4 gallery, 2026-11) ===== */
+/* FF-begin */
+/* New booking (.pane--nb) only. Positions measured against the Figma exports FF.1–FF.32 (390 x 844). */
+/* Station card: both halves 72px whether empty or filled; label 3px higher, value 8px under the label; the city and
+   station-name lines sit 4px apart and no longer make a filled card taller */
+.ds-next .pane--nb .ads-stationgroup .ads-fieldgroup__field { box-sizing: border-box; min-height: 72px; padding-top: 9px; gap: var(--ads-space-8); }
+.ds-next .pane--nb .ads-stationgroup__value { height: 25px; min-height: 0; }
+.ds-next .pane--nb .ads-stationgroup__lines { gap: var(--ads-space-4); }
+/* A station that's missing: the prompt turns primary; error lines sit 28px apart */
+.ds-next .pane--nb .ads-fieldgroup__field[aria-invalid="true"] .ads-fieldgroup__placeholder { color: var(--ads-content-text-primary); }
+.ds-next .pane--nb .ads-fieldwrap > .ads-stationgroup + .ads-helper--error { margin-top: -2px; }
+.ds-next .pane--nb .ads-fieldwrap > .ads-helper--error + .ads-helper--error { margin-top: 3px; }
+/* Date card: 81px; label and date 3px higher, the weekday line 4px further from the date */
+.ds-next .pane--nb .ads-dategroup .ads-fieldgroup__field { padding-top: 9px; padding-bottom: 9px; }
+.ds-next .pane--nb .ads-dategroup__sub { margin-top: 2px; }
+/* Travelers label 25px under the date card; code label 25px under the Travelers row */
+.ds-next .pane--nb .ads-fieldwrap + .ads-selectrow { margin-top: -3px; }
+.ds-next .pane--nb .ads-selectrow + .ads-selectrow { margin-top: -2px; }
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__label { margin-bottom: -3px; }
+/* Booking-mode switch (Pass Rider, TripLink): 56px row, description on a 20px line, 5px closer to the tabs and
+   6px closer to the stations; the text column ends 8px before the switch (here and in the footer) */
+.ds-next .pane--nb .v1modes--switch { margin-top: -5px; margin-bottom: -6px; }
+.ds-next .pane--nb .v1modes--switch .ads-pointsrow { min-height: 56px; }
+.ds-next .pane--nb .ads-pointsrow { gap: var(--ads-space-8); }
+.ds-next .pane--nb .ads-pointsrow__sub { line-height: 20px; }
+/* Note under Travelers when points, discounts and codes aren't used */
+.ds-next .pane--nb .ss-note.v1modes__none { margin-top: -6px; line-height: 20px; }
+/* Second pass (2026-11-28) */
+/* Rows with a supporting line (FF.17, FF.18, FF.23): 57px, the supporting line 4px under the value */
+.ds-next .pane--nb .ads-selectrow__btn:has(.ads-selectrow__sub) { min-height: 57px; }
+.ds-next .pane--nb .ads-selectrow__sub { margin-top: 2px; }
+/* Both stations missing (FF.5): the divider between From and To is red too */
+.ds-next .pane--nb .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"])::before { background: var(--ads-border-status-error); }
+/* A code that can't be used (FF.19, FF.20): 2px error border on a 52px row, message 7px under it */
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] { min-height: 52px; border-width: 2px; }
+.ds-next .pane--nb .ads-selectrow.dcode .ads-selectrow__btn[aria-invalid="true"] + .ads-helper--error { margin-top: 2px; }
+/* Notice above the stations (FF.9, FF.12): text 10px under the top bar on a 26px line and running to the close
+   button, so it wraps as in Figma; icon and close button level with line 1 */
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__description { line-height: 26px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next .pane--nb .ads-bookingsheet__form > .ads-alert > .ads-icon-btn { margin-top: 0; }
+/* Swap button (FF.1, FF.3): 1px further right, with the small elevation shadow in both states */
+.ds-next .pane--nb .ads-stationgroup .ads-swap-btn { right: 11px; box-shadow: var(--ads-shadow-elevation-sm); }
+/* Guest "Pay with points" with a two-line description (FF.22): footer starts at 684, lines at 703 / 727 / 747 */
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long { margin-top: -6px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-pointsrow__text { gap: 1px; margin-bottom: 2px; }
+.ds-next .pane--nb .pane__foot .ads-pointsrow--long .ads-switch { margin-top: 5px; }
+/* Third pass (2026-11-29) */
+/* Both stations missing (FF.5): Figma draws the swap button in its active look; it stays disabled (nothing to swap) */
+.ds-next .pane--nb .ads-stationgroup.ads-fieldgroup--error:has(> .ads-fieldgroup__field[aria-invalid="true"] ~ .ads-fieldgroup__field[aria-invalid="true"]) .ads-swap-btn:disabled { background: var(--ads-background-interactive-secondary); border-color: var(--ads-border-brand); color: var(--ads-content-icon-brand); }
+/* Pass Rider with stations or several travelers (FF.10, FF.11, FF.30, FF.32): station-name and Travelers supporting lines at body-small size */
+.ds-next .pane--nb .nb-form--prlg .ads-stationgroup__facility { font-size: var(--ads-type-body-small-size); margin-top: -1px; margin-right: calc(-1 * var(--ads-space-8)); }
+.ds-next .pane--nb .nb-form--prlg .ads-selectrow__sub { font-size: var(--ads-type-body-small-size); line-height: 1.1; margin-top: 1px; }
+/* FF-end */
+
+/* . */
+/* . */
+/* . */
+/* . */
+
+
+/* ===== Gallery QA ST: Station search (Sprint 4 gallery, 2026-11) ===== */
+/* ST-begin */
+/* Station search list (Figma ST.1–ST.24): 17px above the search field, 62px rows, From / To group proportions */
+.ds-next .ss-upd:not(.ss-upd--map) .ss-views { margin-bottom: 26px; }
+.ds-next .ss-upd .ss-top { padding-bottom: 23px; }
+.ds-next .ss-upd.is-kb .ss-top { padding-bottom: 22px; }
+.ds-next .ss-upd .ss-top .ss-group { margin-bottom: 1px; } /* with the 16px stack gap: 17px to the search field */
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { padding-top: var(--ads-space-8); padding-bottom: var(--ads-space-8); min-height: 71px; box-sizing: border-box; justify-content: flex-start; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__label + * { margin-top: 1px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__placeholder { position: relative; top: 2px; }
+.ds-next .ss-upd .ss-group .ads-stationgroup__facility { margin-top: var(--ads-space-4); }
+.ds-next .ss-upd .ss-head--c .ss-head__title { position: relative; top: -2px; }
+/* Same station in From and To (ST.6): the group turns red, with the message under it; no field keeps the blue outline */
+.ds-next .ss-upd .ss-group--error { border-color: var(--ads-border-status-error); box-shadow: inset 0 0 0 1px var(--ads-border-status-error); }
+.ds-next .ss-upd .ss-group--error::before { background: var(--ads-border-status-error); }
+.ds-next .ss-upd .ss-group--error .ads-fieldgroup__field[aria-current="true"] { outline: 0; }
+.ds-next .ss-sameerr { display: flex; align-items: center; gap: var(--ads-space-4); margin: -9px 0 0; padding-left: 2px; min-height: 15px; color: var(--ads-content-text-error); font-size: var(--ads-type-caption-size); line-height: 15px; }
+.ds-next .ss-sameerr .ads-icon { flex: none; width: 20px; height: 20px; margin: -3px 0; color: var(--ads-content-icon-error); }
+/* Search field: label-coloured prompt, 12px after the icon; dark Clear icon */
+.ds-next .ss-upd .ss-search--sq #ss-q { margin-left: var(--ads-space-4); }
+.ds-next .ss-upd .ss-search--sq #ss-q::placeholder { color: var(--ads-content-text-primary); opacity: 1; }
+.ds-next .ss-upd .ss-search--sq .ads-control__clear { color: var(--ads-content-icon-primary); }
+.ds-next .ss-upd .ss-search--sq .ads-control__clear .ads-icon { width: 24px; height: 24px; }
+/* Typing (ST.23, ST.24): wider field, neutral search icon, small Cancel link */
+.ds-next .ss-upd.is-kb .ss-search--sq .ads-control > .ads-icon { color: var(--ads-content-icon-secondary); }
+.ds-next .ss-upd .ss-search--sq:has(.ss-cancel) { gap: var(--ads-space-12); }
+.ds-next .ss-upd .ss-search--sq .ss-cancel { padding: 0; font-size: var(--ads-type-body-small-size); font-weight: var(--ads-font-weight-regular); text-decoration: underline; }
+/* Rows: 62px pitch, city and station 21px apart, icons 40px apart */
+.ds-next .ss-upd .ads-stationrow__select, .ds-next .map-card__list .ads-stationrow__select { min-height: 61px; padding-top: var(--ads-space-12); padding-bottom: var(--ads-space-12); gap: 10px; box-sizing: border-box; }
+.ds-next .ss-upd .ads-stationrow__text, .ds-next .map-card__list .ads-stationrow__text { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.ds-next .ss-upd .ads-stationrow__tag.ads-badge { margin-top: var(--ads-space-4); }
+.ds-next .ss-upd .ads-stationrow__select:has(.ads-stationrow__tag) { padding-bottom: 15px; }
+.ds-next .ss-upd .ads-stationrow__select:has(.ss-dist) { padding-bottom: 14px; }
+.ds-next .ss-upd .ss-dist { color: var(--ads-content-text-secondary); font-weight: var(--ads-font-weight-regular); }
+.ds-next .ss-upd .ads-stationrow__star, .ds-next .map-card__list .ads-stationrow__star { width: 40px; min-width: 40px; padding-inline: 0; }
+.ds-next .ss-upd .ads-stationrow__star:last-child { margin-right: var(--ads-space-12); }
+/* A station that can't be chosen (ST.20): on the page surface, dimmed code and Details */
+.ds-next .ss-upd .ads-stationrow:has(> .ads-stationrow__select:disabled), .ds-next .ss-upd .ads-stationrow__select:disabled { background: transparent; }
+.ds-next .ss-upd .ads-stationrow__select:disabled :is(.ads-stationrow__code, .ads-stationrow__name) { opacity: 1; color: var(--ads-color-neutral-500); }
+.ds-next .ss-upd .ads-stationrow__select:disabled .ads-stationrow__detail { color: var(--ads-color-neutral-500); }
+.ds-next .ss-upd .ads-stationrow:has(> .ads-stationrow__select:disabled) .ss-details { color: var(--ads-color-neutral-500); }
+/* Full list (ST.7), helper under Saved (ST.9), no results (ST.3) */
+.ds-next .ss-upd .ss-allhead { margin-inline: var(--ads-space-20); color: var(--ads-content-text-secondary); }
+.ds-next .ss-upd .ss-allhead ~ .stlist .ads-stationrow__star[aria-pressed="false"] { color: var(--ads-content-icon-brand); }
+.ds-next .ss-savehint { margin: var(--ads-space-12) 0 0; color: var(--ads-content-text-secondary); font-size: var(--ads-type-caption-size); line-height: 1.5; }
+.ds-next .ss-upd .ss-empty { gap: 0; padding: var(--ads-space-16) var(--ads-space-8); }
+.ds-next .ss-upd .ss-empty b { font-weight: var(--ads-font-weight-semibold); }
+.ds-next .ss-upd .ss-empty span { max-width: 290px; margin-inline: auto; line-height: 20px; }
+/* A chosen station looks like any other row in the list: no tint, bar, bold or checkmark (the From/To card shows the choice). aria-current stays for screen readers. */
+.ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__select, .ds-next .ss-upd .ads-stationrow[aria-current="true"] .ads-stationrow__select { background: transparent; box-shadow: none; }
+.ds-next .ads-stationrow[aria-current="true"] .ss-check { display: none; }
+.ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__select::after, .ds-next .ads-stationrow[aria-current="true"]::after, .ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__check { display: none; content: none; }
+.ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__name { font-weight: inherit; }
+.ds-next .ads-stationrow[aria-current="true"] .ads-stationrow__code { color: inherit; }
+/* Second pass (2026-11-28): header divider at y134, From / To group 203–348 (72px fields), active outline over the group border */
+.ds-next .ss-upd .ss-head--c { min-height: 77px; }
+.ds-next .ss-upd:not(.ss-upd--map) .ss-views { margin-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top { padding-bottom: var(--ads-space-24); margin-bottom: -1px; }
+.ds-next .ss-upd.is-kb .ss-top { padding-bottom: var(--ads-space-24); }
+.ds-next .ss-upd .ss-top .ss-group { margin-bottom: 0; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { min-height: 72px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field[aria-current="true"] { outline-offset: -1px; }
+.ds-next .ss-upd .ss-head--c .ss-head__back { top: -1px; }
+.ds-next .ss-upd .ss-views .ads-tab { padding-bottom: 2px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__field { padding-top: 9px; }
+.ds-next .ss-upd .ss-group .ads-fieldgroup__placeholder { top: 3px; }
+/* Location alert (ST.14): 119px, tighter title / link rhythm, Close 8px further right */
+.ds-next.device .ads-alert.ss-localert { padding-right: 0; }
+.ds-next.device .ss-localert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .ss-localert .ads-alert__content { padding-top: 11px; padding-bottom: 11px; }
+.ds-next.device .ss-localert .ads-alert__title { line-height: 24px; }
+.ds-next.device .ss-localert .linkbtn { margin-top: -1px; line-height: 18px; }
+.ds-next.device .ss-localert > .ads-icon-btn { margin-top: 0; }
+/* Dialogs over station search (ST.8): 350px wide, centred in the sheet (below its 58px top edge), 2-line body */
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-inline: var(--ads-space-20); }
+.ds-next.device:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: 58px; padding-bottom: 0; }
+.ds-next .ss-sameerr { gap: 6px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__head h2 { margin-top: var(--ads-space-12); margin-bottom: 13px; }
+.ds-next .sheet-layer:has(.ss-upd) ~ .dialog-layer .pdialog__text { padding-bottom: var(--ads-space-8); }
+/* Third pass (2026-11-29) */
+/* After a tap, the search field that keeps focus with the keyboard closed shows no ring (ST.2, ST.9); a key press brings it back */
+html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within { box-shadow: inset 0 0 0 1px var(--ads-border-default); }
+/* Location alert (ST.14): text 1px higher */
+.ds-next.device .ss-localert .ads-alert__content { padding-top: 10px; padding-bottom: var(--ads-space-12); }
+/* Station details opened from the map (ST.22): values right-aligned; from the list (ST.21) they stay left-aligned */
+.ds-next .sheet-layer:has(.ss-upd--map) ~ .info-layer .stinfo-dl dd { text-align: right; }
+/* "2 stations here" card (ST.18): a 1px subtle border around the card */
+.ds-next .ss-upd .ss-mapcard .map-card:has(.map-card__list) { border: 1px solid var(--ads-border-subtle); }
+/* ST-end */
+
+/* . */
+/* . */
+/* . */
+/* . */
+
+
+/* ===== Gallery QA DT: Dates, Apply code, My coupons, Passenger discounts (Sprint 4 gallery, 2026-11) ===== */
+/* DT-begin */
+/* --- Dates (DT.1–DT.8): date card, weekday row, months, footer helper --- */
+/* Date card: 79px tall; the active field carries its 2px outline inside the layout (83px when it also has a weekday line) */
+.ds-next .calx-group .ads-fieldgroup__field { min-height: 79px; padding: 8px var(--ads-space-12) 9px; gap: 5px; justify-content: flex-start; }
+.ds-next .calx-group .ads-fieldgroup__field[aria-current="true"],
+.ds-next .calx-group:has(.ads-fieldgroup__field[aria-current="true"] .ads-dategroup__sub) .ads-fieldgroup__field { padding: 10px 14px 12px; }
+.ds-next .calx-group .ads-dategroup__sub { margin-top: 1px; }
+.ds-next .pane--calx .calx-head { gap: 12px; }
+/* Day columns are 4px wider on each side than the 350px card; the weekday rule keeps the card's width */
+.ds-next .pane--calx .calx-head .ads-calendar__weekdays { margin-inline: -4px; border-bottom: 0; background: linear-gradient(var(--ads-border-subtle), var(--ads-border-subtle)) no-repeat 4px 100% / calc(100% - 8px) 1px, var(--ads-background-surface-page); }
+.ds-next .pane--calx .calx .ads-calendar__grid { margin-inline: -4px; }
+.ds-next .pane--calx .calx { gap: 19px; }
+.ds-next .pane--calx .calx .ads-calendar__month h3 { margin-bottom: 9px; }
+.ds-next .pane--calx .calx .ads-calendar__month:first-of-type h3 { margin-top: 8px; }
+/* Footer with the "Choose a … date." helper (DT.3/DT.5/DT.6): 44px from the top rule to the button */
+.ds-next .pane--calx .pane__foot.ads-actionfooter:has(> .ads-helper) { padding-top: 13px; }
+.ds-next .pane--calx .pane__foot.ads-actionfooter > .ads-helper { margin-bottom: -3px; }
+
+/* --- Apply code (AP.1–AP.8) --- */
+.ds-next .pane--apc .pane__body { gap: 19px; }
+.ds-next .psheet .pane.pane--apc:not(.pane--sheet):not(.pane--fl):has(> .ads-navbar) > .pane__scroll > .pane__body:not(:has(> .travsel)) { padding-top: 9px; }
+.ds-next .pane--apc .apc-field > .apc-label { margin-bottom: -3px; }
+.ds-next .pane--apc .apc-field > .ads-helper { margin-top: -1px; }
+.ds-next .pane--apc .apc-labelinfo { margin-right: 0; }
+.ds-next .pane--apc .apc-info { margin-right: 10px; }
+.ds-next .pane--apc .apc-h { margin-bottom: -8px; }
+/* AP.2: the clear button is there as soon as the field has text (hidden only while the placeholder shows) */
+.ds-next .pane--apc .apc-field input:placeholder-shown ~ .apc-clear { display: none; }
+.ds-next .pane--apc [data-a="apc-clear"] { color: var(--ads-content-icon-secondary); }
+/* AP.5: the picked coupon's row (blue-100) */
+.ds-next .apc-row.is-selected { background: var(--ads-background-interactive-secondary-active); }
+.ds-next :is(.apc-list, .cpl-list) { box-shadow: var(--ads-shadow-elevation-xs); }
+/* AP.8: "None saved" fills the space down to the footer, centred */
+.ds-next .pane--apc .pane__scroll:has(.apc-empty) { display: flex; flex-direction: column; }
+.ds-next .pane--apc .pane__body:has(.apc-empty) { flex: 1 0 auto; }
+.ds-next .pane--apc .pane__body:has(.apc-empty) > .apc-yours { flex: 1 0 auto; }
+.ds-next .apc-empty { flex: 1 0 auto; min-height: 160px; justify-content: center; align-items: center; gap: var(--ads-space-2, 2px); border-style: solid; border-color: var(--ads-border-subtle); background: transparent; text-align: center; }
+.ds-next .apc-empty .ads-summary__title { margin: 0; color: var(--ads-content-text-primary); font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.3; }
+.ds-next .apc-empty .ads-body-small { margin: 0; color: var(--ads-content-text-tertiary); }
+/* AP.4 / CP.4 coupon details: tighter rows, footnote in the primary text colour */
+.ds-next .cpn-dl--end { gap: 5px var(--ads-space-16); }
+.ds-next .cpn-dl--end :is(dt, dd) { line-height: 20px; }
+.ds-next :not(.apc-detail) > .cpn-dl__name { margin-bottom: 2px; }
+.ds-next .cpn-dl ~ .info-draft { margin-top: 1px; line-height: 20px; color: var(--ads-content-text-primary); }
+.ds-next .info-sheet .info-body:has(> .cpn-dl--end) { padding-top: var(--ads-space-8); padding-bottom: max(27px, env(safe-area-inset-bottom)); }
+/* AP.6 codes information: 26px lines with a blank line between paragraphs, starting close under the header rule */
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] { padding-top: 6px; padding-bottom: max(25px, env(safe-area-inset-bottom)); gap: 26px; line-height: 26px; }
+/* AP.7 saved codes failed to load: alert 3px below the header rule, tighter rows, title on two lines as in Figma */
+.ds-next .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) { margin: 3px 0 2px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__content { padding: 10px 0 var(--ads-space-8) var(--ads-space-12); }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__title { max-width: 13em; margin-bottom: -1px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__actions { margin-top: -4px; }
+
+/* --- My coupons (CP.1, CP.5) --- */
+.ds-next .pane--cpn .cpn-h { margin-bottom: -5px; }
+.ds-next .pane--cpn .cpl { padding: 11px 10px 12px var(--ads-space-20); }
+.ds-next .pane--cpn .cpn-avail + .cpn-acc { margin-top: 2px; }
+.ds-next .pane--cpn .cpn-acc__head { min-height: 56px; }
+.ds-next .pane--cpn .cpn-acc__panel { padding-top: 1px; }
+
+/* --- Passenger discounts (DS.1, DS.2) --- */
+.ds-next .ads-fieldset:has(input[name="disc"]) > .ads-field-label { margin-bottom: 1px; }
+.ds-next .pane--ed .ads-fieldset:has(input[name="disc"]) .ads-fieldset__options > .ads-choice .ads-choice__supporting { margin-top: 4px; }
+.ds-next .pane--ed .ads-fieldset:has(input[name="disc"]) .ads-fieldset__options > .ads-choice:has(.ads-choice__supporting) { margin-bottom: -6px; }
+.ds-next .ads-fieldset:has(input[name="disc"]) { margin-bottom: 2px; }
+/* DS.2: Membership ID sits a full step below the option's helper; the required asterisk reads as part of the label */
+.ds-next .ads-fieldset:has(input[name="disc"]) .condfield { margin-top: var(--ads-space-12); margin-bottom: var(--ads-space-4); }
+.ds-next .ads-fieldset:has(input[name="disc"]) .condfield .ads-helper--error { margin-top: -4px; }
+.ds-next .ads-fieldset:has(input[name="disc"]) .condfield .ads-field__label { gap: 0; }
+.ds-next .ads-fieldset:has(input[name="disc"]) .condfield .ads-field__marker--required { margin: 0; padding: 0; color: inherit; font-size: inherit; font-weight: inherit; }
+/* Third pass (2026-11-29) */
+/* Dates: weekday rule and months 1px lower (DT.1, DT.8) */
+.ds-next .pane--calx .calx-head { gap: 13px; }
+/* Passenger discounts: options 1px lower; the option after Membership ID 1px lower again (DS.1, DS.2) */
+.ds-next .ads-fieldset:has(input[name="disc"]) > .ads-field-label { margin-bottom: 2px; }
+.ds-next .ads-fieldset:has(input[name="disc"]) .condfield { margin-bottom: 5px; }
+/* AP.6: one blank line between paragraphs (the sheet's own 26px gap, without the shared paragraph margin) */
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] { padding-top: 5px; }
+.ds-next .info-sheet .info-body[data-scroll="info-codes"] > p + p { margin-top: 0; }
+/* AP.7: alert text 1px higher, body 1px closer to the title */
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__content { padding-top: 9px; }
+.ds-next.device .pane--apc .pane__body > .ads-alert--error:has([data-a="coupon-retry"]) .ads-alert__title { margin-bottom: -2px; }
+/* CP.4: over My coupons the details sheet has a 68px header with no rule and a 44px Close circle, 20px from the edge */
+.ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head { min-height: 68px; padding-bottom: 7px; box-shadow: none; }
+.ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round { margin-right: var(--ads-space-4); }
+.ds-next.device .sheet-layer:has(.pane--cpn) ~ .info-layer .info-head .ads-icon-btn--round::before { inset: 0; }
+/* Fourth pass. AP.2 / AP.3 / AP.5: the larger coupon row in every Apply code state (114px rows, code and expiry at body size,
+   expiry in text-secondary, text 16px from the edge), so the list keeps its size while typing. AP.1's frame uses the smaller row. */
+.ds-next .pane--apc .apc-pick { min-height: 113px; padding-left: var(--ads-space-16); }
+.ds-next .pane--apc :is(.apc-code, .apc-line) { font-size: var(--ads-type-body-size); line-height: 1.3; }
+.ds-next .pane--apc .apc-line { margin-top: -2px; color: var(--ads-content-text-secondary); }
+.ds-next .pane--apc .apc-benefit { margin-top: -1px; }
+.ds-next .pane--apc .apc-info { margin-right: 6px; }
+/* CP.5: "Your coupons" heading and its list sit 8px lower, in every My coupons state */
+.ds-next .pane--cpn .cpn-avail { padding-top: var(--ads-space-8); }
+/* DT-end */
+
+/* . */
+/* . */
+/* . */
+/* . */
+
+
+/* ===== Gallery QA TR: Travelers (Sprint 4 gallery, 2026-11) ===== */
+/* TR-begin */
+
+/* TR.16 / TR.22: a counter that can't change is disabled as a whole (border/disabled, disabled fill, grey value) */
+.ds-next .travsel .ffc-count.is-disabled .ads-counter { border-color: var(--ads-border-disabled); background: var(--ads-background-interactive-secondary-disabled); }
+.ds-next .travsel .ffc-count.is-disabled .ads-counter__value { color: var(--ads-content-text-disabled); }
+/* TR.9: "Opening questions" takes the place of Add assistance as a secondary button, Cancel 20px below it */
+.ds-next .travsel .tassist__acts:has(> .ffassist__busy) { gap: var(--ads-space-20); }
+.ds-next .travsel .tassist__acts > .ffassist__busy { gap: var(--ads-space-8); pointer-events: none; cursor: default; }
+/* TR.12 / TR.14: Children & infants open: no rule under the header, rows separated by rules inset to the content */
+.ds-next .travsel .ffc-kids[aria-expanded="true"] { border-bottom: 0; }
+.ds-next .travsel .ffc-kids .ffc-kids__chev { color: var(--ads-content-icon-primary); }
+.ds-next .travsel .ffc-kids__rows > .ffc-count { position: relative; border-bottom: 0; }
+.ds-next .travsel .ffc-kids__rows > .ffc-count + .ffc-count::before { content: ""; position: absolute; top: 0; left: var(--ads-space-12); right: var(--ads-space-12); border-top: 1px solid var(--ads-border-subtle); }
+.ds-next .travsel .ffc-kids__rows > .ffc-count:first-child { padding-top: 0; }
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr)::before, .ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) + .ffc-count::before { content: none; }
+.ds-next .travsel .ffc-kids__rows { padding-bottom: var(--ads-space-16); }
+.ds-next .travsel .ffc-count__sub .ffc-inlinelink { margin-left: var(--ads-space-4); font-size: var(--ads-type-body-small-size); }
+/* R6: saved assistance is the 56px List Button; the "From profile" tag is Body Small Emphasis */
+.ds-next .travsel .tassist__card { box-sizing: border-box; min-height: 56px; padding: var(--ads-space-12); }
+.ds-next .travsel .tassist__cardlines { gap: var(--ads-space-8); }
+.ds-next .travsel .tassist__head .ads-lock { font-size: var(--ads-type-body-small-size); line-height: 1.2; }
+/* R3: a disabled Select keeps readable grey-brown text and an even 1px border */
+.ds-next .travsel .ads-control--select.is-disabled { box-shadow: none; border: 1px solid var(--ads-border-disabled); }
+.ds-next .travsel .ads-control--select.is-disabled select { color: var(--ads-content-text-disabled); opacity: 1; -webkit-text-fill-color: currentColor; }
+/* TR.5–TR.7: the list error sits space/8 under the outlined card */
+.ds-next .travsel .ffc-problems { margin-top: calc(-1 * var(--ads-space-4)); }
+/* R7: a one-line helper under a Select is trimmed like the rest (no 16px minimum), so the rule sits space/12 below it */
+.ds-next .travsel .fam-row > .ads-helper:not(.ads-helper--error) { min-height: 0; }
+/* TR.10: policy text starts 20px under the header */
+.ds-next .pane__body > .prpolicy { padding-top: var(--ads-space-4); }
+/* Second pass. Counter is the 110 x 38 Figma stepper */
+.ds-next .travsel .ffc-count .ads-counter { width: 110px; height: 38px; }
+.ds-next .travsel .ffc-counts .ffc-count { padding-top: 15px; }
+.ds-next .travsel .ffc-counts .ffc-count:not(:has(.fam-counterr)) { padding-bottom: 15px; }
+/* sub-line sits 2px closer to the label; open Children & infants rows are 69px like the others */
+.ds-next .travsel .ffc-count__label + .ffc-count__sub { margin-top: -2px; margin-bottom: 2px; }
+.ds-next .travsel .ffc-count__label + .ffc-count__sub:has(.ffc-inlinelink) { margin-top: -1px; margin-bottom: 1px; }
+.ds-next .travsel .ffc-counts .ffc-kids[aria-expanded="true"]:not(:has(.fam-counterr)) { padding-bottom: 14px; }
+/* TR.14: the row error sits 10px above the outline */
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) { padding-bottom: calc(var(--ads-space-12) + 41px); }
+.ds-next .travsel .ffc-kids__rows > .ffc-count:has(.fam-counterr) .ffc-count__why { bottom: 10px; }
+/* the policy link sits 23px under the list card */
+.ds-next .travsel .info-entry { margin-top: -2px; }
+.ds-next .travsel .ffc-kids__rows > .ffc-count + .ffc-count { padding-top: var(--ads-space-16); }
+/* TR.4 / TR.16: the limit alert is 152px tall (26px lines, 10 above and 8 below the text) and sits 24px above the heading */
+.ds-next.device .travsel .trav-limit { margin-bottom: 0; }
+.ds-next.device .travsel #prr-limit { margin-bottom: var(--ads-space-12); }
+.ds-next.device .travsel .trav-limit .ads-alert__content { padding-top: 10px; padding-bottom: var(--ads-space-8); }
+.ds-next.device .travsel .trav-limit .ads-alert__description { line-height: 26px; }
+/* TR.5 / TR.6: the list error is a 24px-high line (icon size) starting space/4 under the card; the link follows 20px below */
+.ds-next .travsel .ffc-problems { margin-top: calc(-1 * var(--ads-space-8)); margin-bottom: calc(-1 * var(--ads-space-4)); }
+.ds-next .travsel .ffc-problems > .ads-helper--error { min-height: var(--ads-size-icon-md); }
+.ds-next .travsel .ffc-problems > .ads-helper--error > .ads-icon { margin-block: 0; }
+/* Third pass. TR.22: Figma shows no "No companion passes left this year." line (the sub-line already says "0 of 16
+   passes left this year."); it is kept for screen readers only */
+.ds-next .travsel .ffc-count__why:not(:has(.fam-counterr)) { position: absolute; left: auto; right: auto; bottom: auto; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* TR.1: the Leisure help breaks after "enough" as in Figma */
+.ds-next .travsel .pr-tabs__nb { white-space: nowrap; }
+/* Fourth pass. TR.17–TR.20: on a regular booking the question and its help stay above the saved card
+   (rule, space/20, question, help, space/20, "Assistance" label, space/8, List Button, Remove assistance) */
+.ds-next .travsel .tassist--asked > .tassist__label { margin-top: 0; }
+.ds-next .travsel .tassist--asked > .tassist__head { margin-top: var(--ads-space-20); }
+.ds-next .travsel .tassist--asked > .tassist__head:not(:has(.ads-lock)) { min-height: 0; }
+/* TR.20: the traveler's assistance error is on the List Button (2px error stroke drawn outside the 1px one, text
+   under it, icon space/8 below the stroke); the traveler card keeps its normal border */
+.ds-next .travsel .fam-card.has-error--oncard { border-color: var(--ads-border-subtle); }
+.ds-next .travsel .tassist__card.has-error { width: calc(100% + 2px); min-height: 58px; margin-inline: -1px; border: 2px solid var(--ads-border-status-error); }
+.ds-next .travsel .tassist__err { margin: var(--ads-space-4) 0 0; padding: 0; }
+.ds-next .travsel .tassist__err + .tassist__acts { margin-top: var(--ads-space-16); }
+/* TR.19: details that don't fit the List Button's one sub-line sit on a line under it */
+.ds-next .travsel .tassist__more { display: block; margin: var(--ads-space-20) 0 var(--ads-space-16); font-size: var(--ads-type-body-small-size); line-height: 1.5; color: var(--ads-content-text-tertiary); text-box: trim-both cap alphabetic; }
+/* TR.26: the signed-in child's error sits 10px under the list and the policy link 26px under the error */
+.ds-next .travsel .ffc-problems--self { margin-top: -5px; margin-bottom: 2px; }
+/* TR-end */
+
+/* . */
+/* . */
+/* . */
+/* . */
+
+
+/* ===== Gallery QA AS: Assistance (Sprint 4 gallery, 2026-11) ===== */
+/* AS-begin */
+/* Branch card (Figma AS.2): first legend 8px under the chosen type, groups 14px apart, the card ends 24px under the last link's centre */
+.ds-next .assist-opt > .assist-branch { margin-top: var(--ads-space-8); gap: 14px; }
+.ds-next .assist-opt.is-selected { padding-bottom: 14px; }
+.ds-next .assist-opt.is-selected + .assist-opt { margin-top: 0; }
+.ds-next .assist-branch .ads-fieldset > .ads-field-label { margin-bottom: 1px; }
+/* Other needs (Figma AS.2): the About link sits close under the hint; need rows repeat about every 97px */
+.ds-next .assist-about { margin: 7px 0 0 10px; line-height: 0; }
+.ds-next .assist-about .ads-link { position: relative; display: inline-block; min-height: 0; height: auto; padding: 0; margin: 0; font-size: 13px; line-height: 18px; }
+.ds-next .assist-about .ads-link::after { content: ""; position: absolute; inset: -6px 0; }
+.ds-next .wcq .assist-about { margin: 0; }
+.ds-next .wcq > .ads-field-label { margin-bottom: 3px; }
+/* Station note (Figma AS.7): plain Caption text at the bottom of the card */
+.ds-next .assist-note { margin: var(--ads-space-8) 0 0; font-size: var(--ads-type-caption-size); line-height: 1.5; color: var(--ads-content-text-primary); }
+/* Disabled type (Figma AS.1): its hint is greyed with the label */
+.ds-next .assistform .assist-opt .ads-choice:has(input:disabled) .ads-choice__supporting { color: var(--ads-content-text-disabled); }
+/* Group in error (Figma AS.4, AS.5): a 1px border/status-error box flush with the card, drawn as the group's own border.
+   The legend floats so it sits inside the border like any other line. */
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error) { outline: 0; margin: -2px calc(-1 * var(--ads-space-16) - 1px) 0 calc(-1 * var(--ads-space-20) - 1px); padding: 14px var(--ads-space-16) 15px var(--ads-space-20); border: 1px solid var(--ads-border-status-error); border-radius: 0; }
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error):first-child { margin-top: -7px; padding-top: 6px; }
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error) > legend { float: left; width: 100%; margin-bottom: -7px; }
+.ds-next .assistform .assist-branch > fieldset.wcq:has(> .ads-helper--error) > legend { margin-bottom: -4px; }
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error) > legend + * { clear: both; }
+.ds-next .assistform .assist-branch > fieldset > .ads-helper--error { margin-top: var(--ads-space-12); }
+.ds-next .assistform .assist-branch > fieldset.wcq:has(> .ads-helper--error) { padding-bottom: 11px; }
+.ds-next .assistform .assist-branch > fieldset.wcq > .ads-helper--error { margin-top: var(--ads-space-4); }
+/* Mobility needs (Figma AS.15): resting radios in content/icon-secondary, options about 54px apart, 20px line spacing in the closing paragraph */
+.ds-next .mobq .ads-choice input:not(:checked):not(:disabled) + .ads-choice__control { color: var(--ads-content-icon-secondary); }
+.ds-next .mobq__card:not(.mobq__card--field) .ads-choice { min-height: 0; }
+.ds-next .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: -6px; }
+.ds-next .mobq__who + .mobq__intro { margin-top: -5px; }
+.ds-next .mobq__call { margin-top: -4px; }
+.ds-next .mobq__call .ads-link { display: inline; min-height: 0; height: auto; padding: 0; line-height: inherit; }
+.ds-next .mobq__who > span:last-child { display: none; }
+/* Profile (Figma PA.2): "I have a disability" sits above the card; the card holds its questions */
+.ds-next .assist-opt.is-selected:has(> .ads-choice input[name="pa-cat"][value="disability"]) { border-color: transparent; background: none; padding-bottom: 0; }
+.ds-next .assist-opt.is-selected:has(> .ads-choice input[name="pa-cat"][value="disability"]) > .assist-branch { margin: 0 -1px; padding-top: var(--ads-space-8); padding-bottom: 14px; border: 1px solid var(--ads-border-subtle); background: var(--ads-background-interactive-secondary); }
+/* Profile (Figma PA.1): the first type sits 3px closer to "Assistance type" */
+.ds-next .assistform > .ads-fieldset:has(input[name="pa-cat"]) > .ads-field-label { margin-bottom: 1px; }
+/* Pass 2. Notes in Assistance (Figma AS.6, AS.8): 9px above and below the text, the icon level with the first line,
+   the close X 22px from the right edge. In booking the note sits above the traveler heading, 13px under the navbar. */
+.ds-next.device .assist-live .ads-alert { padding-right: 0; }
+.ds-next.device .assist-live .ads-alert .ads-alert__content { padding-top: 9px; padding-bottom: 9px; }
+.ds-next.device .assist-live .ads-alert .ads-alert__icon { margin-top: 10px; }
+.ds-next.device .assist-live .ads-alert > .ads-icon-btn { margin-top: 0; }
+.ds-next .pane__body > .assist-live { margin: 5px 0 calc(-1 * var(--ads-space-8)); }
+/* Third pass. Other-needs hints (Figma AS.3, AS.7, AS.12): the Accessible seat and Station assistance hints wrap in a
+   narrow text box ("…near an / accessible restroom.", "…like boarding / and luggage.") */
+.ds-next .assistform .ads-choice:has(input[data-f="needs"]:is([value="seat"], [value="station"])) .ads-choice__supporting { max-width: 210px; }
+/* Types (Figma AS.1, PA.1): 26px label lines and 20px hint lines; in booking "Type of assistance" sits 2px higher */
+.ds-next .assistform .assist-opt > .ads-choice .ads-choice__label > span:first-child { line-height: 26px; }
+.ds-next .assistform .assist-opt > .ads-choice .ads-choice__supporting { line-height: 20px; }
+.ds-next .pane--assist .assistform > .ads-fieldset > .ads-field-label { position: relative; top: -2px; }
+/* Profile (Figma PA.2, PA.3): groups sit 12px further apart than in booking, the wheelchair answers 16px further under their question */
+.ds-next .assistform:has(input[name="pa-cat"]) .assist-opt > .assist-branch { gap: 26px; }
+.ds-next .assistform:has(input[name="pa-cat"]) .assist-opt:not(:has(> .ads-choice input[value="disability"])) > .assist-branch { margin-top: 18px; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq > .ads-field-label { margin-bottom: 19px; }
+.ds-next .assistform .ads-choice:has(input[data-f="needs"]) .ads-choice__supporting { position: relative; top: 1px; }
+/* Companion (Figma AS.12, AS.14): its question starts 25px under the three-line hint */
+.ds-next .pane--assist .assist-opt:has(> .ads-choice input[value="companion"]) > .assist-branch { margin-top: var(--ads-space-16); }
+/* Fourth pass. Large service animal (Figma AS.16): the field sits 5px higher, the size question 14px under it, sizes 44px apart */
+.ds-next .mobq--large > .ads-field { margin-top: -5px; }
+.ds-next .mobq--large > .mobq__set { margin-top: 3px; }
+.ds-next .mobq--large .mobq__opts { margin-top: 1px; }
+.ds-next .mobq--large .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: 0; }
+.ds-next .mobq--large .mobq__call { margin-top: 3px; }
+/* Mobility needs and Large service animal (Figma AS.15, AS.16): the phone number is an inline link */
+.ds-next .mobq__intro .ads-link { display: inline; min-height: 0; height: auto; padding: 0; line-height: inherit; }
+/* Profile (Figma PA.2): the wheelchair question wraps in a narrow text box with the asterisk beside its first line */
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq__q { display: inline-block; max-width: 215px; vertical-align: top; }
+.ds-next .assistform:has(input[name="pa-cat"]) .wcq { margin-bottom: -3px; }
+/* Profile (Figma PA.2): an announced-only note takes no room in the form */
+.ds-next .assistform > .assist-live:has(> p.ads-sr-only) { position: absolute; }
+/* Figma AS.15, AS.16: the traveler heading sits 1px higher */
+.ds-next .mobq__who { position: relative; top: -1px; }
+/* AS-end */
+
+/* . */
+/* . */
+/* . */
+/* . */
+
+
+/* ===== Gallery QA PF: Profile, editors, change email (Sprint 4 gallery, 2026-11) ===== */
+/* PF-begin */
+/* Profile (Figma PF.1–PF.6): thin grey row chevrons, 57px rows, headings 21px above their card */
+.ds-next .pane--profile .ads-group__row > .ads-icon--chevron-right { width: 20px; height: 20px; color: var(--ads-content-icon-secondary); }
+.ds-next .pane--profile .ads-group__row { min-height: 56px; padding-block: 8px 7px; }
+.ds-next .pane--profile .ads-group__row + .ads-group__row { min-height: 57px; padding-block: 8px; }
+.ds-next .pane--profile .pane__body > .ads-group:first-child { margin-top: -2px; }
+/* Editors with a card first (Figma ED.5–ED.7, ED.12): the card starts 13px under the header */
+.ds-next .pane--ed .pane__body > :is(.ed-card, .emp-status):first-child { margin-top: 5px; }
+.ds-next .pane--ed .ed-card { padding-top: 11px; padding-bottom: 15px; }
+.ds-next .pane--ed .ed-card .ads-fieldset { margin-bottom: 1px; }
+.ds-next .pane--ed .ed-card .ads-fieldset__options { margin-top: -2px; }
+/* Phone, International (Figma ED.7): a plain field where the country code reads as part of the number */
+.ds-next .pane--ed .ph-ccfield { margin-bottom: var(--ads-space-8); }
+.ds-next .pane--ed .ph-intlfield .ctl-prefix { padding-right: 0; margin-right: var(--ads-space-4); border-right: 0; color: var(--ads-content-text-primary); }
+/* Billing address and Employee pass (Figma ED.8–ED.12): labels carry no required asterisk; optional fields are marked instead */
+.ds-next .pane--ed .ads-field__label:is([for^="ad-"], [for^="ee-"]) .ads-field__marker--required { display: none; }
+/* Saved pass (Figma ED.12): label left, value right-aligned to the card edge, 25px rows, 12px inset */
+.ds-next .pane--ed .emp-status { gap: var(--ads-space-20); margin-bottom: 2px; padding: var(--ads-space-8) var(--ads-space-12) 7px; border-radius: var(--ads-radius-4); }
+.ds-next .pane--ed .emp-status .cpn-dl { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); gap: 5px var(--ads-space-16); }
+.ds-next .pane--ed .emp-status .cpn-dl :is(dt, dd) { line-height: 20px; }
+/* Change email (Figma VF.1–VF.7): 16px side margins, 32px between blocks, navy logo, flat 48px read-only field */
+.ds-next .pane--b2c .pane__body { padding: var(--ads-space-24) var(--ads-space-16) var(--ads-space-32); }
+.ds-next .pane--b2c .ads-navbar { padding-left: var(--ads-space-16); }
+.ds-next .b2c { gap: var(--ads-space-32); }
+.ds-next .b2c__logo { margin-bottom: 0; color: var(--ads-color-blue-900); }
+[data-theme="dark"] .ds-next .b2c__logo, .ds-next[data-theme="dark"] .b2c__logo { color: var(--ads-content-text-primary); }
+.ds-next .b2c__intro { margin-block: calc(-1 * var(--ads-space-16)) calc(-1 * var(--ads-space-12)); }
+.ds-next .b2c__intro + .ads-alert { margin-top: 6px; }
+.ds-next .b2c > .ads-alert { margin-bottom: calc(-1 * var(--ads-space-8)); }
+.ds-next .b2c .b2c__ro { min-height: 48px; height: 48px; border: 0; box-shadow: none; }
+.ds-next .b2c__acts { gap: var(--ads-space-32); }
+.ds-next .b2c__resend { margin-top: calc(-1 * var(--ads-space-4)); }
+.ds-next .b2c__wait { margin-top: calc(-1 * var(--ads-space-20)); }
+.ds-next .b2c .ads-alert__title:empty { display: none; }
+/* Second pass: editor label/helper line boxes on whole pixels (Figma field pitch 88px, 112px with a helper) */
+.ds-next .pane--ed .ads-field__label, .ds-next .pane--ed .ads-fieldset > .ads-field-label { line-height: 22px; }
+.ds-next .pane--ed .ads-helper { line-height: 16px; }
+/* Second pass, Profile: row chevron is the 24px icon (8 x 12px glyph in Figma) */
+.ds-next .pane--profile .ads-group__row > .ads-icon--chevron-right { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+.ds-next .pane--ed .emp-status { border-radius: var(--ads-radius-8); }
+.ds-next .pane--ed .ed-card { padding-bottom: var(--ads-space-16); }
+.ds-next .pane--ed .ed-card .ads-fieldset { margin-bottom: 2px; }
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { margin-top: -4px; }
+.ds-next .pane--ed .ph-ccfield { margin-bottom: 10px; }
+/* Second pass, Change email: alert 71px for two lines, field pitch and error line as in Figma */
+.ds-next.device .b2c .ads-alert .ads-alert__content { padding-block: 9px 10px; }
+.ds-next.device .b2c .ads-alert .ads-alert__icon { margin-top: 9px; }
+.ds-next .b2c > .ads-alert { margin-bottom: -6px; }
+.ds-next .b2c .ads-field + .ads-field { margin-top: -5px; }
+.ds-next .b2c .ads-field:not(:has(.b2c__ro)) > .ads-field__label { margin-bottom: -4px; }
+.ds-next .b2c .ads-helper { line-height: 16px; }
+.ds-next .b2c__resend { margin-top: -6px; }
+.ds-next .b2c__wait { margin-top: -22px; }
+/* Third pass, Profile rows (Figma PF.1): the value sits 22px under its label, on whole pixels (20px value lines) */
+.ds-next .pane--profile .ads-group__row .ads-group__label { line-height: 17px; }
+.ds-next .pane--profile .ads-group__row .ads-group__value { line-height: 20px; }
+.ds-next .pane--profile .ads-group__row { padding-block: 8px 6px; }
+.ds-next .pane--profile .ads-group__row + .ads-group__row { padding-block: 8px 7px; }
+.ds-next .pane--profile .ads-group__title { margin-bottom: -1px; }
+.ds-next .pane--profile .pane__body > .ads-group:first-child { margin-top: -1px; }
+.ds-next .pane--profile .ads-group__foot { line-height: 20px; }
+/* Phone (Figma ED.5–ED.7): the two-line note under Number type has 18px lines */
+.ds-next .pane--ed .ed-card .ads-fieldset > .ads-helper { line-height: 18px; margin-top: -5px; margin-bottom: -3px; }
+/* Change email alerts (Figma VF.3–VF.7): web type scale, 24px lines (71px for two lines, 119px with a title and three) */
+.ds-next.device .b2c .ads-alert :is(.ads-alert__title, .ads-alert__description) { line-height: 24px; }
+/* PF-end */
+
+/* . */
+/* . */
+/* . */
+/* . */

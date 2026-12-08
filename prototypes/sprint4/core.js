@@ -8,6 +8,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120 };
 const EASE = { standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+// Pass Rider default travel type: Leisure always starts selected, also for Business Pass holders (owner decision, Figma FF.29),
+// so a Pass Rider booking is never without a travel type and Find trains is never held back for one.
 
 // ---------- Dates (stored as YYYY-MM-DD) ----------
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -21,7 +23,7 @@ const fmtWeekday = s => parse(s).toLocaleDateString('en-US', { weekday: 'long' }
 const TODAY_S = iso(TODAY);
 
 // ---------- Toolbar state (shared) and per-version state ----------
-const TB = { v: 1, dev: 'iphone', orient: 'portrait', text: 100, notes: false, theme: 'light', tab: 'proto' };
+const TB = { v: 1, dev: 'iphone', orient: 'portrait', text: 100, notes: false, theme: 'light', tab: 'proto', cpn: 'current' };
 const blankAssist = () => ({ cat: null, dis: [], wc: null, needs: [] });
 const PR_ROLE = { 'passrider-spouse': 'spouse', 'passrider-dependent': 'dependent', 'passrider-minor': 'dependent', 'passrider-retiree': 'retiree' };
 function seed(sc) {
@@ -29,44 +31,57 @@ function seed(sc) {
   const d = {
     signedIn: sc !== 'guest', verified: sc !== 'unverified',
     profile: {
-      first: 'Alex', last: 'Rivera', mi: sc === 'mi' ? 'J' : '', agr: '7012345678', email: 'alex.rivera@example.com',
+      first: prSelf(sc).first, last: 'Rivera', mi: sc === 'mi' ? 'J' : '', agr: '7012345678', email: `${prSelf(sc).id}.rivera@example.com`,
       phone: intl ? { region: 'intl', mobile: '', home: '', business: '', ext: '', cc: 'GB', intl: '7700900123' } : { region: 'us', mobile: '2155550147', home: '', business: '', ext: '', cc: 'GB', intl: '' },
       address: intl ? { country: 'GB', street: '221 Baker Street', apt: 'Flat B', city: 'London', state: '', zip: 'NW1 6XE' } : { country: 'US', street: '1500 Market Street', apt: 'Apt 4B', city: 'Philadelphia', state: 'Pennsylvania', zip: '19102' },
       dob: sc === 'passrider-dependent' ? '03/12/2009' : sc === 'passrider-minor' ? '06/02/2012' : ''
     },
     discount: sc === 'assist' ? { type: 'pwd', rpa: '' } : sc === 'rpa' ? { type: 'rpa', rpa: '4815162' } : { type: 'none', rpa: '' },
-    assist: sc === 'assist' ? { cat: 'disability', dis: ['mobility'], wc: true, needs: ['station', 'seat'] } : blankAssist(),
+    assist: sc === 'assist' ? { cat: 'disability', dis: ['mobility'], wc: true, needs: ['station', 'seat'], dev: 'manual', sa: 'no' } : blankAssist(),
     fav: sc === 'new' ? [] : ['NYP'],
     // Fare Finder variants (all versions): TripLink (NMA-622), Pass Rider (NMA-623, 1016–1019), profile codes (NMA-613, 697)
     triplink: sc === 'triplink',
-    passrider: sc.startsWith('passrider') ? { role: PR_ROLE[sc] || 'employee', business: sc === 'passrider', compLeft: sc === 'passrider' ? 5 : 0, minor: sc === 'passrider-minor' } : null,
+    passrider: (sc.startsWith('passrider') && sc !== 'passrider-removed') ? { role: PR_ROLE[sc] || 'employee', business: sc === 'passrider', compLeft: sc === 'passrider' ? 5 : 0, renews: PASS_RENEWS, minor: sc === 'passrider-minor', people: prRoster(prSelf(sc).id, PR_ROLE[sc] || 'employee') } : null,
     coupons: ['guest', 'new'].includes(sc) ? [] : clone(PROFILE_CODES),
     couponsPast: ['guest', 'new'].includes(sc) ? [] : clone(PAST_CODES),
     // Amtrak employee pass details in profile (NMA-20). Pass Rider scenarios start with them saved.
-    employee: sc.startsWith('passrider') ? { rel: PR_ROLE[sc] || 'employee', pass: '418200774', index: { 'passrider-spouse': '002', 'passrider-dependent': '003', 'passrider-minor': '004' }[sc] || '001' } : null,
+    empRemoved: sc === 'passrider-removed',
+    employee: (sc.startsWith('passrider') && sc !== 'passrider-removed') ? { rel: PR_ROLE[sc] || 'employee', pass: '418200774', index: { 'passrider-spouse': '002', 'passrider-dependent': '003', 'passrider-minor': '004' }[sc] || '001' } : null,
     rec: sc === 'new' ? [] : [{ c: 'WAS', d: 2 }, { c: 'PHL', d: 5 }, { c: 'BOS', d: 9 }, { c: 'BAL', d: 12 }],
     // Past trips for Book again on the Book landing (mock; none for new members or guests)
+    // NMA-600 scenario 9: the most recent search on this device pre-fills From and To on the Fare Finder. In the app it
+    // lasts until 6 hours have passed or midnight; the prototype has no clock, so it lasts for the session.
+    last: ['new', 'guest'].includes(sc) ? null : { from: 'NYP', to: 'WAS' },
     history: ['new', 'guest'].includes(sc) ? [] : [{ from: 'NYP', to: 'WAS', date: '2026-10-12', train: 'Northeast Regional 171' }, { from: 'CHI', to: 'EMY', date: '2026-08-30', train: 'California Zephyr 5' }]
   };
   d.booking = freshBooking(d);
+  if (ASSIST_DEMO[sc]) ASSIST_DEMO[sc](d, d.booking);
   return d;
 }
-// Booking assistance isn't prefilled from the profile while NMA-614 is open (Q7). A disability saved in the
-// profile still sets Traveler 1's discount to PWD (NMA-612 BR6); other profile discounts carry over too.
+// Profile carry-over at the start of a booking: assistance for Traveler 1 (NMA-614), the disability discount
+// (NMA-612 BR6) and other profile discounts.
 const profilePwd = () => { const d = D(); return d.signedIn && (d.discount.type === 'pwd' || d.assist.cat === 'disability'); };
 function freshBooking(d) {
   return {
-    trip: 'ow', from: null, to: null, dep: TODAY_S, ret: null,
+    trip: 'ow', from: d.last ? d.last.from : null, to: d.last ? d.last.to : null, dep: TODAY_S, ret: null,
     disc: d.signedIn && ['military', 'rpa'].includes(d.discount.type) ? d.discount.type : 'none',
-    assistOn: false, assist: blankAssist(), assistDone: false, assistFromProfile: false, notice: null,
+    // NMA-614: Traveler 1 (the account holder) starts with the saved assistance; the indication is on when saved
+    // requests or a disability discount exist. Edits here never write back to Profile.
+    assistOn: d.signedIn && (!!d.assist.cat || d.discount.type === 'pwd'),
+    // Concepts 1 and 3: who asked for help, per traveler (the account holder starts checked when the indication is on)
+    ask: d.signedIn && (!!d.assist.cat || d.discount.type === 'pwd') ? { 'adult-1': true, 'pr-you': true } : {},
+    assist: d.signedIn && d.assist.cat ? clone(d.assist) : blankAssist(), assistDone: d.signedIn && !!d.assist.cat, assistFromProfile: d.signedIn && !!d.assist.cat, notice: null,
     // Version 3 Fare Finder fields
     pax: { adult: 1, senior: 0, ya: 0, youth: 0, child: 0, infant: 0 }, tdisc: {}, pay: 'cash',
+    // The special booking type is selected by default for its eligible members (NMA-622 AC2, NMA-623 AC2). A member
+    // is never both a TripLink traveler and a Pass Rider.
     intent: d.signedIn && d.triplink ? 'corporate' : d.signedIn && d.passrider && prCanStart(d).ok ? 'pr' : 'standard',
-    prType: d.passrider && !d.passrider.business ? 'leisure' : null, prPax: { me: true, fam: 0, dep: 0, comp: 0 }, prKinds: {},
+    // Leisure is preselected for every Pass Rider (owner decision, Figma FF.29; differs from NMA-1016 AC2). Business Pass holders can switch in Travelers.
+    prType: d.passrider ? 'leisure' : null, prPax: { me: true, people: {}, comp: 0 }, prKinds: {},
     code: null, codeText: '', codeState: '', codeSig: '', codeTries: 0, codeErr: '', modeNote: null
   };
 }
-const makeVS = (sc = 'returning') => ({ sc, net: 'online', entry: 'ff', token: 'valid', data: seed(sc), nav: { tab: 'book', sheet: null, cover: null, dialog: null }, toast: null });
+const makeVS = (sc = 'returning') => ({ sc, outbox: [], net: 'online', entry: 'ff', token: 'valid', data: seed(sc), nav: { tab: 'book', sheet: null, cover: null, dialog: null }, toast: null });
 let VS = { 1: makeVS(), 2: makeVS(), 3: makeVS(), 4: makeVS() };
 const V = () => VS[TB.v];
 const D = () => V().data;
@@ -74,14 +89,18 @@ const nav = () => V().nav;
 const R = (s, p = {}) => ({ s, p, u: {} });
 const IPAD = () => TB.dev === 'ipad';
 const WIDE = () => IPAD() && TB.orient === 'landscape';
+const PAGE_MODE = () => TB.v === 1 && !(TB.dev === 'iphone' && TB.orient === 'portrait');
 
 // ---------- Notes collected while rendering (shown in the side panel) ----------
 let NOTES;
-const resetNotes = () => { NOTES = { refs: new Set(), qs: new Set(), prov: new Set(), tips: new Set() }; };
+const resetNotes = () => { NOTES = { refs: new Set(), qs: new Set(), prov: new Set(), tips: new Set(), scope: new Set() }; };
 const ref = (...ids) => ids.forEach(i => NOTES.refs.add(i));
 const prov = t => NOTES.prov.add(t);
 const tip = t => NOTES.tips.add(t);
-function q(n) { NOTES.qs.add(n); return `<button type="button" class="pq" data-a="q" data-q="${n}" aria-label="Open question ${n}: ${esc(QUESTIONS[n][0])}">Q${n}</button>`; }
+// A reviewer-only screen note from inside markup (renders nothing in the app)
+const snote = t => { NOTES.scope.add(t); return ''; };
+// Question markers are never shown in the prototype; the question is still recorded for this screen
+function q(n) { NOTES.qs.add(n); return ''; }
 
 // ---------- Navigation ----------
 let pendingFocus = null;
@@ -92,10 +111,17 @@ function openSheet(id, stack, opener) { nav().sheet = { id, stack: stack.map(x =
 // scroll position is kept (SCROLL_MEM), so Back never jumps to the top of the parent
 let LAST_TRIGGER = null;
 const SCROLL_MEM = {};
+// Scroll rule: arriving on a screen by going forward (opening it, Save, Done, choosing a value, Find trains) starts it at
+// the top; arriving by Back, Close, Cancel or Escape keeps the position it had. Choosing Discard in "Discard changes?"
+// counts as going forward. NAV_BACK holds which kind the last user
+// action was, so it also covers saves that finish after a delay and choices made in a confirmation dialog.
+let NAV_BACK = false, LAST_SCREEN, LAST_ALERT = null;
+const isBackAction = a => a === 'back' || a === 'close' || a === 'scrim' || /cancel/.test(a || '');
 function openerSel(el) {
   if (!el || !el.isConnected || !el.closest('#device')) return null;
   if (el.id) return '#' + CSS.escape(el.id);
   if (el.dataset.k) return `[data-k="${el.dataset.k}"]`;
+  if (el.dataset.f && (el.type === 'radio' || el.type === 'checkbox') && el.name) return `input[name="${CSS.escape(el.name)}"][value="${CSS.escape(el.value)}"]`; // choices keep focus across redraws
   if (!el.dataset.a) return null;
   return `[data-a="${el.dataset.a}"]` + ['s', 't', 'field', 'topic', 'code'].filter(k => el.dataset[k]).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('');
 }
@@ -110,9 +136,9 @@ function closeSheet(force) {
   nav().sheet = null; pendingFocus = sh.opener || null; render();
 }
 function confirmDiscard(go) {
-  dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', go]] });
+  dialog({ title: 'Discard changes?', body: 'Your changes haven’t been saved.', actions: [['Keep editing', 'secondary', null], ['Discard', 'destructive', () => { NAV_BACK = false; go(); }]] }); // Discard is a decision that moves on: the screen it lands on starts at the top
 }
-function dialog(o) { nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
+function dialog(o) { o.back = NAV_BACK; nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
 function closeDialog(then) { const o = nav().dialog; nav().dialog = null; pendingFocus = o && o.returnFocus || 'title'; render(); if (then) then(); }
 let toastT;
 function toast(msg, kind = 'success') { V().toast = { msg, kind }; render(); clearTimeout(toastT); const v = V(); toastT = setTimeout(() => { v.toast = null; render(); }, 3200); }
@@ -153,7 +179,7 @@ function goLoc(loc) {
   // Guests have no Profile: those locations land on the guest Account sheet instead of signing in silently
   const guestBlocked = () => { if (d.signedIn) return false; account([]); return true; };
   const sampleRoute = () => { if (!b.from) b.from = 'NYP'; if (!b.to || b.to === b.from) b.to = 'WAS'; };
-  const sampleAssist = () => { if (!b.assistDone) { b.assist = { cat: 'disability', dis: ['mobility'], wc: true, needs: ['station'] }; b.assistDone = true; } b.assistOn = true; };
+  const sampleAssist = () => { if (!b.assistDone) { b.assist = { cat: 'disability', dis: ['mobility'], wc: true, needs: ['station'] }; b.assistDone = true; } b.assistOn = true; setAsk(b, holderKey(b), true); };
   switch (k) {
     case 'tab': v.nav.tab = arg; break;
     case 'ff': b.trip = 'ow'; booking([]); break;
@@ -165,7 +191,7 @@ function goLoc(loc) {
     case 'code': booking([R('code')]); break;
     case 'handoff': sampleRoute(); booking([R('handoff')]); break;
     case 'assist-booking': case 'assist-review': {
-      if (k === 'assist-review') sampleAssist(); else b.assistOn = true;
+      if (k === 'assist-review') sampleAssist(); else { b.assistOn = true; setAsk(b, firstKey(b), true); }
       const viaT = v.entry === 'travelers';
       if (TB.v !== 2) {
         if (k === 'assist-review') { booking(viaT ? [R('travelers')] : []); const st = v.nav.sheet.stack; st[st.length - 1].u.reviewFocus = true; }
@@ -179,10 +205,10 @@ function goLoc(loc) {
     case 'edit': if (guestBlocked()) break; if (v3) { account([R('profile')]); v.nav.sheet.stack[1].u.inline = arg; } else account([R('profile'), R('edit', { field: arg })]); break;
     case 'discounts': if (guestBlocked()) break; account([R('profile'), R('discounts')]); break;
     case 'coupons': if (guestBlocked()) break; account([R('profile'), R('coupons')]); break;
-    case 'rules': if (guestBlocked()) break; account([R('profile'), R('discounts')]); v.nav.info = { stack: ['rules'], returnFocus: '[data-topic="rules"]' }; break;
+    case 'rules': if (guestBlocked()) break; account([R('profile'), R('discounts'), R('rules')]); break; // Figma RL.1: a pushed screen
     case 'assist-profile': if (guestBlocked()) break; account([R('assist-profile')]); break;
-    case 'v1': case 'v2': case 'v3': case 'v4': {
-      // Version 3 and 4 demo entries: "v3:<scenario>:<place>"
+    case 'v1': case 'v2': case 'v4': {
+      // Demo entries (New booking, archived Concepts 2 and 4): "v4:<scenario>:<place>"
       const [, sc, place] = loc.split(':'), n = +k[1];
       TB.v = n; store.set('s4-v', String(n));
       const keep = { net: 'online', entry: VS[n].entry, token: VS[n].token };
@@ -203,14 +229,15 @@ function goLoc(loc) {
 }
 
 // ---------- Network mock ----------
+const NET_TIMEOUT_MS = 120000; // Mobile App Global Standard: a request times out after 120 seconds (Network › Slow connection)
 // online: 700 ms then success. offline: blocked at once. slow: spinner with Cancel, timeout at 6 s
 // (stands in for the 120 s Mobile App Global Standard). error: technical failure with Retry.
 function runNet(r, work, done, opts = {}) {
   const v = V(), net = v.net;
   r.u.alert = null; r.u.retry = () => runNet(r, work, done, opts);
-  if (net === 'offline') { r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
+  if (net === 'offline') { if (opts.offlineToast) { toast(opts.offlineToast, 'error'); return; } r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
   const token = r.u.busy = Math.random(); render();
-  if (net === 'slow') { setTimeout(() => { if (r.u.busy !== token) return; r.u.busy = null; r.u.alert = { kind: 'timeout' }; render(); }, 6000); return; }
+  if (net === 'slow' || net === 'slow6') { setTimeout(() => { if (r.u.busy !== token) return; r.u.busy = null; r.u.alert = { kind: 'timeout' }; render(); }, net === 'slow' ? NET_TIMEOUT_MS : 6000); return; }
   setTimeout(() => {
     if (r.u.busy !== token) return; r.u.busy = null;
     if (net === 'error') { if (opts.onError && opts.onError()) { render(); return; } r.u.alert = { kind: 'error', what: opts.what || 'save your changes' }; render(); return; }
@@ -225,12 +252,13 @@ function runSave(r, work, done) {
 function netAlert(r) {
   const a = r.u.alert; if (!a) return '';
   if (a.kind === 'offline') return alertBox('warning', 'You’re offline', `Connect to the internet to ${a.what}. Everything you entered is kept.`);
-  if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="retry">Try again</button>');
-  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="retry">Try again</button>');
+  if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', alertLink('retry', 'Try again'), true);
+  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true); // NMA-759 AC#3/AC#4: retry or dismiss
   if (a.kind === 'custom') return alertBox(a.tone, a.title, a.text, a.action || '');
   return '';
 }
-const alertBox = (tone, title, text, action = '') => `<div class="ads-alert ads-alert--${tone}" role="${tone === 'error' ? 'alert' : 'status'}">${ic(tone === 'error' ? 'alert-diamond' : tone === 'warning' ? 'alert-triangle' : tone === 'success' ? 'check-circle' : 'info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${title}</p><p class="ads-alert__description ads-body-small">${text}</p>${action ? `<div>${action}</div>` : ''}</div></div>`;
+const alertBox = (tone, title, text, action = '', close = false) => `<div class="ads-alert ads-alert--${tone}" role="${tone === 'error' ? 'alert' : 'status'}">${ic(tone === 'error' ? 'alert-diamond' : tone === 'warning' ? 'alert-triangle' : tone === 'success' ? 'check-circle' : 'info-circle', 'ads-alert__icon')}<div class="ads-alert__content">${title ? `<p class="ads-alert__title">${title}</p>` : ''}<p class="ads-alert__description">${text}</p>${action ? `<div class="ads-alert__actions">${action}</div>` : ''}</div>${close ? `<button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="alert-close" aria-label="Dismiss">${ic('close')}</button>` : ''}</div>`;
+const alertLink = (a, label, attrs = '') => `<button class="ads-link ads-link--sm linkbtn ads-alert__link" type="button" data-a="${a}" ${attrs}>${label}</button>`;
 function busyBtn(r, label, busyLabel, attrs = '') {
   return r.u.busy ? `<div class="busyrow"><button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}${busyLabel}</button><button class="ads-btn ads-btn--tertiary ads-btn--sm busy-cancel" type="button" data-a="cancel-busy">Cancel</button></div>`
     : `<button class="ads-btn ads-btn--block" type="button" ${attrs}>${label}</button>`;
@@ -246,8 +274,11 @@ function startVerify(trigger, opts = {}, silent) {
 function endVerify(ok) {
   const v = V(), c = v.nav.cover, d = v.data; v.nav.cover = null; clearInterval(cooldownT);
   if (!ok) { pendingFocus = 'title'; render(); if (c.trigger === 'change-email') toast('Email not changed', 'info'); return; }
-  if (c.trigger === 'change-email') { d.profile.email = c.u.d.newEmail; pendingFocus = 'title'; toast('Your email has been updated'); }
-  else if (c.trigger === 'sign-in') { d.signedIn = true; d.verified = true; d.booking = Object.assign(freshBooking(d), { from: d.booking.from, to: d.booking.to, trip: d.booking.trip, dep: d.booking.dep, ret: d.booking.ret }); pendingFocus = 'title'; toast('Signed in as Alex Rivera'); }
+  if (c.trigger === 'change-email') { // NMA-21 BR10: both the old and the new address are notified (mock emails)
+    const old = d.profile.email; d.profile.email = c.u.d.newEmail;
+    mockEmail('email-changed-old', { to: old, newEmail: c.u.d.newEmail, first: d.profile.first }); mockEmail('email-changed-new', { to: c.u.d.newEmail, first: d.profile.first });
+    pendingFocus = 'title'; toast('Your email has been updated. We let your old and new addresses know.'); }
+  else if (c.trigger === 'sign-in') { d.signedIn = true; d.verified = true; /* NMA-975 AC3: signing in keeps the in-app context. With a booking open, the search, travelers and selections stay; otherwise the search fields carry into a member booking. */ if (!v.nav.sheet) d.booking = Object.assign(freshBooking(d), { from: d.booking.from, to: d.booking.to, trip: d.booking.trip, dep: d.booking.dep, ret: d.booking.ret }); pendingFocus = v.nav.sheet ? '[data-k="s5-signin"], title' : 'title'; toast(`Signed in as ${d.profile.first} ${d.profile.last}`); }
   else { d.verified = true; pendingFocus = 'title'; render(); if (c.resume) c.resume(); }
 }
 let cooldownT;
@@ -263,54 +294,74 @@ function startCooldown() {
 
 // ---------- Clear recent stations (NMA-1004) ----------
 function clearDialog() {
-  return { id: 'clear', title: 'Clear recent stations?', body: 'All recent stations will be removed.', returnFocus: '[data-a="clear-recents"]',
-    actions: [['Cancel', 'secondary', null], ['Confirm', 'destructive', () => { D().rec = []; toast('Recent stations cleared'); }]] };
+  return { id: 'clear', title: 'Clear recent stations?', body: `All recent stations will be removed from this device. Your ${v1() ? 'saved stations' : 'favorites'} stay.`, returnFocus: '[data-a="clear-recents"]',
+    actions: [['Cancel', 'secondary', null], ['Clear recents', 'destructive', () => { D().rec = []; toast('Recent stations cleared'); }]] };
 }
 
 // ---------- Rendering shell ----------
 var render = function () {
   const dev = $('#device'); if (!dev) return;
+  if (VS[TB.v] && D().booking) syncAsk(D().booking);
   resetNotes();
   const ae = document.activeElement, keep = ae && dev.contains(ae) ? openerSel(ae) : null; // any control, so focus survives redraws
   const keepTitle = !!(ae && dev.contains(ae) && ae.matches('[data-title], .ads-navbar__title, .info-title'));
   const sel = ae && ae.id && 'selectionStart' in ae ? [ae.selectionStart, ae.selectionEnd] : null;
   $$('[data-scroll]', dev).forEach(e => { if (!e.closest('.navstage__under')) SCROLL_MEM[e.dataset.scroll] = e.scrollTop; });
-  dev.className = `device device--${TB.dev} device--${TB.orient} ver-${TB.v}${TB.text > 100 ? ' text-large' : ''}${TB.notes ? '' : ' notes-off'}`;
+  dev.className = `device device--${TB.dev} device--${TB.orient} ver-${TB.v}${TB.v === 1 ? ' device--m' : ''}${TB.text > 100 ? ' text-large' : ''} ds-next notes-off`; // ADS Next is this branch's only design system
   dev.dataset.theme = TB.theme;
+  if (TB.dev === 'iphone') dev.dataset.platform = 'ios'; else delete dev.dataset.platform; // Figma's iPhone screens use the iOS type scale throughout
   // Booking is a modal flow: the app's bottom navigation is hidden while it's open
   if (nav().sheet && nav().sheet.id === 'booking') dev.classList.add('has-booking');
   dev.innerHTML = renderDevice();
   dev.style.setProperty('--text-zoom', TB.text / 100);
+  // Toast (master gallery): 24px above the open screen's Button Group, or above the bottom edge when it has none
+  { const panes = $$('.psheet .pane', dev).filter(e => !e.closest('.navstage__under, [inert]')), top = panes[panes.length - 1], foot = top && [...top.children].find(c => c.classList.contains('pane__foot'));
+    dev.style.setProperty('--toast-foot', nav().info ? '0px' : top ? (foot ? foot.offsetHeight : 0) + 'px' : '133px'); } // over an information sheet the toast sits above the bottom edge (RL.3)
   // Closed layers start fresh next time; open ones get their scroll back, even after a child screen
   const n0 = nav(); for (const k of Object.keys(SCROLL_MEM)) if ((!n0.sheet && /^p\d/.test(k)) || (!n0.info && k.startsWith('info-'))) delete SCROLL_MEM[k];
   $$('[data-scroll]', dev).forEach(e => { const t = SCROLL_MEM[e.dataset.scroll]; if (t != null) e.scrollTop = t; });
   let target = null;
   if (!pendingFocus && keepTitle) pendingFocus = 'title'; // focus was on a screen title: keep it on the (new) title
-  if (pendingFocus === 'title') target = $$('[data-title]', dev).filter(e => !e.closest('[inert]')).pop() || $$('.pane--focus #ss-q', dev).filter(e => !e.closest('[inert]')).pop(); // a focused view starts in its field
+  if (pendingFocus === 'title') target = $$('[data-title]', dev).filter(e => !e.closest('[inert]')).pop() ; // a screen starts on its title (station search isn't made active)
   else if (pendingFocus) target = $(pendingFocus, dev);
   else if (keep) target = $(keep, dev);
   if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
+  // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
+  const alertNow = n0.sheet && topR() ? topR().u.alert || null : null;
+  if (alertNow && alertNow !== LAST_ALERT && TB.v === 1) { const sc = $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop(); if (sc && sc.querySelector('.ads-alert')) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; } }
+  LAST_ALERT = alertNow;
+  const screenNow = n0.sheet ? topR() : 'tab:' + n0.tab;
+  if (screenNow !== LAST_SCREEN) {
+    if (LAST_SCREEN !== undefined && !NAV_BACK && !n0.cover) {
+      const sc = n0.sheet ? $$('.psheet [data-scroll]', dev).filter(e => !e.closest('.navstage__under')).pop() : $('[data-scroll="main"]', dev);
+      if (sc) { sc.scrollTop = 0; delete SCROLL_MEM[sc.dataset.scroll]; sc.dispatchEvent(new Event('scroll')); }
+    }
+    LAST_SCREEN = screenNow;
+  }
   renderChrome();
 }
 function renderDevice() {
-  const n = nav(), overlay = !!(n.sheet || n.cover || n.dialog || n.info);
+  OFFLINE_TOAST = null;
+  const n = nav(), overlay = !!(n.sheet || n.cover || n.dialog || n.info || n.native);
   let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right">${ic('wifi', 'ads-icon--sm')}<span class="dev-batt"></span></span></div>`;
   h += `<div class="app app--${n.tab}" ${overlay ? 'inert' : ''}>${IPAD() ? ipadNav() : appHeader()}<main class="app-main" data-scroll="main" aria-label="${esc(tabLabel(n.tab))}">${TABS[n.tab]()}</main>${IPAD() ? '' : tabBar()}</div>`;
-  if (n.sheet) h += renderSheet(n.sheet, !!(n.cover || n.dialog || n.info));
+  if (n.sheet) h += renderSheet(n.sheet, !!(n.cover || n.dialog || n.info || n.native));
   if (n.cover) h += renderCover(n.cover, !!(n.dialog || n.info));
   if (n.info) h += renderInfo(n.info, !!n.dialog);
   if (n.dialog) h += renderDialog(n.dialog);
-  const t = V().toast;
-  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic(t.kind === 'success' ? 'check-circle' : 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
+  if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
+  // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
+  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
+  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
 const tabLabel = t => ({ book: 'Book', trips: 'Trips', 'train-status': 'Train status', support: 'Support' }[t]);
 const TAB_ICONS = { book: 'search', trips: 'payment-voucher', 'train-status': 'train', support: 'question-circle' };
 function appHeader() {
   const d = D();
-  const who = d.signedIn ? `<span class="ads-avatar">AR</span><span><span class="ads-appheader__name">Hi, Alex</span><span class="ads-appheader__meta">Select Plus · 12,450 pts</span></span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span><span class="ads-appheader__name">Sign in</span><span class="ads-appheader__meta">Guest</span></span>`;
-  return `<header class="ads-appheader"><button class="ads-appheader__account" type="button" data-a="open-account" aria-label="Account${d.signedIn ? ': Alex Rivera' : ', signed out'}">${who}</button><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button></header>`;
+  const who = d.signedIn ? `<span class="ads-avatar" aria-hidden="true">${esc(d.profile.first[0] + d.profile.last[0])}</span><span><span class="ads-appheader__name">Hi, ${esc(d.profile.first)}</span><span class="ads-appheader__meta">Select Plus · 12,450 pts</span></span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span><span class="ads-appheader__name">Sign in</span><span class="ads-appheader__meta">Guest</span></span>`;
+  return `<header class="ads-appheader"><button class="ads-appheader__account" type="button" data-a="open-account" ><span class="ads-sr-only">Account${d.signedIn ? `: ${esc(prMeName(d))}. ` : ', signed out. '}</span>${who}</button><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button></header>`;
 }
 function tabBar() {
   const n = nav();
@@ -320,31 +371,39 @@ function ipadNav() {
   const n = nav(), d = D();
   return `<header class="ads-ipad-nav app-ipadnav"><span class="ipad-logo" role="img" aria-label="Amtrak">__LOGO_H__</span>
     <nav class="ads-tabbar-ipad ads-glass" aria-label="App"><div class="ads-tabbar-ipad__tabs">${Object.keys(TAB_ICONS).map(t => `<a class="ads-tabbar-ipad__tab" href="#" data-a="tab" data-tab="${t}" ${n.tab === t ? 'aria-current="page"' : ''}>${tabLabel(t)}</a>`).join('')}</div></nav>
-    <div class="ads-row" style="--ads-row-gap:8px;flex-wrap:nowrap"><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button><button class="ads-appheader__account" style="flex:none" type="button" data-a="open-account" aria-label="Account${d.signedIn ? ': Alex Rivera' : ', signed out'}">${d.signedIn ? '<span class="ads-avatar">AR</span>' : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span class="ipad-signin">Sign in</span>`}</button></div></header>`;
+    <div class="ads-row" style="--ads-row-gap:8px;flex-wrap:nowrap"><button class="ads-icon-btn ads-icon-btn--round" type="button" data-a="open-inbox" aria-label="Notification inbox, 2 unread">${ic('email')}<span class="ads-icon-btn__dot"></span></button><button class="ads-appheader__account" style="flex:none" type="button" data-a="open-account" ><span class="ads-sr-only">Account${d.signedIn ? `: ${esc(d.profile.first)} ${esc(d.profile.last)}` : ', signed out. '}</span>${d.signedIn ? `<span class="ads-avatar" aria-hidden="true">${esc(d.profile.first[0] + d.profile.last[0])}</span>` : `<span class="ads-avatar" style="background:var(--ads-background-surface-sunken);color:var(--ads-content-icon-primary)">${ic('person')}</span><span class="ipad-signin">Sign in</span>`}</button></div></header>`;
 }
 
 // A pane = nav bar + optional offline banner + scrolling body + optional pinned footer.
 // Screens return { title, body, foot, kind: 'root'|'push'|'editor', save, wide, noBack }.
 function navbar(o, ri, ctx) {
+  if (o.header === 'brand') return sheetHeader({ id: `t-${ri}`, title: o.title, closeAttrs: 'data-a="close"', closeLabel: 'Close New booking' }); // New booking: navy brand header
+  if (o.kind === 'focus' && o.headInBody) return ''; // the screen renders its own visible heading (id t-ri)
   if (o.kind === 'focus') return `<div class="ads-navbar ads-navbar--focus"><h2 class="ads-sr-only" tabindex="-1" id="t-${ri}">${esc(o.title)}</h2></div>`;
   let lead = '', trail = '';
+  // New booking: only Fare Finder has the X that leaves the booking. Every screen under it goes Back one level.
+  const noX = o.noClose || (ri !== 'c' && +ri > 0 && sheet() && sheet().id === 'booking' && TB.v === 1);
   const close = `<button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="${ctx.cover ? 'cover-cancel' : ctx.nested ? 'back' : 'close'}" aria-label="Close${ctx.nested ? ' ' + esc(o.title) : ''}">${ic('close', 'ads-icon--sm')}</button>`;
   if (o.kind === 'editor') {
     lead = `<button class="ads-navbar__btn" type="button" data-a="${o.cancelA || 'back'}">Cancel</button>`;
-    if (o.close && !o.save && ctx.showClose) trail = close; // an editor step inside a flow: Cancel undoes it, X still closes the flow
+    if (o.close && !o.save && ctx.showClose && !noX) trail = close; // an editor step inside a flow: Cancel undoes it, X still closes the flow
     else if (o.save) trail = o.save.busy ? `<button class="ads-navbar__btn ads-navbar__btn--strong" type="button" aria-busy="true" disabled>${ic('spinner-static', 'ads-icon--sm')}Saving</button>` : `<button class="ads-navbar__btn ads-navbar__btn--strong" type="button" data-a="${o.save.a}" ${o.save.disabled ? 'disabled aria-describedby="nosave-' + ri + '"' : ''}>${o.save.label || 'Save'}</button>`;
   } else {
-    if (ri > 0 && !ctx.hideBack) lead = `<button class="ads-navbar__btn" type="button" data-a="back" aria-label="Back to ${esc(ctx.parentTitle || 'previous screen')}">${ic('chevron-left')}<span>Back</span></button>`;
-    if (ctx.showClose) trail = close;
+    if (ri > 0 && !ctx.hideBack) lead = `<button class="ads-icon-btn ads-navbar__iconback" type="button" data-a="back" aria-label="Back to ${esc(ctx.parentTitle || 'previous screen')}">${ic('chevron-left')}</button>`; // icon-only Back everywhere (Figma .sheetHeader: Icon Button, chevron-left, 44px)
+    if (ctx.showClose && !noX) trail = close;
+    if (o.trail) trail = o.trail; // a screen's own header action (search results: options menu or Filter)
   }
   if (ctx.cover && o.kind !== 'editor') lead = `<button class="ads-navbar__btn" type="button" data-a="cover-cancel">Cancel</button>`;
-  return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
+  return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
+let OFFLINE_TOAST = null; // set by the top screen while offline; shown as the toast
+const offlineAlert = what => { if (V().net === 'offline') OFFLINE_TOAST = `You’re offline. ${what}`; return ''; };
+const offlineAlertOld = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
 function paneHtml(r, ri, ctx) {
   const o = SCR[r.s](r, ri);
   const body = typeof o.body === 'string' ? o.body : '';
-  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${body}</div></div>${o.foot ? `<div class="pane__foot">${o.foot}</div>` : ''}</section>`;
+  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false || TB.v === 1 ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${o.banner === false || TB.v !== 1 ? '' : offlineAlert(o.offlineText || 'You can view everything here. Saving needs a connection.')}${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
@@ -354,8 +413,15 @@ function renderSheet(sh, covered) {
   const st = sh.stack, n = st.length, ipad = IPAD();
   const splitOK = ipad && n >= 2 && SPLIT_PARENT(st[n - 2], st[n - 1]);
   const top = st[n - 1], selfSplit = ipad && SPLIT_SELF(top);
-  let cls = 'psheet' + (TB.v === 3 && sh.id === 'booking' ? ' psheet--clear' : TB.v === 4 && sh.id === 'booking' ? ' psheet--fl' : '');
+  let cls = 'psheet' + (TB.v === 4 && sh.id === 'booking' ? ' psheet--fl' : '');
+  const brand = sh.id === 'booking' && n === 1 && st[0].s === 'ff' && TB.v === 1; // New booking root: navy header, no grabber
+  if (brand) cls += ' psheet--brand';
   if (n > 1) cls += ' psheet--pushed';
+  // Master Screens: outside iPhone portrait every sheet is a full-screen page with a centered content column
+  const page = PAGE_MODE();
+  if (page) cls += ' psheet--page';
+  // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
+  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
@@ -379,14 +445,14 @@ function renderSheet(sh, covered) {
     } else panes = current;
   }
   const label = sh.id === 'booking' ? 'New booking' : sh.id === 'inbox' ? 'Notification inbox' : 'Account';
-  return `<div class="sheet-layer" ${covered ? 'inert' : ''}><div class="sheet-scrim" data-a="scrim" aria-hidden="true"></div><div class="${cls}" role="dialog" aria-modal="true" aria-label="${label}">${ipad ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="psheet__panes">${panes}</div></div></div>`;
+  return `<div class="sheet-layer" ${covered ? 'inert' : ''}><div class="sheet-scrim" data-a="scrim" aria-hidden="true"></div><div class="${cls}" role="dialog" aria-modal="true" aria-label="${label}"${page || brand || (sh.id === 'booking' && top.s === 'dcode') || (top.s === 'stations' && !ipad) ? ' data-platform="ios"' : ''}>${ipad || brand || top.s === 'dcode' || top.s === 'stations' || ['profile', 'edit', 'discounts', 'assist-profile', 'coupons', 'assist', 'calendar'].includes(top.s) ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="psheet__panes">${panes}</div></div></div>`;
 }
 function titleOf(r, ri) { const save = NOTES; resetNotes(); const t = SCR[r.s](r, ri).title; NOTES = save; return t; }
 function renderCover(c, covered) {
   return `<div class="cover-layer" ${covered ? 'inert' : ''}><div class="pcover" role="dialog" aria-modal="true" aria-labelledby="t-c">${paneHtml({ s: 'verify', p: {}, u: c.u }, 'c', { cover: true })}</div></div>`;
 }
 function renderDialog(o) {
-  return `<div class="dialog-layer"><div class="pdialog ads-modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><div class="pdialog__text"><h2 class="ads-h4" id="dlg-t">${esc(o.title)}</h2><p class="ads-body-small" id="dlg-b">${o.body}</p></div><div class="pdialog__actions">${o.actions.map(([l, k], i) => `<button class="ads-btn ads-btn--${k === 'primary' ? '' : k} ads-btn--block" type="button" data-dlg="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
+  return `<div class="dialog-layer"><div class="pdialog ads-modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b"><div class="pdialog__text"><div class="pdialog__head"><h2 class="ads-h4" id="dlg-t">${esc(o.title)}</h2>${(i => i < 0 && !o.x ? '' : `<button class="ads-icon-btn pdialog__close" type="button" data-dlgx="${i}" aria-label="Close">${ic('close')}</button>`)(o.actions.findIndex(([l, k, f]) => !f))}</div><p class="ads-body-small" id="dlg-b">${o.body}</p></div><div class="pdialog__actions">${o.actions.map(([l, k], i) => `<button class="ads-btn ads-btn--${k === 'primary' ? '' : k} ads-btn--block" type="button" data-dlg="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
 }
 
 // ---------- Events ----------
@@ -397,12 +463,13 @@ function riOf(el) { const p = el.closest('[data-ri]'); return p ? p.dataset.ri :
 function wireDevice() {
   const dev = $('#device');
   dev.addEventListener('click', e => {
+    const dx = e.target.closest('[data-dlgx]'); if (dx) { NAV_BACK = !!nav().dialog.back; closeDialog((nav().dialog.actions[+dx.dataset.dlgx] || [])[2]); return; } // the Modal's close button cancels
     const dl = e.target.closest('[data-dlg]');
-    if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; closeDialog(act); return; }
+    if (dl) { const o = nav().dialog, act = o.actions[+dl.dataset.dlg][2]; NAV_BACK = !!o.back; closeDialog(act); return; }
     const t = e.target.closest('[data-a]'); if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     if (t.disabled || t.getAttribute('aria-disabled') === 'true') return;
-    LAST_TRIGGER = t;
+    LAST_TRIGGER = t; NAV_BACK = isBackAction(t.dataset.a);
     const fn = A[t.dataset.a]; if (fn) fn(t, riOf(t), e);
   });
   dev.addEventListener('input', e => {
@@ -418,13 +485,23 @@ function wireDevice() {
     if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; setTimeout(render, 0); }
     else render();
   });
+  // ADS tabs: Left/Right/Home/End move between tabs and select (automatic activation)
+  dev.addEventListener('keydown', e => {
+    const tab = e.target.closest && e.target.closest('.ads-tabs [role="tab"]'); if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]:not([disabled])')], i = tabs.indexOf(tab);
+    const next = tabs[e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    e.preventDefault(); if (next === tab) return;
+    if (next.dataset.a) next.click(); else { tabs.forEach(x => { x.setAttribute('aria-selected', String(x === next)); x.tabIndex = x === next ? 0 : -1; }); next.focus(); }
+  });
   dev.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     const n = nav();
-    if (n.dialog) { closeDialog(); e.preventDefault(); }
-    else if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
+    if (n.native) { e.preventDefault(); return; } // OS prompts can't be dismissed with Escape
+    if (n.dialog) { NAV_BACK = !!n.dialog.back; closeDialog(); e.preventDefault(); return; }
+    NAV_BACK = true;
+    if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
     else if (n.cover) { A['cover-cancel'](); e.preventDefault(); }
-    else if (n.sheet) { const top = topR(), i = String(n.sheet.stack.length - 1), cancel = cancelActionFor(top); if (n.sheet.stack.length > 1) (cancel ? A[cancel] : A.back)(null, i); else closeSheet(); e.preventDefault(); }
+    else if (n.sheet) { const top = topR(), i = String(n.sheet.stack.length - 1), cancel = cancelActionFor(top); if (n.sheet.stack.length > 1) (cancel ? A[cancel] : A.back)(null, i); else A.close(null, i); e.preventDefault(); }
   });
 }
 // Inputs inside V3's inline Profile editor write to that editor, not to the profile route
@@ -441,7 +518,6 @@ const toggleIn = (arr, v, on) => on ? [...new Set([...arr, v])] : arr.filter(x =
 const HOOKS = {};
 
 A.noop = () => {};
-A.q = t => { TB.notes = true; renderChrome(); const li = $(`#notes [data-qn="${t.dataset.q}"]`); if (li) { li.classList.add('flash'); li.scrollIntoView({ block: 'nearest' }); setTimeout(() => li.classList.remove('flash'), 1400); } };
 A.tab = t => { nav().tab = t.dataset.tab; pendingFocus = `[data-a="tab"][data-tab="${t.dataset.tab}"]`; render(); };
 A['open-booking'] = () => openSheet('booking', ['ff'], '[data-a="open-booking"]');
 A['open-account'] = () => openSheet('account', ['account'], '[data-a="open-account"]');
@@ -455,42 +531,49 @@ A.back = (t, ri) => {
   popTo(i - 1);
 };
 A.push = (t, ri) => { const p = t.dataset.p ? JSON.parse(t.dataset.p) : {}; push(t.dataset.s, p, ri == null || ri === 'c' ? null : +ri); };
+A['emp-match-close'] = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit) r = r.u.edit; if (r && r.u.err) { delete r.u.err.match; pendingFocus = 'title'; render(); } };
+A['addr-undo-close'] = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit) r = r.u.edit; if (r) { r.u.undo = null; pendingFocus = 'title'; render(); } };
+A['alert-close'] = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit && t.closest('[data-ri-edit]')) r = r.u.edit; if (r) { r.u.alert = null; pendingFocus = 'title'; render(); } };
 A.retry = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit && t.closest('[data-ri-edit]')) r = r.u.edit; if (r && r.u.retry) r.u.retry(); };
-A['cancel-busy'] = (t, ri) => { const r = routeAt(ri); if (r) { r.u.busy = null; r.u.alert = { kind: 'custom', tone: 'info', title: 'Cancelled', text: 'Nothing was sent. Your entries are kept.' }; render(); } };
+A['cancel-busy'] = (t, ri) => { const r = routeAt(ri); if (r) { r.u.busy = null; r.u.alert = null; toast('Nothing was sent. Your entries are kept.', 'warning'); } };
 A['cover-cancel'] = () => endVerify(false);
-A['clear-recents'] = () => dialog(clearDialog());
+A['clear-recents'] = t => dialog(Object.assign(clearDialog(), t && t.dataset && t.dataset.ret ? { returnFocus: t.dataset.ret } : {})); // from station search, focus returns to the search field
 
 // ---------- Toolbar, notes panel, scaling (outside the device) ----------
 function renderChrome() {
-  setSeg('#tbVersion', String(TB.v)); setSeg('#tbArchive', String(TB.v)); setSeg('#tbDevice', TB.dev);
-  // Archived concepts (2, 4) stay usable from Archive; a reviewer-facing tag outside the device says so
-  const arch = ARCHIVED.includes(TB.v), tag = $('#archivedTag');
-  if (tag) { tag.hidden = !arch; tag.textContent = arch ? `Archived concept · ${TB.v} · ${VERSION_NAMES[TB.v]} · not in the current review` : ''; }
-  if (arch) $('#tbArchiveBox').open = true; setSeg('#tbOrient', TB.orient); setSeg('#tbTheme', TB.theme);
-  $('#tbText').value = String(TB.text); $('#tbNotes').checked = TB.notes;
-  const v = V();
-  $('#tbScenario').value = v.sc; $('#tbNet').value = v.net; $('#tbEntry').value = v.entry; $('#tbToken').value = v.token;
-  $('#tbFlow').value = FLOWS.flatMap(g => g[1]).some(([k]) => k === locOf()) ? locOf() : '';
-  $('#scDesc').textContent = SCENARIOS.find(s => s[0] === v.sc)[2];
-  const notes = $('#notes');
-  const qs = [...NOTES.qs].sort((a, b) => a - b);
-  notes.innerHTML = `<p class="nlabel">Version ${TB.v} · ${VERSION_NAMES[TB.v]}${ARCHIVED.includes(TB.v) ? ' · archived' : ''}</p><p class="nsmall">${VERSION_LINES[TB.v]}</p>
-    <p class="nlabel">Review scope</p><p class="nsmall">${ARCHIVED.includes(TB.v) ? 'Archived. Stakeholders asked to advance Concepts 1 and 3; this concept is kept for reference and isn’t updated with them.' : 'In review with Concept ' + (TB.v === 1 ? '3 · Overview' : '1 · Familiar') + '. Both share the same scenarios, rules and data. Handoff › Review scope separates confirmed feedback, documented requirements and proposals.'}</p>
-    <p class="nlabel">Location</p><p class="nsmall">${esc(locLabel())}</p>
+  setSeg('#tbDevice', TB.dev); setSeg('#tbOrient', TB.orient); if ($('#tbView')) setSeg('#tbView', TB.full ? 'full' : 'frame'); setSeg('#tbTheme', TB.theme);
+  $('#tbScenario').value = V().sc; $('#tbNet').value = V().net; if ($('#tbS5')) $('#tbS5').value = s5().outcome; if ($('#tbS5c')) $('#tbS5c').value = s5c(); if ($('#tbS5v')) $('#tbS5v').value = s5v(); if ($('#tbS5d')) $('#tbS5d').value = s5dm(); if ($('#tbSsv')) $('#tbSsv').value = TB.ssv === 'inset-card' ? 'inset-card' : 'inset'; $('#tbToken').value = V().token; if ($('#tbCpn')) $('#tbCpn').value = TB.cpn;
+  { const k = (V().outbox || []).length + ':' + TB.v; if (typeof renderEmails === 'function' && k !== window.__mailKey) { window.__mailKey = k; renderEmails(); } }
+  // Reviewer notes (outside the device): stories on this screen, open questions and things to try
+  const qs = [...NOTES.qs].sort((a, b) => a - b), notes = $('#notes');
+  if (notes) notes.innerHTML = `<p class="nsmall">${esc(SCENARIOS.find(s => s[0] === V().sc)[2])}</p>
     ${NOTES.refs.size ? `<p class="nlabel">Stories on this screen</p><p class="nsmall">${[...NOTES.refs].map(r => 'NMA-' + r).join(' · ')}</p>` : ''}
-    ${qs.length ? `<p class="nlabel">Open questions here</p><ul class="nlist">${qs.map(n => `<li data-qn="${n}"><b>Q${n} · ${esc(QUESTIONS[n][0])}.</b> ${esc(QUESTIONS[n][1])}</li>`).join('')}</ul>` : ''}
+    ${qs.length ? `<p class="nlabel">Open questions</p><ul class="nlist">${qs.map(n => `<li><b>Q${n} · ${esc(QUESTIONS[n][0])}.</b> ${esc(QUESTIONS[n][1])}</li>`).join('')}</ul>` : ''}
     ${NOTES.prov.size ? `<p class="nlabel">Provisional</p><ul class="nlist">${[...NOTES.prov].map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    ${NOTES.scope.size ? `<p class="nlabel">Not in Sprint 4</p><ul class="nlist">${[...NOTES.scope].map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     ${NOTES.tips.size ? `<p class="nlabel">Try</p><ul class="nlist">${[...NOTES.tips].map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`;
   scaleDevice();
 }
 function locLabel() { const l = locOf(); for (const [g, items] of FLOWS) for (const [k, label] of items) if (k === l) return `${g} › ${label}`; return l; }
-const VERSION_NAMES = { 1: 'Familiar', 2: 'Guided', 3: 'Overview', 4: 'Compact' };
-// Stakeholder feedback: Concepts 1 and 3 are advanced and reviewed; 2 and 4 are archived (still usable from Archive)
-const REVIEWED = [1, 3], ARCHIVED = [2, 4];
+// One New booking design (Figma Sprint 4 node 3295:51258). The Familiar / Brand forward switch was removed;
+// Concepts 2 and 4 stay archived (reachable only through their demo entries).
+const VERSION_NAMES = { 1: 'New booking', 2: 'Guided', 4: 'Compact' };
+const REVIEWED = [1], ARCHIVED = [2, 4];
 const VERSION_LINES = { 1: 'Follows Core Flow. Lists open focused editors with Cancel and Save. On iPad the parent stays on the left and the editor opens on the right.', 2: 'Shows one decision at a time, explains dependencies before they cause errors, and skips steps that don’t apply. On iPad a step rail sits beside the question.', 3: 'Fare Finder: a navy header with the booking-mode controls over a rounded light surface; stations, dates and travelers open in rounded sheets over it; the discount code sits on the surface. It also carries the Sprint 4 Fare Finder variants: traveler types, discount codes, Use points, TripLink and Pass Rider. Profile: summaries you edit in place.', 4: 'Fare Finder: a white rounded sheet with a large “Find a train” heading, compact station and date controls, and aligned rows for travelers, assistance, discounts and codes, each with its own Edit action. Booking modes sit in context under the heading. Stations, dates and traveler details open in focused sheets. Profile and Account work as in Version 1.' };
 function setSeg(sel, v) { $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
 function scaleDevice() {
   const dev = $('#device'), stage = $('#stage'); if (!dev || !stage) return;
+  // Full screen view: no mockup frame, no status bar; the app fills the window (phone width is capped on wide screens)
+  document.body.classList.toggle('view-full', !!TB.full);
+  if (TB.full) {
+    // Phone: the app is laid out at the Figma width (390) and scaled to the window, so it runs edge to edge on any
+    // phone with the Figma proportions intact. Wide windows (a desktop browser) keep a phone-width column.
+    const iw = window.innerWidth, fh = window.innerHeight, phone = TB.dev !== 'ipad';
+    const fw = phone ? (iw <= 500 ? iw : 430) : iw, s = phone ? fw / 390 : 1;
+    dev.style.width = (fw / s) + 'px'; dev.style.height = (fh / s) + 'px'; dev.style.transform = s === 1 ? 'none' : `scale(${s})`; dev.style.setProperty('--full-scale', s);
+    $('#deviceBox').style.width = fw + 'px'; $('#deviceBox').style.height = fh + 'px';
+    return;
+  }
   const dims = { iphone: [390, 844], ipad: [834, 1194] }[TB.dev];
   const [w, h] = TB.orient === 'portrait' ? dims : [dims[1], dims[0]];
   dev.style.width = w + 'px'; dev.style.height = h + 'px';
@@ -501,24 +584,30 @@ function scaleDevice() {
 }
 function wireToolbar() {
   const seg = (sel, fn) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v); });
-  seg('#tbVersion', v => { const loc = locOf(); TB.v = +v; if (locOf() !== loc) goLoc(loc); else render(); store.set('s4-v', v); });
-  // Archived concepts open the same way but aren't remembered, so a reload returns to the review
-  seg('#tbArchive', v => { const loc = locOf(); TB.v = +v; if (locOf() !== loc) goLoc(loc); else render(); });
   seg('#tbDevice', v => { TB.dev = v; store.set('s4-dev', v); render(); });
   seg('#tbOrient', v => { TB.orient = v; render(); });
+  const setFull = (on, viaUser) => { TB.full = on; if (on && typeof setChrome === 'function') setChrome(false, false); render(); if (viaUser) { const el = on ? $('#fullExit') : $('#chromeToggle'); if (el) el.focus(); } };
+  if ($('#tbView')) seg('#tbView', v => setFull(v === 'full', true));
+  if ($('#fullExit')) $('#fullExit').addEventListener('click', () => setFull(false, true));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && TB.full && !e.defaultPrevented && !nav().dialog && !nav().info && !nav().sheet) setFull(false, true); });
+  window.addEventListener('hashchange', () => { if (location.hash === '#full' && !TB.full) setFull(true); });
+  if (location.hash === '#full') TB.full = true; // a link ending in #full opens straight into the full screen view
   seg('#tbTheme', v => { TB.theme = v; render(); });
-  $('#tbText').addEventListener('change', e => { TB.text = +e.target.value; render(); });
-  $('#tbNotes').addEventListener('change', e => { TB.notes = e.target.checked; render(); });
-  $('#tbFlow').addEventListener('change', e => { if (e.target.value) goLoc(e.target.value); });
   $('#tbScenario').addEventListener('change', e => { const loc = locOf(); const v = V(); const keep = { net: v.net, entry: v.entry, token: v.token }; VS[TB.v] = Object.assign(makeVS(e.target.value), keep); goLoc(loc.startsWith('verify') ? 'tab:book' : loc); });
-  $('#tbNet').addEventListener('change', e => { V().net = e.target.value; render(); });
-  $('#tbEntry').addEventListener('change', e => { V().entry = e.target.value; const loc = locOf(); goLoc(loc); });
-  $('#tbToken').addEventListener('change', e => { V().token = e.target.value; render(); });
   $('#tbReset').addEventListener('click', () => { VS = { 1: makeVS(), 2: makeVS(), 3: makeVS(), 4: makeVS() }; goLoc('tab:book'); toast('Demo reset: all four versions are back to the default scenario', 'info'); });
-  $$('#viewTabs button').forEach(b => b.addEventListener('click', () => { TB.tab = b.dataset.v; $$('#viewTabs button').forEach(x => x.setAttribute('aria-selected', String(x === b))); $('#protoView').hidden = TB.tab !== 'proto'; $('#handoffView').hidden = TB.tab !== 'handoff'; if (TB.tab === 'proto') scaleDevice(); }));
   window.addEventListener('resize', scaleDevice);
-  // Fill selects
-  $('#tbScenario').innerHTML = SCENARIOS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
   $('#tbNet').innerHTML = NETWORKS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
-  $('#tbFlow').innerHTML = '<option value="">Jump to a flow…</option>' + FLOWS.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</optgroup>`).join('');
+  $('#tbNet').addEventListener('change', e => { V().net = e.target.value; render(); });
+  $('#tbS5').innerHTML = S5_OUTCOMES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  $('#tbS5').addEventListener('change', e => { s5().outcome = e.target.value; render(); });
+  if ($('#tbS5v') && S5_VIEWS.length < 2) $('#tbS5v').closest('.ctl__group').hidden = true; // one search results design: no switcher
+  if ($('#tbS5v')) { $('#tbS5v').innerHTML = S5_VIEWS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbS5v').addEventListener('change', e => { TB.s5v = e.target.value; render(); }); }
+  $('#tbS5c').innerHTML = S5_CONCEPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  $('#tbS5c').addEventListener('change', e => { TB.s5c = e.target.value; render(); });
+  $('#tbS5d').innerHTML = S5_DISC_MODES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  $('#tbS5d').addEventListener('change', e => { TB.s5d = e.target.value; render(); });
+  if ($('#tbSsv')) { $('#tbSsv').innerHTML = SS_DESIGNS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbSsv').addEventListener('change', e => { TB.ssv = e.target.value; render(); }); }
+  $('#tbToken').addEventListener('change', e => { V().token = e.target.value; render(); });
+  if ($('#tbCpn')) $('#tbCpn').addEventListener('change', e => { TB.cpn = e.target.value; render(); });
+  $('#tbScenario').innerHTML = SCENARIOS.filter(([k]) => !['mi', 'intl', 'unverified'].includes(k)).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
 }
