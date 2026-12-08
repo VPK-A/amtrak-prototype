@@ -104,3 +104,6 @@ body, .ads-root, .device, .device * { font-family: "Patrick Hand", "Comic Neue",
 /* Dark mode: status text (Sale, low inventory, delays) stays readable on black paper */
 [data-theme="dark"], [data-theme="dark"] * { --ads-content-text-info: #D8D8D8; --ads-content-text-error: #FFFFFF; --ads-content-text-warning: #FFFFFF; --ads-content-text-success: #D8D8D8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) * { --ads-content-text-info: #D8D8D8; --ads-content-text-error: #FFFFFF; --ads-content-text-warning: #FFFFFF; --ads-content-text-success: #D8D8D8; } }
+/* Toasts: ink on the wireframe, no status color */
+.device .ads-toast { background-color: var(--wf-ink) !important; }
+.device .ads-toast, .device .ads-toast * { color: var(--ads-background-surface-default) !important; }

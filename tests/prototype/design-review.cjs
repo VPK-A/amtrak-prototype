@@ -1,5 +1,5 @@
 // Design-review revisions: (1) Dates (Figma 3554:123276): Select dates, vertical months, Save selection / Clear / Back;
-// (2) "Replace your discount?" before Passenger with disability replaces another discount;
+// (2) "Replace your discount?" before Traveler with disability replaces another discount;
 // (3) Back / Close / abandon-booking rules (no X under Fare Finder, abandon only with a cart).
 const { chromium } = require('playwright');
 const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -88,9 +88,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await toTravelers(); await p.selectOption(D_ + '#td-adult-1', 'military'); await w(300);
   ok(await ev(() => tdiscOf(D().booking, travelerList(D().booking)[0])) === 'military', 'Traveler 1 has Military selected');
   await assistDisability(); await click('[data-a="assist-confirm"]');
-  ok(await dlg() === 'Replace your discount?', 'Military → Passenger with disability asks first');
+  ok(await dlg() === 'Replace your discount?', 'Military → Traveler with disability asks first');
   const dt = await ev(() => document.querySelector('.pdialog').innerText.replace(/\s+/g, ' '));
-  ok(/The Passenger with disability discount will replace your Military discount\. Only one discount can be applied per traveler\./.test(dt) && /Replace discount/.test(dt) && /Keep editing/.test(dt), 'dialog copy and actions as specified');
+  ok(/The Traveler with disability discount will replace your Military discount\. Only one discount can be applied per traveler\./.test(dt) && /Replace discount/.test(dt) && /Keep editing/.test(dt), 'dialog copy and actions as specified');
   ok(await ev(() => [...document.querySelectorAll('.pdialog [data-dlg]')].map(b => b.textContent + ':' + b.className.includes('--secondary')).join()) === 'Replace discount:false,Keep editing:true', 'Replace discount is primary, Keep editing secondary');
   await p.locator('.pdialog [data-dlg="1"]').click(); await w(400);
   ok(await top() === 'ff>travelers>assist' && !(await dlg()), 'Keep editing returns to the questionnaire');
@@ -99,15 +99,15 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await click('[data-a="assist-confirm"]'); await p.locator('.pdialog [data-dlg="0"]').click(); await w(700);
   ok(await top() === 'ff>travelers' && await ev(() => assistRec(D().booking, 'adult-1').done && assistRec(D().booking, 'adult-1').m.cat === 'disability'), 'Replace discount saves the answers and returns to Traveler selection');
   const card = await ev(() => document.querySelector('#device #tc-adult-1').innerText.replace(/\s+/g, ' '));
-  ok(/Passenger with disability/.test(card) && /Applied based on this traveler’s assistance information\. It replaced the Military discount\./.test(card), `card shows the applied discount and why (${card.slice(0, 160)})`);
+  ok(/Traveler with disability/.test(card) && /Applied based on this traveler’s assistance information\. It replaced the Military discount\./.test(card), `card shows the applied discount and why (${card.slice(0, 160)})`);
   ok(await p.locator(D_ + '#td-adult-1').count() === 0, 'the applied discount isn’t offered as a choice again');
   // no confirmation: same discount already applies
   await p.click(`${D_}[data-a="assist-edit"][data-t="adult-1"]`); await w(800); await click('label:has(input[name$="-dis"][value="hearing"])', 250); await click('[data-a="assist-confirm"]', 600);
-  ok(!(await dlg()) && await top() === 'ff>travelers', 'no confirmation when Passenger with disability already applies');
+  ok(!(await dlg()) && await top() === 'ff>travelers', 'no confirmation when Traveler with disability already applies');
   // no confirmation: no discount selected
   await toTravelers(); ok(await ev(() => tdiscOf(D().booking, travelerList(D().booking)[0])) === 'none', 'Traveler 1 starts with no discount');
   await assistDisability(); await click('[data-a="assist-confirm"]', 600);
-  ok(!(await dlg()) && await ev(() => tdiscOf(D().booking, travelerList(D().booking)[0])) === 'pwd', 'no confirmation when no discount was selected; Passenger with disability applied');
+  ok(!(await dlg()) && await ev(() => tdiscOf(D().booking, travelerList(D().booking)[0])) === 'pwd', 'no confirmation when no discount was selected; Traveler with disability applied');
   // no confirmation: station help without a disability
   await toTravelers(); await p.selectOption(D_ + '#td-adult-1', 'military'); await w(300);
   await p.click(`${D_}#ask-adult-1`, { force: true }); await w(1000); await click('label:has(input[name$="-cat"][value="station"])', 250); await click('[data-a="assist-confirm"]', 600);

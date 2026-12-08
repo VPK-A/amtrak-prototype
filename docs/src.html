@@ -95,6 +95,33 @@ code.t { font: 12px var(--doc-mono); background: var(--doc-code-bg); padding: 1p
 .icons button:hover { background: var(--ads-background-surface-hover); }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; }
 
+/* app pattern specimens */
+.pat-phone { position: relative; width: 320px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; border: 1px solid var(--doc-rule); border-radius: 28px; overflow: hidden; background: var(--ads-background-surface-page); }
+.pat-phone__status { padding: 12px 24px 4px; font-size: 14px; font-weight: 600; }
+.pat-phone__body { display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 24px; min-height: 250px; }
+.pat-phone--sheet { background: var(--ads-background-surface-scrim); }
+.pat-phone--sheet .pat-phone__status { color: #fff; padding-bottom: 14px; }
+.pat-phone--sheet .pat-phone__sheet { display: flex; flex-direction: column; border-radius: 12px 12px 0 0; overflow: hidden; background: var(--ads-background-surface-page); }
+.pat-block { height: 44px; border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); border: 1px solid var(--ads-border-subtle); }
+.pat-block--tall { height: 88px; }
+.pat-n { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ads-background-surface-inverse); color: var(--ads-content-text-on-inverse); font: 600 11px/1 var(--doc-mono); }
+.pat-phone .pat-n { position: absolute; right: 6px; z-index: 2; }
+.pat-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.pat-list li { display: flex; gap: 10px; align-items: flex-start; }
+.pat-list li > span:last-child { min-width: 0; }
+.pat-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pat-table th, .pat-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--doc-rule); }
+.pat-table th { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--doc-muted); font-weight: 600; }
+.pat-table td:first-child { font-weight: 600; white-space: nowrap; }
+.pat-tablewrap { overflow-x: auto; }
+.pat-page { display: flex; flex-direction: column; border: 1px solid var(--doc-rule); border-radius: 16px; overflow: hidden; background: var(--ads-background-surface-page); }
+.pat-page__bar { display: grid; place-items: center; height: 40px; background: var(--ads-background-surface-default); font-size: 13px; font-weight: 600; box-shadow: inset 0 -1px 0 var(--ads-border-subtle); }
+.pat-page__bar--foot { box-shadow: inset 0 1px 0 var(--ads-border-subtle); }
+.pat-page__bar--foot i { display: block; width: var(--w); max-width: 80%; height: 20px; border-radius: 3px; background: var(--ads-background-interactive-primary); }
+.pat-page__body { display: grid; place-items: center; padding: 14px 0; }
+.pat-page__body i { display: grid; place-items: center; width: var(--w); max-width: 80%; height: 84px; border: 1px dashed var(--ads-border-brand); border-radius: 4px; background: var(--ads-background-surface-selected); font: 600 12px var(--doc-mono); font-style: normal; }
+.pat-toaststage { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; border: 1px solid var(--doc-rule); border-radius: var(--ads-radius-8); overflow: hidden; background: var(--ads-background-surface-page); }
+.pat-toaststage > .ads-caption { position: absolute; top: 10px; left: 12px; color: var(--doc-muted); }
 /* component demos */
 .demo-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .matrix { display: grid; grid-template-columns: 110px repeat(4, max-content); gap: 12px 16px; align-items: center; overflow-x: auto; padding-bottom: 4px; }
@@ -214,9 +241,9 @@ code.t { font: 12px var(--doc-mono); background: var(--doc-code-bg); padding: 1p
   <span class="ads-overline">Foundation</span>
   <a href="#color">Color</a><a href="#type">Typography</a><a href="#space">Space, radius, size</a><a href="#elevation">Elevation</a><a href="#layout">Layout</a><a href="#icons">Iconography</a><a href="#logos">Logos</a>
   <span class="ads-overline">Components</span>
-  <a href="#button">Button</a><a href="#link">Link</a><a href="#badge">Badge</a><a href="#alert">Alert</a><a href="#forms">Text Input &amp; Select</a><a href="#choice">Checkbox, Radio, Switch</a><a href="#counter">Counter</a><a href="#search">Search &amp; List</a><a href="#accordion">Accordion</a><a href="#tabs">Tabs</a><a href="#card">Card</a><a href="#progress">Progress</a><a href="#tooltip">Tooltip</a><a href="#modal">Modal</a><a href="#date">Date Picker</a>
+  <a href="#button">Button</a><a href="#link">Link</a><a href="#badge">Badge</a><a href="#alert">Alert</a><a href="#toast-c">Toast</a><a href="#forms">Text Input &amp; Select</a><a href="#choice">Checkbox, Radio, Switch</a><a href="#counter">Counter</a><a href="#search">Search &amp; List</a><a href="#accordion">Accordion</a><a href="#tabs">Tabs</a><a href="#card">Card</a><a href="#progress">Progress</a><a href="#tooltip">Tooltip</a><a href="#modal">Modal</a><a href="#date">Date Picker</a>
   <span class="ads-overline">Mobile</span>
-  <a href="#mobile">App shell &amp; tab bars</a><a href="#booking">New booking (iOS)</a>
+  <a href="#mobile">App shell &amp; tab bars</a><a href="#booking">New booking (iOS)</a><a href="#patterns">App patterns &amp; placement</a>
 </nav>
 
 <main>
@@ -349,6 +376,51 @@ gap: var(--ads-space-16);</pre>
     <div class="ads-alert ads-alert--warning" role="status"><span class="ads-icon ads-icon--alert-triangle ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__description">Northeast Regional 95 is running about 20 minutes late.</p></div></div>
     <div class="ads-alert ads-alert--error" role="alert"><span class="ads-icon ads-icon--alert-diamond ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__title">Card declined</p><p class="ads-alert__description">Your bank declined the payment. Try another card or contact your bank.</p></div></div>
   </div>
+
+  <h3 class="sub">In the app</h3>
+  <p class="note">Put <code class="t">ads-app</code> on the screen root. The alert spans the content column and carries a 4px status rule on top, with no side borders or radius. Icon and color always come with text, so status never depends on color alone.</p>
+  <div class="two">
+    <div class="ads-stack ads-app" data-platform="ios" style="--ads-stack-gap: 12px">
+      <div class="ads-alert" role="status"><span class="ads-icon ads-icon--info-circle ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__description">Auto Train runs only between Lorton, VA and Sanford, FL.</p></div><button class="ads-icon-btn" aria-label="Dismiss"><span class="ads-icon ads-icon--close"></span></button></div>
+      <div class="ads-alert ads-alert--warning" role="status"><span class="ads-icon ads-icon--alert-triangle ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__title">You’re offline</p><p class="ads-alert__description">Showing what was saved on this device.</p></div></div>
+      <div class="ads-alert ads-alert--error" role="alert"><span class="ads-icon ads-icon--alert-diamond ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__title">We couldn’t find trains</p><p class="ads-alert__description">Something went wrong. Try again.</p></div></div>
+      <div class="ads-alert ads-alert--success" role="status"><span class="ads-icon ads-icon--check-circle ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__description">Your discount is now Passenger with disability.</p></div></div>
+    </div>
+    <div class="specimen"><p class="ads-field-label specimen__label ads-text-secondary">Placement</p>
+      <ul class="pat-list">
+        <li><span class="pat-n">1</span><span><b>Top of the content.</b> An alert about the screen sits first in the content column, under the header. On New booking it shares one slot above the trip-type tabs with the Auto Train notice.</span></li>
+        <li><span class="pat-n">2</span><span><b>Bring it into view.</b> When an alert appears, scroll the screen to the top so it is seen, and announce it (<code class="t">role="status"</code>, or <code class="t">role="alert"</code> for errors).</span></li>
+        <li><span class="pat-n">3</span><span><b>Offline on a screen</b> is this warning alert at the top of the content, not a separate strip under the header.</span></li>
+        <li><span class="pat-n">4</span><span><b>Exception:</b> a message that stands in for a section’s content stays where that content would be: location and nearby-station messages inside the station list, “The map couldn’t load” inside the map area.</span></li>
+        <li><span class="pat-n">5</span><span><b>One problem with one field</b> is an inline field error, not an alert.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="toast-c">
+  <header><h2 class="ads-h2">Toast</h2><p>A short message about something that just happened. It needs no decision and goes away by itself. In the app it is one bar everywhere: dark blue, or red for an error.</p></header>
+  <div class="two">
+    <div class="ads-stack ads-app" data-platform="ios" style="--ads-stack-gap: 12px">
+      <div style="display:flex"><div class="ads-toast ads-toast--success" role="status"><span class="ads-icon ads-icon--check-circle"></span>Phone number saved.</div></div>
+      <div style="display:flex"><div class="ads-toast" role="status"><span class="ads-icon ads-icon--info-circle"></span>Code removed.</div></div>
+      <div style="display:flex"><div class="ads-toast ads-toast--error" role="status"><span class="ads-icon ads-icon--alert-diamond"></span>You’re offline. Connect to the internet to find trains.</div></div>
+      <div style="display:flex;justify-content:center"><div class="ads-toast ads-toast--hug" role="status"><span class="ads-icon ads-icon--check-circle"></span>Station saved.</div></div>
+      <p class="note">The last one hugs its text and is centered: the tablet form.</p>
+    </div>
+    <div class="specimen"><p class="ads-field-label specimen__label ads-text-secondary">Usage</p>
+      <ul class="pat-list">
+        <li><span class="pat-n">1</span><span><b>Where:</b> 24px above the footer or tab bar of the screen on top. With neither, 24px above the bottom edge.</span></li>
+        <li><span class="pat-n">2</span><span><b>Width:</b> the content column on a phone, text left-aligned with the icon on the left. On a tablet it hugs its text and is centered.</span></li>
+        <li><span class="pat-n">3</span><span><b>Color:</b> red for errors, including every “You’re offline. Connect to…” message after an action that needs a connection. Dark blue for everything else.</span></li>
+        <li><span class="pat-n">4</span><span><b>On a map:</b> the same bar at the bottom of the map (“No stations in this area…”). With a station card open it moves to the top of the map so the two never overlap.</span></li>
+        <li><span class="pat-n">5</span><span><b>Not for:</b> anything the traveler must read to continue (use an Alert) or must answer (use a Modal).</span></li>
+      </ul>
+    </div>
+  </div>
+<pre class="code">&lt;div class="ads-toastslot" role="status" aria-live="polite"&gt;
+  &lt;div class="ads-toast ads-toast--error"&gt;&lt;span class="ads-icon ads-icon--alert-diamond"&gt;&lt;/span&gt;You’re offline. Connect to the internet to find trains.&lt;/div&gt;
+&lt;/div&gt;</pre>
 </section>
 
 <section id="forms">
@@ -388,7 +460,7 @@ gap: var(--ads-space-16);</pre>
 </section>
 
 <section id="counter">
-  <header><h2 class="ads-h2">Counter</h2><p>For a small whole number such as travelers. At the limit only that direction disables.</p></header>
+  <header><h2 class="ads-h2">Counter</h2><p>For a small whole number such as travelers. At the limit only that direction disables. In the app, counters sit in a list card and use the Small size (36px steps); that passes the 24px minimum target but is under the 44px guideline, which is still to be reviewed.</p></header>
   <div class="specimen demo-grid" style="gap:32px">
     <div class="ads-row"><span>Adults</span><div class="ads-counter" data-counter data-min="1" data-max="8"><button class="ads-counter__step" aria-label="Fewer adults"><span class="ads-icon ads-icon--minus"></span></button><output class="ads-counter__value">1</output><button class="ads-counter__step" aria-label="More adults"><span class="ads-icon ads-icon--plus"></span></button></div></div>
     <div class="ads-row"><span>Bikes</span><div class="ads-counter ads-counter--sm" data-counter data-min="0" data-max="2"><button class="ads-counter__step" aria-label="Fewer bikes"><span class="ads-icon ads-icon--minus"></span></button><output class="ads-counter__value">0</output><button class="ads-counter__step" aria-label="More bikes"><span class="ads-icon ads-icon--plus"></span></button></div></div>
@@ -582,11 +654,11 @@ gap: var(--ads-space-16);</pre>
   <h3 class="sub">Composed · New booking modal</h3>
   <p class="note">Interactive: switch One-way and Round-trip, swap the stations, and turn Pay with points on (the code row hides, as it does in the app).</p>
   <div class="two">
-    <div class="bk-phone" data-platform="ios"><div class="bk-phone__status"><span>9:41</span></div><div class="ads-bookingsheet bk-phone__sheet" id="bkModal" role="dialog" aria-modal="false" aria-labelledby="bkm-title"></div></div>
+    <div class="bk-phone ads-app" data-platform="ios"><div class="bk-phone__status"><span>9:41</span></div><div class="ads-bookingsheet bk-phone__sheet" id="bkModal" role="dialog" aria-modal="false" aria-labelledby="bkm-title"></div></div>
     <div class="stack">
       <div class="specimen"><p class="ads-field-label specimen__label ads-text-secondary">Anatomy, top to bottom</p>
         <ol class="bk-list">
-          <li><b>Sheet header</b> · <code class="t">ads-sheet-header</code>: close (36px outlined circle, 44px target), title in H3 semibold, brand arrows. 12px top radius.</li>
+          <li><b>Sheet header</b> · <code class="t">ads-sheet-header</code> inside <code class="t">ads-app</code>: page surface, title in H3 semibold on the left, Close on the right as a raised 36px circle (44px target), a subtle rule underneath. 12px top radius. The navy band with brand arrows is the earlier treatment and is no longer used in the app.</li>
           <li><b>Trip-type tabs</b> · <code class="t">ads-tabs ads-tabs--fill</code>: two equal tabs, 2px brand indicator on a 1px rule.</li>
           <li><b>Station field group</b> · <code class="t">ads-stationgroup</code> with the <b>swap button</b> <code class="t">ads-swap-btn</code> on the divider.</li>
           <li><b>Date group</b> · <code class="t">ads-dategroup</code>: departure and return side by side.</li>
@@ -599,7 +671,7 @@ gap: var(--ads-space-16);</pre>
   </div>
 
   <h3 class="sub">Sheet header</h3>
-  <div class="two" data-platform="ios" id="bkHeaders"></div>
+  <div class="two ads-app" data-platform="ios" id="bkHeaders"></div>
 
   <h3 class="sub">Trip-type tabs</h3>
   <div class="three" data-platform="ios" id="bkTabs"></div>
@@ -624,6 +696,108 @@ dateGroup({ start: { label: 'Departure date', value: '01/01/2027', icon: 'calend
 selectRow({ id: 'trav', label: 'Travelers', icon: 'person', value: '1 adult' })
 pointsRow({ id: 'pts', title: 'Pay with points', sub: '12,450 points available', checked: false })
 sheetHeader({ id: 'title', title: 'New booking', closeAttrs: 'data-close' })</pre>
+</section>
+
+<section id="patterns">
+  <header><h2 class="ads-h2">App patterns &amp; placement</h2><p>How the components come together on an app screen, and where each one goes. These are the rules settled in the Sprint 4 and Sprint 5 master screens and built in the prototype. Examples use the iOS layer.</p></header>
+
+  <h3 class="sub">Screen anatomy</h3>
+  <div class="two">
+    <div>
+      <div class="pat-phone pat-phone--sheet ads-app" data-platform="ios">
+        <div class="pat-phone__status">9:41</div>
+        <div class="pat-phone__sheet">
+          <div style="position:relative"><span class="pat-n" style="top:6px">1</span><header class="ads-sheet-header"><button class="ads-icon-btn ads-icon-btn--sm ads-sheet-header__close" type="button" aria-label="Close"><span class="ads-icon ads-icon--close" aria-hidden="true"></span></button><h3 class="ads-sheet-header__title">New booking</h3></header></div>
+          <div class="pat-phone__body" style="position:relative"><span class="pat-n" style="top:26px">2</span>
+            <div class="ads-alert" role="status"><span class="ads-icon ads-icon--info-circle ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__description">Auto Train runs only between Lorton and Sanford.</p></div></div>
+            <div class="pat-block"></div><div class="pat-block pat-block--tall"></div><div class="pat-block"></div>
+          </div>
+          <div style="position:relative"><span class="pat-n" style="top:6px">3</span><div class="ads-toastslot"><div class="ads-toast ads-toast--error"><span class="ads-icon ads-icon--alert-diamond"></span>You’re offline. Connect to the internet to find trains.</div></div></div>
+          <div style="position:relative"><span class="pat-n" style="top:6px">4</span><div class="ads-actionfooter"><button class="ads-btn ads-btn--primary ads-btn--block" type="button">Find trains</button></div></div>
+        </div>
+      </div>
+      <p class="note" style="text-align:center;margin-top:12px">Root of a flow: a sheet that starts 58px down, with Close.</p>
+    </div>
+    <div>
+      <div class="pat-phone ads-app" data-platform="ios">
+        <div class="pat-phone__status">9:41</div>
+        <div style="position:relative"><span class="pat-n" style="top:6px">1</span><div class="ads-navbar"><div class="ads-navbar__lead"><button class="ads-icon-btn ads-icon-btn--sm" type="button" aria-label="Back to New booking"><span class="ads-icon ads-icon--chevron-left" aria-hidden="true"></span></button></div><h3 class="ads-navbar__title">Select travelers</h3><div class="ads-navbar__trail"></div></div></div>
+        <div class="pat-phone__body" style="position:relative"><span class="pat-n" style="top:26px">2</span>
+          <div class="ads-alert ads-alert--warning" role="status"><span class="ads-icon ads-icon--alert-triangle ads-alert__icon"></span><div class="ads-alert__content"><p class="ads-alert__description">You’re offline. Your changes are kept.</p></div></div>
+          <div class="pat-block pat-block--tall"></div><div class="pat-block"></div>
+        </div>
+        <div style="position:relative"><span class="pat-n" style="top:6px">3</span><div class="ads-toastslot"><div class="ads-toast ads-toast--success"><span class="ads-icon ads-icon--check-circle"></span>Assistance removed.</div></div></div>
+        <div style="position:relative"><span class="pat-n" style="top:6px">4</span><div class="ads-actionfooter"><button class="ads-btn ads-btn--primary ads-btn--block" type="button">Save</button><button class="ads-actionfooter__link" type="button">Clear</button></div></div>
+      </div>
+      <p class="note" style="text-align:center;margin-top:12px">Pushed screen: replaces the one before it, with Back.</p>
+    </div>
+  </div>
+  <div class="specimen">
+    <ul class="pat-list">
+      <li><span class="pat-n">1</span><span><b>Header.</b> The root of a flow has the title on the left (H3) and Close on the right. A pushed screen has a chevron-only Back on the left and a centered 17px semibold title; Back keeps an accessible name that says where it goes (“Back to New booking”). No grabber, and no Close on pushed screens: only the root closes the flow.</span></li>
+      <li><span class="pat-n">2</span><span><b>Alert slot.</b> First thing in the content column. Then content, with 20px above it and 24px between sections; side margins are 20px.</span></li>
+      <li><span class="pat-n">3</span><span><b>Toast.</b> Floats 24px above the footer (or tab bar) of the screen on top.</span></li>
+      <li><span class="pat-n">4</span><span><b>Footer.</b> <code class="t">ads-actionfooter</code>: raised surface, subtle rule on top, 20px padding, clear of the home indicator. One full-width primary button; a second action such as Clear is a text link under it. The footer stays fixed while content scrolls.</span></li>
+    </ul>
+  </div>
+
+  <h3 class="sub">Where things go</h3>
+  <div class="specimen pat-tablewrap">
+    <table class="pat-table">
+      <thead><tr><th>Element</th><th>Placement</th><th>Use it for</th></tr></thead>
+      <tbody>
+        <tr><td>Alert</td><td>Top of the content column, 4px status rule on top. Scroll to the top when it appears.</td><td>Something about this screen the traveler should read: a notice, a failed search, being offline.</td></tr>
+        <tr><td>Toast</td><td>24px above the footer or tab bar; column width on a phone, hugging and centered on a tablet.</td><td>Confirmation of something just done, or an action that could not run (red).</td></tr>
+        <tr><td>Field error</td><td>Under the field, with the field outlined. The value is kept.</td><td>One field that needs fixing.</td></tr>
+        <tr><td>Button reason</td><td>Helper text in the footer, above the button.</td><td>Why Save cannot finish yet (“Choose a return date.”). Prefer a button that is always available and explains, over a disabled one.</td></tr>
+        <tr><td>Modal</td><td>Centered over a scrim. Primary action first; destructive only when it destroys something.</td><td>A decision before continuing: “Discard changes?”, “Clear recent stations?”.</td></tr>
+        <tr><td>Bottom sheet</td><td>From the bottom on a phone, with a title and Close. Closes with Close or a tap outside.</td><td>Read-only detail that does not leave the screen: station details, coupon details, code information.</td></tr>
+        <tr><td>Map message</td><td>Toast bar at the bottom of the map; at the top while a station card is open.</td><td>“No stations in this area. Zoom out or move the map.”</td></tr>
+        <tr><td>Tabs</td><td>Lead the content when they change the whole screen (One-way / Round-trip, List / Map, Leisure / Business).</td><td>Two or three views of the same task. The left tab is the default.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">Full-screen pages: phone landscape and tablet</h3>
+  <p class="note">On a phone in portrait, a flow is a sheet. On a phone in landscape and on a tablet, each booking screen is a full-screen page: status bar, a white header with a centered title, one centered content column on the page color, and a full-width white footer whose buttons sit in the same column. There is no split view: each pushed screen replaces the one before it.</p>
+  <div class="three">
+    <div><div class="pat-page" style="aspect-ratio: 19.5/9"><div class="pat-page__bar">Select travelers</div><div class="pat-page__body" style="--w:42%;flex:1"><i>350</i></div><div class="pat-page__bar pat-page__bar--foot" style="--w:42%"><i></i></div></div><p class="note" style="margin-top:8px"><b>Phone, landscape</b> · 350px column · <code class="t">ads-page</code></p></div>
+    <div><div class="pat-page" style="aspect-ratio: 3/4; max-height: 320px; margin-inline: auto"><div class="pat-page__bar">Select travelers</div><div class="pat-page__body" style="--w:70%;flex:1"><i>572</i></div><div class="pat-page__bar pat-page__bar--foot" style="--w:70%"><i></i></div></div><p class="note" style="margin-top:8px"><b>Tablet, portrait</b> · 572px column · <code class="t">ads-page--tablet</code></p></div>
+    <div><div class="pat-page" style="aspect-ratio: 4/3"><div class="pat-page__bar">Select travelers</div><div class="pat-page__body" style="--w:48%;flex:1"><i>544</i></div><div class="pat-page__bar pat-page__bar--foot" style="--w:48%"><i></i></div></div><p class="note" style="margin-top:8px"><b>Tablet, landscape</b> · 544px column · <code class="t">ads-page--tablet-landscape</code></p></div>
+  </div>
+  <p class="note">Exceptions: on Select station the header spans the page while the tabs and the map stay in the column, and on a tablet the map’s station cards span the map. Alerts take the column width; toasts follow the Toast rules above.</p>
+
+  <h3 class="sub">Moving between screens</h3>
+  <div class="two">
+    <div class="specimen"><p class="ads-field-label specimen__label ads-text-secondary">Navigation</p>
+      <ul class="pat-list">
+        <li><span class="pat-n">1</span><span><b>Close</b> is only on the root of a flow. Every other screen goes <b>Back</b> one level.</span></li>
+        <li><span class="pat-n">2</span><span><b>Save</b> (or Apply, Done) keeps the changes and returns. <b>Back</b> leaves without saving. If answers were changed, Back asks “Discard changes?” with Keep editing and Discard.</span></li>
+        <li><span class="pat-n">3</span><span>Selections are kept when the traveler returns from a nested screen. Nothing is cleared without telling them.</span></li>
+        <li><span class="pat-n">4</span><span>A picker with two fields (From and To) stays open until both are chosen; reopening one field returns as soon as it is filled.</span></li>
+      </ul>
+    </div>
+    <div class="specimen"><p class="ads-field-label specimen__label ads-text-secondary">Scroll and focus</p>
+      <ul class="pat-list">
+        <li><span class="pat-n">1</span><span><b>Going forward starts at the top:</b> opening a screen, Save, Done, choosing a value, Find trains. That includes the screen a Save returns to.</span></li>
+        <li><span class="pat-n">2</span><span><b>Going back keeps the place:</b> Back, Close, Cancel and Escape leave the previous screen where it was.</span></li>
+        <li><span class="pat-n">3</span><span><b>Discard counts as forward:</b> the screen it lands on starts at the top. Keep editing stays put.</span></li>
+        <li><span class="pat-n">4</span><span>Opening a screen puts focus on its title. After Save, focus returns to the row that opened the editor. Search fields take focus only when tapped.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">Forms and rows</h3>
+  <div class="specimen">
+    <ul class="pat-list">
+      <li><span class="pat-n">1</span><span><b>Required</b> is the asterisk marker (<code class="t">ads-field__marker--required</code>) in the warning text color. On a field it is hidden from screen readers because the control carries <code class="t">aria-required</code>; on a group legend screen readers hear “(required)”. Optional fields say “(optional)”.</span></li>
+      <li><span class="pat-n">2</span><span><b>Editable rows</b> are one button with a chevron and no extra action word. Each opens its own screen with Back and a Save footer.</span></li>
+      <li><span class="pat-n">3</span><span><b>Selector rows</b> (<code class="t">ads-selectrow</code>) show the label, the current value and a chevron; an unanswered row shows its prompt in tertiary text.</span></li>
+      <li><span class="pat-n">4</span><span><b>List card:</b> counts and checklists sit in one card (default surface, subtle border, 4px radius) with 16 × 12 rows, under a Body emphasis heading.</span></li>
+      <li><span class="pat-n">5</span><span><b>Disabled options explain themselves.</b> Show the reason in text, or for screen readers at least, when a choice is unavailable.</span></li>
+      <li><span class="pat-n">6</span><span><b>Saving and removing a station</b> uses the bookmark icon (outline, then filled) and the word “Saved”.</span></li>
+    </ul>
+  </div>
 </section>
 </main>
 </div>

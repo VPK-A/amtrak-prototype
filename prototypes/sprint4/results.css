@@ -879,3 +879,36 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-cmp__rname span { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary, var(--ads-content-text-primary)); }
 .s5-cmp__all { display: block; }
 .s5-cmp__all .ads-icon { vertical-align: -3px; }
+
+/* ---------- Sprint 6 · Accommodations (accommodations.js) ---------- */
+.s6-trip { margin-bottom: var(--ads-space-8); }
+.s6-trip .s5k__main { padding-bottom: var(--ads-space-12); }
+.s6-who { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-16); font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary); }
+.s6-sec { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
+.s6-sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8); }
+.s6-sec__head .s5-dsec { margin: 0; }
+.s6-note { margin: 0; }
+.s6-note.s5n { height: auto; min-height: 0; justify-content: flex-start; }
+.s6-note.s5n .s5n__t { display: block; line-height: 1.5; }
+.s6-note.s5n .s5n__i { display: inline-flex; vertical-align: middle; margin-inline-start: var(--ads-space-4); }
+.s6-note:not(.s5n) { display: block; }
+.s6-note:not(.s5n) .ads-icon-btn { display: inline-flex; vertical-align: middle; }
+.s6-cos { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Selected class: the design system's selected surface with a brand border (as the selected fare card and segmented control) */
+.s6-cos .s5-class.is-selected, .ds-next .s6-cos .s5-class.is-selected { border-color: var(--ads-border-brand); background: var(--ads-background-surface-selected); box-shadow: inset 0 0 0 1px var(--ads-border-brand); }
+.s6-notices { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
+.s6-buns { margin-bottom: var(--ads-space-16); }
+.s6-buns > .ads-helper, .s6-lvls > .ads-helper { margin-bottom: var(--ads-space-8); }
+/* A bundle is one card: the choice, and under it (when selected) its room and amenity details */
+.s6-bunc { border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-4); background: var(--ads-background-surface-default); }
+.s6-bunc.is-selected { border-color: var(--ads-border-brand); background: var(--ads-background-surface-selected); }
+.s6-bunc > .s6-bun, .s6-bunc > .s6-bun.is-selected { border: 0; background: none; }
+.s6-bun .s5-fopt__head { flex-direction: column; gap: 2px; }
+.s6-bun .s5-fopt__price { text-align: left; white-space: normal; }
+.s6-bun .s5-fopt__unit { display: inline; }
+.s6-bun__detail { display: flex; flex-direction: column; margin: 0 var(--ads-space-12) var(--ads-space-4); border-top: 1px solid var(--ads-border-subtle); }
+.s6-room__auto { color: var(--ads-content-text-success); }
+/* On the selected surface the low-inventory line uses the error text token, as on the selected fare card (contrast) */
+.s6-cos .s5-class.is-selected .s5-class__left, .ds-next .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-error); }
+/* Selected class text uses the primary text color, as the selected segmented control does (contrast in dark) */
+.s6-cos .s5-class.is-selected .s5-class__price, .s6-cos .s5-class.is-selected .s5-class__from, .s6-cos .s5-class.is-selected .s5-class__amt, .s6-cos .s5-class.is-selected .s5-class__name { color: var(--ads-content-text-primary); }

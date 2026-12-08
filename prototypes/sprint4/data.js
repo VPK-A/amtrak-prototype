@@ -692,7 +692,7 @@ const DISCOUNTS = {
   none: { label: 'No discount preference', info: 'You can still choose a discount when you book.' },
   military: { label: 'Military', info: 'Proof of status may be required. Eligibility details: content pending.' },
   rpa: { label: 'Rail Passenger Association', info: 'Your 6 to 10 digit membership ID is required. Eligibility details: content pending.' },
-  pwd: { label: 'Passenger with disability', info: 'Saved automatically when your assistance says you have a disability.' }
+  pwd: { label: 'Traveler with disability', info: 'Saved automatically when your assistance says you have a disability.' }
 };
 const RULE_GROUPS = [
   ['Passenger types', ['Adult', 'Senior', 'Young adult', 'Youth', 'Child', 'Infant']],
@@ -727,7 +727,7 @@ const ASSIST_COPY = {
   animalSizes: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
   largeBlocked: 'Not available with an accessible seat when you bring a wheelchair. Clear Accessible seat to choose this.',
   typeLegend: 'Type of assistance', profileTypeLegend: 'Assistance type',
-  catHelp: { disability: '', station: 'Station assistance is included. The passenger with disability discount doesn’t apply.', companion: 'Gets the Companion discount instead of other passenger discounts. Each traveler with a disability may bring one personal companion.', none: '' },
+  catHelp: { disability: '', station: 'Station assistance is included. The Traveler with disability discount doesn’t apply.', companion: 'Gets the Companion discount instead of other passenger discounts. Each traveler with a disability may bring one personal companion.', none: '' },
   companionNoDisability: 'Not available yet: another traveler on this booking needs to choose “I have a disability” first.',
   companionFull: 'Not available: each traveler with a disability may bring one personal companion, and every traveler with a disability on this booking already has one.',
   disLegend: 'Select applicable disabilities',
@@ -866,7 +866,7 @@ const QUESTIONS = {
   18: ['Mobility and service animal details (NMA-29, NMA-628)', 'Which questions appear follows the stories exactly (both UX approved). The mobility questions open on their own page when someone checks Accessible seat or answers the wheelchair-space question: finishing them fills that answer, going back leaves it unfilled. Device wording follows the Amtrak.com Assistance Requests screens; the rest is a draft, because the stories show their questions as images in Jira. Open: the Amtrak.com device screen says “Step 1 of 2”, but the stories don’t say what step 2 is, so the device questions end after one step here.'],
   10: ['Young adult with an infant', 'Conflict in NMA-611. BR7 lets an infant travel with an Adult, Senior or Young adult, and BR3 seats lap infants 1:1 with those three types. BR9 says a Young adult can’t bring a Youth, Child or Infant without an Adult or Senior. The prototype follows BR9 (blocked) and counts Young adults toward lap seats. This case isn’t counted as verified until it’s decided. Age bands follow the CORE rules listed in the story (Adult 18–64, Senior 65+, Young adult 16–17, Youth 13–15, Child 2–12, Infant under 2).'],
   11: ['Discount codes before a train is chosen', 'Code eligibility depends on the train (NMA-613 scenarios 7–9). Fare Finder only checks the format and the rules it can know (companion coupons need two travelers); the rest is checked by the back end when you find trains.'],
-  12: ['Corporate Auto Train and PWD in restricted modes', 'NMA-622 AC8 asks for an error after Find trains when a Corporate search includes Auto Train; the current app switches to Personal instead. The prototype shows the error with a Switch to Personal action. Pass Rider blocks Auto Train for Business travel only (NMA-1016 AC4). Whether the Passenger with disability discount applies to Corporate or Pass Rider travel is open; neither applies it.'],
+  12: ['Corporate Auto Train and PWD in restricted modes', 'NMA-622 AC8 asks for an error after Find trains when a Corporate search includes Auto Train; the current app switches to Personal instead. The prototype shows the error with a Switch to Personal action. Pass Rider blocks Auto Train for Business travel only (NMA-1016 AC4). Whether the Traveler with disability discount applies to Corporate or Pass Rider travel is open; neither applies it.'],
   13: ['Pass Rider travelers and companion passes', 'NMA-1017 doesn’t give counts per group; the prototype allows one spouse (two parents for a dependent), up to 6 dependents and companions, 8 travelers in all. Unresolved (NMA-1018): whether a round trip uses companion passes per companion or per booking, and the picker limit that follows. The picker only stops at the remaining balance and searching never uses passes. Pass Rider policy is a placeholder (NMA-1081).'],
   14: ['Cash or points (NMA-624)', 'Approved: guests and members can choose Points before results, cash by default. Members see their balance; a guest signs in after choosing a fare, so choosing Points doesn’t ask them to sign in. Hidden for Pass Rider and TripLink Corporate. Whether traveler discounts apply to points searches isn’t defined; the prototype keeps them and hides the discount code (NMA-613).'],
   25: ['Missing return date (NMA-1060)', 'Unresolved: whether a round trip without a return shows a message or disables Find trains. The prototype shows an error on the return field when Find trains is tapped.'],
@@ -896,7 +896,7 @@ const PAX = [['adult', 'Adult', 'Ages 18-64'], ['senior', 'Senior', 'Ages 65 & o
 const PAX_LABEL = Object.fromEntries(PAX.map(([k, l]) => [k, l]));
 // Traveler discount choices per type (NMA-612 BR5, expected new app values). null = fixed, not editable.
 const TDISC = { adult: ['none', 'military', 'rpa'], ya: ['none', 'military', 'rpa'], youth: ['none', 'military', 'rpa'], child: ['childfare', 'military'], senior: null, infant: null };
-const TDISC_LABEL = { none: 'No discount', military: 'Military', rpa: 'Rail Passenger Association', childfare: 'Child fare', senior: 'Senior', infant: 'Infant', infantchild: 'Infant · Child fare', pwd: 'Passenger with disability', companion: 'Companion' };
+const TDISC_LABEL = { none: 'No discount', military: 'Military', rpa: 'Rail Passenger Association', childfare: 'Child fare', senior: 'Senior', infant: 'Infant', infantchild: 'Infant · Child fare', pwd: 'Traveler with disability', companion: 'Companion' };
 // Codes saved to the signed-in member's profile (NMA-613 scenarios 5 and 6; NMA-697)
 const PROFILE_CODES = [
   { code: '60310045672211', kind: 'Coupon code', name: 'Fall Northeast sale', benefit: '20% off Northeast Regional Coach', issued: '2026-10-01', exp: '2026-11-30', pct: 20, cls: ['Coach'], train: 'Northeast Regional' },

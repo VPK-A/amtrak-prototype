@@ -6,6 +6,7 @@
 - **Modals:** every modal is full screen with no sheet or grabber. The header is 112px tall with 36px outlined circular buttons. The title is 20/600 on root screens and 17/600 on pushed screens. Footers have a 20px inset, a top border, and Clear as a centered link.
 - **Fare Finder (1a, 1b):** the trip tabs sit 8px under the header. Pay with points uses a 32px row. The Auto Train alert sits 16px below the Pass Rider row and 15px above the station card.
 - **Station list and map (2, 3, 4, 11):**
+  - Location and nearby-search alerts (NMA-1085) follow the Alert component: 16px under the search field and 16px above the list card, radius 2 with a 4px top border, 24px icon, 16/12 content padding with 12px between title (Body - Emphasis), description and link. The action is always the Alert link (Open settings, Retry, Explore map), never a button.
   - The station list matches the master: the Near you list is an inset card, rows are 82px tall, the search placeholder is tertiary, and the swap button has a shadow.
   - The map tabs are inset 20px, and the zoom and locate controls sit 20px in from the map's top-right corner.
   - The station cluster card matches the master's header (title 17/600, subtitle 11px, 36px circular close) and row insets.
@@ -964,7 +965,7 @@ The four Sprint 6 stories most recently assigned to VK, built into the Sprint 5 
 
 - NMA-1092 Available services: the Services tab in Trip details, tagged Sprint 6. Route is now the default tab.
 - NMA-757 Fare hold: the "Fare hold expired after 30 minutes (Sprint 6)" outcome and its dialog, tagged Sprint 6.
-- NMA-705 Buy Points: nothing designed yet.
+- NMA-705 Buy Points: now built on Accommodations (see Sprint 6 · Accommodations below).
 
 **Proposed designs (still in grooming; "Proposed · …" tag on screen)**
 
@@ -1083,6 +1084,48 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - "Add to cart" is still simulated, with the same cart label, so the abandon-booking confirmation behaves as before.
 - Continuing without assistance doesn't delete the traveler's saved answers; it only leaves them out of that search.
 - No new components: the screen uses Card, Badge, Alert, Button, Link, Accordion, Radio, the info sheet and the dialog.
+
+## Sprint 6 · Accommodations
+
+Choosing a class on the results opens **Accommodations** (it replaces the Sprint 5 "Choose a fare" proposal and the class combinations screen). Tag on screen: "Sprint 6 · Accommodations". Stories, all approved 2026-12-04 unless noted:
+
+- NMA-1772: the class chosen on the results is selected, with its lowest fare.
+- NMA-1712: the trip card as on the results (no class buttons), Trip details, and a travelers line. Offline, opening Trip details shows a toast.
+- NMA-1713 / NMA-1819: Class of service buttons (Sold out disabled, Sale and low-inventory tags), Compare classes. Multi-segment trips show **bundles** inline, one per room type, cheapest first, each listing every segment, with About the room and Amenities by segment. Pass Rider sees one Pass Rider fare (business travel $0) and no fare radios.
+- NMA-1714: fare types per class or bundle; unreserved Coach and partner bus notices.
+- NMA-1715: room types with low inventory and Sold out. An Accessible Bedroom is offered when a traveler has a disability, or the trip is today or tomorrow (inventory release), and is selected for a party with a disability.
+- NMA-1716: upper or lower level on Superliner trains (mocked on the Capitol Limited segment of trip t11). Upper is the default; a party with a disability gets lower with a note; a warning shows when a level is sold out.
+- NMA-1717: "Seat prices are per traveler, one way. Room prices are for the rooms your travelers need." with an info sheet; the same words as the results.
+- NMA-773 / NMA-1091: the mini cart (total, travelers and rooms) beside Continue; the trip summary shows the bundle, fare and level.
+- NMA-705: Pay with points in the footer for signed-in, points-eligible travelers. Fewer than 100 points on Continue opens "Switch to cash" or "Buy points"; Buy points asks "Leave this booking?" first.
+- NMA-691: a guest turning on points is asked to sign in; success turns points on, abandoning keeps cash.
+- NMA-1815: Back returns to the results with the selection kept; the pencil asks "Revise your search?" before going back to the Fare Finder.
+- NMA-1836 (status FUNNEL): the return leg uses the same Accommodations screen and rules.
+
+**Design system alignment (refinement pass)**
+
+- Class buttons use the results card's button: name, "from" over the amount, the Sale tag and "N left at this price".
+- The selected class uses the selected surface with a brand border and primary text, as the selected fare card and segmented control do.
+- The price note is the results note (small text with the info button).
+- A bundle is one card: the choice, and under it, when selected, About the room and Amenities by segment. The price sits under the bundle name so long names don't wrap beside it.
+- No new components or tokens; business rules are unchanged.
+
+**New prototype controls**
+
+- Points balance, signed in (Sprint 6): 12,450 points or 60 points (fewer than 100).
+- Superliner levels (Sprint 6): both available, lower sold out, upper sold out.
+- Points on Fare Finder, guest (Sprint 6): defaults to the Sprint 4 rule (sign in after choosing a fare); the other option asks to sign in when points are turned on (NMA-691).
+
+**Conflicts and open questions**
+
+- NMA-691 vs Sprint 4 refinement 7: the story asks a guest to sign in when they turn on points on the Fare Finder; Sprint 4 says sign in after choosing a fare. Kept the Sprint 4 rule as the default and put NMA-691's version behind the control. Needs a decision.
+- Sold-out room types: shown disabled; Caitlin to confirm S3P can return them.
+- After signing in for points: should TripLink or Pass Rider defaults apply (Ravi's question)?
+- The 15-minute session timeout during sign-in (Brian's scenario) isn't modeled.
+- Bundle identity: the prototype keys bundles by room type and position; confirm the back end gives a stable key so a selection survives Back.
+- Superliner levels are mocked on one segment only.
+
+**Tests**: `tests/prototype/sprint6-accommodations.cjs`. `sprint5-results.cjs` was updated where Sprint 6 changed the screen on purpose (title, tag, class buttons, bundles instead of class combinations, Revise search).
 
 ## Master alignment and placeholder map
 

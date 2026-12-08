@@ -1,0 +1,4 @@
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+(async () => { const dir = process.argv[2], out = process.argv[3], codes = process.argv.slice(4); const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: codes.length * 392, height: 900 } });
+  const html = '<body style="margin:0;display:flex;gap:2px;background:#888;align-items:flex-start">' + codes.map(c => `<div style="position:relative"><img src="data:image/png;base64,${fs.readFileSync(path.join(dir, c + '.png')).toString('base64')}" style="display:block;width:390px"><b style="position:absolute;top:0;left:120px;background:#ff0;font:12px sans-serif">${c}</b></div>`).join('') + '</body>';
+  await p.setContent(html); await p.screenshot({ path: out, clip: { x: 0, y: 0, width: codes.length * 392, height: 880 } }); await b.close(); })();

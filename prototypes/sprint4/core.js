@@ -252,12 +252,12 @@ function runSave(r, work, done) {
 function netAlert(r) {
   const a = r.u.alert; if (!a) return '';
   if (a.kind === 'offline') return alertBox('warning', 'You’re offline', `Connect to the internet to ${a.what}. Everything you entered is kept.`);
-  if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="retry">Try again</button>');
-  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="retry">Try again</button> <button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="alert-close">Close</button>'); // NMA-759 AC#3/AC#4: retry or dismiss
+  if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', alertLink('retry', 'Try again'), true);
+  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true); // NMA-759 AC#3/AC#4: retry or dismiss
   if (a.kind === 'custom') return alertBox(a.tone, a.title, a.text, a.action || '');
   return '';
 }
-const alertBox = (tone, title, text, action = '') => `<div class="ads-alert ads-alert--${tone}" role="${tone === 'error' ? 'alert' : 'status'}">${ic(tone === 'error' ? 'alert-diamond' : tone === 'warning' ? 'alert-triangle' : tone === 'success' ? 'check-circle' : 'info-circle', 'ads-alert__icon')}<div class="ads-alert__content">${title ? `<p class="ads-alert__title">${title}</p>` : ''}<p class="ads-alert__description">${text}</p>${action ? `<div class="ads-alert__actions">${action}</div>` : ''}</div></div>`;
+const alertBox = (tone, title, text, action = '', close = false) => `<div class="ads-alert ads-alert--${tone}" role="${tone === 'error' ? 'alert' : 'status'}">${ic(tone === 'error' ? 'alert-diamond' : tone === 'warning' ? 'alert-triangle' : tone === 'success' ? 'check-circle' : 'info-circle', 'ads-alert__icon')}<div class="ads-alert__content">${title ? `<p class="ads-alert__title">${title}</p>` : ''}<p class="ads-alert__description">${text}</p>${action ? `<div class="ads-alert__actions">${action}</div>` : ''}</div>${close ? `<button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="alert-close" aria-label="Dismiss">${ic('close')}</button>` : ''}</div>`;
 const alertLink = (a, label, attrs = '') => `<button class="ads-link ads-link--sm linkbtn ads-alert__link" type="button" data-a="${a}" ${attrs}>${label}</button>`;
 function busyBtn(r, label, busyLabel, attrs = '') {
   return r.u.busy ? `<div class="busyrow"><button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}${busyLabel}</button><button class="ads-btn ads-btn--tertiary ads-btn--sm busy-cancel" type="button" data-a="cancel-busy">Cancel</button></div>`
@@ -294,7 +294,7 @@ function startCooldown() {
 
 // ---------- Clear recent stations (NMA-1004) ----------
 function clearDialog() {
-  return { id: 'clear', title: 'Clear recent stations?', body: 'All recent stations will be removed from this device. Your favorites stay.', returnFocus: '[data-a="clear-recents"]',
+  return { id: 'clear', title: 'Clear recent stations?', body: `All recent stations will be removed from this device. Your ${v1() ? 'saved stations' : 'favorites'} stay.`, returnFocus: '[data-a="clear-recents"]',
     actions: [['Cancel', 'secondary', null], ['Clear recents', 'destructive', () => { D().rec = []; toast('Recent stations cleared'); }]] };
 }
 
@@ -314,6 +314,9 @@ var render = function () {
   if (nav().sheet && nav().sheet.id === 'booking') dev.classList.add('has-booking');
   dev.innerHTML = renderDevice();
   dev.style.setProperty('--text-zoom', TB.text / 100);
+  // Toast (master gallery): 24px above the open screen's Button Group, or above the bottom edge when it has none
+  { const panes = $$('.psheet .pane', dev).filter(e => !e.closest('.navstage__under, [inert]')), top = panes[panes.length - 1], foot = top && [...top.children].find(c => c.classList.contains('pane__foot'));
+    dev.style.setProperty('--toast-foot', nav().info ? '0px' : top ? (foot ? foot.offsetHeight : 0) + 'px' : '133px'); } // over an information sheet the toast sits above the bottom edge (RL.3)
   // Closed layers start fresh next time; open ones get their scroll back, even after a child screen
   const n0 = nav(); for (const k of Object.keys(SCROLL_MEM)) if ((!n0.sheet && /^p\d/.test(k)) || (!n0.info && k.startsWith('info-'))) delete SCROLL_MEM[k];
   $$('[data-scroll]', dev).forEach(e => { const t = SCROLL_MEM[e.dataset.scroll]; if (t != null) e.scrollTop = t; });
@@ -339,6 +342,7 @@ var render = function () {
   renderChrome();
 }
 function renderDevice() {
+  OFFLINE_TOAST = null;
   const n = nav(), overlay = !!(n.sheet || n.cover || n.dialog || n.info || n.native);
   let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right">${ic('wifi', 'ads-icon--sm')}<span class="dev-batt"></span></span></div>`;
   h += `<div class="app app--${n.tab}" ${overlay ? 'inert' : ''}>${IPAD() ? ipadNav() : appHeader()}<main class="app-main" data-scroll="main" aria-label="${esc(tabLabel(n.tab))}">${TABS[n.tab]()}</main>${IPAD() ? '' : tabBar()}</div>`;
@@ -348,7 +352,7 @@ function renderDevice() {
   if (n.dialog) h += renderDialog(n.dialog);
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
-  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null);
+  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
   h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
@@ -393,7 +397,9 @@ function navbar(o, ri, ctx) {
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
-const offlineAlert = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
+let OFFLINE_TOAST = null; // set by the top screen while offline; shown as the toast
+const offlineAlert = what => { if (V().net === 'offline') OFFLINE_TOAST = `You’re offline. ${what}`; return ''; };
+const offlineAlertOld = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
 function paneHtml(r, ri, ctx) {
   const o = SCR[r.s](r, ri);
   const body = typeof o.body === 'string' ? o.body : '';
@@ -525,6 +531,8 @@ A.back = (t, ri) => {
   popTo(i - 1);
 };
 A.push = (t, ri) => { const p = t.dataset.p ? JSON.parse(t.dataset.p) : {}; push(t.dataset.s, p, ri == null || ri === 'c' ? null : +ri); };
+A['emp-match-close'] = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit) r = r.u.edit; if (r && r.u.err) { delete r.u.err.match; pendingFocus = 'title'; render(); } };
+A['addr-undo-close'] = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit) r = r.u.edit; if (r) { r.u.undo = null; pendingFocus = 'title'; render(); } };
 A['alert-close'] = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit && t.closest('[data-ri-edit]')) r = r.u.edit; if (r) { r.u.alert = null; pendingFocus = 'title'; render(); } };
 A.retry = (t, ri) => { let r = routeAt(ri); if (r && r.s === 'profile' && r.u.edit && t.closest('[data-ri-edit]')) r = r.u.edit; if (r && r.u.retry) r.u.retry(); };
 A['cancel-busy'] = (t, ri) => { const r = routeAt(ri); if (r) { r.u.busy = null; r.u.alert = null; toast('Nothing was sent. Your entries are kept.', 'warning'); } };

@@ -98,7 +98,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await ev(() => { setAssistRec(D().booking, 'adult-1', { cat: 'station', dis: [], wc: null, needs: [] }); }); ok(await ev(() => D().assist.cat) === 'disability', `${T} booking edit doesn't change Profile`);
     // ---- Profile stories ----
     await go(v, 'passrider', 'profile'); const tp = await txt();
-    ok(/Alex Rivera/.test(tp) && /7012345678/.test(tp) && !/7012 3456/.test(tp) && /1-800-307-5000/.test(tp) && /Assistance requests/.test(tp), `${T} 19 name/number read-only, Customer Care, Assistance in Profile`);
+    ok(/Alex Rivera/.test(tp) && /7012345678/.test(tp) && !/7012 3456/.test(tp) && /1-800-USA-RAIL/.test(tp) && /Assistance requests/.test(tp), `${T} 19 name/number read-only, Customer Care, Assistance in Profile`);
     // MI once
     await go(v, 'returning', 'edit:mi'); await p.fill(D + 'input[data-f="mi"]', 'J'); await p.locator(D + 'input[data-f="mi"]').dispatchEvent('change'); await w(80); await dclick('[data-a="edit-save"]'); await w(300); if (await dlg()) await dlgBtn(1); await w(1000);
     ok(await ev(() => D().profile.mi === 'J') && await p.locator(D + '[data-a="edit"][data-field="mi"]').count() === 0 && /Alex J Rivera/.test(await txt()) && !/Middle initial/.test(await txt()), `${T} 19 middle initial added once: it joins the name, Middle initial row hidden`);
@@ -139,7 +139,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     ok(await ev(() => !D().assist.cat), `${T} 27 disability branch requires a disability before saving`);
     // NMA-43 / 566
     await go(v, 'returning', 'discounts'); await dclick('input[data-f="type"][value="rpa"]'); await p.fill(D + '#rpa-id', '123'); await p.locator(D + '#rpa-id').dispatchEvent('change'); await dclick('[data-a="disc-save"]'); await w(300);
-    ok(/Check your membership number/.test(await txt()), `${T} 43 RPA needs a 6-10 digit ID`);
+    ok(/Check your membership number|Enter a 6 to 10 digit membership ID/.test(await txt()), `${T} 43 RPA needs a 6-10 digit ID`);
     await ev(() => openInfo('rules')); await w(300); ok(/Content pending/.test(await ev(() => document.querySelector('.info-sheet').textContent)), `${T} 566 missing guidance marked pending`);
   }
   // NMA-992 email artifact, reviewer controller
