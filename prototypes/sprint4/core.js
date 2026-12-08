@@ -294,7 +294,7 @@ function startCooldown() {
 
 // ---------- Clear recent stations (NMA-1004) ----------
 function clearDialog() {
-  return { id: 'clear', title: 'Clear recent stations?', body: 'All recent stations will be removed from this device. Your favorites stay.', returnFocus: '[data-a="clear-recents"]',
+  return { id: 'clear', title: 'Clear recent stations?', body: `All recent stations will be removed from this device. Your ${v1() ? 'saved stations' : 'favorites'} stay.`, returnFocus: '[data-a="clear-recents"]',
     actions: [['Cancel', 'secondary', null], ['Clear recents', 'destructive', () => { D().rec = []; toast('Recent stations cleared'); }]] };
 }
 
@@ -316,7 +316,7 @@ var render = function () {
   dev.style.setProperty('--text-zoom', TB.text / 100);
   // Toast (master gallery): 24px above the open screen's Button Group, or above the bottom edge when it has none
   { const panes = $$('.psheet .pane', dev).filter(e => !e.closest('.navstage__under, [inert]')), top = panes[panes.length - 1], foot = top && [...top.children].find(c => c.classList.contains('pane__foot'));
-    dev.style.setProperty('--toast-foot', top ? (foot ? foot.offsetHeight : 0) + 'px' : '133px'); }
+    dev.style.setProperty('--toast-foot', nav().info ? '0px' : top ? (foot ? foot.offsetHeight : 0) + 'px' : '133px'); } // over an information sheet the toast sits above the bottom edge (RL.3)
   // Closed layers start fresh next time; open ones get their scroll back, even after a child screen
   const n0 = nav(); for (const k of Object.keys(SCROLL_MEM)) if ((!n0.sheet && /^p\d/.test(k)) || (!n0.info && k.startsWith('info-'))) delete SCROLL_MEM[k];
   $$('[data-scroll]', dev).forEach(e => { const t = SCROLL_MEM[e.dataset.scroll]; if (t != null) e.scrollTop = t; });
@@ -352,7 +352,7 @@ function renderDevice() {
   if (n.dialog) h += renderDialog(n.dialog);
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
-  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && OFFLINE_TOAST && nav().sheet ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
+  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
   h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }

@@ -85,6 +85,8 @@ const prKindLocked = key => key === 'pr-you' || !!prPerson(D(), key);
 const prKind = (b, key) => { const d = D(), who = prPerson(d, key); return key === 'pr-you' ? (prSelfChild(d) ? 'child' : 'adult') : who ? who.kind || 'adult' : ((b.prKinds || {})[key] || 'adult'); };
 // A signed-in dependent 15 or younger sees the rule in their own words and can still press Save (Figma TR.26)
 const PR_CHILD_SELF = 'Children need an adult 18 or older on this booking.';
+// Master gallery TR.15, TR.26, FF.27: one wording for a Pass Rider booking with no adult
+const prMsg = x => v1() && (x === PR_CHILD_SELF || /booked for children only/.test(x)) ? 'Children and infants need an adult 18 or older on this booking.' : x;
 // Combinations Pass Rider policy doesn't allow (NMA-1017 AC1–AC5, NMA-1018 AC6)
 function prProblems(b) {
   if (b.prType === 'business') return [];
@@ -110,7 +112,7 @@ function travErr(r, b) {
   const tp = travelerProblems(b), ap = assistProblems(b), am = assistMissing(b);
   const msg = tp[0] || ap[0] || (am.length ? `Answer the assistance questions for ${am.length > 1 ? `${am.length} travelers` : am[0].label}, or remove their assistance in Travelers.` : '');
   if (!r.u.showErr || !msg) return '';
-  return `<p class="ads-helper ads-helper--error" id="trav-err" tabindex="-1">${ic('alert-diamond')}<span>${esc(msg)} Open travelers to fix it.</span></p>`;
+  return `<p class="ads-helper ads-helper--error" id="trav-err" tabindex="-1">${ic('alert-diamond')}<span>${prMsg(msg) !== msg ? esc(prMsg(msg)) : `${esc(msg)} Open travelers to fix it.`}</span></p>`; // master gallery FF.27 wording
 }
 function codeTips() {
   tip('Apply code: type HALF (promo) or any 14 letters and numbers (coupon). EXP1 isn’t eligible, DATE is outside its date range, the companion coupon needs 2 travelers, and Scenario › Network › Server error shows “couldn’t check”. A wrong length or a symbol shows the format error.');
@@ -272,7 +274,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
       const compMax = prCompMax(b, d);
       const comp = prCanComp(d) ? counter('comp', 'Companions', `${left} of 16 passes left this year.`, f.comp, f.comp > 0, f.comp < compMax && room, 'pr', left ? '' : 'No companion passes left this year.') : '';
       panel = `${!room ? `<div class="ads-alert ads-alert--warning trav-limit" role="status" id="prr-limit">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div></div>` : ''}<h4 class="ffc-h pr-onpass" aria-hidden="true">Travelers on your pass</h4><div class="ffc-counts ffc-counts--riders pr-card"><fieldset class="ffc-riders"><legend class="ads-sr-only">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (you)`, '', prMe(b), prMe(b) || room)}${prPeople(d).map(p => riderCheck(p.id, p.name, '', !!picked[p.id], !!picked[p.id] || room)).join('')}</fieldset>${comp}</div>
-        ${probs.length ? `<div class="ffc-problems${probs[0] === PR_CHILD_SELF ? ' ffc-problems--self' : ''}" role="alert" id="pr-problems" tabindex="-1">${probs.map(x => `<p class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(x)}</span></p>`).join('')}</div>` : ''}`;
+        ${probs.length ? `<div class="ffc-problems${probs[0] === PR_CHILD_SELF ? ' ffc-problems--self' : ''}" role="alert" id="pr-problems" tabindex="-1">${probs.map(x => `<p class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(prMsg(x))}</span></p>`).join('')}</div>` : ''}`; // master gallery TR.26 wording
       soft = probs.length === 1 && probs[0] === PR_CHILD_SELF; // Figma TR.26: Save stays enabled; pressing it points back to the error
     }
     body = `<section aria-labelledby="pr-who"><h3 class="ffc-h${!elig || !inDd ? ' ads-sr-only' : ''}" id="pr-who">Travelers ${q(13)}</h3>${tabs}${help}<div id="pr-panel"${elig && !inDd ? ' role="tabpanel" aria-labelledby="' + (t0 ? `prt-${t0}` : 'pr-who') + '"' : ''}>${panel}</div>${policy}</section>`;
@@ -302,7 +304,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
       ${fam ? '' : paxAll(p) ? `<section aria-labelledby="ffc-disc"><h4 class="ffc-h" id="ffc-disc">Traveler discounts</h4><div class="ffc-discs">${discs}</div><p class="ss-note">One discount per traveler. Eligibility information doesn’t block your choice. Changes here don’t change your profile.</p></section>` : ''}`;
   }
   if (corp || pr) body += fam ? travelerCards(b, r) : assistBlock(r, ri, aHost); // Pass Rider: traveler details once Business or Leisure is chosen
-  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="trav-clear">Clear</button>`; // Figma TR.0: Save, then Clear (owner decision: Clear on Standard and Pass Rider)
+  const foot = `${ok ? '' : `<p class="ads-helper" id="trav-why">${esc(why)}</p>`}<button class="ads-btn ads-btn--block" type="button" data-a="pick-travelers-done" ${ok ? '' : soft || v1() ? 'aria-describedby="trav-why"' : 'disabled aria-describedby="trav-why"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="trav-clear">Clear</button>`; // Figma TR.0: Save, then Clear (owner decision: Clear on Standard and Pass Rider)
   if (std === 'parts') return { body, ok, why };
   // Version 1 (and a pushed Version 2 screen): Traveler selection with the same content
   if (fam) return { title: 'Select travelers', kind: 'push', banner: false, body: `<div class="travsel">${assistNetAlert(r)}${body}</div>`, foot }; // Back undoes unsaved changes; Save saves

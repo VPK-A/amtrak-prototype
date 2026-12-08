@@ -44,7 +44,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await p.click(D_ + '[data-a="assist-edit"][data-t="adult-1"]'); await w(500);
   ok(await p.locator(D_ + 'input[name$="-cat"][value="station"]:checked').count() === 1, 'reopening restores confirmed answers');
   await pick('cat', 'station');
-  ok(await ev(() => !!document.querySelector('#device input[value="station"]:checked + * , #device .ads-fieldset__options > .assist-branch')) && /Station assistance is included with this answer\./.test(await txt()) && await p.locator(D_ + '.assist-branch input[data-f="needs"]').count() === 1 && await p.locator(D_ + 'input[data-f="wc"], ' + D_ + 'input[value="animal"]').count() === 0, 'station: grouped beneath, included, only accessible seat, no wheelchair or animal');
+  ok(await ev(() => !!document.querySelector('#device input[value="station"]:checked + * , #device .ads-fieldset__options > .assist-branch')) && /Station assistance is included( with this answer)?\./.test(await txt()) && await p.locator(D_ + '.assist-branch input[data-f="needs"]').count() === 1 && await p.locator(D_ + 'input[data-f="wc"], ' + D_ + 'input[value="animal"]').count() === 0, 'station: grouped beneath, included, only accessible seat, no wheelchair or animal');
   await confirm(); let r = await rec('adult-1'); ok(r.m.cat === 'station' && !r.m.needs.length, 'station without a seat confirms');
   ok(/Station assistance included/.test(await card('adult-1')) && !/Traveler with disability/.test(await card('adult-1')), 'station summary; no disability discount');
   await p.click(D_ + '[data-a="assist-edit"][data-t="adult-1"]'); await w(500); await pick('needs', 'seat'); await confirm();

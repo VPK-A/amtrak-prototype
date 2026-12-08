@@ -130,7 +130,7 @@ function travField(r, b, opts = {}) {
   // Figma FF.29: until a Pass Rider saves a choice in Travelers the row is the plain single line "1 adult" (Leisure, you only);
   // the supporting line stays in the accessible name. After that it lists names over "Pass Rider · Leisure" (FF.27, FF.10).
   const prPlain = it === 'pr' && !b.prSeen && b.prType !== 'business' && prCount(b) === 1 && prMe(b) && !asked;
-  const val = it === 'corporate' || prPlain ? '1 adult' : it === 'pr' ? prSummary(b, d) : [paxSummary(b), assist].filter(Boolean).join(' · ');
+  const val = it === 'corporate' || prPlain ? (prPlain && v1() && prSelfChild(d) ? '1 child' : '1 adult') : it === 'pr' ? prSummary(b, d) : [paxSummary(b), assist].filter(Boolean).join(' · ');
   const sub = [it === 'pr' ? `Pass Rider · ${b.prType === 'business' ? 'Business' : 'Leisure'}` : '', ...discs, kids ? `${kids} child${kids > 1 ? 'ren' : ''}` : '', std ? '' : assist,
     miss ? `Assistance answered for ${asked - miss} of ${asked}` : '', assistProblems(b).length ? 'Assistance needs a change' : ''].filter(Boolean).join(' · ');
   const err = travErr(r, b);
@@ -173,7 +173,7 @@ function modesV1(r, b) {
   if (!can.ok) { snote('A dependent 15 or younger can’t book Pass Rider travel on their own (NMA-1017), so New booking shows no Pass Rider switch and books regular fares.'); return ''; }
   const on = b.intent === sp;
   if (on && tl) q(12);
-  const row = pointsRow({ id: `ff-mode-${sp}`, title: tl ? 'TripLink corporate booking' : 'Pass Rider booking', sub: on ? (tl ? 'Corporate fares for you only.' : 'Employee pass travel is for you and eligible family only.') : tl ? 'Off: regular fares, with codes and points.' : 'Off: regular fares, with points, passenger discounts and codes.', checked: on, attrs: `data-a="mode-toggle" data-v="${sp}"` });
+  const row = pointsRow({ id: `ff-mode-${sp}`, title: tl ? 'TripLink corporate booking' : 'Pass Rider booking', sub: on ? (tl ? 'Corporate fares for you only.' : 'Employee pass travel is for you and eligible family only.') : tl ? 'Off: regular fares, with codes and points.' : 'Off: regular fares, with points, passenger discounts, and codes.', checked: on, attrs: `data-a="mode-toggle" data-v="${sp}"` });
   return `<div class="v1modes v1modes--switch">${row}${b.modeNote ? `<p class="ads-helper" role="status">${ic('info-circle', 'ads-icon--sm')}<span>${b.modeNote}</span></p>` : ''}</div>`;
 }
 A['mode-toggle'] = t => {
@@ -217,7 +217,7 @@ SCR.ff = (r, ri) => {
   // Figma FF.10, FF.11, FF.30, FF.32 draw the station-name and Travelers supporting lines at body-small size on a Pass
   // Rider booking with stations or several travelers (FF.27, one traveler and no stations, keeps the caption size)
   const prLg = intentOf(b) === 'pr' && (b.from || b.to || travelerList(b).length > 1);
-  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${ffNotice(b)}${netAlert(r)}${tripSeg()}${modesV1(r, b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotion codes cannot be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}</div>`;
+  const body = `<div class="ads-bookingsheet__form${prLg ? ' nb-form--prlg' : ''}">${ffNotice(b)}${netAlert(r)}${tripSeg()}${modesV1(r, b)}${routeField(r, ri)}${dateFields(r)}${travelersRow(r)}${std ? codeRow(r, b) : `<p class="ss-note v1modes__none">Points, passenger discounts, coupons, and promotional codes can’t be used for ${intentOf(b) === 'corporate' ? 'corporate bookings' : 'Pass Rider bookings'}.</p>`}</div>`;
   return { title: 'New booking', header: 'brand', cls: 'pane--nb', kind: 'root', body, foot: (std ? payV1(b) : '') + findBtn(r), footCls: 'ads-actionfooter', banner: false }; // Figma FF.0 (errors and offline): no standing offline banner; Find trains says it in a toast
 };
 // Fare Finder actions
@@ -331,7 +331,8 @@ function stationSearch(r, ri, field, inline) {
   const sameErr = r.u.sameErr && grp ? `<p class="ss-sameerr" id="ss-sameerr" role="alert">${ic('alert-diamond', 'ads-icon--sm')}<span>Departure and arrival stations must be different.</span></p>` : '';
   if (focus && r.u.kb) { const at = sq.lastIndexOf('</div>'); sq = sq.slice(0, at) + '<button class="ads-btn ads-btn--tertiary ss-cancel" type="button" data-a="ss-cancel">Cancel</button>' + sq.slice(at); }
   if (focus) snote('iOS build: VoiceOver’s escape gesture (two-finger scrub) and Esc on a hardware keyboard end search, like Cancel. The card folds when the field has focus, so it also works with a hardware keyboard and no on-screen keyboard.');
-  let h = stick + '<!--why-->' + `<div class="ss-top"><p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>${(sameErr ? grp.replace('ads-stationgroup ss-group', 'ads-stationgroup ss-group ss-group--error') : grp) + sameErr + sq}`;
+  const tgc = selTarget(r.p.ctx || 'ff'), clearSt = v1() && grp && (tgc.from || tgc.to) ? `<div class="ss-clearst"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="ss-clear-stations">Clear stations</button></div>` : ''; // master gallery ST.6: shown once a station is chosen
+  let h = stick + '<!--why-->' + `<div class="ss-top"><p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>${(sameErr ? grp.replace('ads-stationgroup ss-group', 'ads-stationgroup ss-group ss-group--error') : grp) + sameErr + clearSt + sq}`;
   const PANEL = '<div id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-list" class="ss-listpanel">';
   if (qv.trim()) h += '</div>' + PANEL; // the top block ends with the search field while results show
   r.u.fullFoot = false;
@@ -340,7 +341,8 @@ function stationSearch(r, ri, field, inline) {
     const offNote = offline && qt.length >= SS_PLACE_MIN ? `<p class="ads-helper ss-lm-off" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>Searching by landmark or ZIP code needs a connection. You can still search by station, city, state or province.</span></p>` : '';
     if (place) { // a place was chosen: stations closest to it
       const { list, far } = stationsNear(place);
-      h += `<div class="ss-place" role="status"><p class="ss-place__t" tabindex="-1">${ic(PLACE_ICON[place.kind], 'ads-icon--sm')}<span>Stations ${place.kind === 'state' ? 'in' : 'near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` <span class="ads-text-secondary">(${esc(place.sub.replace('ZIP code · ', ''))})</span>` : ''}, closest first</span></p><button class="ads-link ads-link--sm linkbtn ss-place__change" type="button" data-a="ss-place-clear">Change</button></div>${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>`)}`;
+      if (v1()) h += `${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<div class="stsection"><div class="ads-stationrow__header ss-placehead" role="status"><span class="ss-place__t" tabindex="-1">${place.kind === 'state' ? 'In' : 'Near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` (${esc(place.sub.replace('ZIP code · ', ''))})` : ''} · closest first</span></div><ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul></div>`)}`; // master gallery ST.3: a section heading; the X in the field clears the place
+      else h += `<div class="ss-place" role="status"><p class="ss-place__t" tabindex="-1">${ic(PLACE_ICON[place.kind], 'ads-icon--sm')}<span>Stations ${place.kind === 'state' ? 'in' : 'near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` <span class="ads-text-secondary">(${esc(place.sub.replace('ZIP code · ', ''))})</span>` : ''}, closest first</span></p><button class="ads-link ads-link--sm linkbtn ss-place__change" type="button" data-a="ss-place-clear">Change</button></div>${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>`)}`;
     } else if (qt.length < SS_PLACE_MIN) { // up to 3 characters: stations, as before
       const res = searchStations(qv);
       if (res.length) h += `<p class="ads-sr-only" role="status">${res.length} result${res.length > 1 ? 's' : ''}</p>` + card(`<ul class="stlist" aria-label="Search results">${res.slice(0, 25).map(s => stationRow(s, field, 'res')).join('')}</ul>`);
@@ -441,6 +443,7 @@ function selGroup(r, field) {
   return stationGroup({ from: side('from', 'From'), to: side('to', 'To'), swapAttrs: 'data-a="ss-swap"', swapDisabled: !tg.from && !tg.to }).replace('ads-stationgroup', 'ads-stationgroup ss-group');
 }
 A['ss-field'] = (t, ri) => { const r = routeAt(ri), f = t.dataset.v; r.u.sameErr = false; if (r.p.field === f) { pendingFocus = `#ss-f-${f}`; render(); return; } /* search isn't made active */ r.p.field = f; track('station_search_field_switched', { field: f === 'from' ? 'departure' : 'arrival' }); pendingFocus = `#ss-f-${f}`; render(); };
+A['ss-clear-stations'] = (t, ri) => { const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); tg.from = null; tg.to = null; r.u.sameErr = false; r.p.field = 'from'; r.u.selLive = 'Stations cleared'; track('station_selection_cleared', {}); pendingFocus = '#ss-f-from'; render(); };
 A['ss-swap'] = (t, ri) => { const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); r.u.sameErr = false; [tg.from, tg.to] = [tg.to, tg.from]; pendingFocus = '[data-a="ss-swap"]'; render(); };
 A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; pendingFocus = '#ss-q'; render(); }; // clears only: search (and the keyboard) stay active
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
@@ -722,6 +725,15 @@ HOOKS.assist = (r, t) => {
   else x.animal = 'large'; // the checkbox is Large service animal; small and medium animals are asked about separately (NMA-628, NMA-616)
   r.u.assistNote = notes.join(' ') || null; r.u.assistNoteQuiet = false;
   const before = r.u.snap ? JSON.parse(r.u.snap) : null, q = mobQ(x), fill = (t.type === 'checkbox' && t.checked) || t.type === 'radio';
+  // Master gallery AS.13: in the booking flow, changing the type of assistance when that removes answers asks first.
+  // "Remove answers and continue" applies the change (the removal is then announced, AS.14); closing keeps everything.
+  if (v1() && r.u.mode !== 'profile' && before && t.dataset.f === 'cat' && notes.length) {
+    const after = JSON.parse(JSON.stringify(x)), note = r.u.assistNote, focus = `[data-f="cat"][value="${t.value}"]`;
+    r.u.d = before; r.u.assistNote = null;
+    setTimeout(() => dialog({ x: true, title: 'Change your selection?', body: 'Changing this selection will remove any answers that no longer apply.', returnFocus: `[data-f="cat"][value="${before.cat}"]`,
+      actions: [['Keep current selection', 'secondary', null], ['Remove answers and continue', 'destructive', () => { r.u.d = after; r.u.assistNote = note; r.u.assistNoteQuiet = false; r.u.dirty = true; if (r.u.err) r.u.err = assistErrors(after, r.u.mode, assistWho(r).label); pendingFocus = focus; render(); }]] }), 0);
+    return;
+  }
   // Wheelchair space Yes with an accessible seat and a large service animal both selected: a modal asks which to
   // keep before anything changes. A choice continues to the questionnaire; closing it keeps the previous answers.
   if (before && t.dataset.f === 'wc' && t.value === 'yes' && before.wc !== 'yes' && assistConflict(x)) {
@@ -735,7 +747,7 @@ HOOKS.assist = (r, t) => {
       r.u.mobPending = { after, q: mobQ(after), label: `${AC.wcQuestion} Yes`, removed };
       push('assist-mob', { pri, q: mobQ(after) }, pri); sheet().stack[sheet().stack.length - 1].opener = focus;
     };
-    setTimeout(() => dialog({ x: true, title: AC.conflictTitle, body: esc(AC.wcPickBody), returnFocus: focus,
+    setTimeout(() => dialog({ x: true, title: AC.conflictTitle, body: esc(v1() ? AC.wcPickBody.replace('Which one do you want?', 'Which one would you like to keep?') : AC.wcPickBody), returnFocus: focus,
       actions: [[AC.pickSeat, 'secondary', pick('seat')], [AC.pickAnimal, 'secondary', pick('animal')]] }), 0);
     return;
   }
@@ -763,12 +775,12 @@ function needsBlock(r, x, idp, explain, e = {}) {
     if (!conflict && wcYes && k === 'seat' && bigAnimal(x)) { dis = true; why = bookingMode ? AC.seatBlockedLarge : AC.seatBlocked; }
     if (comp && k === 'seat' && !x.needs.includes('station')) { dis = true; why = AC.compSeatAfter; }
     // Booking (before search): only a large service animal is asked about; small and medium come later
-    if (k === 'animal') { l = pa ? AC.animalProfile : AC.largeAnimal; s = bookingMode || pa ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = AC.largeBlocked; } }
+    if (k === 'animal') { l = pa ? AC.animalProfile : AC.largeAnimal; s = bookingMode || pa ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
     return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (pa && k !== 'animal' ? '' : `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>`); // Figma PA.2: only About service animals in Profile
   }).join('');
-  const help = locked ? AC.needsLocked : st ? AC.stationIncluded : x.cat === 'disability' && wcYes ? AC.wcRule : '';
+  const help = locked ? AC.needsLocked : st ? (v1() ? 'Station assistance is included.' : AC.stationIncluded) : x.cat === 'disability' && wcYes ? AC.wcRule : '';
   const fix = conflict ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-err">${ic('alert-diamond')}<span>${e.needs || AC.err.conflict}</span></p>` : ''; // only from saved answers: the modal resolves it when Yes is tapped
-  return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? AC.compLegend : pa ? AC.needsLegendProfile : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked || pa ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked || pa ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
+  return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? (v1() ? 'Need help as a personal companion?' : AC.compLegend) : pa ? AC.needsLegendProfile : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked || pa ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked || pa ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
 }
 // Figma 4734:249198: an About link under each other need (content: NMA-621). Figma AS.7: the station note is plain text at the bottom of the card.
 const ABOUT = { seat: ['accessible-seats', 'About accessible seats'], station: ['station-assistance', 'About station assistance'], animal: ['service-animals', 'About service animals'] };
@@ -805,7 +817,7 @@ function detailsBlock(r, x, idp, e) {
 }
 // Service animal size: small and medium are always accepted; large follows the wheelchair-space rule
 function animalSize(x, idp, e, largeOff) {
-  const opts = AC.animalSizes.map(([v, l]) => choice('radio', `${idp}-asize`, 'animal', v, x.animal === v, l, v === 'large' && largeOff ? AC.largeBlocked : '', `data-hook="assist" ${v === 'large' && largeOff ? 'disabled' : ''}`)).join('');
+  const opts = AC.animalSizes.map(([v, l]) => choice('radio', `${idp}-asize`, 'animal', v, x.animal === v, l, v === 'large' && largeOff ? (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked) : '', `data-hook="assist" ${v === 'large' && largeOff ? 'disabled' : ''}`)).join('');
   return `<fieldset class="ads-fieldset ads-fieldset--inline assist-size" ${e.animal ? `aria-describedby="${idp}-asize-err"` : ''}><legend class="ads-field-label">${AC.animalSizeLegend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${opts}</div>${e.animal ? `<p class="ads-helper ads-helper--error" id="${idp}-asize-err">${ic('alert-diamond')}<span>${e.animal}</span></p>` : ''}</fieldset>`;
 }
 // Why Personal companion can't be chosen for this traveler right now
@@ -831,7 +843,7 @@ function disBlock(r, x, idp, e) {
   return `<fieldset class="ads-fieldset" ${e.dis ? `aria-describedby="${idp}-dis-err"` : ''}><legend class="ads-field-label">${AC.disLegend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required, choose at least one)</span></legend><div class="ads-fieldset__options">${DISABILITIES.map(([k, l, s]) => choice('checkbox', `${idp}-dis`, 'dis', k, x.dis.includes(k), l, s, 'data-hook="assist"')).join('')}</div>${e.dis ? `<p class="ads-helper ads-helper--error" id="${idp}-dis-err">${ic('alert-diamond')}<span>${e.dis}</span></p>` : ''}</fieldset>`;
 }
 function wcBlock(r, x, idp, e) {
-  return `<fieldset class="ads-fieldset ads-fieldset--inline wcq" ${e.wc ? `aria-describedby="${idp}-wc-err"` : ''}><legend class="ads-field-label">${ic('wheelchair-space', 'ads-icon--sm')} <span class="wcq__q">${AC.wcQuestion}</span> <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${choice('radio', `${idp}-wc`, 'wc', 'yes', x.wc === 'yes', 'Yes', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}${choice('radio', `${idp}-wc`, 'wc', 'no', x.wc === 'no', 'No', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}</div>${paFigma(r) ? '' : `<p class="assist-about">${infoLink('wheelchair-space', 'About wheelchair space')}</p>`}${e.wc ? `<p class="ads-helper ads-helper--error" id="${idp}-wc-err">${ic('alert-diamond')}<span>${e.wc}</span></p>` : ''}</fieldset>`;
+  return `<fieldset class="ads-fieldset ads-fieldset--inline wcq" ${e.wc ? `aria-describedby="${idp}-wc-err"` : ''}><legend class="ads-field-label">${ic('wheelchair-space', 'ads-icon--sm')} <span class="wcq__q">${v1() ? 'Will you bring a wheelchair?' : AC.wcQuestion}</span> <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${choice('radio', `${idp}-wc`, 'wc', 'yes', x.wc === 'yes', 'Yes', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}${choice('radio', `${idp}-wc`, 'wc', 'no', x.wc === 'no', 'No', '', `data-hook="assist"${paFigma(r) ? ' data-a="assist-wc-again"' : ''}`)}</div>${paFigma(r) ? '' : `<p class="assist-about">${infoLink('wheelchair-space', 'About wheelchair space')}</p>`}${e.wc ? `<p class="ads-helper ads-helper--error" id="${idp}-wc-err">${ic('alert-diamond')}<span>${e.wc}</span></p>` : ''}</fieldset>`;
 }
 // One-page form (V1 and V3)
 function assistForm(r, ri, o) {
@@ -1204,7 +1216,7 @@ SCR.discounts = (r, ri) => {
   const condTop = v1() && x.type === 'pwd' && !hasDis ? cond : ''; if (condTop) cond = ''; // master gallery DS.2: the warning sits at the top of the screen
   const body = `${intro('Choose one discount. It will be pre-selected when you book. Senior and Youth discounts are chosen when you book.')}${netAlert(r)}${condTop}
     <fieldset class="ads-fieldset"><legend class="ads-field-label">Discount preference</legend><div class="ads-fieldset__options">${['none', 'military', 'rpa', 'pwd'].map(k => opt(k) + (x.type === k && cond ? `<div class="condfield">${cond}</div>` : '')).join('')}</div></fieldset>
-    ${q(9)}<button class="ads-link ads-link--sm linkbtn" type="button" data-a="push" data-s="rules" data-topic="rules">Passenger types and discount rules</button>`;
+    ${q(9)}<button class="ads-link ads-link--sm linkbtn" type="button" ${v1() ? 'data-a="info"' : 'data-a="push" data-s="rules"'} data-topic="rules">Passenger types and discount rules</button>`;
   const changed = x.type !== d.discount.type || (x.type === 'rpa' && x.rpa !== d.discount.rpa);
   if (v3()) return { title: 'Passenger discounts', kind: 'push', body, foot: busyBtn(r, 'Save', 'Saving', `data-a="disc-save" ${changed ? '' : 'disabled'}`), offlineText: 'You’re seeing your saved preference. Saving needs a connection.' };
   return Object.assign(edShell(r, 'Passenger discounts', body, 'disc-save'), { offlineText: 'You’re seeing your saved preference. Saving needs a connection.' });
@@ -1213,7 +1225,7 @@ A['go-assist'] = (t, ri) => { const sh = sheet(); const dr = sh.stack[+ri]; dr.u
 A['disc-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, d = D();
   if (x.type === d.discount.type && (x.type !== 'rpa' || x.rpa === d.discount.rpa)) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; render(); return; } // nothing to save
-  if (x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '')) { r.u.err = { rpa: 'Check your membership number. Maximum 10 digits without spaces.' }; pendingFocus = '#rpa-id'; render(); return; }
+  if (x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '')) { r.u.err = { rpa: v1() ? 'Enter a 6 to 10 digit membership ID, with no spaces.' : 'Check your membership number. Maximum 10 digits without spaces.' }; pendingFocus = '#rpa-id'; render(); return; }
   if (x.type === 'pwd' && d.assist.cat !== 'disability') { r.u.alert = { kind: 'custom', tone: 'error', title: 'Traveler with disability can’t be saved yet', text: 'Save assistance with “I have a disability” first.' }; pendingFocus = '[data-a="go-assist"]'; render(); return; }
   r.u.err = {};
   runSave(r, () => { d.discount = { type: x.type, rpa: x.type === 'rpa' ? x.rpa : '' }; d.booking.disc = ['military', 'rpa'].includes(x.type) ? x.type : 'none'; }, () => { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; toast('Discount preference saved'); });

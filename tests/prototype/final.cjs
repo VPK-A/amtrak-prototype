@@ -139,7 +139,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     ok(await ev(() => !D().assist.cat), `${T} 27 disability branch requires a disability before saving`);
     // NMA-43 / 566
     await go(v, 'returning', 'discounts'); await dclick('input[data-f="type"][value="rpa"]'); await p.fill(D + '#rpa-id', '123'); await p.locator(D + '#rpa-id').dispatchEvent('change'); await dclick('[data-a="disc-save"]'); await w(300);
-    ok(/Check your membership number/.test(await txt()), `${T} 43 RPA needs a 6-10 digit ID`);
+    ok(/Check your membership number|Enter a 6 to 10 digit membership ID/.test(await txt()), `${T} 43 RPA needs a 6-10 digit ID`);
     await ev(() => openInfo('rules')); await w(300); ok(/Content pending/.test(await ev(() => document.querySelector('.info-sheet').textContent)), `${T} 566 missing guidance marked pending`);
   }
   // NMA-992 email artifact, reviewer controller
