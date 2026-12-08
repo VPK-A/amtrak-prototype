@@ -12921,8 +12921,9 @@ const s5Money = (b, v) => intentOf(b) === 'pr' ? 'Pass Rider fare' : v == null ?
 function s5Drawer(b, leg, pending, noToggle) {
   const rt = b.trip === 'rt', pts = s5PtsOk(b), member = D().signedIn;
   const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in to see prices in points.', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
-  // NMA-975 (Sprint 6): guests can sign in without leaving results; the search, filters and selections stay as they are
-  const signin = !member && !pending && ['standard', 'personal'].includes(intentOf(b)) ? `<p class="s5-signin">Guest Rewards member? <button class="ads-link ads-link--sm linkbtn" type="button" data-a="sign-in" data-k="s5-signin">Sign in</button> to use your points and saved details.</p>` : '';
+  // Results show no sign-in prompt for guests (design call, Dec 8, 2026). This sets aside NMA-975 AC1 (sign in from results);
+  // the sign-in flow itself is unchanged and still reachable from the rest of the app.
+  const signin = '';
   let totals = '';
   if (rt && leg === 'ret') {
     const dep = s5LegCost(b, 'dep'), ret = pending ? pending.cost : null, pr = intentOf(b) === 'pr';
