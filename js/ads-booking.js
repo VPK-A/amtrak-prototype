@@ -35,7 +35,7 @@ function selectRow(o) {
 }
 // Points payment row: title, balance and an ADS Switch that acts immediately
 function pointsRow(o) {
-  return `<div class="ads-pointsrow"><span class="ads-pointsrow__text"><span class="ads-pointsrow__title" id="${o.id}-l">${bkEsc(o.title)}</span>${o.sub ? `<span class="ads-pointsrow__sub" id="${o.id}-h">${bkEsc(o.sub)}</span>` : ''}</span><label class="ads-switch"><input type="checkbox" role="switch" id="${o.id}" ${o.attrs || ''} aria-labelledby="${o.id}-l"${o.sub ? ` aria-describedby="${o.id}-h"` : ''}${o.checked ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="ads-switch__track"></span></label></div>`;
+  return `<div class="ads-pointsrow"><span class="ads-pointsrow__text"><span class="ads-pointsrow__title" id="${o.id}-l">${bkEsc(o.title)}</span>${o.sub ? `<span class="ads-pointsrow__sub" id="${o.id}-h">${o.subHtml || bkEsc(o.sub)}</span>` : ''}</span><label class="ads-switch"><input type="checkbox" role="switch" id="${o.id}" ${o.attrs || ''} aria-labelledby="${o.id}-l"${o.sub ? ` aria-describedby="${o.id}-h"` : ''}${o.checked ? ' checked' : ''}${o.disabled ? ' disabled' : ''}><span class="ads-switch__track"></span></label></div>`;
 }
 // Sheet header: close, title (H2) and the brand arrows
 function sheetHeader(o) {
