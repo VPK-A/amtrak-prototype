@@ -282,14 +282,14 @@ SCR['assist-mob'] = (r, ri) => {
   if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '' };
   r.u.guard = false; // leaving is abandoning: nothing to discard
   const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
-  if (q === 'large') { // NMA-628 AC3: one question, so no step counter
-    ref('628'); const ok_ = !!(r.u.d.saTask || '').trim() && !!r.u.d.saSize;
-    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true });
-    // Figma AS.16: a plain text field, then the size question (Small, Medium, Large), both required
-    const sizes = AC.animalSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('');
-    const body = `<div class="mobq mobq--large">${whoRow}${field}<fieldset class="ads-fieldset mobq__set"><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div></fieldset><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
-    const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : v1() ? 'aria-describedby="mobq-hint"' : 'aria-disabled="true" aria-describedby="mobq-hint"'}>Save</button>${v1() ? '<button class="ads-link linkbtn trav-clearlink" type="button" data-a="mob-clear">Clear</button>' : ''}`; // master gallery PA.10: Save stays available with Clear under it
-    return { title: AC.saLargeTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
+  if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
+    ref('628'); const sm = q === 'sa', task = (r.u.d.saTask || '').trim(), sizeOk = !sm || ['small', 'medium'].includes(r.u.d.saSize), ok_ = !!task && sizeOk, showErr = r.u.saErr;
+    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: showErr && !task ? AC.err.saTaskReq : '' });
+    const sizes = sm ? AC.saSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('') : '';
+    const sizeSet = sm ? `<fieldset class="ads-fieldset mobq__set" ${showErr && !sizeOk ? 'aria-describedby="mobq-size-err"' : ''}><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div>${showErr && !sizeOk ? `<p class="ads-helper ads-helper--error" id="mobq-size-err">${ic('alert-diamond')}<span>${AC.err.saSize}</span></p>` : ''}</fieldset>` : '';
+    const body = `<div class="mobq mobq--large">${whoRow}${field}${sizeSet}<p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
+    const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : sm ? AC.saSmPick : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : 'aria-describedby="mobq-hint"'}>Save</button>${v1() ? '<button class="ads-link linkbtn trav-clearlink" type="button" data-a="mob-clear">Clear</button>' : ''}`; // master gallery PA.10: Save stays available with Clear under it; a missing answer shows its error
+    return { title: sm ? AC.saSmTitle : AC.saLargeTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
   }
   ref('29');
   const a = r.u.d, step = r.u.step || 1, needs = q === 'needs', total = needs && a.mob !== 'aid' ? 2 : 1;
@@ -306,21 +306,22 @@ SCR['assist-mob'] = (r, ri) => {
 };
 A['mob-next'] = (t, ri) => {
   const r = routeAt(ri), a = r.u.d, q = r.p.q;
-  if (q !== 'large') { const f = q !== 'needs' ? 'dev' : (r.u.step || 1) === 1 ? 'mob' : a.mob === 'amtrak' ? 'mobHelp' : 'mobType'; if (!a[f]) { r.u.mobErr = true; pendingFocus = '#mobq-legend'; render(); return; } r.u.mobErr = false; }
-  if (q === 'large' && v1() && !((a.saTask || '').trim() && a.saSize)) { pendingFocus = (a.saTask || '').trim() ? '#mobq-legend' : '#mobq-satask'; render(); return; } // nothing is saved until both answers are in
+  if (q !== 'large' && q !== 'sa') { const f = q !== 'needs' ? 'dev' : (r.u.step || 1) === 1 ? 'mob' : a.mob === 'amtrak' ? 'mobHelp' : 'mobType'; if (!a[f]) { r.u.mobErr = true; pendingFocus = '#mobq-legend'; render(); return; } r.u.mobErr = false; }
+  if ((q === 'large' || q === 'sa') && !((a.saTask || '').trim() && (q === 'large' || ['small', 'medium'].includes(a.saSize)))) { r.u.saErr = true; pendingFocus = (a.saTask || '').trim() ? '#mobq-legend' : '#mobq-satask'; render(); return; } // nothing is saved until every answer is in; each missing one shows its error
   if (q === 'needs' && (r.u.step || 1) === 1 && (a.mob === 'amtrak' || a.mob === 'own')) { r.u.step = 2; pendingFocus = '#mobq-legend'; render(); return; }
   const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null, removed = par.u.mobPending && !r.p.edit ? par.u.mobPending.removed : null;
   if (q === 'needs') Object.assign(base, { mob: a.mob, mobHelp: a.mob === 'amtrak' ? a.mobHelp : '', mobType: a.mob === 'own' ? a.mobType : '' });
-  else if (q === 'large') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; }
+  else if (q === 'large') { base.saTask = (a.saTask || '').trim(); base.saSize = ''; }
+  else if (q === 'sa') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; }
   else base.dev = a.dev;
   par.u.d = base; par.u.mobPending = null; par.u.dirty = true;
-  par.u.assistNote = q === 'large' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.${removed ? ` ${removed}` : ''}` : 'Mobility needs updated.';
+  par.u.assistNote = q === 'large' || q === 'sa' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.${removed ? ` ${removed}` : ''}` : 'Mobility needs updated.';
   par.u.assistNoteQuiet = paFigma(par); // Figma PA.2: in Profile the confirmation is announced, not shown
   if (par.u.err) par.u.err = assistErrors(base, par.u.mode, assistWho(par).label);
   popTo(+r.p.pri);
 };
 // Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
-A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
+A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
 A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;

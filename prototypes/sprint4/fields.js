@@ -59,6 +59,8 @@ function codeFormatError(b) {
 }
 
 // Placeholder for the Pass Rider policy (built later, NMA-1081)
+// NMA-21 design request: Privacy Policy placeholder on the Change email pages (URL and content to be confirmed)
+INFO['privacy-policy'] = { title: 'Privacy Policy', body: () => `<div class="info-pending"><b>Privacy Policy</b><span>Content pending</span></div><p class="info-draft">Placeholder. The Amtrak Privacy Policy link will open here.</p>` };
 INFO['pr-policy'] = { title: 'Pass Rider policy', body: () => `<div class="info-pending"><b>Pass Rider policy</b><span>Content pending</span></div>` };
 
 // ---------- Booking type (NMA-622, 623, 1016) ----------

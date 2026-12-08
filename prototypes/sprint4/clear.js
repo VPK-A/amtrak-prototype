@@ -66,9 +66,10 @@ const prPerson = (d, key) => prPeople(d).find(p => `pr-${p.id}` === key);
 const prPicked = b => b.prPax.people || {};
 const prMe = b => b.prType === 'business' || b.prPax.me !== false;
 const prCanComp = d => ['employee'].includes(d.passrider.role); // employees only (NMA-1018 AC1, AC2)
-// NMA-1018: how a round trip uses companion passes (per companion or per booking), and the picker limit that
-// follows, are unresolved (Q13). The picker only stops at the remaining balance; searching never uses passes.
-const prCompMax = (b, d) => d.passrider.compLeft;
+// NMA-1018 BR#5.1: each companion uses one pass per one-way trip, so a round trip uses 2 passes per companion. The
+// picker stops at the companions the remaining passes cover for this trip; searching never uses passes.
+const prPassesPer = b => b.trip === 'rt' ? 2 : 1;
+const prCompMax = (b, d) => Math.floor(d.passrider.compLeft / prPassesPer(b));
 function prSummary(b, d) {
   if (b.prType === 'business') return 'You only · Business travel';
   const f = b.prPax, parts = prMe(b) ? [prMeName(d)] : [];
@@ -95,7 +96,7 @@ function prProblems(b) {
   const family = list.filter(t => !t.key.startsWith('pr-comp'));
   if (f.comp && !family.length) out.push('Companions must travel with you or someone else on your pass.');
   else if (!list.some(t => prKind(b, t.key) === 'adult')) out.push(prSelfChild(d) && prMe(b) ? PR_CHILD_SELF : 'Pass Rider travel can’t be booked for children only. Add an adult traveler.');
-  if (f.comp > prCompMax(b, d)) out.push(`You have ${d.passrider.compLeft} companion pass${d.passrider.compLeft === 1 ? '' : 'es'} left.`);
+  if (f.comp > prCompMax(b, d)) out.push(`${prPassesPer(b) > 1 ? 'A round trip uses 2 passes per companion. ' : ''}You have ${d.passrider.compLeft} companion pass${d.passrider.compLeft === 1 ? '' : 'es'} left.`);
   return out;
 }
 const travelerCount = b => intentOf(b) === 'corporate' ? 1 : intentOf(b) === 'pr' ? prCount(b) : paxAll(b.pax);
@@ -106,7 +107,7 @@ const fmtExp = s => parse(s).toLocaleDateString('en-US', { month: 'short', day: 
 // Shared Fare Finder rules
 // Reviewer flags for unresolved rules that affect the Fare Finder (shown in Screen notes, never in the app)
 function ffFlags(b) { const d = D(); if (b.trip === 'rt') q(25); if (intentOf(b) === 'pr') q(13); }
-const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. Auto Train isn’t available for Business travel.' : 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>';
+const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. For Auto Train, contact an agent or choose Leisure.' : 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>';
 const prLeisureWhy = d => d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Business travel is for employees with a Business Pass.';
 function travErr(r, b) {
   const tp = travelerProblems(b), ap = assistProblems(b), am = assistMissing(b);
@@ -133,7 +134,7 @@ function setIntent(b, val) {
 function clearAutoTrainIfBlocked(b) {
   if (!autoTrainBlocked() || !(AUTO_TRAIN[b.from] || AUTO_TRAIN[b.to])) return;
   b.from = AUTO_TRAIN[b.from] ? null : b.from; b.to = AUTO_TRAIN[b.to] ? null : b.to;
-  b.notice = 'Auto Train isn’t available for Pass Rider Business travel, so Lorton and Sanford were cleared. Choose your stations, or choose Leisure.';
+  b.notice = 'Auto Train isn’t available for Pass Rider Business travel, so Lorton and Sanford were cleared. Choose your stations, choose Leisure, or contact an Amtrak agent.'; // NMA-1016 AC4
 }
 // Mode controls: TripLink Corporate/Personal, Pass Rider/Regular, Cash/Points
 A['ffc-set'] = t => {
@@ -371,7 +372,7 @@ A.close = A.scrim = (t, ri) => {
 };
 // Core Flow links Youth to the unaccompanied-minor rules; the content comes from AEM (NMA-611 BR3)
 A['youth-alone'] = () => dialog({ title: 'Traveling alone?', returnFocus: '[data-a="youth-alone"]', actions: [['Close', 'primary', null]],
-  body: 'The rules for youths traveling without an adult (unaccompanied minors) will come from AEM. In the app, a youth needs an adult or senior on the same booking.' });
+  body: 'In the app, a youth needs an adult or senior on the same booking. The Unaccompanied Minors policy will be added here from AEM.' }); // NMA-611 BR5 AC2: the policy text is AEM content
 HOOKS.tdisc = (r, t) => { setTdisc(D().booking, t.dataset.key, t.value); pendingFocus = '#' + CSS.escape(t.id); };
 
 // ---------- Handoff ----------

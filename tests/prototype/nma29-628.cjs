@@ -26,9 +26,9 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   // ---- Figma AS.2 / PA.2 design ----
   await open({ cat: 'disability' });
   ok(await ev(() => [...document.querySelectorAll('#device input[data-f="needs"]')].every(i => !i.disabled)), 'AS.2: other needs selectable before a disability is chosen');
-  ok(await ev(() => [...document.querySelectorAll('#device .assist-about')].map(a => a.innerText.trim()).join()) === 'About service animals', 'PA.2: only the About service animals link in Profile');
-  ok(/Do you have any other needs\?/.test(await txt()) && /Service animal/.test(await txt()) && !/Large service animal/.test(await txt()) && !(await has('animal')), 'PA.2: "Do you have any other needs?" with Service animal, no size radios');
-  await pick('dis', 'mobility'); ok(!/About wheelchair space/.test(await txt()) && await ev(() => { const q = document.querySelector('#device .wcq legend'); return /Will you bring a wheelchair( \(need wheelchair space\))?\?/.test(q.textContent) && !!q.querySelector('.ads-field__marker--required'); }), 'PA.2: wheelchair question with its asterisk, no About wheelchair space link');
+  ok(await ev(() => [...document.querySelectorAll('#device .assist-about')].map(a => a.innerText.trim()).join()) === 'About accessible seats,About station assistance,About service animals', 'NMA-621: the same About links in Profile as in booking');
+  ok(/Do you have any other needs\?/.test(await txt()) && await ev(() => [...document.querySelectorAll('#device input[data-f="needs"]')].map(i => i.value).join()) === 'seat,station,sa,animal' && /Large service animal/.test(await txt()) && !(await has('animal')), 'NMA-628: Service animal (small or medium) and Large service animal are separate options, no size radios on the form');
+  await pick('dis', 'mobility'); ok(/About wheelchair space/.test(await txt()) && await ev(() => { const q = document.querySelector('#device .wcq legend'); return /Will you bring a wheelchair( \(need wheelchair space\))?\?/.test(q.textContent) && !!q.querySelector('.ads-field__marker--required'); }), 'wheelchair question with its asterisk and the About wheelchair space link (NMA-621)');
   await open({ cat: 'disability', dis: ['mobility'], wc: 'yes', dev: 'manual' });
   ok(!(await row()) && !(await p.locator(D_ + '.assist-details').count()) && await ev(() => { const h = document.querySelector('#pa-needs-why'), n = document.querySelector('#device .pane__body .ads-alert'); return h && h.classList.contains('ads-sr-only') && (!n || !!n.closest('.ads-sr-only')); }), 'PA.2: no Mobility needs card, no Service animal details, no visible helper line or discount note');
   await open({ cat: 'disability' });
@@ -102,26 +102,39 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await axe('profile form errors');
   await open({ cat: 'station', needs: ['station', 'seat'], mob: 'aid' }); q = await qs();
   ok(!q.sa && !q.mob, 'station assistance with an accessible seat: no extra sections on the Profile form');
-  // NMA-628 AC3: checking Large service animal opens its one question on its own page (no step counter)
+  // NMA-628 AC3: checking Large service animal opens its one question (skill or task) on its own page
   await open({ cat: 'disability', dis: ['vision'] }); await pick('needs', 'animal');
-  ok(await top() === 'assist-mob' && !(await par()).needs.includes('animal') && /What skill or task does your animal provide\?/.test(await txt()) && !/I travel with a service animal\./.test(await txt()) && !/Step \d of/.test(await txt()), 'NMA-628 AC3: Service animal opens the skill or task question, one step, no counter');
-  ok(await ev(() => !document.querySelector('#device .mobq__card--field') && [...document.querySelectorAll('#device input[data-f="saSize"]')].map(i => i.type + i.value).join() === 'radiosmall,radiomedium,radiolarge' && /What is the size of your service animal\?/.test(document.querySelector('#mobq-legend').textContent) && !!document.querySelector('#mobq-legend .ads-field__marker--required') && !!document.querySelector('#device label[for="mobq-satask"] .ads-field__marker--required') && document.querySelector('#mobq-satask').getAttribute('aria-required') === 'true'), 'Figma AS.16: a plain required field, then the required size question (Small, Medium, Large)');
-  ok(await ev(() => document.querySelector('#mobq-satask').placeholder) === 'Enter skill' && await ev(() => { const b = document.querySelector('#device [data-a="mob-next"]'); return b.textContent === 'Save' && b.getAttribute('aria-disabled') === 'true'; }), 'Figma AS.16: both answers are mandatory before Save');
+  ok(await top() === 'assist-mob' && !(await par()).needs.includes('animal') && /What skill or task does your animal provide\?/.test(await txt()) && !(await has('saSize')) && !/Step \d of/.test(await txt()) && await ev(() => document.querySelector('#device .pane:last-child .pane__title, #device .pane:last-child h2') ? /Large service animal/.test(document.querySelector('#device').innerText) : true), 'NMA-628 AC3: Large service animal asks the skill or task only, one step, no size');
+  ok(await ev(() => document.querySelector('#mobq-satask').placeholder) === 'Enter skill' && await ev(() => document.querySelector('#mobq-satask').getAttribute('aria-required') === 'true'), 'AC3.1: the skill or task is required');
   await axe('large animal question');
+  await next();
+  ok(await top() === 'assist-mob' && /Enter the skill or task your service animal provides\./.test(await txt()), 'Save with the skill or task missing shows why');
   await p.click(D_ + '[data-a="back"]'); await w(500);
-  ok(await top() === 'assist-profile' && !(await ev(() => sheet().stack.at(-1).u.d.needs.includes('animal'))) && await ev(() => document.activeElement.matches('input[data-f="needs"][value="animal"]')), 'abandoning leaves Service animal unchecked, focus back on it');
-  await pick('needs', 'animal'); await p.fill(D_ + '#mobq-satask', 'Guiding'); await w(250);
-  ok(await ev(() => document.querySelector('#device [data-a="mob-next"]').getAttribute('aria-disabled')) === 'true', 'the skill or task alone doesn’t enable Save');
-  await card('large'); await p.fill(D_ + '#mobq-satask', 'Guiding dog'); await w(250);
-  ok(await ev(() => document.activeElement.id) === 'mobq-satask' && await ev(() => document.querySelector('#mobq-satask').value) === 'Guiding dog' && await ev(() => document.querySelector('#device [data-a="mob-next"]').getAttribute('aria-disabled')) === null, 'typing keeps focus; both answers enable Save');
-  await p.fill(D_ + '#mobq-satask', 'Guiding'); await w(250);
-  await p.click(D_ + '[data-a="mob-next"]'); await w(500);
-  ok(await top() === 'assist-profile' && await ev(() => { const d = sheet().stack.at(-1).u.d; return d.needs.includes('animal') && d.saTask === 'Guiding' && d.saSize === 'large'; }), 'finishing returns with Service animal checked and both answers kept');
+  ok(await top() === 'assist-profile' && !(await ev(() => sheet().stack.at(-1).u.d.needs.includes('animal'))) && await ev(() => document.activeElement.matches('input[data-f="needs"][value="animal"]')), 'abandoning leaves Large service animal unchecked, focus back on it');
+  await pick('needs', 'animal'); await p.fill(D_ + '#mobq-satask', 'Guiding dog'); await w(250);
+  ok(await ev(() => document.activeElement.id) === 'mobq-satask' && await ev(() => document.querySelector('#mobq-satask').value) === 'Guiding dog', 'typing keeps focus');
+  await p.fill(D_ + '#mobq-satask', 'Guiding'); await w(250); await next();
+  ok(await top() === 'assist-profile' && await ev(() => { const d = sheet().stack.at(-1).u.d; return d.needs.includes('animal') && d.saTask === 'Guiding'; }), 'finishing returns with Large service animal checked and the answer kept');
   await save();
-  ok(await ev(() => { const a = D().assist; return a.animal === 'large' && a.saTask === 'Guiding' && !a.sa && a.saSize === 'large' && assistSummaryItems(a).includes('Large service animal trained to: Guiding'); }), 'NMA-628 AC3: saved with its skill or task and size');
+  ok(await ev(() => { const a = D().assist; return a.animal === 'large' && a.saTask === 'Guiding' && !a.sa && assistSummaryItems(a).includes('Large service animal trained to: Guiding'); }), 'NMA-628 AC3: saved with its skill or task');
   await open({ cat: 'disability', dis: ['vision'], needs: ['animal'] }); await save();
-  ok(await top() === 'assist-mob' && await has('saTask') && await has('saSize'), 'Profile: saving with the service animal page unanswered opens it');
+  ok(await top() === 'assist-mob' && await has('saTask') && !(await has('saSize')), 'Profile: saving with the large service animal page unanswered opens it');
   await p.click(D_ + '[data-a="back"]'); await w(500);
+  // NMA-628 AC1, BR1.2: Service animal (small or medium) asks the skill or task and the size, Small or Medium, both required
+  await open({ cat: 'disability', dis: ['vision'] }); await pick('needs', 'sa');
+  ok(await top() === 'assist-mob' && await ev(() => [...document.querySelectorAll('#device input[data-f="saSize"]')].map(i => i.value).join()) === 'small,medium' && !/Large service animal/.test(await ev(() => [...document.querySelectorAll('#device .pane')].pop().innerText)), 'NMA-628 BR1.2: Service animal page asks the skill or task and a size, Small or Medium only');
+  await next();
+  ok(/Enter the skill or task your service animal provides\./.test(await txt()) && /Choose the size of your service animal\./.test(await txt()), 'Save with both missing shows both errors');
+  await p.fill(D_ + '#mobq-satask', 'Alerting'); await w(250); await next();
+  ok(await top() === 'assist-mob' && !/Enter the skill or task your service animal provides\./.test(await txt()) && /Choose the size of your service animal\./.test(await txt()), 'the skill or task alone doesn’t save; the size error stays');
+  await card('medium'); await next();
+  ok(await top() === 'assist-profile' && await ev(() => { const d = sheet().stack.at(-1).u.d; return d.needs.includes('sa') && d.saTask === 'Alerting' && d.saSize === 'medium'; }), 'finishing returns with Service animal checked, skill or task and size kept');
+  await pick('dis', 'mobility'); await pick('wc', 'yes');
+  if (await top() === 'assist-mob') { await card('power'); await next(); }
+  ok(await ev(() => !document.querySelector('#device input[data-f="needs"][value="seat"]').disabled), 'NMA-27 AC8-AC9: a small or medium service animal doesn’t block Accessible seat with wheelchair space');
+  await pick('needs', 'animal'); if (await top() === 'assist-mob') { await p.click(D_ + '[data-a="back"]'); await w(500); }
+  await open({ cat: 'disability', dis: ['mobility'], wc: 'yes', needs: ['animal'], animal: 'large', saTask: 'Guiding', dev: 'power' });
+  ok(await ev(() => document.querySelector('#device input[data-f="needs"][value="seat"]').disabled), 'a large service animal still blocks Accessible seat with wheelchair space');
   await axe('large animal');
 
   // ---- combined, cleanup and summary ----
