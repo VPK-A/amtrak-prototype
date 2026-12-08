@@ -106,7 +106,7 @@ const NEAR_MSG = {
   unavailable: { title: 'We couldn’t find your location', body: 'Check your connection or move to an open area, then try again. You can still search by name or browse the map.' },
   data: { title: 'We couldn’t load nearby stations', body: 'Try again in a moment. You can still search by name or browse the map.' },
   offline: { title: 'You’re offline', body: 'Nearby stations need a connection. You can still choose a station shown on this screen or search by name.' },
-  none: { title: 'No stations within 150 miles', body: 'Search by city, station or ZIP code, or explore the map.' },
+  none: { title: 'No stations within 150 mi', body: 'Search by city, station, or ZIP code, or explore the map.' },
   mapFail: { title: 'The map couldn’t load', body: 'Try again, or search by name or use the list.' },
   mapOffline: 'You’re offline. The map can’t load new areas, but you can choose a station shown on it.'
 };

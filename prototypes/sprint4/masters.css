@@ -218,7 +218,7 @@
 .ds-next.device.device--m .toast-wrap { bottom: 157px; padding: 0 20px; }
 .ds-next.device.device--m .ads-toast { flex: 1; max-width: none; min-height: 45px; align-items: center; gap: 9px; padding: 3px 56px 2px 19px; border-radius: 4px; text-align: left; }
 .ds-next.device.device--m .ads-toast--error { background: #b20609; }
-.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: -12px; margin-bottom: -9px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert:first-child ~ .v1modes--switch { margin-top: 0; margin-bottom: 0; }
 
 /* AS.0 Assistance (master 12) and AS.0 Assistance - Mobility needs (master 13) */
 .ds-next.device.device--m .psheet .pane--assist .assistform .ads-fieldset > p.ads-helper[id$="-needs-why"]:not(.assist-note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -346,3 +346,49 @@
 .ds-next.device.device--m .psheet .pane--profile .ads-group__row { padding-top: 10px; padding-bottom: 5px; }
 .ds-next.device.device--m .psheet .pane--profile .ads-group__row:first-child { padding-bottom: 4px; }
 .ds-next.device.device--m .psheet .pane--ed .assist-opt .ads-choice__supporting { position: relative; top: -2px; }
+/* Toast Notification (master gallery PF.2, ST.6, ST.7, FF.22, ED.7): 350px bar 24px above the Button Group (or the
+   bottom edge), radius 4, 8/20 padding, 24px icon, 8px gap, Body Small on-brand text; 40px with one line, 45px with two.
+   Success #1d7e38, information #073b8f, warning #bc4d00, error #b20609. */
+.ds-next.device.device--m.device--iphone.device--portrait .toast-wrap { bottom: calc(var(--toast-foot, 133px) + 24px); padding: 0 20px; }
+.ds-next.device.device--m .ads-toast { box-sizing: border-box; min-height: 40px; gap: 8px; padding: 8px 20px; border-radius: 4px; font-size: 13px; line-height: 20px; font-weight: var(--ads-font-weight-regular); background: #073b8f; color: #fff; }
+.ds-next.device.device--m .ads-toast > span:last-child { margin-block: -5.5px; }
+.ds-next.device.device--m .ads-toast .ads-icon { flex: none; width: 24px; height: 24px; margin-block: 0; color: #fff; }
+.ds-next.device.device--m .ads-toast--success { background: #1d7e38; }
+.ds-next.device.device--m .ads-toast--warning { background: #bc4d00; }
+.ds-next.device.device--m .ads-toast--error { background: #b20609; }
+/* Alert (master gallery FF.17, FF.21, ST.19, ED.6, ED.13, ED.20, DS.2, PA.5): full column width at the top of the
+   content; tint fill, 4px status rule on top, radius 2; 24px icon 12px in and 10px under the rule; text from x=48 in
+   Body (title Body Emphasis), first cap line 16px under the rule and the last 16px above the bottom edge; actions are
+   Body Small links; the 44px close button sits in the top right corner.
+   Information #ddedfc / #3483e6, error #fdebe9 / #ef3824, warning #fff9e8 / #d27300. */
+.ds-next.device.device--m .psheet .ads-alert.ads-alert { display: flex; align-items: flex-start; gap: 0; box-sizing: border-box; width: 100%; padding: 0 0 0 12px; border: 0; border-top: 4px solid var(--ads-border-status-info-subtle, #3483e6); border-radius: 2px; box-shadow: none; color: var(--ads-content-text-primary); }
+.ds-next.device.device--m:not([data-theme="dark"]) .psheet .ads-alert.ads-alert { border-top-color: #3483e6; background: #ddedfc; }
+.ds-next.device.device--m:not([data-theme="dark"]) .psheet .ads-alert.ads-alert--error { border-top-color: #ef3824; background: #fdebe9; }
+.ds-next.device.device--m[data-theme="dark"] .psheet .ads-alert.ads-alert--error { border-top-color: var(--ads-border-status-error-subtle, #ef3824); }
+.ds-next.device.device--m[data-theme="dark"] .psheet .ads-alert.ads-alert--warning { border-top-color: var(--ads-border-status-warning-subtle, #d27300); }
+.ds-next.device.device--m:not([data-theme="dark"]) .psheet .ads-alert.ads-alert--warning { border-top-color: #d27300; background: #fff9e8; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert > .ads-alert__icon { flex: none; width: 24px; height: 24px; margin: 10px 0 0; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert > .ads-alert__content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; padding: 9.25px 12px 9.25px 12px; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert .ads-alert__title { margin: 0; font-size: 17px; line-height: 25.5px; font-weight: var(--ads-font-weight-semibold); color: var(--ads-content-text-primary); text-box: none; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert .ads-alert__description { margin: 0; font-size: 17px; line-height: 25.5px; font-weight: var(--ads-font-weight-regular); color: var(--ads-content-text-primary); text-box: none; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert .ads-alert__actions { margin: 0 0 1.5px; display: flex; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert .ads-alert__actions :is(.ads-link, .ads-btn), .ds-next.device.device--m .psheet .ads-alert.ads-alert .ads-alert__content > .ads-link { min-height: 0; height: auto; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; font-size: 13px; line-height: 19.5px; font-weight: var(--ads-font-weight-regular); letter-spacing: 0; color: var(--ads-content-text-link, #064cb0); text-decoration: underline; text-underline-offset: 2px; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert > .ads-icon-btn { flex: none; width: 44px; height: 44px; min-width: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ads-content-icon-primary); }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert > .ads-icon-btn .ads-icon { width: 24px; height: 24px; }
+/* Alert placement: 12px under the header on pushed pages (8px on the Fare Finder and Select station), 16px above what follows */
+.ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert { margin-top: 5px; margin-bottom: -5px; }
+.ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert + .assist-who { margin-top: -6px; }
+.ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert + fieldset { margin-top: -6px; }
+.ds-next.device.device--m .psheet .pane--nb .ads-bookingsheet__form > .ads-alert.ads-alert:first-child { margin-bottom: 0; }
+/* Select station location alerts (master gallery ST.19 to ST.21): first on the screen, above List and Map, 12px above the tabs; the link is Body */
+.ds-next.device.device--m .psheet .ss-v2 .ss-near.ss-near--top { margin: 8px 0 11px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert.ss-localert .ads-alert__content.ads-alert__content { padding: 8.5px 12px; gap: 0; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert.ss-localert .ads-alert__title, .ds-next.device.device--m .psheet .ss-v2 .ss-localert.ss-localert .ads-alert__description { line-height: 25.5px; text-box: none; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert.ss-localert .ads-alert__title { line-height: 24px; margin-top: 1px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert.ss-localert .linkbtn.linkbtn { font-size: 17px; line-height: 24px; text-box: none; margin: 0 0 1px; }
+/* Alert with a message only (FF.17, FF.21, TR.24, AS.14): Body on a 26px line, 9px above and below */
+.ds-next.device.device--m .psheet .ads-alert.ads-alert > .ads-alert__content > .ads-alert__description:first-child { line-height: 26px; }
+.ds-next.device.device--m .psheet .ads-alert.ads-alert > .ads-alert__content:has(> .ads-alert__description:first-child) { padding-top: 9px; padding-bottom: 9px; }
+/* Alert with a title: the text sits 1px lower than the message-only alert */
+.ds-next.device.device--m .psheet .ads-alert.ads-alert:not(.ss-localert) > .ads-alert__content:has(> .ads-alert__title) { padding-top: 10.25px; padding-bottom: 8.25px; }
+.ds-next.device.device--m .psheet .ss-v2 .ss-localert.ss-localert .ads-alert__description { line-height: 25.75px; }

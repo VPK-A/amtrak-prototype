@@ -26,12 +26,12 @@ EDITORS.employee = (r, ri, inline) => {
   if (!r.u.d) r.u.d = { rel: cur ? cur.rel : 'employee', pass: cur ? cur.pass : '', index: cur ? cur.index : '' };
   const x = r.u.d, e = r.u.err || {}, idp = inline ? 'ie' : 'ee', primary = x.rel !== 'employee' && x.rel !== 'retiree';
   prov('NMA-623 identifies Pass Riders by SAP ID and Index number; NMA-20 by Pass number and Personal index number. The prototype uses NMA-20’s fields (Q16).');
-  let body = `${intro('Employees, retirees, spouses and dependents can save pass details to book with Pass Rider benefits.')}${netAlert(r)}${empStatus(d)}`;
+  let body = `${intro('Employees, retirees, spouses and dependents can save pass details to book with Pass Rider benefits.')}${netAlert(r)}${v1() && e.match ? alertBox('error', 'We couldn’t match these pass details', e.match, '', true).replace('data-a="alert-close"', 'data-a="emp-match-close"') : ''}${empStatus(d)}`; // master gallery ED.20: the alert opens the screen
   body += fieldHtml({ id: `${idp}-rel`, f: 'rel', label: 'Relationship', value: x.rel, select: Object.entries(EMP_REL).map(([v, l]) => [v, l]), req: true });
   body += fieldHtml({ id: `${idp}-pass`, f: 'pass', label: primary ? 'Employee’s Pass number' : 'Pass number', value: x.pass, req: true, inputmode: 'numeric', digits: 9, max: 9, placeholder: '123456789', help: primary ? 'The primary pass holder’s number. Must be 9 digits.' : 'Must be 9 digits.', err: e.pass });
   body += fieldHtml({ id: `${idp}-index`, f: 'index', label: 'Personal index number', value: x.index, req: true, inputmode: 'numeric', digits: 3, max: 3, placeholder: '123', help: 'Must be 3 digits.', err: e.index });
   if (x.rel === 'dependent') body += `<p class="ads-helper">Dependents 16 or older can book Pass Rider travel on their own.</p>`;
-  if (e.match) body += alertBox('error', 'We couldn’t match these pass details', e.match);
+  if (e.match && !v1()) body += alertBox('error', 'We couldn’t match these pass details', e.match);
   const unchanged = cur ? (x.rel === cur.rel && x.pass === cur.pass && x.index === cur.index) : !x.pass && !x.index;
   tip('Employee pass: any 9-digit Pass number and 3-digit Index save. 999999999 shows the “doesn’t belong to you” error (NMA-20 BR4 AC3). Scenario › Pass Rider employee, pass removed shows details the backend removed (BR4 AC4).');
   return { body, unchanged: !!cur && unchanged, saveDisabled: unchanged, noSaveWhy: cur ? 'Make a change to save.' : 'Enter your pass details to save.', saveLabel: cur ? 'Save' : 'Add' };
