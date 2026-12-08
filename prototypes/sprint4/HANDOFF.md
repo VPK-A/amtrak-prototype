@@ -20,10 +20,19 @@ This build is the Sprint 6 prototype set up for the Search Results user testing 
   - Amenities on the card: none, 3 icons, or icons with labels.
   - Savings repeat: results only, or every step.
   - The study screens: the amenity ranking (7 shuffled amenities plus Other, pick your top 3), and the side-by-side comparisons of wordings, savings formats and amenity levels.
+  - The comparison screens show the train and class the rider last picked a fare on, so every saving matches what the rider saw at the price. Before a pick, they show 125 Northeast Regional in Coach.
 - **Tester's phone:** the "Tester's phone" button (or the study menu) shows a QR code for the current rider.
   - Riders 1 to N rotate wording A–D, pricing layout strikethrough/drawer, and Sprint 6 flow A–C.
   - Scanning opens the prototype full screen on the rider's phone with that rider's settings, and with no way out of full screen.
   - `STUDY_URL` in `study.js` is the published link the code points to.
+  - The link carries the whole scenario: `#full-r3-wC-pcart-mB`, plus `-f<format>`, `-a<amenities>` and `-s<repeat>` when they aren't the defaults.
+- **Testing script page (`#script`, or "Testing script and control panel" in the Tester's phone panel):** the moderator's script, task by task, in `studyscript.js`.
+  - It opens on a room picker: 10 moderator rooms (`ST_ROOMS` in `study.js`: Van, Carmee, Ginger, Kayvan, Haig, James, Amtrak 1–4), at `#script-k1` to `#script-k10`. Each room remembers its rider number and live-control setting in the browser.
+  - A panel beside it shows the rider's QR code and sets every scenario setting; each change goes into the code.
+  - **Live control is a toggle, off by default:** riders are assumed not to be signed in. Off, the script shows the on-phone step for each action, with no send buttons or live readouts, and the link carries no room.
+  - On, the link adds `-k<room>` and the script page and phone join the named room `station-<n>`, so stations on the same rider number stay apart. Room names never appear in the link.
+  - Live control uses the artifact's `room` capability (topics `scenario` and `go`, open to Contributors). A rider's phone that can join (signed in to claude.ai with access) applies changes and commands for its own rider number, and reports its screen, picked train and class, total and saving, card wording and ranking through presence.
+  - A phone opened from a public link can't join. It gets the scenario from the QR code, and each button in the script shows the step to do on the phone instead.
 - **Placeholders:** the 3 amenities on the card (Wi-Fi, café, quiet car) stand in until the ranking results are in.
 
 ## Review scope (current)

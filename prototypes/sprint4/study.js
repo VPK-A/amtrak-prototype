@@ -26,7 +26,10 @@ const ST_CARD_ORDER = ['wifi', 'cafe', 'speaker-off', 'luggage', 'seat', 'pet', 
 const ST_SHORT = { wifi: 'Wi-Fi', cafe: 'Café', 'speaker-off': 'Quiet car', luggage: 'Checked bags', seat: 'Reserved seat', pet: 'Pets', lounge: 'Lounge' };
 const ST_SUNDAY = '2026-11-01'; // the Sunday after the prototype's today (Wed, Oct 28)
 
-const STUDY = { r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false };
+// Moderator rooms: each station's script page and its riders' phones share one live channel, apart from the others.
+// The link carries only the number (-k3), so riders never see a name.
+const ST_ROOMS = ['Van', 'Carmee', 'Ginger', 'Kayvan', 'Haig', 'James', 'Amtrak 1', 'Amtrak 2', 'Amtrak 3', 'Amtrak 4'];
+const STUDY = { room: 0, live: false, r: 1, w: 'A', p: 'static', m: 'A', fmt: 'off', rep: 'results', am: 'none', page: null, rank: [], other: '', menu: false, qr: false, trip: null, cls: null };
 // Rider n's rotation. Wording cycles A-D and the Sprint 6 flow A-C. The pricing layout alternates, and flips
 // every 4 riders, so each wording is seen with both layouts (riders 1-20: 10 strikethrough, 10 drawer).
 const stRot = n => ({ w: 'ABCD'[(n - 1) % 4], p: ((n - 1) + Math.floor((n - 1) / 4)) % 2 ? 'cart' : 'static', m: 'ABC'[(n - 1) % 3] });
@@ -37,15 +40,19 @@ function stApplyRider(n) { STUDY.r = Math.max(1, Math.min(99, n)); Object.assign
 // only a plain #name (letters, digits and hyphens), so the parts are joined with hyphens. #full&r=3&w=C… also works.
 function stFromHash() {
   const h = location.hash.replace(/^#/, ''); if (!h) return false;
-  const q = {}; h.split(/[-&]/).slice(1).forEach(part => { const m = part.match(/^([rwpm])=?(.+)$/); if (m) q[m[1]] = m[2]; });
+  const q = {}; h.split(/[-&]/).slice(1).forEach(part => { const m = part.match(/^([rwpmfask])=?(.+)$/); if (m) q[m[1]] = m[2]; });
   const n = +q.r;
   if (n) stApplyRider(n);
   if (/^[ABCD]$/.test(q.w || '')) STUDY.w = q.w;
   if (['static', 'cart'].includes(q.p)) STUDY.p = TB.s5d = q.p;
   if (/^[ABC]$/.test(q.m || '')) STUDY.m = q.m;
+  if (ST_FMTS.some(x => x[0] === q.f)) STUDY.fmt = q.f;
+  if (ST_AMS.some(x => x[0] === q.a)) STUDY.am = q.a;
+  if (['results', 'every'].includes(q.s)) STUDY.rep = q.s;
+  if (+q.k >= 1 && +q.k <= ST_ROOMS.length) { STUDY.room = +q.k; STUDY.live = true; }
   return /^full\b/.test(h);
 }
-const stLink = () => `${STUDY_URL || location.href.split('#')[0]}#full-r${STUDY.r}-w${STUDY.w}-p${STUDY.p}-m${STUDY.m}`;
+const stLink = () => `${STUDY_URL || location.href.split('#')[0]}#full-r${STUDY.r}-w${STUDY.w}-p${STUDY.p}-m${STUDY.m}${STUDY.fmt !== 'off' ? `-f${STUDY.fmt}` : ''}${STUDY.am !== 'none' ? `-a${STUDY.am}` : ''}${STUDY.rep !== 'results' ? `-s${STUDY.rep}` : ''}${STUDY.room && STUDY.live ? `-k${STUDY.room}` : ''}`;
 
 // ---------- Session set-up: one search for every rider ----------
 function stSession(mod) {
@@ -68,11 +75,12 @@ function stTripOf(card) {
   try { return s5Trips(b, leg).list.find(t => t.id === card.dataset.trip) || null; } catch (e) { return null; }
 }
 // The discount at the card's lowest class: who it's for, the percent, the party's saving, and the party's total
-function stSaving(t) {
+// The saving at the card's lowest open class, or at `want` (the class the rider picked) when it's open
+function stSaving(t, want) {
   const b = D().booking; if (!t || !b.pax) return null;
   const open = Object.entries(t.cls || {}).filter(([, p]) => p != null && p !== Infinity).sort((a, z) => a[1] - z[1]);
   if (!open.length) return null;
-  const [cls, price] = open[0], pax = paxList(b);
+  const [cls, price] = open.find(([k]) => k === want) || open[0], pax = paxList(b);
   let save = 0, pct = 0, name = '';
   pax.forEach(x => { const r = s5RuleOf(b, x, cls, t); if (r.pct) { save += (cls === 'Rooms' ? price : price) * r.pct / 100; pct = Math.max(pct, r.pct); name = name || r.label; } });
   const full = cls === 'Rooms' ? price : price * pax.length;
@@ -85,7 +93,7 @@ function stWord(w, s) {
   return `${s.name}: ${s.pct}% off ${s.cls === 'Rooms' ? 'rooms' : 'seats'}`;
 }
 function stCallout(el, t, o) {
-  const s = stSaving(t), fmt = o.fmt || STUDY.fmt, w = o.w || STUDY.w;
+  const s = stSaving(t, o.cls), fmt = o.fmt || STUDY.fmt, w = o.w || STUDY.w;
   let html, label;
   if (fmt !== 'off' && s) {
     const seats = s.cls === 'Rooms' ? 'room' : `${s.n} traveler${s.n > 1 ? 's' : ''}`;
@@ -150,7 +158,10 @@ function stUnbrand(root) {
 // ---------- Study screens ----------
 function stSampleCard(o) {
   const b = D().booking, res = s5Trips(b, 'dep'), all = s5Sorted(res.list), ctx = s5Ctx(b, all);
-  const t = all.find(x => x.id === 't4') || all.find(x => !x.status || x.status === 'ok');
+  // The rider's own train (the last departure they opened a fare on), so the savings match what they saw.
+  // Before they choose, or if it has no saving to show, 125 Northeast Regional ($41 Coach).
+  const mine = STUDY.trip && all.find(x => x.id === STUDY.trip);
+  const t = (mine && stSaving(mine) ? mine : null) || all.find(x => x.id === 't4') || all.find(x => !x.status || x.status === 'ok');
   return { html: s5FigCard(t, res, b, ctx), t };
 }
 function stPageHtml() {
@@ -174,7 +185,7 @@ function stPage(dev) {
   if (!STUDY.page) return;
   const app = $('.app', dev) || dev; app.insertAdjacentHTML('beforeend', stPageHtml());
   const pg = $('.st-page', app), { t } = STUDY.page === 'rank' ? {} : stSampleCard();
-  $$('[data-st-o]', pg).forEach(ul => { const o = JSON.parse(ul.dataset.stO); $$('.s5-trip', ul).forEach(c => stDecorate(c, Object.assign({ trip: t }, o))); });
+  $$('[data-st-o]', pg).forEach(ul => { const o = JSON.parse(ul.dataset.stO); $$('.s5-trip', ul).forEach(c => stDecorate(c, Object.assign({ trip: t, cls: t.id === STUDY.trip ? STUDY.cls : null }, o))); });
   $$('.s5-trip button, .s5-trip a', pg).forEach(e => e.setAttribute('tabindex', '-1'));
 }
 
@@ -258,6 +269,12 @@ document.addEventListener('click', e => {
   if (a === 'rank') { const k = el.dataset.k, s = STUDY.rank, i = s.indexOf(k); if (i >= 0) s.splice(i, 1); else if (s.length < 3) s.push(k); render(); const btn = $(`#device .st-page [data-st="rank"][data-k="${k}"]`); if (btn) btn.focus(); return; }
   if (a === 'copy') { const l = stLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { el.textContent = 'Copied'; }, () => { el.textContent = 'Select the link to copy'; }); return; }
 });
+// Remember the departure train the rider picks a fare on; the comparison screens show that train
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#device [data-a="s5-fare"][data-trip]'); if (!b) return;
+  const pane = b.closest('.pane'), ri = pane && pane.dataset.ri, st = nav().sheet && nav().sheet.stack, r = st && ri != null && st[+ri];
+  if (!(r && (r.p && r.p.leg === 'ret' || /ret/.test(r.s)))) { STUDY.trip = b.dataset.trip; STUDY.cls = b.dataset.cls || null; }
+}, true);
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.st === 'other') STUDY.other = e.target.value; });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && STUDY.menu) { e.preventDefault(); return stCloseMenu(); }
@@ -283,7 +300,7 @@ document.addEventListener('keydown', e => {
   fab.addEventListener('click', () => stOpenMenu(true));
   document.body.appendChild(fab);
   const ctl = $('#protoCtl .ctl__title');
-  if (ctl) ctl.insertAdjacentHTML('afterend', `<div class="st-ctl"><p><b>User testing.</b> Rider settings, study screens and the QR code for the rider’s phone.</p><button class="ads-btn ads-btn--sm ads-btn--block" type="button" id="stCtlQr">Show QR code for the tester’s phone</button><button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" id="stCtlMenu">Study settings</button></div>`);
+  if (ctl) ctl.insertAdjacentHTML('afterend', `<div class="st-ctl"><p><b>User testing.</b> Rider settings, study screens and the QR code for the rider’s phone.</p><button class="ads-btn ads-btn--sm ads-btn--block" type="button" id="stCtlQr">Show QR code for the tester’s phone</button><button class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" type="button" id="stCtlMenu">Study settings</button><a class="ads-btn ads-btn--secondary ads-btn--sm ads-btn--block" href="#script">Testing script and control panel</a></div>`);
   if ($('#stCtlQr')) $('#stCtlQr').addEventListener('click', () => stOpenMenu(true));
   if ($('#stCtlMenu')) $('#stCtlMenu').addEventListener('click', () => stOpenMenu(false));
 }
