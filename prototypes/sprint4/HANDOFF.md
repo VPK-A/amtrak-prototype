@@ -180,9 +180,13 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
 
 **Dev mode** is a switch at the top of Prototype controls. A link ending in `#dev` opens with it on, and the choice is remembered in the browser.
 
-- It opens a **Sprint 4 stories** panel beside the device with all 42 Sprint 4 user stories, grouped by area, with search and a coverage filter (21 covered, 19 covered with design decisions, 2 with a gap).
-- Each story shows its coverage verdict, every acceptance criterion with its status, what the story asks for, what the design does, the rationale for each design decision, and a link to the Jira story.
-- Each story lists the screens that show it (214 in all). **Show in prototype** sets the scenario and controls that state needs and replays the taps, so the device lands on the state the coverage review describes; from there the prototype is live. Previous, Next and Replay step through a story's screens. Each screen also links to its frame in the Figma master gallery, and names any Prototype controls it depends on (Scenario, Network, Session token, location settings).
+- **Dev mode takes over the prototype controls.** While it is on, the right-hand Prototype controls and their launcher are hidden, and a **Dev mode** panel docks on the left with two views: **Stories** and **Controls**. Controls is the same set of prototype settings, moved into the panel, including the Dev mode switch that turns it off.
+- **Stories** lists all 42 Sprint 4 user stories as one-line rows grouped by area, with a coverage dot, search and a coverage filter (21 covered, 19 with design decisions, 2 with a gap).
+- **Reading a story.** Picking a story opens a reader:
+  - Its screens are numbered steps at the top (214 in all). Selecting a step, or Previous and Next, sets the scenario and controls that state needs and replays the taps, so the device lands on the state the coverage review describes. Replay sets it up again; each screen links to its Figma frame.
+  - **On this screen** lists only the acceptance criteria that screen shows, with how each is met. It stays beside the device while you keep tapping in the prototype.
+  - **All criteria** is collapsed by default. Each criterion opens to show what the story asks for, what the design does, the rationale for any design decision and the screens that show it.
+- **Layout.** From 900px wide the panel docks beside the device. Below that, and in full screen view, the panel steps aside after it sets up a state and a small bar keeps the story, Previous, Next and Read story in reach (above the device, or floating at the bottom in full screen view, where Hide tucks it away).
 - The content is the Sprint 4 design coverage review of 8 December 2026, unchanged. Dev mode is tooling around the device; it changes no screen and no business rule.
 - Files: `devmode.js` and `devmode.css` (panel), `devstories.js` (stories, coverage, screens), `devrecipes.js` (the steps for each state, taken from the scripts that captured the coverage review's screenshots), `devshim.js` (runs those steps in the page).
 - Checked: all 214 states were replayed in the built page with no errors and compared with the coverage review's screenshots. Recorded steps run on iPhone in portrait; some long screens open at the top rather than scrolled to the detail the review's screenshot shows.
