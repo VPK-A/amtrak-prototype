@@ -1078,7 +1078,7 @@ function profileV3(r, ri) {
 function editorInline(r, ri, field) {
   if (!r.u.edit || r.u.edit.p.field !== field) r.u.edit = R('edit', { field });
   const er = r.u.edit; const o = EDITORS[field](er, ri, true);
-  return `<div data-ri-edit>${o.body}<div class="inlinepanel__actions">${er.u.busy ? `<button class="ads-btn" type="button" aria-busy="true" disabled>${ic('spinner-static')}Saving</button><button class="ads-btn ads-btn--tertiary" type="button" data-a="cancel-busy-inline">Cancel</button>` : `<button class="ads-btn ads-btn--tertiary" type="button" data-a="edit-inline-cancel">Cancel</button><button class="ads-btn" type="button" data-a="edit-save" ${o.saveDisabled ? 'disabled' : ''}>${o.saveLabel || 'Save'}</button>`}</div>${o.saveDisabled && o.noSaveWhy ? `<p class="ads-helper">${o.noSaveWhy}</p>` : ''}</div>`;
+  return `<div data-ri-edit>${o.body}<div class="inlinepanel__actions">${er.u.busy ? loadGroup('Saving', 'cancel-busy-inline') : `<button class="ads-btn ads-btn--tertiary" type="button" data-a="edit-inline-cancel">Cancel</button><button class="ads-btn" type="button" data-a="edit-save" ${o.saveDisabled ? 'disabled' : ''}>${o.saveLabel || 'Save'}</button>`}</div>${o.saveDisabled && o.noSaveWhy ? `<p class="ads-helper">${o.noSaveWhy}</p>` : ''}</div>`;
 }
 
 // Focused editor (V1, V2)

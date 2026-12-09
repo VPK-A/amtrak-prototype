@@ -259,8 +259,15 @@ function netAlert(r) {
 }
 const alertBox = (tone, title, text, action = '', close = false) => `<div class="ads-alert ads-alert--${tone}" role="${tone === 'error' ? 'alert' : 'status'}">${ic(tone === 'error' ? 'alert-diamond' : tone === 'warning' ? 'alert-triangle' : tone === 'success' ? 'check-circle' : 'info-circle', 'ads-alert__icon')}<div class="ads-alert__content">${title ? `<p class="ads-alert__title">${title}</p>` : ''}<p class="ads-alert__description">${text}</p>${action ? `<div class="ads-alert__actions">${action}</div>` : ''}</div>${close ? `<button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="alert-close" aria-label="Dismiss">${ic('close')}</button>` : ''}</div>`;
 const alertLink = (a, label, attrs = '') => `<button class="ads-link ads-link--sm linkbtn ads-alert__link" type="button" data-a="${a}" ${attrs}>${label}</button>`;
+// Loading Button Group (Figma 9539:115771, "Loading Button Group"): the loading button fills the row and the cancel is a
+// 44px square secondary icon button with a close X, 12px apart. Every loading + cancel pair uses this.
+// Both are secondary, as drawn, whatever the role of the button that started the wait. status: a role="status" span
+// instead of a busy button.
+const loadGroup = (busyLabel, cancelAct, o = {}) => `<div class="ads-loadgroup ${o.cls || ''}">${o.status
+  ? `<span class="ads-btn ads-btn--secondary ads-loadgroup__load" role="status">${ic('spinner-static')}${busyLabel}</span>`
+  : `<button class="ads-btn ads-btn--secondary ads-loadgroup__load" type="button" aria-busy="true">${ic('spinner-static')}${busyLabel}</button>`}<button class="ads-btn ads-btn--secondary ads-loadgroup__cancel busy-cancel" type="button" data-a="${cancelAct}" aria-label="Cancel">${ic('close')}</button></div>`;
 function busyBtn(r, label, busyLabel, attrs = '') {
-  return r.u.busy ? `<div class="busyrow"><button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}${busyLabel}</button><button class="ads-btn ads-btn--tertiary ads-btn--sm busy-cancel" type="button" data-a="cancel-busy">Cancel</button></div>`
+  return r.u.busy ? loadGroup(busyLabel, 'cancel-busy', { cls: 'busyrow' })
     : `<button class="ads-btn ads-btn--block" type="button" ${attrs}>${label}</button>`;
 }
 
