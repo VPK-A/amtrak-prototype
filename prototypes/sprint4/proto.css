@@ -1115,3 +1115,12 @@ body.view-full .device { top: 0; left: 0; margin: 0; }
 /* Full screen view: the device's own keyboard is used, so the mock iOS keyboard and the space reserved for it are dropped */
 body.view-full .ios-kb { display: none !important; }
 body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
+
+/* Loading Button Group (Figma 9539:115771): loading button fills the row; cancel is a 44px square secondary icon button.
+   Both are secondary (white, brand border, brand label). Selectors are doubled to outrank per-screen button rules. */
+.ads-loadgroup.ads-loadgroup { display: flex; flex-direction: row; align-items: center; gap: var(--ads-space-12); width: 100%; flex-wrap: nowrap; }
+.device .ads-loadgroup.ads-loadgroup > .ads-btn.ads-loadgroup__load { flex: 1 1 0; min-width: 0; width: auto; height: var(--ads-size-interactive-md); min-height: var(--ads-size-interactive-md); gap: var(--ads-space-8); padding: 0 var(--ads-space-24); font-size: var(--ads-type-button-size); line-height: var(--ads-type-button-line-height); letter-spacing: var(--ads-type-button-letter-spacing); cursor: default; pointer-events: none; opacity: 1; }
+.device .ads-loadgroup.ads-loadgroup > .ads-btn.ads-loadgroup__load .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); flex: none; }
+.device .ads-loadgroup.ads-loadgroup > .ads-btn.ads-loadgroup__cancel { flex: none; width: var(--ads-size-interactive-md); min-width: var(--ads-size-interactive-md); height: var(--ads-size-interactive-md); min-height: var(--ads-size-interactive-md); padding: 0; }
+.device .ads-loadgroup.ads-loadgroup > .ads-btn.ads-loadgroup__cancel .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
+.inlinepanel__actions > .ads-loadgroup { flex: 1; }
