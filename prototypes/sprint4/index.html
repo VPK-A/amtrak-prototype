@@ -1686,7 +1686,6 @@ body:not(.chrome-hidden) .main { grid-template-columns: minmax(0, 1fr) calc(var(
 .pdialog p { margin: 0; color: var(--ads-content-text-secondary); }
 .pdialog__actions { display: flex; flex-direction: column-reverse; gap: var(--ads-space-8); }
 .toast-wrap { position: absolute; left: 0; right: 0; bottom: 112px; z-index: 22; display: flex; justify-content: center; pointer-events: none; padding: 0 var(--ads-space-16); }
-.toast-wrap .ads-toast { transform-origin: 50% 100%; } /* taps pass through to the screen; a downward drag that starts on it dismisses it (motion.js) */
 .device--ipad .toast-wrap { bottom: 32px; }
 .device--iphone.device--landscape .toast-wrap { bottom: 90px; }
 .sheet-layer ~ .toast-wrap, .cover-layer ~ .toast-wrap { bottom: 104px; }
@@ -10429,34 +10428,24 @@ A.tab = (t, ri) => {
 };
 
 // ---------- Toast motion ----------
-// Enter: rises 20px from just above the footer, fades in and settles from 96% (320 ms, emphasized ease-out); the shadow
-// grows from tight to its resting depth; the icon follows ~100 ms later (success pops, warning pulses, error nudges
-// once). Success may settle with the slightest overshoot; warnings and errors land flat. Exit: fades and drops 8px in
-// 180 ms with an accelerating curve (exits are shorter than entrances). A toast replacing another cross-fades in
-// place. Reduced motion: a 150 ms fade, no travel or scale.
-const TEASE = { enter: 'cubic-bezier(0.05, 0.7, 0.1, 1)', success: 'cubic-bezier(0.34, 1.32, 0.64, 1)', exit: 'cubic-bezier(0.3, 0, 0.8, 0.15)' };
+// Enter: rises 16px from just above the footer while fading in, on one long soft ease-out (360 ms), the same for
+// every kind: no scale, no shadow change, no overshoot, and the icon has no motion of its own. Exit: fades
+// and drops 8px in 220 ms. A toast replacing another cross-fades in place. Reduced motion: a 150 ms fade, no travel.
+const TEASE = { enter: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 function toastKey(dev) { const t = dev && dev.querySelector('.toast-wrap .ads-toast'); return t ? t.className + '|' + t.textContent.trim() : null; }
 function toastMotion(dev, prevKey, curKey, ghost, off) {
   if (prevKey && !curKey) {
     if (TOASTDRAG.gone) { TOASTDRAG.gone = false; return; } // swiped away: it already left with the finger
-    return ghostOut(ghost, off ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 8px' }], off ? 150 : 180, TEASE.exit);
+    return ghostOut(ghost, off ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 8px' }], off ? 150 : 220, TEASE.exit);
   }
   if (!curKey) return;
   const el = dev.querySelector('.toast-wrap .ads-toast'), kind = (el.className.match(/ads-toast--(\w+)/) || [])[1] || 'info';
   if (prevKey) { // replacing a toast: cross-fade in place, no movement
-    ghostOut(ghost, [{ opacity: 1 }, { opacity: 0 }], MT.fade, EASE.standard);
-    return play('toast', '.toast-wrap .ads-toast', [{ opacity: 0 }, { opacity: 1 }], { duration: MT.control, easing: EASE.standard });
+    ghostOut(ghost, [{ opacity: 1 }, { opacity: 0 }], MT.control, EASE.standard);
+    return play('toast', '.toast-wrap .ads-toast', [{ opacity: 0 }, { opacity: 1 }], { duration: MT.panel, easing: EASE.standard });
   }
   if (off) return play('toast', '.toast-wrap .ads-toast', [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'linear' });
-  play('toast', '.toast-wrap .ads-toast', [
-    { opacity: 0, translate: '0 20px', scale: '0.96', boxShadow: '0 1px 2px rgba(0,0,0,.12)' },
-    { opacity: 1, offset: 0.55 },
-    { opacity: 1, translate: '0 0', scale: '1', boxShadow: '0 4px 12px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.12)' }
-  ], { duration: 320, easing: kind === 'success' ? TEASE.success : TEASE.enter });
-  const icon = { success: [{ scale: '0.4', opacity: 0 }, { scale: '1.12', opacity: 1, offset: 0.6 }, { scale: '1', opacity: 1 }],
-    warning: [{ scale: '1' }, { scale: '1.15', offset: 0.45 }, { scale: '1' }],
-    error: [{ translate: '0 0' }, { translate: '-3px 0', offset: 0.25 }, { translate: '3px 0', offset: 0.55 }, { translate: '-1px 0', offset: 0.8 }, { translate: '0 0' }] }[kind];
-  if (icon) play('toasticon', '.toast-wrap .ads-toast > .ads-icon', icon, { duration: kind === 'error' ? 300 : 260, delay: 110, easing: EASE.standard });
+  play('toast', '.toast-wrap .ads-toast', [{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 360, easing: TEASE.enter });
   // Haptic on arrival only, where the device allows it (Android browsers; iOS Safari ignores it)
   try { if (navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(kind === 'error' ? [14, 60, 14] : kind === 'warning' ? 18 : 10); } catch (e) {}
 }
@@ -10490,7 +10479,7 @@ const toastDragEnd = () => {
       .onfinish = () => { clearTimeout(toastT); TOASTDRAG.gone = true; V().toast = null; render(); };
     return;
   }
-  el.animate([{ translate: `0 ${dy}px`, opacity: el.style.opacity }, { translate: '0 0', opacity: 1 }], { duration: 240, easing: TEASE.success });
+  el.animate([{ translate: `0 ${dy}px`, opacity: el.style.opacity }, { translate: '0 0', opacity: 1 }], { duration: 280, easing: TEASE.enter });
   el.style.translate = ''; el.style.opacity = ''; toastResume();
 };
 document.addEventListener('pointerup', toastDragEnd, true); document.addEventListener('pointercancel', toastDragEnd, true);
