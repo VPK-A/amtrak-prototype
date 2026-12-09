@@ -141,7 +141,13 @@ function confirmDiscard(go) {
 function dialog(o) { o.back = NAV_BACK; nav().dialog = o; pendingFocus = '.pdialog [data-dlg]'; render(); }
 function closeDialog(then) { const o = nav().dialog; nav().dialog = null; pendingFocus = o && o.returnFocus || 'title'; render(); if (then) then(); }
 let toastT;
-function toast(msg, kind = 'success') { V().toast = { msg, kind }; render(); clearTimeout(toastT); const v = V(); toastT = setTimeout(() => { v.toast = null; render(); }, 3200); }
+// Toast dwell: about 4 s, plus 1 s per 10 words, up to 8 s. Touching, hovering or focusing the toast pauses it.
+const toastDwell = msg => Math.min(8000, 4000 + Math.round(String(msg).split(/\s+/).length / 10) * 1000);
+const TOASTT = { left: 0, at: 0, v: null };
+function toastArm(ms) { clearTimeout(toastT); TOASTT.left = ms; TOASTT.at = performance.now(); const v = TOASTT.v; toastT = setTimeout(() => { if (v.toast) { v.toast = null; render(); } }, ms); }
+function toastPause() { if (!TOASTT.v || !TOASTT.v.toast) return; clearTimeout(toastT); TOASTT.left = Math.max(1200, TOASTT.left - (performance.now() - TOASTT.at)); }
+function toastResume() { if (TOASTT.v && TOASTT.v.toast) toastArm(TOASTT.left); }
+function toast(msg, kind = 'success') { V().toast = { msg, kind }; TOASTT.v = V(); render(); toastArm(toastDwell(msg)); }
 
 // ---------- Location: lets the toolbar keep the same place across versions and devices ----------
 function locOf() {
@@ -362,7 +368,7 @@ function renderDevice() {
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
   const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && (nav().sheet || nav().info) && !webviewOpen() ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
-  h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
+  h += `<div class="toast-wrap" role="status" aria-live="${t && t.kind === 'error' ? 'assertive' : 'polite'}">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
 const tabLabel = t => ({ book: 'Book', trips: 'Trips', 'train-status': 'Train status', support: 'Support' }[t]);
