@@ -216,7 +216,7 @@ A.tab = (t, ri) => {
 
 // ---------- Toast motion ----------
 // Enter: rises 16px from just above the footer while fading in, on one long soft ease-out (360 ms), the same for
-// every kind: no scale, no shadow change, no overshoot. The icon fades in with the toast's last stretch. Exit: fades
+// every kind: no scale, no shadow change, no overshoot, and the icon has no motion of its own. Exit: fades
 // and drops 8px in 220 ms. A toast replacing another cross-fades in place. Reduced motion: a 150 ms fade, no travel.
 const TEASE = { enter: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 function toastKey(dev) { const t = dev && dev.querySelector('.toast-wrap .ads-toast'); return t ? t.className + '|' + t.textContent.trim() : null; }
@@ -233,7 +233,6 @@ function toastMotion(dev, prevKey, curKey, ghost, off) {
   }
   if (off) return play('toast', '.toast-wrap .ads-toast', [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'linear' });
   play('toast', '.toast-wrap .ads-toast', [{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 360, easing: TEASE.enter });
-  if (kind !== 'busy') play('toasticon', '.toast-wrap .ads-toast > .ads-icon', [{ opacity: 0, scale: '0.85' }, { opacity: 1, scale: '1' }], { duration: 280, delay: 80, easing: TEASE.enter });
   // Haptic on arrival only, where the device allows it (Android browsers; iOS Safari ignores it)
   try { if (navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(kind === 'error' ? [14, 60, 14] : kind === 'warning' ? 18 : 10); } catch (e) {}
 }
