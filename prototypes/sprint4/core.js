@@ -620,3 +620,80 @@ function wireToolbar() {
   if ($('#tbCpn')) $('#tbCpn').addEventListener('change', e => { TB.cpn = e.target.value; render(); });
   $('#tbScenario').innerHTML = SCENARIOS.filter(([k]) => !['mi', 'intl', 'unverified'].includes(k)).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
 }
+
+// ---------- Select menu ----------
+// Every Select in the device opens the ADS List under its trigger instead of the OS picker. The native
+// <select> stays in the page as the form control: choosing a row sets its value and fires `change`.
+let SELMENU = null;
+const selOf = el => { const w = el && el.closest && el.closest('#device .ads-control--select, #device .fl-pill__ctl'); const s = w && w.querySelector('select'); return s && !s.disabled ? s : null; };
+function closeSelMenu(refocus) {
+  const m = SELMENU; if (!m) return; SELMENU = null;
+  m.el.remove();
+  if (m.wrap.isConnected) m.wrap.classList.remove('is-open');
+  if (m.sel.isConnected) { m.sel.setAttribute('aria-expanded', 'false'); m.sel.removeAttribute('aria-controls'); if (refocus) m.sel.focus(); }
+}
+function openSelMenu(sel) {
+  if (SELMENU && SELMENU.sel === sel) { closeSelMenu(true); return; }
+  closeSelMenu();
+  const dev = $('#device'), wrap = sel.parentElement;
+  const opts = [...sel.options].filter(o => !o.hidden);
+  if (!opts.length) return;
+  const el = document.createElement('div');
+  el.className = 'ads-selmenu'; el.id = 'ads-selmenu'; el.setAttribute('role', 'listbox');
+  const lab = sel.getAttribute('aria-label') || (sel.labels && sel.labels[0] && sel.labels[0].textContent.trim()) || 'Options';
+  el.setAttribute('aria-label', lab);
+  opts.forEach(o => {
+    const r = document.createElement('div');
+    r.className = 'ads-selmenu__row'; r.setAttribute('role', 'option'); r.tabIndex = -1; r.dataset.v = o.value;
+    r.setAttribute('aria-selected', String(o.selected));
+    if (o.disabled) r.setAttribute('aria-disabled', 'true');
+    const s = document.createElement('span'); s.textContent = o.textContent; r.appendChild(s);
+    el.appendChild(r);
+  });
+  dev.appendChild(el);
+  // place it under the trigger, in the device's own (unscaled) coordinates; flip above when there is no room
+  const k = dev.getBoundingClientRect().width / dev.offsetWidth || 1, d = dev.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  const W = dev.offsetWidth, H = dev.offsetHeight, gap = 8, edge = 12;
+  const top = (w.bottom - d.top) / k, above = (w.top - d.top) / k;
+  el.style.minWidth = Math.min(w.width / k, W - edge * 2) + 'px';
+  el.style.maxWidth = (W - edge * 2) + 'px';
+  const below = H - top - gap - edge, up = above - gap - edge;
+  const flip = below < Math.min(el.scrollHeight, 132) && up > below;
+  el.style.maxHeight = Math.max(88, Math.min(flip ? up : below, 320)) + 'px';
+  el.style.left = Math.max(edge, Math.min((w.left - d.left) / k, W - edge - el.offsetWidth)) + 'px';
+  el.style.top = (flip ? above - gap - el.offsetHeight : top + gap) + 'px';
+  wrap.classList.add('is-open'); sel.setAttribute('aria-expanded', 'true'); sel.setAttribute('aria-controls', el.id);
+  SELMENU = { el, sel, wrap };
+  const rows = () => [...el.querySelectorAll('.ads-selmenu__row:not([aria-disabled="true"])')];
+  const pick = r => {
+    const v = r.dataset.v, id = sel.id, changed = sel.value !== v;
+    closeSelMenu(true);
+    if (changed) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); const n = id && document.getElementById(id); if (n && n !== document.activeElement) n.focus(); }
+  };
+  el.addEventListener('click', e => { const r = e.target.closest('.ads-selmenu__row'); e.stopPropagation(); if (r && r.getAttribute('aria-disabled') !== 'true') pick(r); });
+  el.addEventListener('keydown', e => {
+    const rs = rows(), i = rs.indexOf(document.activeElement);
+    const go = n => { e.preventDefault(); e.stopPropagation(); if (rs[n]) rs[n].focus(); };
+    if (e.key === 'ArrowDown') go(Math.min(i + 1, rs.length - 1));
+    else if (e.key === 'ArrowUp') go(Math.max(i - 1, 0));
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(rs.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (rs[i]) pick(rs[i]); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSelMenu(true); }
+    else if (e.key === 'Tab') { e.preventDefault(); closeSelMenu(true); }
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { const c = e.key.toLowerCase(), n = rs.find((r, j) => j > i && r.textContent.trim().toLowerCase().startsWith(c)) || rs.find(r => r.textContent.trim().toLowerCase().startsWith(c)); if (n) n.focus(); }
+  });
+  const rs = rows(); (rs.find(r => r.getAttribute('aria-selected') === 'true') || rs[0] || el).focus({ preventScroll: false });
+}
+document.addEventListener('click', e => {
+  if (SELMENU && SELMENU.el.contains(e.target)) return;
+  const s = selOf(e.target);
+  if (s) { e.preventDefault(); openSelMenu(s); return; }
+  closeSelMenu();
+}, true);
+document.addEventListener('keydown', e => {
+  const s = e.target.tagName === 'SELECT' && selOf(e.target); if (!s) return;
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openSelMenu(s); }
+}, true);
+document.addEventListener('scroll', e => { if (SELMENU && !SELMENU.el.contains(e.target)) closeSelMenu(); }, true);
+window.addEventListener('resize', () => closeSelMenu());

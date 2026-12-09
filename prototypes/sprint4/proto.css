@@ -1124,3 +1124,19 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .device .ads-loadgroup.ads-loadgroup > .ads-btn.ads-loadgroup__cancel { flex: none; width: var(--ads-size-interactive-md); min-width: var(--ads-size-interactive-md); height: var(--ads-size-interactive-md); min-height: var(--ads-size-interactive-md); padding: 0; }
 .device .ads-loadgroup.ads-loadgroup > .ads-btn.ads-loadgroup__cancel .ads-icon { width: var(--ads-size-icon-md); height: var(--ads-size-icon-md); }
 .inlinepanel__actions > .ads-loadgroup { flex: 1; }
+
+/* Select, open: the menu is the ADS List placed under the trigger (Figma 9746:116525). surface-raised,
+   1px border/subtle, radius/4, elevation-md; 44px rows with space/12 sides on Body. The trigger takes the
+   2px brand border and its chevron flips. The native picker never opens, so the page owns the open state. */
+#device .ads-control--select > select:not(:disabled), #device .fl-pill__ctl > select:not(:disabled) { pointer-events: none; }
+#device .ads-control--select:not(.is-disabled), #device .fl-pill__ctl { cursor: pointer; }
+#device .ads-control--select.is-open { --_border: var(--ads-border-brand); --_border-w: 2px; }
+#device .fl-pill__ctl.is-open > select { border-color: var(--ads-border-brand); box-shadow: inset 0 0 0 1px var(--ads-border-brand); }
+#device :is(.ads-control--select, .fl-pill__ctl).is-open > .ads-icon { transform: rotate(180deg); }
+.ads-selmenu { position: absolute; z-index: 900; box-sizing: border-box; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--ads-background-surface-raised); border: 1px solid var(--ads-border-subtle); border-radius: var(--ads-radius-4); box-shadow: var(--ads-shadow-elevation-md, 0 4px 8px rgb(0 0 0 / 0.2)); }
+.ads-selmenu__row { flex: none; display: flex; align-items: center; gap: var(--ads-space-8); min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-12); color: var(--ads-content-text-primary); font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); font-weight: var(--ads-font-weight-regular, 400); cursor: pointer; outline: none; }
+.ads-selmenu__row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ads-selmenu__row:hover { background: var(--ads-background-surface-hover); }
+.ads-selmenu__row[aria-selected="true"] { background: var(--ads-background-surface-selected); }
+.ads-selmenu__row:focus-visible { box-shadow: inset 0 0 0 2px var(--ads-border-focus); }
+.ads-selmenu__row[aria-disabled="true"] { color: var(--ads-content-text-disabled); cursor: not-allowed; background: none; }
