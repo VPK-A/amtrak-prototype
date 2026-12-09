@@ -75,7 +75,6 @@ body:not(.chrome-hidden) .main { grid-template-columns: minmax(0, 1fr) calc(var(
 .pdialog p { margin: 0; color: var(--ads-content-text-secondary); }
 .pdialog__actions { display: flex; flex-direction: column-reverse; gap: var(--ads-space-8); }
 .toast-wrap { position: absolute; left: 0; right: 0; bottom: 112px; z-index: 22; display: flex; justify-content: center; pointer-events: none; padding: 0 var(--ads-space-16); }
-.toast-wrap .ads-toast { transform-origin: 50% 100%; } /* taps pass through to the screen; a downward drag that starts on it dismisses it (motion.js) */
 .device--ipad .toast-wrap { bottom: 32px; }
 .device--iphone.device--landscape .toast-wrap { bottom: 90px; }
 .sheet-layer ~ .toast-wrap, .cover-layer ~ .toast-wrap { bottom: 104px; }
