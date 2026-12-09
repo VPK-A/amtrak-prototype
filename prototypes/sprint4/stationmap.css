@@ -266,6 +266,8 @@
 .ss-localert .ads-alert__icon { margin-top: var(--ads-space-12); }
 .ss-localert .ads-alert__description { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
 .ss-localert__link { align-self: flex-start; margin-top: var(--ads-space-4); }
+.ss-localert__links { display: flex; flex-wrap: wrap; gap: var(--ads-space-16); }
+.ss-localert__links .ss-localert__link { margin-top: var(--ads-space-4); }
 .ss-localert__close { flex: none; margin-top: var(--ads-space-4); color: var(--ads-content-icon-primary); }
 
 /* Amtrak Location Preferences (Figma 3896:173633): the app's location setting, simulated */
