@@ -75,7 +75,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await ev(() => { V().net = 'offline'; }); await dclick('[data-a="assist-answer"][data-t="adult-1"]'); await w(200);
     ok(/offline/i.test(await txt()) && !(await stack()).endsWith('assist') && !(await ev(() => asks(D().booking, 'adult-1'))), `${T} 973 Add offline: no-connection message, stays, nothing saved`);
     await ev(() => { V().net = 'slow'; }); await dclick('[data-a="assist-answer"][data-t="adult-1"]'); await w(200);
-    ok(/Opening questions/.test(await txt()), `${T} 973 slow connection shows progress with Cancel`); await dclick('[data-a="cancel-busy"]');
+    ok(/Loading/.test(await txt()), `${T} 973 slow connection shows progress with Cancel`); await dclick('[data-a="cancel-busy"]');
     await ev(() => { V().net = 'online'; }); await dclick('[data-a="assist-answer"][data-t="adult-1"]'); await w(950);
     ok((await stack()).endsWith('assist') && /Traveler 1/.test(await txt()), `${T} 973 Add opens Traveler 1's questions, named`);
     const ans = async (cat, extra) => { await ev(([cat, extra]) => { const r = sheet().stack[sheet().stack.length - 1]; r.u.d = Object.assign({ cat, dis: [], wc: '', needs: [], for: '', animal: '' }, extra); render(); }, [cat, extra]); await dclick('[data-a="assist-confirm"]'); await w(350); };
