@@ -138,8 +138,7 @@ function afterRenderMotion(dev, prev, cur, ghosts, ind) {
     if (prev.dialog && !cur.dialog) ghostOut(ghosts.dialog, off ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.98)' }], MT.fade);
     if (!prev.cover && cur.cover) play('cover', '.cover-layer .pcover', off || IPAD() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: '0 100%' }, { translate: '0 0' }], { duration: off ? MT.fade : MT.panel + 40, easing: EASE.settle });
     if (prev.cover && !cur.cover) ghostOut(ghosts.cover, off || IPAD() ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0' }, { translate: '0 100%' }], off ? MT.fade : MT.close);
-    if (cur.toast && cur.toast !== prev.toast) play('toast', '.toast-wrap .ads-toast', off ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: MT.control, easing: EASE.settle });
-    if (prev.toast && !cur.toast) ghostOut(ghosts.toast, [{ opacity: 1 }, { opacity: 0 }], MT.fade);
+    if (cur.toast !== prev.toast) toastMotion(dev, prev.toast, cur.toast, ghosts.toast, off);
     // Tab switch: top-level destinations change in place, with no transition; only the tab indicator moves
     // Supporting information: the sheet rises from the bottom over a dimmed, inactive task, and reverses on close
     if (!prev.info && cur.info) {
@@ -176,7 +175,7 @@ render = function () {
   const n = nav(), open = $('.gs.is-open', dev);
   dev.classList.toggle('mo-reduced', motionOff());
   dev.classList.toggle('has-overlay', !!(n.sheet || n.cover));
-  const cur = { v: TB.v, dev: TB.dev, orient: TB.orient, sheet: n.sheet, dialog: n.dialog, cover: n.cover, toast: V().toast && V().toast.msg, tab: n.tab, info: n.info ? n.info.stack.join('>') : null, gsOpen: open ? open.id.slice(3) : null };
+  const cur = { v: TB.v, dev: TB.dev, orient: TB.orient, sheet: n.sheet, dialog: n.dialog, cover: n.cover, toast: toastKey(dev), tab: n.tab, info: n.info ? n.info.stack.join('>') : null, gsOpen: open ? open.id.slice(3) : null };
   afterRenderMotion(dev, prev, cur, ghosts, ind);
   MOTION.prev = cur;
 };
@@ -214,3 +213,70 @@ A.tab = (t, ri) => {
   tabBeforeMotion(t, ri);
   const m2 = $('#device .app-main'); if (m2) m2.scrollTop = v.tabScroll[to] || 0;
 };
+
+// ---------- Toast motion ----------
+// Enter: rises 20px from just above the footer, fades in and settles from 96% (320 ms, emphasized ease-out); the shadow
+// grows from tight to its resting depth; the icon follows ~100 ms later (success pops, warning pulses, error nudges
+// once). Success may settle with the slightest overshoot; warnings and errors land flat. Exit: fades and drops 8px in
+// 180 ms with an accelerating curve (exits are shorter than entrances). A toast replacing another cross-fades in
+// place. Reduced motion: a 150 ms fade, no travel or scale.
+const TEASE = { enter: 'cubic-bezier(0.05, 0.7, 0.1, 1)', success: 'cubic-bezier(0.34, 1.32, 0.64, 1)', exit: 'cubic-bezier(0.3, 0, 0.8, 0.15)' };
+function toastKey(dev) { const t = dev && dev.querySelector('.toast-wrap .ads-toast'); return t ? t.className + '|' + t.textContent.trim() : null; }
+function toastMotion(dev, prevKey, curKey, ghost, off) {
+  if (prevKey && !curKey) {
+    if (TOASTDRAG.gone) { TOASTDRAG.gone = false; return; } // swiped away: it already left with the finger
+    return ghostOut(ghost, off ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 8px' }], off ? 150 : 180, TEASE.exit);
+  }
+  if (!curKey) return;
+  const el = dev.querySelector('.toast-wrap .ads-toast'), kind = (el.className.match(/ads-toast--(\w+)/) || [])[1] || 'info';
+  if (prevKey) { // replacing a toast: cross-fade in place, no movement
+    ghostOut(ghost, [{ opacity: 1 }, { opacity: 0 }], MT.fade, EASE.standard);
+    return play('toast', '.toast-wrap .ads-toast', [{ opacity: 0 }, { opacity: 1 }], { duration: MT.control, easing: EASE.standard });
+  }
+  if (off) return play('toast', '.toast-wrap .ads-toast', [{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'linear' });
+  play('toast', '.toast-wrap .ads-toast', [
+    { opacity: 0, translate: '0 20px', scale: '0.96', boxShadow: '0 1px 2px rgba(0,0,0,.12)' },
+    { opacity: 1, offset: 0.55 },
+    { opacity: 1, translate: '0 0', scale: '1', boxShadow: '0 4px 12px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.12)' }
+  ], { duration: 320, easing: kind === 'success' ? TEASE.success : TEASE.enter });
+  const icon = { success: [{ scale: '0.4', opacity: 0 }, { scale: '1.12', opacity: 1, offset: 0.6 }, { scale: '1', opacity: 1 }],
+    warning: [{ scale: '1' }, { scale: '1.15', offset: 0.45 }, { scale: '1' }],
+    error: [{ translate: '0 0' }, { translate: '-3px 0', offset: 0.25 }, { translate: '3px 0', offset: 0.55 }, { translate: '-1px 0', offset: 0.8 }, { translate: '0 0' }] }[kind];
+  if (icon) play('toasticon', '.toast-wrap .ads-toast > .ads-icon', icon, { duration: kind === 'error' ? 300 : 260, delay: 110, easing: EASE.standard });
+  // Haptic on arrival only, where the device allows it (Android browsers; iOS Safari ignores it)
+  try { if (navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(kind === 'error' ? [14, 60, 14] : kind === 'warning' ? 18 : 10); } catch (e) {}
+}
+// Swipe down to dismiss (timed toasts only; a standing message such as "You're offline" springs back). Taps pass
+// through the toast to the screen underneath, so it never blocks a button; a drag that starts on the toast and moves
+// down more than 6px becomes a swipe: the toast follows the finger, and a flick or a drag past 40px sends it away,
+// a short drag springs back. Touching or hovering the toast pauses its timer.
+const TOASTDRAG = { down: false, on: false, y0: 0, t0: 0, dy: 0, el: null, gone: false, over: false };
+const toastAt = (x, y) => { const el = document.querySelector('#device .toast-wrap .ads-toast'); if (!el) return null; const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? el : null; };
+document.addEventListener('pointerdown', e => {
+  const el = toastAt(e.clientX, e.clientY); if (!el) return;
+  Object.assign(TOASTDRAG, { down: true, on: false, el, y0: e.clientY, t0: performance.now(), dy: 0 }); toastPause();
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!TOASTDRAG.down) { const over = !!toastAt(e.clientX, e.clientY); if (over !== TOASTDRAG.over) { TOASTDRAG.over = over; over ? toastPause() : toastResume(); } return; }
+  const dev = devEl(), z = dev.getBoundingClientRect().height / dev.offsetHeight || 1, d = (e.clientY - TOASTDRAG.y0) / z;
+  if (!TOASTDRAG.on) { if (Math.abs(d) < 6) return; TOASTDRAG.on = true; TOASTDRAG.el.getAnimations().forEach(a => a.finish()); MOTION.live = MOTION.live.filter(x => x.key !== 'toast' && x.key !== 'toasticon'); }
+  e.preventDefault(); TOASTDRAG.dy = d > 0 ? d : d / 4; // upward drags resist
+  TOASTDRAG.el.style.translate = `0 ${TOASTDRAG.dy}px`; TOASTDRAG.el.style.opacity = String(Math.max(0.2, 1 - Math.max(0, TOASTDRAG.dy) / 120));
+}, { capture: true, passive: false });
+const toastDragEnd = () => {
+  if (!TOASTDRAG.down) return; TOASTDRAG.down = false;
+  if (!TOASTDRAG.on) { if (!TOASTDRAG.over) toastResume(); return; } // a tap: it went through to the screen
+  TOASTDRAG.on = false;
+  // the drag shouldn't also click what's underneath
+  const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', eat, true), 0);
+  const el = TOASTDRAG.el, dy = TOASTDRAG.dy, v = dy / Math.max(1, performance.now() - TOASTDRAG.t0);
+  if (V().toast && (dy > 40 || (dy > 12 && v > 0.5))) {
+    const ms = Math.max(90, Math.min(180, 180 - v * 60));
+    el.animate([{ translate: `0 ${dy}px`, opacity: el.style.opacity }, { translate: `0 ${dy + 60}px`, opacity: 0 }], { duration: ms, easing: TEASE.exit, fill: 'forwards' })
+      .onfinish = () => { clearTimeout(toastT); TOASTDRAG.gone = true; V().toast = null; render(); };
+    return;
+  }
+  el.animate([{ translate: `0 ${dy}px`, opacity: el.style.opacity }, { translate: '0 0', opacity: 1 }], { duration: 240, easing: TEASE.success });
+  el.style.translate = ''; el.style.opacity = ''; toastResume();
+};
+document.addEventListener('pointerup', toastDragEnd, true); document.addEventListener('pointercancel', toastDragEnd, true);
