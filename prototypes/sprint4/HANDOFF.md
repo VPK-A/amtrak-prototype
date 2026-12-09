@@ -1215,3 +1215,8 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Swipe down on a toast to dismiss it; a short drag springs back. Taps go through the toast to the screen, so it never blocks a button.
 - Errors are announced assertively, others politely. Android browsers get a light vibration on arrival (iOS Safari doesn't support it). Reduced motion: a 150 ms fade only.
 
+
+**Alert banners can always be closed (2026-12-09)**
+- Every in-app alert banner has a close X, matching the Figma Alert with "Show close" on. Banners that already had their own close keep it. The web view verification pages (NMA-21) are excluded, and toasts are unchanged.
+- Closing hides that message on the current screen and moves focus to the screen title. It shows again if the screen is opened again or the message changes.
+- Alerts sit at the top of the content, under the header. Offline is only ever a toast, except on the web view pages.

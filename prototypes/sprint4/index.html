@@ -10631,6 +10631,29 @@ function placeToast() {
 const renderBeforeToastPlace = render;
 render = function () { renderBeforeToastPlace.apply(this, arguments); placeToast(); };
 
+// ---------- Alert banners can always be closed (Figma Alert "Show close" on every banner) ----------
+// Every in-app alert banner gets a close X unless it already has its own. The web view verification pages (the
+// cover) are excluded: they're web content with their own messages. Toasts aren't alerts and aren't touched.
+// Closing hides that message on this screen; it comes back if the screen is opened again or the message changes.
+const alertScreenKey = () => { const n = nav(); return [n.tab, n.sheet ? n.sheet.id + ':' + n.sheet.stack.map(r => r.s).join('>') : '', n.info ? n.info.stack.join('>') : ''].join('|'); };
+const alertKey = el => (el.querySelector('.ads-alert__content') || el).textContent.replace(/\s+/g, ' ').trim().slice(0, 160);
+function alertCloses() {
+  const dev = $('#device'); if (!dev) return; const v = V(), sk = alertScreenKey();
+  if (v.alertScreen !== sk) { v.alertScreen = sk; v.alertOff = new Set(); }
+  $$('.ads-alert', dev).forEach(el => {
+    if (el.closest('.cover-layer, .mo-ghost')) return;
+    const k = alertKey(el); if (!k) return;
+    if (v.alertOff.has(k)) { el.remove(); return; }
+    if ([...el.children].some(c => c.matches('button, .ads-icon-btn') && (/^(Dismiss|Close)/i.test(c.getAttribute('aria-label') || '') || /close|dismiss/i.test((c.dataset.a || '') + ' ' + c.className)))) return; // has its own close
+    const title = el.querySelector('.ads-alert__title'), what = (title ? title.textContent : k).trim().replace(/\s+/g, ' ').slice(0, 60);
+    el.insertAdjacentHTML('beforeend', `<button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="alert-x" aria-label="Dismiss: ${esc(what)}">${ic('close')}</button>`);
+    el.lastElementChild.dataset.k = k;
+  });
+}
+A['alert-x'] = t => { V().alertOff.add(t.dataset.k); track('alert_dismissed', {}); pendingFocus = 'title'; render(); };
+const renderBeforeAlertCloses = render;
+render = function () { renderBeforeAlertCloses.apply(this, arguments); alertCloses(); };
+
 /* Sprint 4 prototype: Fare Finder fields shared by Concepts 1 and 3.
    - Discount code (NMA-613): an always-visible optional field for monetary searches, after the traveler
      summary and before Find trains (placement proposed, Q21). Guests and members type a code; members with
