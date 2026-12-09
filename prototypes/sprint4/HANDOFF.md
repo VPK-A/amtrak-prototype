@@ -1220,3 +1220,8 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Every in-app alert banner has a close X, matching the Figma Alert with "Show close" on. Banners that already had their own close keep it. The web view verification pages (NMA-21) are excluded, and toasts are unchanged.
 - Closing hides that message on the current screen and moves focus to the screen title. It shows again if the screen is opened again or the message changes.
 - Alerts sit at the top of the content, under the header. Offline is only ever a toast, except on the web view pages.
+
+**Profile: service animal, international phone, +1 (2026-12-09)**
+- Profile assistance no longer offers the small or medium "Service animal" option. Only "Large service animal" is left, as in booking. A small or medium animal saved earlier is dropped when the form opens. This differs from NMA-628 AC1, which asks for the small or medium option in Profile; the story needs an update.
+- Phone: with International selected there is no "Add phone number" and no other numbers card. Home, business and extension are US/Canada only.
+- The Profile phone row shows US/Canada numbers with +1, for example "+1 (215) 444-5358".
