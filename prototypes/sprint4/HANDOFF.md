@@ -1264,3 +1264,9 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Profile assistance no longer offers the small or medium "Service animal" option. Only "Large service animal" is left, as in booking. A small or medium animal saved earlier is dropped when the form opens. This differs from NMA-628 AC1, which asks for the small or medium option in Profile; the story needs an update.
 - Phone: with International selected there is no "Add phone number" and no other numbers card. Home, business and extension are US/Canada only.
 - The Profile phone row shows US/Canada numbers with +1, for example "+1 (215) 444-5358".
+
+**Copy aligned with Figma (2026-12-09)**
+- Offline on Profile, the edit screens, Passenger discounts and Discount rules: the error toast now reads "You’re offline. Connect to the internet to continue." (Figma PF.11, ED.7, DS.4, RL.3).
+- The assistance loading button reads "Loading" (Figma TR.21, TR.29), with the square X button to cancel as before.
+- Profile's Large service animal help text matches Figma PA.2: small or medium service animals are added in Traveler information after a fare is chosen.
+- The dev-mode story notes (devstories.js) are regenerated from the coverage data with these changes.
