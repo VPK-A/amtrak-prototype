@@ -352,7 +352,7 @@ function renderDevice() {
   if (n.dialog) h += renderDialog(n.dialog);
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
-  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
+  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet && !webviewOpen() ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
   h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
@@ -397,6 +397,8 @@ function navbar(o, ri, ctx) {
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${o.titleBtn ? `<button class="ads-navbar__pill" type="button" data-a="${o.titleBtn.a}"><span class="ads-navbar__pillt">${esc(o.title)}${ic('edit', 'ads-icon--sm')}</span>` : esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}${o.titleBtn ? `<span class="ads-sr-only">. ${esc(o.titleBtn.label)}</span></button>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
+// NMA-21: the Change email pages are a web view mockup, so offline shows only their own error banner, not the app's toast
+const webviewOpen = () => !!(nav().cover && nav().cover.trigger === 'change-email');
 let OFFLINE_TOAST = null; // set by the top screen while offline; shown as the toast
 const offlineAlert = what => { if (V().net === 'offline') OFFLINE_TOAST = `You’re offline. ${what}`; return ''; };
 const offlineAlertOld = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
