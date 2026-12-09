@@ -7,7 +7,7 @@
    explored from there while the story stays readable beside it. Data: devstories.js. The view last used is kept in
    localStorage (s4-devtab); a link ending in #dev opens the panel on Dev mode. */
 (() => {
-  const FIG = 'https://www.figma.com/design/fRSeCmBeUrJ4SGhVGzCP9V/NEW_NextGen-Mobile-App-Designs---SPRINT-4--Copy-?node-id=';
+  const FIG = 'https://www.figma.com/design/MTu2GERBOXjFB24Sw8VovM/NEW_Sprint-4?node-id=';
   const JIRA = 'https://amtrak.atlassian.net/browse/NMA-';
   const LBL = { covered: 'Covered', partly: 'Partly', gap: 'Gap', na: 'Not a design item', decision: 'Design decision' };
   const OLBL = { covered: 'Covered', decision: 'Design decisions', gap: 'Has a gap' };
