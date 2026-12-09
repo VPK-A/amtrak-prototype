@@ -33,6 +33,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => document.querySelector('#device input[name="ph-region"]').compareDocumentPosition(document.querySelector('#device #ph-mobile')) & Node.DOCUMENT_POSITION_FOLLOWING), 'Phone: Number type comes before the number (Figma ED.5)');
   await p.click(D_ + '[data-a="ph-more"]'); await w(300);
   ok(await p.locator(D_ + '.ed-card').count() === 2 && await p.locator(D_ + '#ph-home').count() === 1 && await p.locator(D_ + '[data-a="ph-more"]').count() === 0, 'Add phone number adds a card for other numbers');
+  await p.click(D_ + 'input[name="ph-region"][value="intl"]', { force: true }); await w(300);
+  ok(await p.locator(D_ + '[data-a="ph-more"]').count() === 0 && await p.locator(D_ + '#ph-home').count() === 0, 'International: no Add phone number and no other numbers');
+  await p.click(D_ + 'input[name="ph-region"][value="us"]', { force: true }); await w(300);
   await p.fill(D_ + '#ph-mobile', '2154445358'); await w(200); await p.click(D_ + '.pane__foot [data-a="edit-save"]'); await w(1200);
   ok(await top() === 'profile' && await ev(() => D().profile.phone.mobile) === '2154445358', 'Phone: Save stores a change and returns');
   // Billing address

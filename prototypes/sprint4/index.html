@@ -7823,7 +7823,7 @@ function grow(o) {
 }
 const lockChip = '<span class="ads-lock">Can’t be changed</span>';
 const sectionTitle = (t, extra = '') => `<h3 class="ptitle">${t}${extra}</h3>`;
-const fmtPhone = p => p.region === 'us' ? (p.mobile ? `Mobile (${p.mobile.slice(0, 3)}) ${p.mobile.slice(3, 6)}-${p.mobile.slice(6)}` : 'Not added') : `${(DIAL.find(x => x[0] === p.cc) || DIAL[0])[2]} ${p.intl}`;
+const fmtPhone = p => p.region === 'us' ? (p.mobile ? `Mobile +1 (${p.mobile.slice(0, 3)}) ${p.mobile.slice(3, 6)}-${p.mobile.slice(6)}` : 'Not added') : `${(DIAL.find(x => x[0] === p.cc) || DIAL[0])[2]} ${p.intl}`;
 const fmtAddress = a => a.street ? `${esc(a.street)}${a.apt ? ', ' + esc(a.apt) : ''}<br>${esc(a.city)}${a.state ? ', ' + esc(a.state) : ''} ${esc(a.zip)}<br>${esc((COUNTRIES.find(c => c[0] === a.country) || ['', a.country])[1])}` : 'Not added';
 const maskEmail = e => String(e || '').replace(/^(.)[^@]*?([^@]?)@/, '$1•••••$2@'); // Figma VF.6: first letter, five dots, last letter (n•••••l@gmail.com)
 const stLabel = c => c ? `${ST[c].city}, ${ST[c].st} (${c})` : '';
@@ -8451,7 +8451,9 @@ const assistWho = r => { const b = D().booking, key = (r && r.p && r.p.t) || fir
 // earlier is kept aside (animalLater) for the second questionnaire in Traveler information.
 const toDraft = (m, mode) => {
   const x = { cat: m.cat === 'none' ? '' : m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
-  if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { if (v1()) { x.needs = x.needs.map(n => n === 'animal' ? 'sa' : n); x.saSize = x.animal; } else { x.sa = 'yes'; x.saSize = x.animal; x.needs = x.needs.filter(n => n !== 'animal'); } x.animal = ''; }
+  if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { if (v1()) { x.needs = x.needs.filter(n => n !== 'animal'); } else { x.sa = 'yes'; x.saSize = x.animal; x.needs = x.needs.filter(n => n !== 'animal'); } x.animal = ''; }
+  // Profile no longer offers the small or medium Service animal option (design change 2026-12-09): only Large service animal
+  if (mode !== 'booking' && v1()) x.needs = x.needs.filter(n => n !== 'sa');
   // NMA-628: a small or medium service animal saved in Profile is confirmed later in Traveler information when booking
   if (mode === 'booking' && x.needs.includes('sa')) { x.animalLater = x.saSize || 'small'; x.needs = x.needs.filter(n => n !== 'sa'); }
   if (mode === 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { x.animalLater = x.animal; x.animal = ''; x.needs = x.needs.filter(n => n !== 'animal'); }
@@ -8581,7 +8583,7 @@ function needsBlock(r, x, idp, explain, e = {}) {
   const bookingMode = r.u.mode === 'booking', pa = paFigma(r);
   const wcYes = x.wc === 'yes', comp = x.cat === 'companion', st = x.cat === 'station';
   const locked = false, conflict = assistConflict(x); // Figma 4734:249198: other needs stay selectable; a disability is still required to save
-  const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS.filter(n => n[0] !== 'sa' || pa); // NMA-628: the small or medium service animal option is in Profile only
+  const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS.filter(n => n[0] !== 'sa'); // The small or medium Service animal option was removed from Profile (2026-12-09); booking never had it
   if (bookingMode && x.needs.includes('animal')) snote('Proposal, needs team confirmation: before search only large service animals are asked about, with no follow-up questions. The task and size, and small or medium service animal details, are asked in Traveler information after you choose a fare (NMA-616, not built).');
   const opts = items.map(([k, l, s]) => {
     let dis = locked, why = '';
@@ -8941,8 +8943,8 @@ EDITORS.phone = (r, ri, inline) => {
     : `${fieldHtml({ id: 'ph-cc', f: 'cc', label: 'Country code', select: DIAL.map(([k, n, c]) => [k, `${n} (${c})`]), value: x.cc, cls: 'ph-ccfield' })}${fieldHtml({ id: 'ph-intl', f: 'intl', label: 'Phone number', type: 'tel', value: x.intl, digits: 15, prefix: (DIAL.find(z => z[0] === x.cc) || DIAL[0])[2], autocomplete: 'tel-national', err: e.intl, cls: 'ph-intlfield' })}`; // Figma ED.7: text-only country names, the code reads as part of the number, no helper line
   const card = `<section class="ed-card" aria-labelledby="ph-card-h"><h3 class="ed-card__title" id="ph-card-h">Mobile phone number</h3>${regionQ}${num}</section>`;
   // Add phone number: a second card for home and business numbers (US/Canada)
-  const more = x.region === 'us' ? (r.u.more || x.home || x.business) : r.u.more; // Figma ED.7: Add phone number is offered for International too
-  const other = more ? `<section class="ed-card" aria-labelledby="ph-more-h"><h3 class="ed-card__title" id="ph-more-h">Other phone numbers</h3>${fieldHtml({ id: 'ph-home', f: 'home', label: 'Home', type: 'tel', value: x.home, digits: 10, opt: true, help: 'Must be 10 digits; numbers only.', err: e.home })}${fieldHtml({ id: 'ph-bus', f: 'business', label: 'Business', type: 'tel', value: x.business, digits: 10, opt: true, help: 'Must be 10 digits; numbers only.', err: e.business })}${fieldHtml({ id: 'ph-ext', f: 'ext', label: 'Extension', type: 'tel', value: x.ext, digits: 3, opt: true, help: 'Up to 3 digits.', err: e.ext })}</section>`
+  const more = r.u.more || x.home || x.business; // International: no Add phone number and no other numbers (design change 2026-12-09)
+  const other = x.region !== 'us' ? '' : more ? `<section class="ed-card" aria-labelledby="ph-more-h"><h3 class="ed-card__title" id="ph-more-h">Other phone numbers</h3>${fieldHtml({ id: 'ph-home', f: 'home', label: 'Home', type: 'tel', value: x.home, digits: 10, opt: true, help: 'Must be 10 digits; numbers only.', err: e.home })}${fieldHtml({ id: 'ph-bus', f: 'business', label: 'Business', type: 'tel', value: x.business, digits: 10, opt: true, help: 'Must be 10 digits; numbers only.', err: e.business })}${fieldHtml({ id: 'ph-ext', f: 'ext', label: 'Extension', type: 'tel', value: x.ext, digits: 3, opt: true, help: 'Up to 3 digits.', err: e.ext })}</section>`
     : `<button class="ads-btn ads-btn--secondary ads-btn--block ed-add" type="button" data-a="ph-more">${ic('plus')}Add phone number</button>`;
   const body = `${intro('US/Canada numbers need a mobile number. International numbers need a country code. You can use a number that’s also on another account.')}${netAlert(r)}${card}${other}`;
   return { body, unchanged: !changed, saveDisabled: !changed, noSaveWhy: 'Make a change to save.' };
@@ -8952,8 +8954,8 @@ SAVE.phone = (r, ri) => {
   const x = r.u.d, e = {};
   if (x.region === 'us') { if (!/^\d{10}$/.test(x.mobile)) e.mobile = 'Enter a valid phone number'; }
   else if (!/^\d{5,15}$/.test(x.intl)) e.intl = 'Enter a valid phone number';
-  // The other numbers keep their checks wherever their card is showing (US/Canada, or International after Add phone number)
-  if (x.region === 'us' || r.u.more) { if (x.home && !/^\d{10}$/.test(x.home)) e.home = 'Enter a valid phone number'; if (x.business && !/^\d{10}$/.test(x.business)) e.business = 'Enter a valid phone number'; if (x.ext && !/^\d{1,3}$/.test(x.ext)) e.ext = 'Enter up to 3 digits'; }
+  // The other numbers are checked only for US/Canada; International has no other numbers
+  if (x.region === 'us') { if (x.home && !/^\d{10}$/.test(x.home)) e.home = 'Enter a valid phone number'; if (x.business && !/^\d{10}$/.test(x.business)) e.business = 'Enter a valid phone number'; if (x.ext && !/^\d{1,3}$/.test(x.ext)) e.ext = 'Enter up to 3 digits'; }
   r.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; }
   runSave(r, () => { D().profile.phone = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'phone'));
 };
