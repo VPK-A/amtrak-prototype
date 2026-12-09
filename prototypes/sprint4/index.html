@@ -3826,6 +3826,11 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .b2c__resend { margin-top: calc(-1 * var(--ads-space-4)); }
 .ds-next .b2c__wait { margin-top: calc(-1 * var(--ads-space-20)); }
 .ds-next .b2c .ads-alert__title:empty { display: none; }
+.ds-next .b2c__legal { margin: 0; text-align: center; }
+.ds-next .b2c__legal .ads-link, .ds-next .b2c__legal .linkbtn { font-size: var(--ads-type-body-size); }
+.ds-next .b2c__pw .ads-control { padding-right: var(--ads-space-8); }
+.ds-next .b2c__eye { appearance: none; -webkit-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: var(--ads-radius-4); background: none; color: var(--ads-content-icon-secondary); cursor: pointer; }
+.ds-next .b2c__eye:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: 0; }
 /* Second pass: editor label/helper line boxes on whole pixels (Figma field pitch 88px, 112px with a helper) */
 .ds-next .pane--ed .ads-field__label, .ds-next .pane--ed .ads-fieldset > .ads-field-label { line-height: 22px; }
 .ds-next .pane--ed .ads-helper { line-height: 16px; }
@@ -7408,7 +7413,7 @@ function renderDevice() {
   if (n.dialog) h += renderDialog(n.dialog);
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
-  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
+  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet && !webviewOpen() ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
   h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
@@ -7453,6 +7458,8 @@ function navbar(o, ri, ctx) {
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${o.titleBtn ? `<button class="ads-navbar__pill" type="button" data-a="${o.titleBtn.a}"><span class="ads-navbar__pillt">${esc(o.title)}${ic('edit', 'ads-icon--sm')}</span>` : esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}${o.titleBtn ? `<span class="ads-sr-only">. ${esc(o.titleBtn.label)}</span></button>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
 function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
+// NMA-21: the Change email pages are a web view mockup, so offline shows only their own error banner, not the app's toast
+const webviewOpen = () => !!(nav().cover && nav().cover.trigger === 'change-email');
 let OFFLINE_TOAST = null; // set by the top screen while offline; shown as the toast
 const offlineAlert = what => { if (V().net === 'offline') OFFLINE_TOAST = `You’re offline. ${what}`; return ''; };
 const offlineAlertOld = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
@@ -7680,7 +7687,7 @@ function fieldHtml(o) {
   const attrs = [o.type === 'tel' || o.inputmode ? `inputmode="${o.inputmode || 'numeric'}"` : '', o.autocomplete ? `autocomplete="${o.autocomplete}"` : '', o.max ? `maxlength="${o.max}"` : '', o.placeholder ? `placeholder="${esc(o.placeholder)}"` : '', o.digits != null ? `data-digits="${o.digits}"` : '', o.alpha ? 'data-alpha' : '', o.live ? 'data-live' : '', o.readonly ? 'readonly' : '', err ? 'aria-invalid="true"' : '', o.req ? 'aria-required="true"' : ''].filter(Boolean).join(' ');
   const control = o.select
     ? `<div class="ads-control ads-control--select${err ? ' ads-control--error' : ''}"><select id="${id}" data-f="${o.f}" ${o.hook ? `data-hook="${o.hook}"` : ''} ${err || o.help ? `aria-describedby="${id}-h"` : ''} ${err ? 'aria-invalid="true"' : ''} ${o.req ? 'aria-required="true"' : ''}>${o.select.map(([v, l]) => `<option value="${esc(v)}" ${String(o.value) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${ic('chevron-down')}</div>`
-    : `<div class="ads-control${err ? ' ads-control--error' : ''}${o.prefix ? ' has-prefix' : ''}">${o.prefix ? `<span class="ctl-prefix" aria-hidden="true">${esc(o.prefix)}</span>` : ''}<input id="${id}" type="${o.type || 'text'}" data-f="${o.f}" value="${esc(o.value)}" ${err || o.help ? `aria-describedby="${id}-h"` : ''} ${attrs}></div>`;
+    : `<div class="ads-control${err ? ' ads-control--error' : ''}${o.prefix ? ' has-prefix' : ''}">${o.prefix ? `<span class="ctl-prefix" aria-hidden="true">${esc(o.prefix)}</span>` : ''}<input id="${id}" type="${o.type || 'text'}" data-f="${o.f}" value="${esc(o.value)}" ${err || o.help ? `aria-describedby="${id}-h"` : ''} ${attrs}>${o.after || ''}</div>`;
   return `<div class="ads-field${o.cls ? ' ' + o.cls : ''}"><label class="ads-field__label" for="${id}">${esc(o.label)}${marker}</label>${control}${err || o.help ? `<p class="ads-helper${err ? ' ads-helper--error' : ''}" id="${id}-h">${err ? ic('alert-diamond') + '<span>' + esc(err) + '</span>' : esc(o.help)}</p>` : ''}</div>`;
 }
 const choice = (type, name, f, val, checked, label, sup = '', extra = '') => `<label class="ads-choice ads-${type}"><input type="${type}" name="${name}" data-f="${f}" value="${esc(val)}" ${checked ? 'checked' : ''} ${type === 'checkbox' ? 'data-multi' : ''} ${extra}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${label}</span>${sup ? `<span class="ads-choice__supporting">${sup}</span>` : ''}</span></label>`;
@@ -8974,7 +8981,8 @@ A['assist-save'] = (t, ri) => {
 };
 
 
-// Change email (NMA-21), Figma VF.1–VF.7: the Amtrak sign-in web pages, not an app sheet. Amtrak logo, a 32px
+// Change email (NMA-21), Figma VF.1–VF.7 and the NMA-21 card (Verify it’s you, Change your email, Check your email):
+// the Amtrak sign-in web pages shown inside the app's drawer, so Cancel stays in the drawer header. Amtrak logo, a 32px
 // heading, an intro, a status Alert, read-only fields with the mail icon, and the button in the page.
 const B2C_LOGO = `<svg width="151" height="16" viewBox="0 0 151 16" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amtrak" focusable="false"><path d="M47.4 0.2C36.9 4.8 31.2 9.7 28.1 16C25.8 15.3 23.2 14.4 20.5 13.3L19.4 12.9C25.5 6.3 34 3.7 47.4 0V0.2ZM56 14H51.8L51 12.6H45.1L44.3 14H40.5L46.1 5.7H50.4L56 14ZM68.5 11.4L71.8 5.7H76L78.5 14H74.7L73.4 8.7L70.4 14H66.7L63.6 8.7L62.4 14H58.5L61.1 5.7H65.3L68.5 11.4ZM93.8 7.6H89.2V14H85.3V7.6H80.2L80.7 5.7H94.2L93.8 7.6ZM103.6 5.7C105.3 5.7 107.1 5.7 108.4 6.1C109.7 6.5 110.6 7.2 110.6 8.4C110.6 9.5 109.9 10.5 108.3 10.9L111.2 14H106.8L104.8 11.5H101.5V14H97.7V5.7H103.6ZM129.4 14H125.3L124.4 12.6H118.5L117.7 14H113.9L119.5 5.7H123.8L129.4 14ZM136.6 9.4L141.1 5.7H145.8L140.6 9.7L146.2 14H141.1L136.6 10.1V14H132.7V5.7H136.6V9.4ZM40.1 1.7C31.3 3.5 22.7 5.9 16.2 11.5C13.8 10.4 11.5 9.3 9.2 8.2C15.4 4.3 26.3 2.6 32.4 1.9C34.5 2 37.9 1.8 40.1 1.5V1.7ZM46.1 11H50L48.1 7.6L46.1 11ZM119.5 11H123.5L121.5 7.6L119.5 11ZM101.5 10H103.8C104.6 10 105 9.9 105.5 9.8C106.2 9.7 106.7 9.3 106.7 8.6C106.7 7.8 105.9 7.4 104 7.4H101.5V10ZM148.9 5.7C149.4 5.7 149.9 5.9 150.3 6.3C150.7 6.7 150.9 7.2 150.9 7.8C150.9 8.4 150.7 8.8 150.3 9.2C149.9 9.6 149.4 9.8 148.9 9.8C148.3 9.8 147.8 9.6 147.4 9.2C147 8.8 146.8 8.4 146.8 7.8C146.8 7.2 147 6.7 147.4 6.3C147.8 5.9 148.3 5.7 148.9 5.7ZM148.8 6C148.3 6 147.9 6.2 147.6 6.5C147.2 6.9 147.1 7.3 147.1 7.8C147.1 8.3 147.2 8.7 147.6 9.1C147.9 9.4 148.3 9.6 148.8 9.6C149.3 9.6 149.8 9.4 150.1 9.1C150.5 8.7 150.6 8.3 150.6 7.8C150.6 7.3 150.5 6.9 150.1 6.5C149.8 6.2 149.3 6 148.8 6ZM148 6.7H148.8C149.1 6.7 149.3 6.7 149.4 6.7C149.7 6.8 149.8 7 149.8 7.3C149.8 7.5 149.7 7.7 149.6 7.8C149.5 7.8 149.4 7.8 149.2 7.9C149.4 7.9 149.5 8 149.6 8.1C149.7 8.2 149.8 8.3 149.8 8.4V8.8C149.8 8.8 149.8 8.9 149.8 8.9V8.9H149.4V8.9C149.4 8.9 149.4 8.9 149.4 8.9V8.6C149.4 8.4 149.3 8.2 149.2 8.1C149.1 8 148.9 8 148.7 8H148.4V8.9H148V6.7ZM148.4 6.9V7.7H148.8C148.9 7.7 149.1 7.7 149.2 7.7C149.3 7.6 149.4 7.5 149.4 7.4L149.4 7.3C149.4 7.2 149.3 7.1 149.2 7C149.1 7 149 6.9 148.7 6.9H148.4ZM0 3.1C6.9 0.2 22.5 0.5 25.4 0.7C26.8 1.1 28.6 1.4 30.2 1.6V1.8C22 2.3 13.1 3.4 6.2 6.6C3.9 5.4 1.9 4.3 0 3.1Z" fill="currentColor"/></svg>`;
 const starEmail = e => { const [u, dom] = String(e || '').split('@'); return '*'.repeat(Math.max(u.length, 11)) + '@' + (dom || ''); };
@@ -8985,7 +8993,17 @@ function b2cPage(c, step) {
   // NMA-21 BR11: offline, the page says a connection is needed (what was entered is kept); other failures stay generic
   const err = (t) => alertBox('error', '', t), fail = c.u.alert ? (c.u.alert.kind === 'offline' ? err(`You’re offline. Connect to the internet to ${c.u.alert.what || 'continue'}.`) : err('Something went wrong. Please try again.')) : '';
   // NMA-21 design request: a Privacy Policy link at the foot of every Change email page (placeholder until the URL is confirmed)
-  const legal = `<p class="b2c__legal">${infoLink('privacy-policy', 'Privacy Policy')}</p>`;
+  const legal = `<p class="b2c__legal">${infoLink('privacy-policy', 'Privacy policy')}</p>`;
+  if (step === 'reauth') {
+    // NMA-21 card: logo, Verify it’s you, two fields with no required markers, a password eye, Sign in in the page.
+    // A different member's details show a banner and the same message on the email field.
+    const show = !!c.u.showPw;
+    const eye = `<button class="b2c__eye" type="button" data-a="vf-pw-show" aria-pressed="${show}" aria-label="Show password">${ic(show ? 'eye-off' : 'eye')}</button>`;
+    return `<div class="b2c">${head('Verify it’s you', 'For your security, sign in to change your email.')}${fail || (e.form ? `<div id="vf-reauth-err" tabindex="-1" role="alert">${err(esc(e.form))}</div>` : '')}
+      ${fieldHtml({ id: 'vf-email', f: 'email', label: 'Email or Guest Rewards number', value: x.email, autocomplete: 'username', placeholder: 'you@email.com', err: e.email || e.form })}
+      ${fieldHtml({ id: 'vf-pw', f: 'password', label: 'Password', type: show ? 'text' : 'password', value: x.password, autocomplete: 'current-password', err: e.password, cls: 'b2c__pw', after: eye })}
+      ${busyBtn(c, 'Sign in', 'Signing in', 'data-a="vf-reauth"')}${legal}</div>`;
+  }
   if (step === 'newemail') {
     const bad = !!e.newEmail;
     return `<div class="b2c">${head('Change your email', 'We’ll send a code to your new email address. Your email won’t change until you submit it.')}${fail || (bad ? err('Some details need correcting. Check the highlighted fields below.') : '')}
@@ -8998,9 +9016,9 @@ function b2cPage(c, step) {
   const verify = st === 'verifying' ? `<button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Verifying</button>` : `<button class="ads-btn ads-btn--block" type="button" data-a="vf-verify">Verify</button>`;
   const resend = c.cooldown && c.sends > 1 ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : `<button class="ads-link b2c__resend" type="button" data-a="vf-resend">Send new code</button>`;
   const acts = st === 'expired' || fail ? `<button class="ads-btn ads-btn--block" type="button" data-a="vf-resend" ${c.cooldown ? 'disabled' : ''}>Send new code</button>${c.cooldown ? `<p class="b2c__wait" role="status">Send new code in ${c.cooldown} seconds</p>` : ''}` : `${verify}${resend}`;
-  return `<div class="b2c">${head('Check your email', 'Enter the 6-digit code. Codes expire after 10 minutes.')}${fail || (wrong ? err('That verification code is incorrect. Check the code and try again.') : sent)}
+  return `<div class="b2c">${head('Check your email', 'Enter the 6-digit code. Codes expire after 10 minutes.')}${fail || (wrong ? err('The verification code is incorrect. Check the code and try again.') : sent)}
     ${ro('vf-sent', 'New email', x.newEmail)}
-    ${fieldHtml({ id: 'vf-code', f: 'code', label: 'Verification code', type: 'tel', value: x.code, digits: 6, max: 6, placeholder: 'XXXXXX', autocomplete: 'one-time-code', err: wrong ? 'Enter a valid verification code. If needed, request a new code.' : '' })}
+    ${fieldHtml({ id: 'vf-code', f: 'code', label: 'Verification code', type: 'tel', value: x.code, digits: 6, max: 6, placeholder: 'XXXXXX', autocomplete: 'one-time-code', err: wrong ? 'Enter a valid verification code.' : '' })}
     <div class="b2c__acts">${acts}</div>${legal}</div>`;
 }
 // =====================================================================
@@ -9016,7 +9034,8 @@ SCR.verify = (r) => {
   if (step === 'reauth') {
     title = 'Verify it’s you';
     tip('Session token is “expired” in Scenario, so Verify it’s you comes first. Use the profile email or Guest Rewards number; another valid email shows the different-member error. Any password of 8 or more characters except “wrong” works.');
-    body = `${prog}<p class="ads-body-small">For your security, sign in again to change your email.</p>${e.form ? `<div id="vf-reauth-err" tabindex="-1" role="alert">${alertBox('error', '', esc(e.form))}</div>` : ''}${fieldHtml({ id: 'vf-email', f: 'email', label: 'Email or Guest Rewards number', value: x.email, autocomplete: 'username', req: true, err: e.email })}${fieldHtml({ id: 'vf-pw', f: 'password', label: 'Password', type: 'password', value: x.password, autocomplete: 'current-password', req: true, err: e.password })}<p class="ss-note">No Forgot password or Join options on this screen (NMA-21 exceptions). In production this may open as a web page.</p>${c.trigger === 'change-email' ? `<p class="b2c__legal">${infoLink('privacy-policy', 'Privacy Policy')}</p>` : ''}`;
+    body = `${prog}<p class="ads-body-small">For your security, sign in again to change your email.</p>${e.form ? `<div id="vf-reauth-err" tabindex="-1" role="alert">${alertBox('error', '', esc(e.form))}</div>` : ''}${fieldHtml({ id: 'vf-email', f: 'email', label: 'Email or Guest Rewards number', value: x.email, autocomplete: 'username', req: true, err: e.email })}${fieldHtml({ id: 'vf-pw', f: 'password', label: 'Password', type: 'password', value: x.password, autocomplete: 'current-password', req: true, err: e.password })}<p class="ss-note">No Forgot password or Join options on this screen (NMA-21 exceptions). In production this may open as a web page.</p>`;
+    tip('No Forgot password or Join options on Verify it’s you (NMA-21 exceptions). The eye shows or hides the password.');
     foot = busyBtn(c, 'Continue', 'Checking', 'data-a="vf-reauth"');
   } else if (step === 'signin') {
     title = 'Sign in';
@@ -9047,7 +9066,7 @@ SCR.verify = (r) => {
       foot = st === 'verifying' ? `<button class="ads-btn ads-btn--block" type="button" aria-busy="true" disabled>${ic('spinner-static')}Verifying</button>` : `<button class="ads-btn ads-btn--block" type="button" data-a="vf-verify" ${code.length === 6 ? '' : 'disabled aria-describedby="vf-code-h"'}>Verify</button>`;
     }
   }
-  if (c.trigger === 'change-email' && (step === 'newemail' || (step === 'code' && c.status !== 'success'))) return { title: step === 'code' ? 'Check your email' : 'Change your email', kind: 'push', srTitle: true, cls: 'pane--b2c', body: b2cPage(c, step), foot: '', banner: false };
+  if (c.trigger === 'change-email' && (step === 'reauth' || step === 'newemail' || (step === 'code' && c.status !== 'success'))) return { title: step === 'code' ? 'Check your email' : step === 'reauth' ? 'Verify it’s you' : 'Change your email', kind: 'push', srTitle: true, cls: 'pane--b2c', body: b2cPage(c, step), foot: '', banner: false };
   return { title, kind: 'push', body: demo + (c.u.alert ? netAlert(c) : '') + body, foot, banner: false };
 };
 const coverNext = () => { const c = nav().cover; c.i++; c.status = 'idle'; c.u.err = {}; c.u.alert = null; pendingFocus = 'title'; render(); };
@@ -9063,9 +9082,10 @@ function reauthErrors(x) {
   else if (pw.length < 8) e.password = 'Passwords have at least 8 characters.';
   if (Object.keys(e).length) return e;
   const mine = id.toLowerCase() === String(d.profile.email || '').toLowerCase() || (d.profile.agr && num === String(d.profile.agr).replace(/\s/g, ''));
-  if (!mine) return { form: 'These details belong to a different Guest Rewards account. Sign in with the account you’re changing.' };
+  if (!mine) return { form: 'These details belong to a different Guest Rewards account.' }; // NMA-21 card: a banner, and the email field repeats it
   return e;
 }
+A['vf-pw-show'] = () => { const c = nav().cover; c.u.showPw = !c.u.showPw; pendingFocus = '[data-a="vf-pw-show"]'; render(); };
 A['vf-reauth'] = () => { const c = nav().cover, x = c.u.d, e = reauthErrors(x); c.u.err = e; if (Object.keys(e).length) { pendingFocus = e.form ? '#vf-reauth-err' : '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'continue' }); };
 A['vf-signin'] = () => { const c = nav().cover, x = c.u.d, e = {}; if (!x.email) e.email = 'Enter your email or Guest Rewards number.'; else if (!/^\S+@\S+\.\S+$/.test(x.email) && !/^\d{6,12}$/.test(x.email.replace(/\s/g, ''))) e.email = 'Enter a valid email or Guest Rewards number.'; if (x.password === 'wrong') e.password = 'The email or password is incorrect.'; c.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'sign in' }); };
 A['vf-newemail'] = () => {
@@ -10448,7 +10468,7 @@ function codeFormatError(b) {
 
 // Placeholder for the Pass Rider policy (built later, NMA-1081)
 // NMA-21 design request: Privacy Policy placeholder on the Change email pages (URL and content to be confirmed)
-INFO['privacy-policy'] = { title: 'Privacy Policy', body: () => `<div class="info-pending"><b>Privacy Policy</b><span>Content pending</span></div><p class="info-draft">Placeholder. The Amtrak Privacy Policy link will open here.</p>` };
+INFO['privacy-policy'] = { title: 'Privacy policy', body: () => `<div class="info-pending"><b>Privacy policy</b><span>Content pending</span></div><p class="info-draft">Placeholder. The Amtrak Privacy Policy link will open here.</p>` };
 // NMA-697 BR3 AC1-AC2: coupon Terms and Conditions (content from AEM; placeholder until it is supplied)
 INFO['coupon-terms'] = { title: 'Terms and conditions', body: () => `<div class="info-pending"><b>Coupon terms and conditions</b><span>Content pending</span></div><p class="info-draft">Placeholder. The coupon Terms and Conditions come from AEM.</p>` };
 INFO['pr-policy'] = { title: 'Pass Rider policy', body: () => `<div class="info-pending"><b>Pass Rider policy</b><span>Content pending</span></div>` };
