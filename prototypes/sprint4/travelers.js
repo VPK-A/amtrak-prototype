@@ -173,8 +173,7 @@ function assistOffline(returnFocus, key) {
   const b = D().booking; key = key || firstKey(b);
   if (V().net !== 'offline') { b.taSeen = b.taSeen || {}; b.taSeen[key] = true; b.formLoaded = true; b.assistOffline = null; return false; }
   if (assistSeen(b, key)) return false; // once this traveler's questions have been opened, they work offline (NMA-996, 997)
-  if (v4()) { b.assistOffline = key; pendingFocus = '#fl-offline-note'; render(); return true; } // Compact: said in the assistance row
-  dialog({ title: 'You’re offline', body: 'Answering assistance questions for the first time needs a connection. Assistance stays on and your trip details are kept. Try again when you’re back online.', actions: [['Close', 'primary', null]], returnFocus });
+  toast('You’re offline. Connect to the internet to continue.', 'error'); // Figma TR.28: the error toast, the questions don't open
   return true;
 }
 A['assist-edit'] = (t, ri) => {

@@ -55,7 +55,7 @@ function s5DiscList(b, pts) {
 }
 INFO['s5-disc'] = { title: 'Your discounts', body: () => {
   const b = D().booking, list = s5DiscList(b, b.pay === 'points');
-  if (V().net === 'offline') return alertBox('info', 'You’re offline', 'Connect to see the details of your discounts.');
+  if (V().net === 'offline') return offlineAlert('Connect to see the details of your discounts.') + '<p>Your discount details show here when you’re back online.</p>';
   return `${list.length ? `<dl class="cpn-dl">${list.map(([l, r]) => `<dt>${esc(l)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>` : '<p>No discounts apply to this search.</p>'}<p class="ads-body-small">Discounts apply to eligible travelers, trains and classes. Canceled and sold-out trips don’t show a discount.</p><p class="info-draft">Sample rules. Eligibility and descriptions come from the back end.</p>${snote('NMA-764 (Ready for Design): the trip card names each discount that applies, including more than one at a time, on every segment. Open conflict: NMA-1098 says seat prices are shown before discounts, and NMA-1140 says Pass Rider leisure shows retail fares while NMA-764 AC3 asks to show the Pass Rider discount as applied.')}`;
 } };
 function s5Disc(b) {
@@ -375,7 +375,7 @@ function s5Details(id) {
       <ol class="s5-stops"><li class="s5-stop"><span class="s5-stop__t">${tmr(s.a[0])}<br><span class="ads-text-secondary">${day(s.a[0])}</span></span><span class="s5-stop__n">${s.a[1]}</span></li>${openStops ? mid : ''}<li class="s5-stop"><span class="s5-stop__t">${tmr(s.z[0])}<br><span class="ads-text-secondary">${day(s.z[0] + t.delay)}</span></span><span class="s5-stop__n">${s.z[1]}</span></li></ol>
       ${nonstop ? `<p class="s5-seg__ns">Nonstop · ${s5dur(t.dur)}</p>` : mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Hide stops' : `Show all ${mids.length + 2} stops`}</button>` : ''}</section>${conn}`;
   }).join('');
-  const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>Times can change before your trip. ${delayed ? `This train is running ${t.delay} minutes late.` : ''}</span></p>`;
+  const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>Times can change before your trip. ${delayed ? `This train is running ${t.delay} minutes late.` : ''}</span></p>`;
   // NMA-1093 BR2 AC5: cross-border trips say what to expect at inspection, with the full content one level deeper
   const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect', 'push')) : '';
   const route = `${note}${xb}${segHtml}<p class="s5-seg__tot">Total trip time: ${s5dur(t.dur)} · ${stopsN} stop${stopsN === 1 ? '' : 's'}${t.segs > 1 ? ` · ${t.segs} segments` : ''}</p>`;
@@ -464,7 +464,7 @@ function s5FigMore(t, r) {
       return `<section class="s5fr" aria-label="Service ${i + 1}: ${esc(q.name)}"><p class="s5fr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${op ? `<span class="s5-seg__op">${esc(op)}</span>` : ''}</p><ol class="s5fr__tl"><li class="s5fr__stop"><span class="s5fr__lab">Departs</span><span class="s5fr__n">${stn(q.from)}</span><span class="s5fr__t">${tm(q.dep)}</span></li>${between}${mid}<li class="s5fr__stop"><span class="s5fr__lab">Arrives</span><span class="s5fr__n">${stn(q.to)}</span><span class="s5fr__t">${tm(q.arr)}</span></li></ol></section>${lay}`;
     }).join('');
     const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-    const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+    const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
     panel = `<div class="s5fr-wrap">${note}${xb}${rows}<p class="s5fr__tot">Total trip time: ${s5dur(t.dur)}</p></div>`;
   }
   return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
@@ -516,7 +516,7 @@ function s5TripRoute(t, r) {
       <li class="s5tr__row s5tr__row--end"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Arrives</span><span class="s5tr__val">${stn(q.to)}<span class="s5tr__t">${tm(q.arr)}</span></span></span></li></ol></section>${lay}`;
   }).join('');
   const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-  const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+  const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
   return `${note}${xb}${rows}${multi ? `<p class="s5tr__tot">Total trip time: ${s5kDur(t.dur)}</p>` : ''}`;
 }
 function s5TripAmenities(t, r) {
