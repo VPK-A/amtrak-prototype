@@ -3900,6 +3900,9 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .cpn-terms .ads-link::after { content: ""; position: absolute; inset: -12px 0; }
 .ds-next .cpn-terms--dlg { margin-top: 12px; }
 
+/* Toast, error (Figma Toast Notification Type=error, used for every offline message): background red-700 */
+.ds-next .ads-toast--error { background: var(--ads-color-red-700); }
+
 /* Enhanced station search (NMA-1084 map, NMA-1085 nearby). ADS tokens throughout, except the simulated native
    OS permission prompt and Settings at the end, which imitate iOS and Android on purpose. */
 
@@ -7323,7 +7326,9 @@ const NET_TIMEOUT_MS = 120000; // Mobile App Global Standard: a request times ou
 function runNet(r, work, done, opts = {}) {
   const v = V(), net = v.net;
   r.u.alert = null; r.u.retry = () => runNet(r, work, done, opts);
-  if (net === 'offline') { if (opts.offlineToast) { toast(opts.offlineToast, 'error'); return; } r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
+  if (net === 'offline') { // offline is said with the error toast (Figma FF.0, TR.28, PF.11); only the web view verification pages keep their own in-page message (NMA-21)
+    if (r === nav().cover) { r.u.alert = { kind: 'offline', what: opts.what || 'save your changes' }; render(); return; }
+    toast(opts.offlineToast || OFFLINE_TOAST || 'You’re offline. Connect to the internet to continue.', 'error'); return; } // the screen's own offline message (ED.7, DS.4), else the Figma copy (FF.0, TR.28)
   const token = r.u.busy = Math.random(); render();
   if (net === 'slow' || net === 'slow6') { setTimeout(() => { if (r.u.busy !== token) return; r.u.busy = null; r.u.alert = { kind: 'timeout' }; render(); }, net === 'slow' ? NET_TIMEOUT_MS : 6000); return; }
   setTimeout(() => {
@@ -7447,7 +7452,7 @@ function renderDevice() {
   if (n.dialog) h += renderDialog(n.dialog);
   if (n.native) h += renderNative(n.native); // simulated OS permission prompt or Settings (stationmap.js)
   // Toast (Figma ST.9, ST.10, ST.12, FF.8, PF.2): a message, or a "busy" toast with a spinner while something is in progress
-  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' && TB.v === 1 ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && nav().sheet && !webviewOpen() ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
+  const t = V().toast || (typeof busyToast === 'function' ? busyToast() : null) || (V().net === 'offline' && nav().info && nav().info.stack[nav().info.stack.length - 1] === 'rules' ? { msg: `You’re offline. ${SCR.rules().offlineText}`, kind: 'error' } : V().net === 'offline' && OFFLINE_TOAST && (nav().sheet || nav().info) && !webviewOpen() ? { msg: OFFLINE_TOAST, kind: 'error' } : null);
   h += `<div class="toast-wrap" role="status" aria-live="polite">${t ? `<div class="ads-toast ads-toast--${t.kind}">${ic({ success: 'check-circle', warning: 'alert-triangle', error: 'alert-diamond', busy: 'spinner-static' }[t.kind] || 'info-circle')}<span>${esc(t.msg)}</span></div>` : ''}</div>`;
   return h;
 }
@@ -7491,16 +7496,15 @@ function navbar(o, ri, ctx) {
   if (ctx.cover && o.kind !== 'editor') lead = `<button class="ads-navbar__btn" type="button" data-a="cover-cancel">Cancel</button>`;
   return `<div class="ads-navbar"><div class="ads-navbar__lead">${lead}</div><h2 class="ads-navbar__title${o.srTitle ? ' ads-sr-only' : ''}" tabindex="-1" ${o.srTitle ? '' : 'data-title'} id="t-${ri}">${o.titleBtn ? `<button class="ads-navbar__pill" type="button" data-a="${o.titleBtn.a}"><span class="ads-navbar__pillt">${esc(o.title)}${ic('edit', 'ads-icon--sm')}</span>` : esc(o.title)}${o.titleSub ? `<span class="ads-navbar__sub">${o.titleSub}</span>` : ''}${o.titleBtn ? `<span class="ads-sr-only">. ${esc(o.titleBtn.label)}</span></button>` : ''}</h2><div class="ads-navbar__trail">${trail}</div></div>`;
 }
-function offlineBanner(what) { return V().net === 'offline' ? `<div class="ads-banner" role="status">${ic('alert-triangle')}<span>You’re offline. ${what}</span></div>` : ''; }
-// NMA-21: the Change email pages are a web view mockup, so offline shows only their own error banner, not the app's toast
-const webviewOpen = () => !!(nav().cover && nav().cover.trigger === 'change-email');
+// NMA-21: the verification pages (sign-in, verify, Change email) are web view pages, so offline shows only their own in-page error, not the app's toast
+const webviewOpen = () => !!nav().cover;
 let OFFLINE_TOAST = null; // set by the top screen while offline; shown as the toast
 const offlineAlert = what => { if (V().net === 'offline') OFFLINE_TOAST = `You’re offline. ${what}`; return ''; };
-const offlineAlertOld = what => V().net === 'offline' ? `<div class="ads-alert ads-alert--warning pane-offline" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You’re offline. ${what}</p></div></div>` : '';
 function paneHtml(r, ri, ctx) {
-  const o = SCR[r.s](r, ri);
+  OFFLINE_TOAST = null; // a screen can name its own offline message (offlineAlert in its body); otherwise its offlineText is used
+  const o = SCR[r.s](r, ri), own = OFFLINE_TOAST;
   const body = typeof o.body === 'string' ? o.body : '';
-  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}${o.banner === false || TB.v === 1 ? '' : offlineBanner(o.offlineText || 'You can view everything here. Saving needs a connection.')}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${o.banner === false || TB.v !== 1 ? '' : offlineAlert(o.offlineText || 'You can view everything here. Saving needs a connection.')}${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
+  return `<section class="pane${o.wide ? ' pane--wide' : ''}${o.cls ? ' ' + o.cls : ''}" data-ri="${ri}" aria-labelledby="t-${ri}">${navbar(o, ri, ctx)}<div class="pane__scroll" data-scroll="p${ri}-${r.s}"><div class="pane__body">${own || o.banner === false ? '' : offlineAlert(o.offlineText || 'You can view everything here. Saving needs a connection.')}${body}</div></div>${o.foot ? `<div class="pane__foot${o.footCls ? ' ' + o.footCls : ''}">${o.foot}</div>` : ''}</section>`;
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
@@ -7537,7 +7541,9 @@ function renderSheet(sh, covered) {
     const current = paneHtml(top, n - 1, { showClose: true, parentTitle: n > 1 ? titleOf(st[n - 2], n - 2) : '' });
     if (a && a.under[0]) {
       const [ur, uri] = a.under;
+      const keepToast = OFFLINE_TOAST; // the screen sliding out mustn't replace the current screen's offline message
       const under = `<div class="navstage__under nav-${a.dir}" inert aria-hidden="true">${paneHtml(ur, uri, { showClose: true, parentTitle: uri > 0 ? titleOf(st[uri - 1] || ur, uri - 1) : '' }).replace(/ (id|for|aria-labelledby|aria-describedby|aria-controls)="[^"]*"/g, '').replace(/data-title/g, '')}</div>`; // no duplicate ids while the copy is underneath
+      OFFLINE_TOAST = keepToast;
       panes = `<div class="navstage navstage--${a.dir}">${a.dir === 'fwd' ? under : ''}<div class="navstage__top nav-${a.dir}">${current}</div>${a.dir === 'back' ? under : ''}</div>`;
     } else panes = current;
   }
@@ -9026,8 +9032,8 @@ SCR.discounts = (r, ri) => {
     <fieldset class="ads-fieldset"><legend class="ads-field-label">Discount preference</legend><div class="ads-fieldset__options">${['none', 'military', 'rpa', 'pwd'].map(k => opt(k) + (x.type === k && cond ? `<div class="condfield">${cond}</div>` : '')).join('')}</div></fieldset>
     ${q(9)}<button class="ads-link ads-link--sm linkbtn" type="button" ${v1() ? 'data-a="info"' : 'data-a="push" data-s="rules"'} data-topic="rules">Passenger types and discount rules</button>`;
   const changed = x.type !== d.discount.type || (x.type === 'rpa' && x.rpa !== d.discount.rpa);
-  if (v3()) return { title: 'Passenger discounts', kind: 'push', body, foot: busyBtn(r, 'Save', 'Saving', `data-a="disc-save" ${changed ? '' : 'disabled'}`), offlineText: 'You’re seeing your saved preference. Saving needs a connection.' };
-  return Object.assign(edShell(r, 'Passenger discounts', body, 'disc-save'), { offlineText: 'You’re seeing your saved preference. Saving needs a connection.' });
+  if (v3()) return { title: 'Passenger discounts', kind: 'push', body, foot: busyBtn(r, 'Save', 'Saving', `data-a="disc-save" ${changed ? '' : 'disabled'}`), offlineText: 'You’re seeing your last saved details. Saving changes needs a connection.' };
+  return Object.assign(edShell(r, 'Passenger discounts', body, 'disc-save'), { offlineText: 'You’re seeing your last saved details. Saving changes needs a connection.' });
 };
 A['go-assist'] = (t, ri) => { const sh = sheet(); const dr = sh.stack[+ri]; dr.u.dirty = false; sh.stack = [sh.stack[0], R('profile'), R('assist-profile', { returnTo: 'discounts' })]; pendingFocus = 'title'; render(); };
 A['disc-save'] = (t, ri) => {
@@ -9042,7 +9048,7 @@ SCR['pr-policy'] = () => ({ title: 'Pass Rider policy', kind: 'push', backIcon: 
 SCR.rules = () => {
   ref('566');
   const item = n => `<details class="ads-accordion ads-accordion--sm"><summary>${n}${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="rules"><dt>Age criteria</dt><dd class="pending">Content pending</dd><dt>Applicable discount</dt><dd class="pending">Content pending</dd><dt>Restrictions</dt><dd class="pending">Content pending</dd></dl></div></details>`;
-  return { title: 'Discount rules', kind: 'push', offlineText: 'Rules saved on this device are shown. Links need a connection.', body: `${RULE_GROUPS.map(([g, items]) => `<div class="ads-group"><h3 class="ads-group__title">${g}</h3><div class="ads-group__body rulesbody">${items.map(item).join('')}</div></div>`).join('')}` };
+  return { title: 'Discount rules', kind: 'push', offlineText: 'You’re seeing your last saved details. Saving changes needs a connection.', body: `${RULE_GROUPS.map(([g, items]) => `<div class="ads-group"><h3 class="ads-group__title">${g}</h3><div class="ads-group__body rulesbody">${items.map(item).join('')}</div></div>`).join('')}` };
 };
 
 // =====================================================================
@@ -9410,7 +9416,7 @@ function searchWithCode(r, ri) {
     }
     if (inline && useCode) { b.codeState = 'applied'; b.codeSig = codeSig(b); }
     s5Go(ri);
-  }, { what: 'find trains', offlineToast: TB.v === 1 ? 'You’re offline. Connect to the internet to continue.' : null, onError: () => {
+  }, { what: 'find trains', offlineToast: 'You’re offline. Connect to the internet to continue.', onError: () => {
     if (!(inline && useCode)) return false;
     b.codeState = 'error'; b.codeErr = 'We couldn’t check your code right now. Try again, or remove the code to search without it.'; pendingFocus = '#ff-code-h'; return true;
   } });
@@ -9714,7 +9720,7 @@ function ffFlighty(r, ri) {
   // Pay with sits low in the list: a compact row after codes
   if (member && std) rows.push(flRow({ icon: 'payment-points', label: 'Pay with', value: `<span class="fl-pill fl-pill--row"><span class="fl-pill__ctl"><select id="fl-pay" data-f="flmode" data-nodirty data-hook="flmode" data-key="pay" aria-label="Pay with">${[['cash', 'Cash'], ['points', 'Points · 12,450']].map(([v, l]) => `<option value="${v}" ${b.pay === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${ic('chevron-down', 'ads-icon--sm')}</span></span>` }));
   if (d.coupons.length && std) tip('Discount code: try HALF (promo), a saved 14-character coupon, the companion coupon with 1 traveler, “EXP1” (rejected) or “DATE” (wrong date range).');
-  const offline = v.net === 'offline' ? `<div class="ads-banner fl-banner" role="status">${ic('alert-triangle')}<span>You’re offline. You can fill in your trip. Finding trains needs a connection.</span></div>` : '';
+  const offline = v.net === 'offline' ? '' : '';
   const body = `${offline}${head}<section class="fl-search" aria-label="Route and dates">${route}${when}</section><section class="fl-rows" aria-label="Travelers, assistance, discounts and codes">${rows.join('')}</section>${netAlert(r)}`;
   return { title: 'New booking', srTitle: true, cls: 'pane--fl', kind: 'root', banner: false, body, foot: r.u.busy ? busyBtn(r, '', 'Finding trains') : `<button class="ads-btn ads-btn--block ads-btn--lg" type="button" data-a="find-trains">Find trains</button>` };
 }
@@ -9825,7 +9831,7 @@ function ffGuided(r, ri) {
   else code = `<section class="gs gs--code gs--muted"><div class="gs__sum gs__sum--static"><span class="gs__label">Discounts</span><span class="gs__val">Discounts, codes and points aren’t used for ${corp ? 'Corporate bookings' : 'Pass Rider travel'}.</span></div></section>`;
   if (d.coupons.length && std) tip('Discount code: try HALF (promo), a saved 14-character coupon, the companion coupon with 1 traveler, “EXP1” (rejected) or “DATE” (wrong date range).');
   tip('Open any section to change it; the others keep their answers. Find trains works at any point and opens the first section that needs attention.');
-  const offline = v.net === 'offline' ? `<div class="ads-banner gs-banner" role="status">${ic('alert-triangle')}<span>You’re offline. You can fill in your trip. Finding trains needs a connection.</span></div>` : '';
+  const offline = v.net === 'offline' ? '' : '';
   const nextK = r.u.open && GS[GS.indexOf(r.u.open) + 1];
   const foot = `<div class="gs-foot">${nextK ? `<button class="ads-btn ads-btn--secondary" type="button" data-a="gs-next" aria-label="Next: ${GS_LABEL[nextK]}">Next</button>` : ''}${r.u.busy ? busyBtn(r, '', 'Finding trains') : `<button class="ads-btn ads-btn--block" type="button" data-a="find-trains">${ic('search')}Find trains</button>`}</div>`;
   return { title: 'New booking', kind: 'root', cls: 'pane--gs', banner: false, body: `${offline}${top}<div class="gs-stack">${sections}${code}${member && std ? `<section class="gs gs--pay" aria-label="Payment"><div class="gs-paybox">${gsSeg('Pay with', 'pay', [['cash', 'Cash'], ['points', 'Points · 12,450']], b.pay, 'pay')}</div></section>` : ''}</div>${netAlert(r)}`, foot };
@@ -10046,8 +10052,7 @@ function assistOffline(returnFocus, key) {
   const b = D().booking; key = key || firstKey(b);
   if (V().net !== 'offline') { b.taSeen = b.taSeen || {}; b.taSeen[key] = true; b.formLoaded = true; b.assistOffline = null; return false; }
   if (assistSeen(b, key)) return false; // once this traveler's questions have been opened, they work offline (NMA-996, 997)
-  if (v4()) { b.assistOffline = key; pendingFocus = '#fl-offline-note'; render(); return true; } // Compact: said in the assistance row
-  dialog({ title: 'You’re offline', body: 'Answering assistance questions for the first time needs a connection. Assistance stays on and your trip details are kept. Try again when you’re back online.', actions: [['Close', 'primary', null]], returnFocus });
+  toast('You’re offline. Connect to the internet to continue.', 'error'); // Figma TR.28: the error toast, the questions don't open
   return true;
 }
 A['assist-edit'] = (t, ri) => {
@@ -11320,7 +11325,7 @@ function nearSection(r, ri) {
   else if (n.st === 'services-off') body = recovery('services-off', { title: NEAR_MSG.servicesOff.title, body: NEAR_MSG.servicesOff[P] }, btn('open-settings', 'Open settings', 'secondary', 'data-what="device"'));
   else if (n.st === 'unavailable') body = recovery('unavailable', NEAR_MSG.unavailable, btn('near-start', 'Retry'));
   else if (n.st === 'data') body = recovery('data', NEAR_MSG.data, btn('near-start', 'Retry'));
-  else if (n.st === 'offline') body = recovery('offline', NEAR_MSG.offline, btn('near-start', 'Retry'));
+  else if (n.st === 'offline') body = offlineAlert(NEAR_MSG.offline.body); // offline is said with the error toast (Figma Toast Notification), not an alert
   else if (n.st === 'none') body = recovery('none', NEAR_MSG.none, btn('near-explore', 'Explore map'));
   else if (n.st === 'results') {
     const approx = n.approx, rows = n.results.map((x, i) => stationRow(ST[x.code], r.p.field, 'near', { mi: x.mi, approx, rank: i + 1 })).join('');
@@ -11451,7 +11456,7 @@ function mapView(r, ri, field) {
       ${gmActive() ? '<div class="gmap-slot"></div>' : `<div class="map-layer"><div class="pmap-slot"></div>${pmLabels(m)}${me}${markers}</div><p class="pmap-credit" aria-hidden="true">Placeholder map · Natural Earth data</p>`}
       ${ctl}
     </div>
-    ${off ? `<p class="ss-map__offline" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>${esc(NEAR_MSG.mapOffline)}</span></p>` : ''}
+    ${off ? offlineAlert(NEAR_MSG.mapOffline.replace(/^You’re offline\. /, '')) : ''}
     <p class="${inView && !m.autoOut ? 'ads-sr-only' : 'ss-map__count ss-map__empty'}" id="ss-map-count" role="status">${m.autoOut && inView ? `No stations in that area, so the map zoomed out to the nearest one: ${esc(ST[m.autoOut].city)}, ${ST[m.autoOut].st}.` : inView ? `${inView} station${inView === 1 ? '' : 's'} in view` : 'No stations in this area. Zoom out or move the map.'}</p>
     ${card ? `<div class="ss-mapcard${sel ? ' ss-mapcard--listing' : ''}">${card}</div>` : ''}</div>`;
 }
@@ -12045,7 +12050,7 @@ function s5DiscList(b, pts) {
 }
 INFO['s5-disc'] = { title: 'Your discounts', body: () => {
   const b = D().booking, list = s5DiscList(b, b.pay === 'points');
-  if (V().net === 'offline') return alertBox('info', 'You’re offline', 'Connect to see the details of your discounts.');
+  if (V().net === 'offline') return offlineAlert('Connect to see the details of your discounts.') + '<p>Your discount details show here when you’re back online.</p>';
   return `${list.length ? `<dl class="cpn-dl">${list.map(([l, r]) => `<dt>${esc(l)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>` : '<p>No discounts apply to this search.</p>'}<p class="ads-body-small">Discounts apply to eligible travelers, trains and classes. Canceled and sold-out trips don’t show a discount.</p><p class="info-draft">Sample rules. Eligibility and descriptions come from the back end.</p>${snote('NMA-764 (Ready for Design): the trip card names each discount that applies, including more than one at a time, on every segment. Open conflict: NMA-1098 says seat prices are shown before discounts, and NMA-1140 says Pass Rider leisure shows retail fares while NMA-764 AC3 asks to show the Pass Rider discount as applied.')}`;
 } };
 function s5Disc(b) {
@@ -12365,7 +12370,7 @@ function s5Details(id) {
       <ol class="s5-stops"><li class="s5-stop"><span class="s5-stop__t">${tmr(s.a[0])}<br><span class="ads-text-secondary">${day(s.a[0])}</span></span><span class="s5-stop__n">${s.a[1]}</span></li>${openStops ? mid : ''}<li class="s5-stop"><span class="s5-stop__t">${tmr(s.z[0])}<br><span class="ads-text-secondary">${day(s.z[0] + t.delay)}</span></span><span class="s5-stop__n">${s.z[1]}</span></li></ol>
       ${nonstop ? `<p class="s5-seg__ns">Nonstop · ${s5dur(t.dur)}</p>` : mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Hide stops' : `Show all ${mids.length + 2} stops`}</button>` : ''}</section>${conn}`;
   }).join('');
-  const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>Times can change before your trip. ${delayed ? `This train is running ${t.delay} minutes late.` : ''}</span></p>`;
+  const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>Times can change before your trip. ${delayed ? `This train is running ${t.delay} minutes late.` : ''}</span></p>`;
   // NMA-1093 BR2 AC5: cross-border trips say what to expect at inspection, with the full content one level deeper
   const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect', 'push')) : '';
   const route = `${note}${xb}${segHtml}<p class="s5-seg__tot">Total trip time: ${s5dur(t.dur)} · ${stopsN} stop${stopsN === 1 ? '' : 's'}${t.segs > 1 ? ` · ${t.segs} segments` : ''}</p>`;
@@ -12454,7 +12459,7 @@ function s5FigMore(t, r) {
       return `<section class="s5fr" aria-label="Service ${i + 1}: ${esc(q.name)}"><p class="s5fr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${op ? `<span class="s5-seg__op">${esc(op)}</span>` : ''}</p><ol class="s5fr__tl"><li class="s5fr__stop"><span class="s5fr__lab">Departs</span><span class="s5fr__n">${stn(q.from)}</span><span class="s5fr__t">${tm(q.dep)}</span></li>${between}${mid}<li class="s5fr__stop"><span class="s5fr__lab">Arrives</span><span class="s5fr__n">${stn(q.to)}</span><span class="s5fr__t">${tm(q.arr)}</span></li></ol></section>${lay}`;
     }).join('');
     const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-    const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+    const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
     panel = `<div class="s5fr-wrap">${note}${xb}${rows}<p class="s5fr__tot">Total trip time: ${s5dur(t.dur)}</p></div>`;
   }
   return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
@@ -12506,7 +12511,7 @@ function s5TripRoute(t, r) {
       <li class="s5tr__row s5tr__row--end"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Arrives</span><span class="s5tr__val">${stn(q.to)}<span class="s5tr__t">${tm(q.arr)}</span></span></span></li></ol></section>${lay}`;
   }).join('');
   const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-  const note = V().net === 'offline' ? alertBox('info', 'You’re offline', 'These are the last times we received. They might not be up to date.') : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+  const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
   return `${note}${xb}${rows}${multi ? `<p class="s5tr__tot">Total trip time: ${s5kDur(t.dur)}</p>` : ''}`;
 }
 function s5TripAmenities(t, r) {

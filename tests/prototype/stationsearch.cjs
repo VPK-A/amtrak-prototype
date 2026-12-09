@@ -116,7 +116,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
     await ev(() => { V().net = 'offline'; render(); });
     await click('.ss-nearlist .ads-stationrow__select'); ok(await ev(() => D().booking.from === 'NYP'), `${T} offline: a station already shown can still be chosen`);
     await go(v, 'returning', 'stations:from', { perm: 'precise' }, 'iphone', "V().net = 'offline';"); await w(300);
-    ok(await ev(() => !!document.querySelector('#device #near-msg[data-k="offline"]')), `${T} offline: nearby search says it needs a connection`);
+    ok(await ev(() => /Nearby stations need a connection/.test((document.querySelector('#device .ads-toast--error') || {}).textContent || '') && !document.querySelector('#device .ads-alert[data-k="offline"], #device #near-msg[data-k="offline"]')), `${T} offline: nearby search says it needs a connection (error toast, no alert)`);
     await mapView(); ok(/can’t load new areas/.test(await txt()), `${T} offline: the map says it can't load new areas`);
     // map with location known: centered on it, widened to include the nearest station
     await go(v, 'returning', 'stations:from', { perm: 'precise' }); await mapView();
