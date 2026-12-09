@@ -4143,6 +4143,8 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ss-localert .ads-alert__icon { margin-top: var(--ads-space-12); }
 .ss-localert .ads-alert__description { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
 .ss-localert__link { align-self: flex-start; margin-top: var(--ads-space-4); }
+.ss-localert__links { display: flex; flex-wrap: wrap; gap: var(--ads-space-16); }
+.ss-localert__links .ss-localert__link { margin-top: var(--ads-space-4); }
 .ss-localert__close { flex: none; margin-top: var(--ads-space-4); color: var(--ads-content-icon-primary); }
 
 /* Amtrak Location Preferences (Figma 3896:173633): the app's location setting, simulated */
@@ -8976,7 +8978,7 @@ EDITORS.address = (r, ri, inline) => {
   const a = D().profile.address; if (!r.u.d) { r.u.d = clone(a); r.u.prevCountry = a.country; } const x = r.u.d, e = r.u.err || {};
   ref('23');
   const cty = x.country, usca = cty === 'US' || cty === 'CA';
-  const undo = r.u.undo ? `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">The address fields were cleared because the country changed. ${q(5)}</p><div class="ads-alert__actions">${v1() ? alertLink('addr-undo', 'Undo') : '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="addr-undo">Undo</button>'}</div></div>${v1() ? `<button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="addr-undo-close" aria-label="Dismiss">${ic('close')}</button>` : ''}</div>` : '';
+  const undo = r.u.undo ? `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">The address fields were cleared because the country changed. ${q(5)}</p><div class="ads-alert__actions">${alertLink('addr-undo', 'Undo')}</div></div><button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="addr-undo-close" aria-label="Dismiss">${ic('close')}</button></div>` : '';
   const stateSel = usca ? fieldHtml({ id: 'ad-state', f: 'state', label: cty === 'US' ? 'State' : 'Province', select: [['', cty === 'US' ? 'Choose a state' : 'Choose a province'], ...(cty === 'US' ? US_STATES : CA_PROVINCES).map(s => [s, s])], value: x.state, req: true, err: e.state }) : '';
   const zipLabel = cty === 'US' ? 'ZIP code' : 'Postal code';
   const body = `${intro('Choose the country first. It decides which fields you need: US and Canadian addresses need a state or province.')}${netAlert(r)}${v1() ? undo : ''}
@@ -9033,7 +9035,7 @@ SCR.discounts = (r, ri) => {
   };
   let cond = '';
   if (x.type === 'rpa') cond = fieldHtml({ id: 'rpa-id', f: 'rpa', label: 'Membership ID', type: 'tel', value: x.rpa, digits: 10, req: true, help: '6 to 10 digits, no spaces.', err: e.rpa });
-  if (x.type === 'pwd' && !hasDis) cond = `<div class="ads-alert ads-alert--warning" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">Complete assistance first</p><p class="ads-alert__description ads-body-small">This discount is saved when your assistance says “I have a disability”. ${v2() ? 'We’ll bring you back here when you’re done.' : ''}</p><div class="ads-alert__actions">${v1() ? alertLink('go-assist', 'Go to assistance') : '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="go-assist">Go to assistance</button>'}</div></div></div>`;
+  if (x.type === 'pwd' && !hasDis) cond = `<div class="ads-alert ads-alert--warning" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">Complete assistance first</p><p class="ads-alert__description ads-body-small">This discount is saved when your assistance says “I have a disability”. ${v2() ? 'We’ll bring you back here when you’re done.' : ''}</p><div class="ads-alert__actions">${alertLink('go-assist', 'Go to assistance')}</div></div></div>`;
   const condTop = v1() && x.type === 'pwd' && !hasDis ? cond : ''; if (condTop) cond = ''; // master gallery DS.2: the warning sits at the top of the screen
   const body = `${intro('Choose one discount. It will be pre-selected when you book. Senior and Youth discounts are chosen when you book.')}${netAlert(r)}${condTop}
     <fieldset class="ads-fieldset"><legend class="ads-field-label">Discount preference</legend><div class="ads-fieldset__options">${['none', 'military', 'rpa', 'pwd'].map(k => opt(k) + (x.type === k && cond ? `<div class="condfield">${cond}</div>` : '')).join('')}</div></fieldset>
@@ -10717,7 +10719,7 @@ SCR.coupons = (r, ri) => {
   const shell = body => ({ title: 'My coupons', kind: 'push', backIcon: true, noClose: !cur || v1(), cls: 'pane--ed pane--cpn', banner: false, body, foot: busyBtn(r, 'Apply', 'Applying', 'data-a="coupons-save"'), footCls: 'ads-actionfooter', offlineText: 'You’re seeing your saved coupons. Adding a coupon needs a connection.' });
   const load = couponLoad(r);
   if (load === 'loading') return shell(`<div class="cpn-loading" role="status" aria-live="polite"><span class="ads-sr-only">Loading your coupons</span>${'<div class="cpn-skel" aria-hidden="true"><i></i><i></i><i></i></div>'.repeat(3)}</div>`);
-  if (load === 'error') return shell(alertBox('error', 'We couldn’t load your coupons', 'Something went wrong on our side. Try again in a moment.', '<button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="coupon-retry">Try again</button>'));
+  if (load === 'error') return shell(alertBox('error', 'We couldn’t load your coupons', 'Something went wrong on our side. Try again in a moment.', alertLink('coupon-retry', 'Try again')));
   const avail = [...d.coupons].sort((x, y) => x.exp.localeCompare(y.exp));
   const past = [...(d.couponsPast || [])].sort((x, y) => y.exp.localeCompare(x.exp));
   const help = e ? `<p class="ads-helper ads-helper--error" id="cpn-in-h" role="alert">${ic('alert-diamond')}<span>${esc(e)}</span></p>` : `<p class="ads-helper" id="cpn-in-h">Coupon codes should be 14 characters long.</p>`;
@@ -11448,7 +11450,7 @@ function mapView(r, ri, field) {
   snote('Conflict (NMA-1084): older Jira notes say GPS is required to render the map; the acceptance criteria allow manual browsing without GPS. The prototype follows the acceptance criteria. Needs confirmation.');
   if (selPair() && (r.p.ctx || 'ff') !== 'ts') snote('Needs alignment with the user story and Product: after Select on the map, the selector returns to the station list when another station is still needed, or to Fare Finder when From and To are both set.');
   snote('Closely spaced stations: markers that would overlap become a numbered group. Tapping it zooms in and lists the stations so each can be chosen (proposed interaction, awaiting review).');
-  if (loc().map === 'fail') return `<div class="ss-map ss-map--fail" id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-map"><div class="ads-alert ads-alert--warning" role="status" id="map-msg">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(NEAR_MSG.mapFail.title)}</p><p class="ads-alert__description ads-body-small">${esc(NEAR_MSG.mapFail.body)}</p><div class="ss-near__acts"><button class="ads-btn ads-btn--secondary" type="button" data-a="map-retry">Retry</button><button class="ads-btn ads-btn--tertiary" type="button" data-a="ss-view" data-v="list">Use the list</button></div></div></div></div>`;
+  if (loc().map === 'fail') return `<div class="ss-map ss-map--fail" id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-map">${(selRoute() || {u: {}}).u.mapAlertOff ? '' : `<div class="ads-alert ads-alert--warning ss-localert" role="status" id="map-msg">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(NEAR_MSG.mapFail.title)}</p><p class="ads-alert__description">${esc(NEAR_MSG.mapFail.body)}</p><div class="ss-localert__links"><button class="ads-link ads-link--sm linkbtn ss-localert__link" type="button" data-a="map-retry">Retry</button><button class="ads-link ads-link--sm linkbtn ss-localert__link" type="button" data-a="ss-view" data-v="list">Use the list</button></div></div><button class="ads-icon-btn ads-icon-btn--sm ss-localert__close" type="button" data-a="map-alert-dismiss" aria-label="Dismiss: the map couldn’t load">${ic('close')}</button></div>`}</div>`; // same Alert as the location messages: links, never buttons, and a close X
   const cx = wx(m.lon, m.z), cy = wy(m.lat, m.z);
   const px = (lat, lon) => [wx(lon, m.z) - cx, wy(lat, m.z) - cy];
   // Placeholder map drawing: basemap.js mounts the offline basemap in .pmap-slot after each render
@@ -11507,6 +11509,7 @@ A['map-group'] = (t, ri) => {
 };
 A['map-unselect'] = () => { const r = routeAt(selIndex()); r.u.mapSel = null; r.u.mapGroup = null; r.u.mapJust = null; pendingFocus = '#ss-map'; render(); };
 A['map-zoom'] = t => { const r = routeAt(selIndex()), m = r.u.map; m.z = Math.max(Z_MIN, Math.min(Z_MAX, m.z + (+t.dataset.d))); if (+t.dataset.d < 0) mapFitNearest(m); else m.autoOut = null; track('map_zoomed', { zoom: m.z, via: 'button' }); pendingFocus = `[data-a="map-zoom"][data-d="${t.dataset.d}"]:not(:disabled), #ss-map`; render(); };
+A['map-alert-dismiss'] = () => { const r = selRoute(); if (r) r.u.mapAlertOff = true; track('map_alert_dismissed', {}); pendingFocus = '#ss-tab-map'; render(); };
 A['map-retry'] = () => { loc().map = 'ok'; track('map_load_succeeded', { retry: 1 }); pendingFocus = '#ss-map'; render(); };
 A['map-locate'] = t => {
   const r = routeAt(selIndex());
