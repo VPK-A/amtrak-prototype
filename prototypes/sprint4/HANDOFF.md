@@ -1207,3 +1207,11 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - **NMA-621:** Profile shows the same About links as booking (wheelchair space, accessible seats, station assistance, service animals).
 - **NMA-21:** Verify it's you checks what sign-in checks (required fields, email or Guest Rewards number format, password length, wrong password) and refuses valid details for a different member. Offline, the Change email pages say a connection is needed. Every Change email page has a centered Privacy policy placeholder link. All three pages (Verify it's you, Change your email, Check your email) follow the NMA-21 Figma card: the Amtrak logo, a 32px heading, fields without required markers, a password eye on Verify it's you, and the main button in the page (Sign in, Send code, Verify). They open in the app's drawer, so Cancel stays in the drawer header. The app's offline toast does not show on these pages; they are a web view, so only their own error banner appears.
 - **NMA-23:** Apt, suite or unit, when filled, takes 2 to 32 letters, numbers, spaces and # - / . , '. International postal codes are checked against the country's format (sample countries) or a general 2 to 10 character format.
+
+**Toast motion (2026-12-09)**
+- Enter: rises 20px from just above the footer, fades in and settles from 96% in 320 ms (emphasized ease-out, cubic-bezier(0.05, 0.7, 0.1, 1)); the shadow grows to its resting depth. Success settles with a very slight overshoot; warnings and errors land flat. The icon follows about 110 ms later: success pops, warning pulses, error nudges once.
+- Stay: about 4 s, plus 1 s per 10 words, up to 8 s. Hovering or touching the toast pauses it. Standing messages (offline) stay until the condition clears.
+- Exit: fades and drops 8px in 180 ms (accelerating). A new toast replacing an old one cross-fades in place.
+- Swipe down on a toast to dismiss it; a short drag springs back. Taps go through the toast to the screen, so it never blocks a button.
+- Errors are announced assertively, others politely. Android browsers get a light vibration on arrival (iOS Safari doesn't support it). Reduced motion: a 150 ms fade only.
+
