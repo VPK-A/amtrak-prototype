@@ -245,7 +245,7 @@ function nearSection(r, ri) {
   else if (n.st === 'services-off') body = recovery('services-off', { title: NEAR_MSG.servicesOff.title, body: NEAR_MSG.servicesOff[P] }, btn('open-settings', 'Open settings', 'secondary', 'data-what="device"'));
   else if (n.st === 'unavailable') body = recovery('unavailable', NEAR_MSG.unavailable, btn('near-start', 'Retry'));
   else if (n.st === 'data') body = recovery('data', NEAR_MSG.data, btn('near-start', 'Retry'));
-  else if (n.st === 'offline') body = recovery('offline', NEAR_MSG.offline, btn('near-start', 'Retry'));
+  else if (n.st === 'offline') body = offlineAlert(NEAR_MSG.offline.body); // offline is said with the error toast (Figma Toast Notification), not an alert
   else if (n.st === 'none') body = recovery('none', NEAR_MSG.none, btn('near-explore', 'Explore map'));
   else if (n.st === 'results') {
     const approx = n.approx, rows = n.results.map((x, i) => stationRow(ST[x.code], r.p.field, 'near', { mi: x.mi, approx, rank: i + 1 })).join('');
@@ -376,7 +376,7 @@ function mapView(r, ri, field) {
       ${gmActive() ? '<div class="gmap-slot"></div>' : `<div class="map-layer"><div class="pmap-slot"></div>${pmLabels(m)}${me}${markers}</div><p class="pmap-credit" aria-hidden="true">Placeholder map · Natural Earth data</p>`}
       ${ctl}
     </div>
-    ${off ? `<p class="ss-map__offline" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>${esc(NEAR_MSG.mapOffline)}</span></p>` : ''}
+    ${off ? offlineAlert(NEAR_MSG.mapOffline.replace(/^You’re offline\. /, '')) : ''}
     <p class="${inView && !m.autoOut ? 'ads-sr-only' : 'ss-map__count ss-map__empty'}" id="ss-map-count" role="status">${m.autoOut && inView ? `No stations in that area, so the map zoomed out to the nearest one: ${esc(ST[m.autoOut].city)}, ${ST[m.autoOut].st}.` : inView ? `${inView} station${inView === 1 ? '' : 's'} in view` : 'No stations in this area. Zoom out or move the map.'}</p>
     ${card ? `<div class="ss-mapcard${sel ? ' ss-mapcard--listing' : ''}">${card}</div>` : ''}</div>`;
 }

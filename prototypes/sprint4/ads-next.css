@@ -1145,3 +1145,6 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .cpn-terms .ads-link { position: relative; display: inline-block; min-height: 0; height: auto; padding: 0; margin: 0; font-size: 13px; line-height: 18px; }
 .ds-next .cpn-terms .ads-link::after { content: ""; position: absolute; inset: -12px 0; }
 .ds-next .cpn-terms--dlg { margin-top: 12px; }
+
+/* Toast, error (Figma Toast Notification Type=error, used for every offline message): background red-700 */
+.ds-next .ads-toast--error { background: var(--ads-color-red-700); }

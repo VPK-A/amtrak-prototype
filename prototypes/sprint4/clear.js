@@ -190,7 +190,7 @@ function searchWithCode(r, ri) {
     }
     if (inline && useCode) { b.codeState = 'applied'; b.codeSig = codeSig(b); }
     s5Go(ri);
-  }, { what: 'find trains', offlineToast: TB.v === 1 ? 'You’re offline. Connect to the internet to continue.' : null, onError: () => {
+  }, { what: 'find trains', offlineToast: 'You’re offline. Connect to the internet to continue.', onError: () => {
     if (!(inline && useCode)) return false;
     b.codeState = 'error'; b.codeErr = 'We couldn’t check your code right now. Try again, or remove the code to search without it.'; pendingFocus = '#ff-code-h'; return true;
   } });

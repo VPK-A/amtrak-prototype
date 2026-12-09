@@ -165,7 +165,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   // ---- Connectivity ----
   await scen('returning', 2); await ev(() => { V().net = 'offline'; render(); });
   await p.click(D_ + '#ask-adult-2'); await w(400);
-  ok(await top() === 'travelers' && /Connect to the internet to open the assistance questions/.test(await txt()), 'offline: unopened questionnaire needs a connection');
+  ok(await top() === 'travelers' && /You’re offline\. Connect to the internet to continue\./.test(await p.locator(D_ + '.ads-toast--error').innerText().catch(() => '')), 'offline: unopened questionnaire needs a connection (error toast, Figma TR.28)');
   await ev(() => { V().net = 'online'; render(); }); await p.click(D_ + '[data-a="assist-answer"][data-t="adult-2"]'); await w(1000); await ev(() => { V().net = 'offline'; render(); });
   await pick('cat', 'disability'); await pick('dis', 'vision'); await confirm();
   ok((await rec('adult-2')).m.cat === 'disability', 'opened questionnaire completed and confirmed offline');
