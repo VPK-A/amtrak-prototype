@@ -60,7 +60,7 @@ function codeFormatError(b) {
 
 // Placeholder for the Pass Rider policy (built later, NMA-1081)
 // NMA-21 design request: Privacy Policy placeholder on the Change email pages (URL and content to be confirmed)
-INFO['privacy-policy'] = { title: 'Privacy Policy', body: () => `<div class="info-pending"><b>Privacy Policy</b><span>Content pending</span></div><p class="info-draft">Placeholder. The Amtrak Privacy Policy link will open here.</p>` };
+INFO['privacy-policy'] = { title: 'Privacy policy', body: () => `<div class="info-pending"><b>Privacy policy</b><span>Content pending</span></div><p class="info-draft">Placeholder. The Amtrak Privacy Policy link will open here.</p>` };
 // NMA-697 BR3 AC1-AC2: coupon Terms and Conditions (content from AEM; placeholder until it is supplied)
 INFO['coupon-terms'] = { title: 'Terms and conditions', body: () => `<div class="info-pending"><b>Coupon terms and conditions</b><span>Content pending</span></div><p class="info-draft">Placeholder. The coupon Terms and Conditions come from AEM.</p>` };
 INFO['pr-policy'] = { title: 'Pass Rider policy', body: () => `<div class="info-pending"><b>Pass Rider policy</b><span>Content pending</span></div>` };

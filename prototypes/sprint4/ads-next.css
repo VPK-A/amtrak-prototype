@@ -1097,6 +1097,11 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .b2c__resend { margin-top: calc(-1 * var(--ads-space-4)); }
 .ds-next .b2c__wait { margin-top: calc(-1 * var(--ads-space-20)); }
 .ds-next .b2c .ads-alert__title:empty { display: none; }
+.ds-next .b2c__legal { margin: 0; text-align: center; }
+.ds-next .b2c__legal .ads-link, .ds-next .b2c__legal .linkbtn { font-size: var(--ads-type-body-size); }
+.ds-next .b2c__pw .ads-control { padding-right: var(--ads-space-8); }
+.ds-next .b2c__eye { appearance: none; -webkit-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: var(--ads-radius-4); background: none; color: var(--ads-content-icon-secondary); cursor: pointer; }
+.ds-next .b2c__eye:focus-visible { outline: var(--ads-focus-ring-width) solid var(--ads-border-focus); outline-offset: 0; }
 /* Second pass: editor label/helper line boxes on whole pixels (Figma field pitch 88px, 112px with a helper) */
 .ds-next .pane--ed .ads-field__label, .ds-next .pane--ed .ads-fieldset > .ads-field-label { line-height: 22px; }
 .ds-next .pane--ed .ads-helper { line-height: 16px; }
