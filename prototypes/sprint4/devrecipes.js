@@ -630,7 +630,8 @@ DEVR.x = ((p, h) => {
   const profA = async fn => { await h.go('returning', 'profile'); if (fn) { await h.ev(fn => { (new Function('d', fn))(D()); render(); }, fn); await h.w(300); } await h.click('[data-k="row-assist"]', 900); };
   const vstart = async tok => { await h.go('returning', 'profile'); if (tok) await h.ev(() => { V().token = 'expired'; }); await h.click('[data-k="row-email"]', 1200); };
   const sa = async () => { await profA(); await cat('disability'); await lab('Reduced mobility'); await p.locator(D + '.pane:last-child .wcq label:has-text("Yes")').first().click(); await h.w(900); await lab('I travel with a manual wheelchair'); await h.click('[data-a="mob-next"]', 900); await lab(/^Service animal/); };
-  const saDone = async () => { await sa(); await h.click('[data-a="mob-next"]', 700); await p.fill(D + '#mobq-satask', 'Guiding'); await h.w(200); await lab('Medium'); await h.click('[data-a="mob-next"]', 900); };
+  // Profile no longer asks about small or medium service animals: start from a filled disability form instead
+  const saDone = async () => { await profA("d.assist={cat:'disability',dis:['vision'],wc:null,needs:['station'],dev:'',sa:''};"); };
   const mail = st => h.ev(st => { const d = document.querySelector('#mailPreview'); if (d && d.open) d.close(); openEmail(Object.assign({ kind: 'password-reset', status: st }, EMAILS['password-reset']())); }, st);
   return {
     'pr-family': async () => { await h.ff('passrider', "b.from=null;b.to=null;"); await h.click('#ff-trav', 900); await h.click('#prr-jordan', 400); await h.click('#prr-maya', 400); await h.click('[data-a="pick-travelers-done"]', 900); },
@@ -640,9 +641,8 @@ DEVR.x = ((p, h) => {
     'MAIL.password-reset': () => mail('design'),
     'MAIL.password-reset-failed': () => mail('failed'),
     'P-dis-animal': sa,
-    'P-sa-err': async () => { await sa(); await h.click('[data-a="mob-next"]', 700); },
     'P-info': async () => { await saDone(); await h.click('.pane:last-child [data-topic="service-animals"]', 800); },
-    'P-save-error': async () => { await saDone(); await h.ev(() => { V().net = 'error'; }); await h.click('.pane__foot [data-a="assist-save"]', 1500); await h.ev(() => { const s = [...document.querySelectorAll('#device .pane__scroll')].pop(); s.scrollTop = 0; }); },
+    'P-save-error': async () => { await saDone(); await lab('Other disability'); await h.ev(() => { V().net = 'error'; }); await h.click('.pane__foot [data-a="assist-save"]', 1500); await h.ev(() => { const s = [...document.querySelectorAll('#device .pane__scroll')].pop(); s.scrollTop = 0; }); },
     'P-large-err': async () => { await profA("d.assist={cat:'disability',dis:['vision'],wc:null,needs:[],dev:'',sa:''};"); await lab('Large service animal'); await h.w(400); await h.click('[data-a="mob-next"]', 700); },
     'pr-rt-3comp': async () => { await h.go('passrider', 'travelers'); await h.ev(() => { const b = D().booking; b.trip = 'rt'; b.prType = 'leisure'; b.prPax = { me: true, people: {}, comp: 3 }; render(); }); await h.w(400); },
     'VF.reauth': async () => { await vstart(true); },
