@@ -441,6 +441,10 @@ A['map-pin'] = (t, ri) => {
   const r = routeAt(selIndex()), c = t.dataset.code, prev = r.u.mapSel;
   if (prev === c && !t.closest('#map-card')) { r.u.mapSel = null; pendingFocus = '#ss-map'; render(); return; } // tapping the highlighted marker again clears it
   r.u.mapSel = c; r.u.mapGroup = null; r.u.mapAsk = null;
+  if (t.closest('#map-card')) { // chosen from a group's list: make sure it shows as its own marker
+    const m = r.u.map, g = geoOf(c), alone = () => visibleMarkers(m).some(x => x.items.length === 1 && x.items[0].s.code === c);
+    if (g && !alone()) { m.lat = g.lat; m.lon = g.lon; while (m.z < Z_MAX && !alone()) m.z++; }
+  }
   track('map_marker_selected', { code: c, replaced: prev && prev !== c ? prev : '' });
   pendingFocus = '#map-card-t'; render();
 };
