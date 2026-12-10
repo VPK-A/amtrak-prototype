@@ -1,0 +1,220 @@
+<title>Search Results User Testing</title>
+<meta name="claude:search" content="Findings from user testing the Sprint 5 search results prototype with 14 travelers in Los Angeles and New York. Charts in the style of W.E.B. Du Bois's data portraits show where people got stuck, which amenities they named, which discount wording they preferred, and the recommended changes. A user research summary or usability test report.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one column of numbered "plates", each a centered hand-lettered title over a flat-color chart, after Du Bois's 1900 data portraits. */
+:root{
+  --paper:#e9dcc6; --plate:#efe4d0; --ink:#1b1712; --muted:#5a4d3c; --rule:#1b1712; --hair:#b9a688;
+  --crimson:#c8102e; --gold:#e8a917; --green:#3f7d4e; --green2:#9ccba4; --navy:#22305e; --brown:#7b4b2a; --tan:#cdb48c; --blank:#ddcdb0;
+  --on-dark:#f6ecd9; --on-light:#1b1712;
+  --display:"Big Shoulders Display","Oswald","Arial Narrow",sans-serif; --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --paper:#17130f; --plate:#1f1a14; --ink:#efe4d0; --muted:#b5a68d; --rule:#efe4d0; --hair:#4a3f31; --crimson:#d8324a; --gold:#e8a917; --green:#5a9a68; --navy:#5f73b8; --brown:#a56a40; --tan:#b79f78; --blank:#2c251c; color-scheme:dark } }
+:root[data-theme="dark"]{ --paper:#17130f; --plate:#1f1a14; --ink:#efe4d0; --muted:#b5a68d; --rule:#efe4d0; --hair:#4a3f31; --crimson:#d8324a; --gold:#e8a917; --green:#5a9a68; --navy:#5f73b8; --brown:#a56a40; --tan:#b79f78; --blank:#2c251c; color-scheme:dark }
+body{ background:var(--paper); color:var(--ink); font:15px/1.55 var(--body); padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:36px 72px; }
+.wrap{ max-width:920px; margin:0 auto; display:flex; flex-direction:column; gap:28px; }
+header.top{ text-align:center; display:flex; flex-direction:column; gap:10px; align-items:center; }
+.eyebrow{ font:700 12px/1.2 var(--body); letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+h1{ font:800 clamp(34px,7vw,60px)/.98 var(--display); letter-spacing:.02em; text-transform:uppercase; margin:0; text-wrap:balance; }
+.sub{ max-width:62ch; margin:0; color:var(--muted); }
+.plate{ background:var(--plate); border:2px solid var(--rule); padding:22px clamp(14px,3vw,30px) 24px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+.plate h2{ font:800 clamp(20px,3.6vw,28px)/1.08 var(--display); letter-spacing:.06em; text-transform:uppercase; text-align:center; margin:0; text-wrap:balance; }
+.plate .no{ font:700 11px/1 var(--body); letter-spacing:.2em; text-transform:uppercase; text-align:center; color:var(--muted); }
+.plate .cap{ text-align:center; color:var(--muted); margin:0 auto; max-width:66ch; font-size:14px; }
+.note{ font-size:13px; color:var(--muted); margin:0; }
+.legend{ display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; font-size:13px; margin:0; padding:0; list-style:none; }
+.legend li{ display:flex; align-items:center; gap:7px; }
+.sw{ width:16px; height:16px; border:1.5px solid var(--rule); flex:none; }
+/* units */
+.units{ display:flex; flex-wrap:wrap; gap:3px; }
+.u{ width:26px; height:26px; border:1.5px solid var(--rule); background:var(--blank); }
+.who{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px; }
+.who h3,.rowh{ font:700 13px/1.3 var(--body); letter-spacing:.08em; text-transform:uppercase; margin:0 0 8px; }
+.who p{ margin:8px 0 0; font-size:13px; color:var(--muted); }
+/* counted rows */
+.count{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; align-items:center; padding:10px 0; border-top:1px solid var(--hair); }
+.count:first-of-type{ border-top:0; }
+.count b{ font-weight:600; } .count small{ display:block; color:var(--muted); font-size:13px; }
+.count .fig{ font:800 26px/1 var(--display); letter-spacing:.03em; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.count .units{ grid-column:1/-1; }
+/* grid table */
+.tw{ overflow-x:auto; }
+table{ border-collapse:separate; border-spacing:3px; width:100%; min-width:520px; }
+th{ font:700 12px/1.25 var(--body); letter-spacing:.08em; text-transform:uppercase; text-align:left; padding:6px 8px; vertical-align:bottom; }
+th.c{ text-align:center; } tbody th{ text-transform:none; letter-spacing:0; font:600 14px/1.3 var(--body); }
+td.s{ text-align:center; font:700 12px/1.2 var(--body); letter-spacing:.06em; text-transform:uppercase; padding:10px 6px; border:1.5px solid var(--rule); min-width:92px; cursor:default; }
+.s-p{ background:var(--gold); color:var(--on-light); } .s-m{ background:var(--green2); color:var(--on-light); } .s-w{ background:var(--green); color:var(--on-dark); } .s-n{ background:var(--blank); color:var(--muted); border-style:dashed !important; }
+td.s:focus-visible,.tok:focus-visible,.bar:focus-visible{ outline:3px solid var(--navy); outline-offset:2px; }
+/* bars */
+.bars{ display:grid; grid-template-columns:max-content minmax(0,1fr); gap:8px 12px; align-items:center; }
+.bars .lab{ font-weight:600; font-size:14px; }
+.track{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
+.bar{ height:24px; border:1.5px solid var(--rule); background:var(--navy); flex:none; }
+.bar.la{ background:var(--gold); }
+.val{ font-size:13px; color:var(--muted); white-space:nowrap; }
+/* tokens */
+.pref{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr); gap:10px 14px; align-items:start; padding:12px 0; border-top:1px solid var(--hair); }
+.pref.h{ border-top:0; padding-bottom:0; } .pref.h div{ font:700 12px/1.2 var(--body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.pref q{ font-weight:600; quotes:"“" "”"; } .pref small{ display:block; color:var(--muted); font-size:13px; }
+.toks{ display:flex; flex-wrap:wrap; gap:4px; }
+.tok{ border:1.5px solid var(--rule); font:700 11px/1 var(--body); letter-spacing:.04em; padding:7px 7px; white-space:nowrap; }
+.tok.y{ background:var(--green); color:var(--on-dark); } .tok.x{ background:var(--gold); color:var(--on-light); }
+@media (max-width:560px){ .pref{ grid-template-columns:1fr 1fr; } .pref > :first-child{ grid-column:1/-1; } .pref.h > :first-child{ display:none; } }
+/* recs */
+ol.recs{ list-style:none; margin:0; padding:0; counter-reset:r; display:flex; flex-direction:column; }
+ol.recs li{ counter-increment:r; display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:4px 14px; padding:14px 0; border-top:1px solid var(--hair); align-items:start; }
+ol.recs li:first-child{ border-top:0; }
+ol.recs li::before{ content:counter(r); font:800 30px/1 var(--display); }
+ol.recs b{ font-weight:700; } ol.recs p{ margin:4px 0 0; color:var(--muted); font-size:14px; }
+.ev{ display:flex; gap:3px; align-items:center; padding-top:4px; } .ev i{ width:14px; height:22px; border:1.5px solid var(--rule); background:var(--blank); } .ev i.on{ background:var(--navy); }
+.evl{ grid-column:3; font-size:11px; color:var(--muted); text-align:right; letter-spacing:.04em; }
+@media (max-width:560px){ ol.recs li{ grid-template-columns:32px minmax(0,1fr); } .ev,.evl{ grid-column:2; text-align:left; } }
+ul.open{ margin:0; padding-left:20px; display:flex; flex-direction:column; gap:8px; }
+#tip{ position:fixed; z-index:20; max-width:280px; background:var(--ink); color:var(--paper); font:400 13px/1.45 var(--body); padding:8px 10px; pointer-events:none; border-radius:2px; }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Sprint 5 prototype · usability sessions</div>
+  <h1>What worked for 14 travelers in the search results</h1>
+  <p class="sub">Findings from running the search results test script in Los Angeles Union Station on 8 December 2026 and in two groups in New York. The core of the design held up: people read the cards, sorted and filtered, and understood prices and discounts. The sessions also pointed to a short list of refinements. Charts follow the flat color and hand-lettered plates of W.E.B. Du Bois's 1900 data portraits.</p>
+</header>
+
+<section class="plate"><div class="no">In brief</div><h2>What held up in every group</h2>
+  <ul class="open">
+    <li><b>The result cards read at a glance.</b> Every group understood times, train lines and train types. New York riders called the layout familiar and liked having everything in one place.</li>
+    <li><b>Sort and filter were easy to find and use.</b> Trouble was noted for 1 of 14 participants.</li>
+    <li><b>Delays were clear.</b> The struck-through time and the delayed card were understood wherever they were discussed.</li>
+    <li><b>Discount labels were noticed and understood.</b> All 7 in Los Angeles spotted them at the start; an exact saving such as “You save $4.10” was the favorite.</li>
+    <li><b>Details were easy once opened.</b> On the trip details screen, route details and the amenities tab gave no trouble.</li>
+    <li><b>Frequent riders moved fast.</b> In New York, people went straight from a class of service button into fare selection.</li>
+  </ul>
+</section>
+
+<section class="plate"><div class="no">Plate 1</div><h2>Who took part</h2>
+  <div class="who" id="who"></div>
+  <ul class="legend"><li><span class="sw" style="background:var(--navy)"></span>Business traveler</li><li><span class="sw" style="background:var(--gold)"></span>Coach traveler</li><li><span class="sw" style="background:var(--brown)"></span>Frequent traveler, Guest Rewards member</li><li><span class="sw" style="background:var(--tan)"></span>Frequent traveler</li></ul>
+  <p class="note">One square is one person. Participants are numbered here instead of named.</p>
+</section>
+
+<section class="plate"><div class="no">Plate 2</div><h2>How each area performed, by group</h2>
+  <p class="cap">A reading of the notes, not a score. “Worked well” means the notes say it went smoothly. “Mostly worked” means it worked for most, with a few comments. “Opportunity” means people got there after looking elsewhere first or with a hint, so a refinement would help.</p>
+  <div class="tw"><table id="grid" aria-label="How each area performed, by test group"></table></div>
+  <p class="note">Hover or focus a cell for the evidence behind it.</p>
+</section>
+
+<section class="plate"><div class="no">Plate 3</div><h2>What the notes count, out of 14 travelers</h2>
+  <div id="counts"></div>
+  <p class="note">Filled squares are participants the notes name individually. The Los Angeles notes summarize the group as “most” or “some”, which cannot be counted, and not every question was put to every group, so each figure is a minimum.</p>
+</section>
+
+<section class="plate"><div class="no">Plate 4</div><h2>Amenities people named as important</h2>
+  <p class="cap">Mentions by individual participants in the second New York group, the only group whose notes list amenities per person.</p>
+  <div class="bars" id="amen"></div>
+  <ul class="legend"><li><span class="sw" style="background:var(--navy)"></span>Named by a New York participant</li><li><span class="sw" style="background:var(--gold)"></span>Also among the top picks in Los Angeles</li></ul>
+  <p class="note">In the first New York group, 2 of 3 said amenities do not matter to them. One participant assumes a train has no wifi when the wifi icon is missing.</p>
+</section>
+
+<section class="plate"><div class="no">Plate 5</div><h2>How people want a discount shown</h2>
+  <div id="pref"></div>
+  <p class="note">A token is one participant, or one group where the notes say only “most” or “some”. The test's numbered options (1 to 4) are quoted only where the notes say what they were.</p>
+</section>
+
+<section class="plate"><div class="no">Plate 6</div><h2>Opportunities, by how many groups raised them</h2>
+  <ol class="recs" id="recs"></ol>
+  <p class="note">Bars show how many of the three groups raised each one. These are suggestions from the sessions; none has been made in the prototype.</p>
+</section>
+
+<section class="plate"><div class="no">Plate 7</div><h2>Questions for the next round</h2>
+  <ul class="open">
+    <li><b>Points that do not cover the fare.</b> One Los Angeles participant asked what happens when they have points but not enough for the whole ticket. The prototype does not answer this.</li>
+    <li><b>Small samples.</b> Rooms were tested with one person. The Los Angeles notes summarize the group, so individual answers there cannot be counted.</li>
+    <li><b>Two unclear words in the handwritten notes.</b> A selection for participant 4 in the second New York group (it looks like “a:51”), and the header for participant 3, read as “elderly, 1 adult”.</li>
+    <li><b>Where the second New York group was run.</b> The notes sit under the New York heading but do not name the station or the date.</li>
+    <li><b>Outside search results.</b> One participant raised the multi-ride pass feeling hidden, the Guest Rewards progress bar being inaccurate, too many promotions on the home page, and wanting passenger load shown as it was in 2020.</li>
+  </ul>
+</section>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const G=['Los Angeles','New York, group 1','New York, group 2'];
+
+// Plate 1
+[[G[0],'Union Station, 8 December 2026',[['navy',2],['gold',5]],'2 business travelers and 5 coach travelers. Notes are a group summary.'],
+ [G[1],'Date and place not recorded',[['brown',3]],'All three are frequent travelers who use the app and are Guest Rewards members.'],
+ [G[2],'Date and place not recorded',[['tan',4]],'All four are frequent travelers. Includes one older adult traveling alone with a cane.']].forEach(([n,w,parts,d])=>{
+  const b=el('div');b.append(el('h3',null,n));const u=el('div','units');
+  parts.forEach(([c,k])=>{for(let i=0;i<k;i++){const s=el('span','u');s.style.background=`var(--${c})`;u.append(s);}});
+  u.setAttribute('role','img');u.setAttribute('aria-label',parts.reduce((a,p)=>a+p[1],0)+' participants');
+  b.append(u,el('p',null,w+'. '+d));$('who').append(b);});
+
+// Plate 2
+const L={p:'Opportunity',m:'Mostly worked',w:'Worked well',n:'Not noted'};
+const ROWS=[
+ ['Reading the result cards',['w','All understood times, train lines and train types.'],['w','Easy to find trip details and class of service. One wants Acela set apart from regional trains more clearly.'],['w','Layout felt familiar; top line, train type and discounted prices were read first.']],
+ ['Sort and filter',['w','Finding and using them was no problem.'],['w','Two sort by departure time as a habit.'],['m','One older participant struggled to find sort and filter.']],
+ ['Delayed and cancelled trains',['m','1 or 2 people were surprised to see them in results.'],['w','The delayed card felt intuitive.'],['w','The struck-through time made the delay clear.']],
+ ['Sold-out label',['p','2 of 7 missed it and kept trying to select the train.'],['n',''],['n','']],
+ ['Finding the transfer and its length',['p','Most could not find the layover length. They tapped the green transfer label or the price button.'],['n',''],['p','One missed the transfers until scrolling and suggested a dot marker like flight search uses.']],
+ ['Seeing that the card opens details',['p','The card headline did not read as tappable; the grey background did not help.'],['m','One did not assume the whole card was tappable. Two went straight to fare selection through the class button.'],['p','3 of 4 missed scrollable content or tappable cards.']],
+ ['Finding amenities',['p','Most needed help. Some opened Compare classes instead.'],['m','Two do not care about amenities. One expected them on fare selection.'],['p','One looked in sort and filter for wifi; another did not know where to look.']],
+ ['Discount wording',['m','All understood the labels. “Discount applicable in cart” was vague to some.'],['m','One dislikes “Discount applied at cart”; one likes it.'],['m','Everyone wants it clearer; they split on dollars or percent.']],
+ ['Price and its breakdown',['m','Mostly clear. One fare showed full price on the screen and the discounted price at the bottom. Views on the two card types were mixed.'],['n',''],['m','One preferred the total with the breakdown.']],
+ ['Text size',['n',''],['p','The caption in the price drawer was too small to read.'],['p','The older participant called the type “very small”.']],
+ ['Round trip, fares and rooms',['p','People got stuck on round trip: the fare section is hidden, the price repeats, the Return headline was missed. The room button needed help.'],['w','Two tapped straight into fare selection.'],['p','Two did not realize the fare section scrolls, one of them after choosing a private room.']]];
+const T=$('grid');T.innerHTML='<thead><tr><th>Area</th>'+G.map(g=>`<th class="c" scope="col">${g}</th>`).join('')+'</tr></thead>';
+const tb=el('tbody');ROWS.forEach(([a,...cs])=>{const tr=el('tr');const th=el('th',null,a);th.scope='row';tr.append(th);cs.forEach(([s,t],i)=>{const td=el('td','s s-'+s,L[s]);td.tabIndex=0;td.dataset.tip=`${a} · ${G[i]}: ${t||'The notes do not mention this.'}`;tr.append(td);});tb.append(tr);});T.append(tb);
+
+// Plate 3
+[['Sort by time, or pick the earliest train, as a habit','A strength to keep: sorting matches how people choose',3,14,'green'],
+ ['Chose an icon with a label over an icon alone','Everyone who was asked individually; most of the Los Angeles group agreed',3,14,'green'],
+ ['Said amenities are not a deciding factor','Frequent riders who assume the basics are there',2,14,'navy'],
+ ['Found trip details or the rest of the fare list only after a hint','Named individually in New York; the Los Angeles notes describe the same for the card headline',4,14,'gold'],
+ ['Looked past the sold-out label at first','Both in Los Angeles; they suggested making it red',2,14,'gold'],
+ ['Asked for larger type','One for the price drawer caption, one overall',2,14,'gold'],
+ ['Needed a moment to find sort and filter','Everyone else found it without comment',1,14,'gold']].forEach(([t,base,n,d,c])=>{
+  const r=el('div','count');const l=el('div');l.append(el('b',null,t),el('small',null,base));r.append(l,el('div','fig',`${n} of ${d}`));
+  const u=el('div','units');u.setAttribute('aria-hidden','true');for(let i=0;i<d;i++){const s=el('span','u');if(i<n)s.style.background=`var(--${c})`;u.append(s);}r.append(u);$('counts').append(r);});
+
+// Plate 4
+[['Wifi',2,1],['Reserved seating',2,1],['Quiet car',1,0],['Dining',1,0],['Café',1,0],['Lounge',1,0],['“Luxury”',1,0]].forEach(([a,n,la])=>{
+  const t=el('div','track');const b=el('span','bar');b.style.width=`calc(${n} * min(84px, 15vw))`;b.tabIndex=0;b.dataset.tip=`${a}: named by ${n} of 4 participants in New York group 2.`;t.append(b);
+  if(la){const g=el('span','bar la');g.style.width='min(40px, 8vw)';g.tabIndex=0;g.dataset.tip=`${a}: the Los Angeles notes say it was generally among the more important amenities.`;t.append(g);}
+  t.append(el('span','val',n+(n>1?' people':' person')+(la?' + Los Angeles':'')));$('amen').append(el('div','lab',a),t);});
+
+// Plate 5
+const P=$('pref');const h=el('div','pref h');h.append(el('div',null,'Wording'),el('div',null,'Liked it'),el('div',null,'Wanted more detail'));P.append(h);
+[['You save $4.10','An exact dollar amount',[['LA: most','Los Angeles: specific and helpful to most.'],['NY1-2','Prefers the percentage or the exact savings.'],['NY2-3','Liked “$4.00 off” or “10% off”.'],['NY2-4','Preferred the dollar amount.']],[]],
+ ['10% off','A percentage',[['NY1-2','Prefers the percentage or the exact savings.'],['NY2-2','Thought percentage off was the strongest.'],['NY2-3','Liked “$4.00 off” or “10% off”.']],[]],
+ ['Original price beside the new one','So the size of the discount is visible',[['NY2-2','Wants to see the original price to tell how big the discount is.']],[]],
+ ['Discount applied in cart','No amount given',[['NY1-3','Likes the indicator and does not mind that it is general.']],[['LA: some','Los Angeles: some wanted it to be more specific.'],['NY1-2','Would rather see the percentage or the exact saving.']]]].forEach(([qt,sub,y,x])=>{
+  const r=el('div','pref');const a=el('div');a.append(el('q',null,qt),el('small',null,sub));
+  const mk=(arr,c)=>{const d=el('div','toks');arr.forEach(([l,t])=>{const k=el('span','tok '+c,l);k.tabIndex=0;k.dataset.tip=t;d.append(k);});if(!arr.length)d.append(el('span','val','None noted'));return d;};
+  r.append(a,mk(y,'y'),mk(x,'x'));P.append(r);});
+
+// Plate 6
+[['Signal that a result card opens trip details','People found everything once they were on the details screen. A chevron or a “Details” link on the card headline, and a tappable transfer label, would get them there sooner.',3],
+ ['Put amenities where people look for them','Show key amenities on the card or on fare selection, always show wifi when a train has it, and use an icon with a label.',3],
+ ['Say exactly what the discount saves','Lead with the dollar amount or percentage and keep the original price visible. Avoid “applied in cart” on its own.',3],
+ ['Show that the fare section continues','On round trip and after choosing a room, a scroll cue would help. Showing the price once instead of on both side-by-side buttons, and a stronger Return headline, would make the page easier to follow.',2],
+ ['Mark transfers on the card itself','Add a visual marker on the route line and show the layover length beside the transfer label.',2],
+ ['Increase the smallest type','Start with the caption in the price drawer, where one participant asked for larger text.',2],
+ ['Make the sold-out label stand out','Two people tried to select a sold-out train before seeing the label; they suggested red.',1],
+ ['Use the compact price card with a way to expand it','The card without the breakdown was clearer at first glance but lacked detail; a chevron could reveal the breakdown.',1],
+ ['Set Acela apart from regional trains','One frequent rider asked for a clearer difference; another looked for a next-generation train indicator.',1]].forEach(([t,d,n])=>{
+  const li=el('li');const b=el('div');b.append(el('b',null,t),el('p',null,d));const ev=el('div','ev');ev.setAttribute('role','img');ev.setAttribute('aria-label',`Raised in ${n} of 3 groups`);for(let i=0;i<3;i++)ev.append(el('i',i<n?'on':''));
+  li.append(b,ev,el('div','evl',`${n} of 3 groups`));$('recs').append(li);});
+
+// tooltip
+const tip=$('tip');const show=(e,t)=>{tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect();const w=Math.min(280,innerWidth-24);tip.style.maxWidth=w+'px';let x=Math.max(12,Math.min(r.left,innerWidth-w-12));let y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px';if(y+tip.offsetHeight>innerHeight-8)tip.style.top=Math.max(8,r.top-tip.offsetHeight-8)+'px';};
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(t)show(e,t);else tip.hidden=true;});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t)show(e,t);});
+document.addEventListener('focusout',()=>tip.hidden=true);
+addEventListener('scroll',()=>tip.hidden=true,{passive:true});
+}
+</script>
