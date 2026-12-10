@@ -5849,6 +5849,14 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 /* Employee pass, details not matched (master gallery ED.20): 16px from the alert to the first field */
 .ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert.ads-alert--error:has(+ .ads-field #ee-rel) { margin-bottom: -8.5px; }
 
+/* Sprint 5/6 supporting screens as centered dialogs (Sprint 4 modal pattern, master ST.5) */
+.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .info-body { padding: 0 0 0; gap: 0; }
+.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .s5tp-dlg { padding: 0 20px 16px; }
+.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .s5tp-dlg__foot { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 16px; background: var(--ads-background-surface-raised, #fff); border-top: 1px solid var(--ads-border-subtle); }
+.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .s5tp-dlg__foot .s5tp__cap { margin: 0; text-align: center; }
+/* a standing toast (offline) sits under the dialog, never on top of it */
+.ds-next.device.device--m:not(.device--ipad):has(.toast-wrap .ads-toast) .info-sheet.info-sheet--dlg { bottom: 92px; max-height: calc(100% - 196px); }
+
 /* Dev mode: the panel beside the device with the Sprint 4 stories and the prototype controls (prototype tooling, outside the device) */
 .dev-fab { position: fixed; z-index: 41; left: max(var(--ads-space-16), env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: var(--ads-space-8); min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-16); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-full); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-weight: 600; box-shadow: var(--ads-shadow-elevation-sm, 0 2px 8px rgba(0, 0, 0, .16)); cursor: pointer; }
 .dev-fab[hidden], .dev-panel[hidden], .dev-mini[hidden], .dev-panel__scroll[hidden], .dv-browse[hidden], .dv-reader[hidden] { display: none !important; }
@@ -10594,10 +10602,10 @@ function openInfo(topic, returnFocus, silent) {
 }
 function renderInfo(o, covered) {
   const topic = o.stack[o.stack.length - 1], t = infoTopic(topic), depth = o.stack.length;
-  const full = v1() && topic === 'rules', dlg = v1() && !IPAD() && (topic.startsWith('station:') || topic.startsWith('coupon:') || ['youth-alone', 'accessible-seats', 'station-assistance', 'wheelchair-space', 'service-animals', 'accessible-travel'].includes(topic)); // also TR.3, AS.6 // master gallery ST.5: station details are a centered dialog
+  const full = v1() && topic === 'rules', dlg = v1() && !IPAD() && (!!t.dlg || topic.startsWith('station:') || topic.startsWith('coupon:') || ['youth-alone', 'accessible-seats', 'station-assistance', 'wheelchair-space', 'service-animals', 'accessible-travel'].includes(topic)); // also TR.3, AS.6 // master gallery ST.5: station details are a centered dialog
    // master gallery RL.1: Discount rules is a full-height sheet with Back and Close
   const back = full && depth <= 1 ? `<button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Back">${ic('chevron-left', 'ads-icon--sm')}</button>` : depth > 1 ? `<button class="ads-navbar__btn" type="button" data-a="info-back" aria-label="Back to ${esc(infoTopic(o.stack[depth - 2]).title)}">${ic('chevron-left')}<span>Back</span></button>` : '';
-  return `<div class="info-layer" ${covered ? 'inert' : ''}><div class="info-scrim" data-a="info-close" aria-hidden="true"></div><div class="info-sheet${full ? ' info-sheet--full' : ''}${dlg ? ' info-sheet--dlg' : ''}" role="dialog" aria-modal="true" aria-labelledby="info-t">${IPAD() ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="info-head"><div class="info-head__lead">${back}</div><h2 class="info-title" id="info-t" tabindex="-1" data-title>${esc(t.title)}</h2><div class="info-head__trail"><button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Close ${esc(t.title)}">${ic('close', 'ads-icon--sm')}</button></div></div><div class="info-body" tabindex="0" role="region" aria-labelledby="info-t" data-scroll="info-${topic.replace(':', '-')}" data-info-depth="${depth}">${t.body()}</div></div></div>`;
+  return `<div class="info-layer" ${covered ? 'inert' : ''}><div class="info-scrim" data-a="info-close" aria-hidden="true"></div><div class="info-sheet${full ? ' info-sheet--full' : ''}${dlg ? ' info-sheet--dlg' : ''}${t.cls ? ' ' + t.cls : ''}" role="dialog" aria-modal="true" aria-labelledby="info-t">${IPAD() ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="info-head"><div class="info-head__lead">${back}</div><h2 class="info-title" id="info-t" tabindex="-1" data-title>${esc(t.title)}</h2><div class="info-head__trail"><button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Close ${esc(t.title)}">${ic('close', 'ads-icon--sm')}</button></div></div><div class="info-body" tabindex="0" role="region" aria-labelledby="info-t" data-scroll="info-${topic.replace(':', '-')}" data-info-depth="${depth}">${t.body()}</div></div></div>`;
 }
 A.info = t => openInfo(t.dataset.topic, t.dataset.k ? `[data-k="${t.dataset.k}"]` : `[data-a="${t.dataset.a}"][data-topic="${t.dataset.topic}"]`);
 A['info-push'] = t => { nav().info.stack.push(t.dataset.topic); pendingFocus = 'title'; render(); };
@@ -12478,7 +12486,7 @@ INFO['s5-sort'] = { title: 'Sort and filter', body: () => {
   const set = (g, legend, items, radio) => { if (!items.length) return ''; const o = openG[g] !== false, n = radio ? 0 : d.f[g].length;
     return `<section class="s5-sfg${o ? ' is-open' : ''}"><h3 class="s5-sfg__h"><button class="s5-sfg__btn" type="button" id="s5sfg-${g}" data-a="s5-sf-grp" data-g="${g}" aria-expanded="${o}" aria-controls="s5sfp-${g}"><span>${legend}${!o && n ? `<span class="s5-sfg__n"> (${n}<span class="ads-sr-only"> selected</span>)</span>` : ''}</span>${ic(o ? 'chevron-up' : 'chevron-down', 'ads-icon--sm')}</button></h3><div class="s5-sfg__p s5-sortset" id="s5sfp-${g}" role="${radio ? 'radiogroup' : 'group'}" aria-labelledby="s5sfg-${g}"${o ? '' : ' hidden'}>${items.join('')}</div></section>`; };
   return `<div class="s5-sf">${set('sort', 'Sort by', Object.entries(S5_SORTS).map(([k, [l]]) => `<label class="ads-choice ads-radio" for="s5s-${k}"><input type="radio" name="s5sort" id="s5s-${k}" data-a="s5-sf" data-g="sort" data-v="${k}" ${d.sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${l}</span></span></label>`), true)}${set('tod', 'Time of day', S5_TOD.map(([k, l]) => box('tod', k, l)))}${set('route', 'Route', routes.map(r => box('route', r, r)))}${set('cls', 'Class of service', clss.map(k => box('cls', k, s5ClsName(k))))}${set('add', 'Add-ons', adds.map(a => box('add', a, a)))}</div>
-    <p class="info-draft">Time of day uses the scheduled departure. Routes, classes and add-ons list what these trips offer, as returned by the back end. Closing without “Show” keeps your current results.</p><div class="s5-sf__actions"><button class="ads-btn ads-btn--secondary s5-sf__clear" type="button" data-a="s5-sf-clear">Clear all</button><button class="ads-btn s5-sf__save" type="button" data-a="s5-sf-save">${n ? `Show ${n} train${n === 1 ? '' : 's'}` : 'Show results'}</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and filter” on results. Sort and filter is hidden when there’s only one trip. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
+    <p class="info-draft">Time of day uses the scheduled departure. Routes, classes and add-ons list what these trips offer, as returned by the back end. Closing without “Show” keeps your current results.</p><div class="s5-sf__actions s5-sf__actions--stack"><button class="ads-btn s5-sf__save" type="button" data-a="s5-sf-save">${n ? `Show ${n} train${n === 1 ? '' : 's'}` : 'Show results'}</button><button class="ads-link linkbtn s5-sf__clearlink s5-sf__clear" type="button" data-a="s5-sf-clear">Clear all</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and filter” on results. Sort and filter is hidden when there’s only one trip. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
 } };
 // Figma "Filter options": Filters and Sort by are separate sheets. Filters keeps a draft until Save; Sort applies on choice.
 INFO['s5-filters'] = { title: 'Filters', body: () => {
@@ -12660,9 +12668,10 @@ const S5_TRIP_LOAD = 1700;
 A['s5-trip-open'] = t => {
   const sh = sheet(), top = sh.stack[sh.stack.length - 1], leg = top.p.leg === 'ret' ? 'ret' : 'dep';
   s5().dtab = 'route'; s5().fsvc = 0;
-  push('s5trip', { leg, trip: t.dataset.trip }, sh.stack.length - 1);
-  const r = sheet().stack[sheet().stack.length - 1];
-  setTimeout(() => { r.u.ready = true; if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
+  // Sprint 4 modal pattern: supporting detail opens as a centered dialog over the dimmed screen (master ST.5)
+  const k = `s5trip:${leg}:${t.dataset.trip}:${top.s === 's5fare' ? 'acc' : 'res'}`; s5().tripReady = null;
+  openInfo(k, `[data-a="s5-trip-open"][data-trip="${t.dataset.trip}"]`);
+  setTimeout(() => { s5().tripReady = k; const i = nav().info; if (i && i.stack[i.stack.length - 1] === k) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
 };
 const s5tpDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'short' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
 function s5TripRoute(t, r) {
@@ -12683,7 +12692,7 @@ function s5TripRoute(t, r) {
       <li class="s5tr__row s5tr__row--end"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Arrives</span><span class="s5tr__val">${stn(q.to)}<span class="s5tr__t">${tm(q.arr)}</span></span></span></li></ol></section>${lay}`;
   }).join('');
   const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-  const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
+  const note = delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
   return `${note}${xb}${rows}${multi ? `<p class="s5tr__tot">Total trip time: ${s5kDur(t.dur)}</p>` : ''}`;
 }
 function s5TripAmenities(t, r) {
@@ -12718,6 +12727,16 @@ SCR.s5trip = (r, ri) => {
     body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
       <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
 };
+// Trip details as a centered dialog. From Accommodations the classes are already on the screen, so the dialog has no class buttons.
+function s5TripTopic(topic) {
+  const [, leg, trip, from] = topic.split(':'), acc = from === 'acc';
+  return { title: 'Trip details', dlg: true, cls: 'info-sheet--trip', body: () => {
+    const o = SCR.s5trip({ p: { leg, trip }, u: { ready: s5().tripReady === topic } }, 'x');
+    if (V().net === 'offline') offlineAlert('Times might not be up to date. Choosing a fare needs a connection.');
+    const foot = !acc && o.foot ? `<div class="s5tp__foot s5tp-dlg__foot">${o.foot}</div>` : '';
+    return `<div class="s5tp-dlg">${o.body}</div>${foot}`;
+  } };
+}
 function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
@@ -12815,7 +12834,7 @@ function s5Alerts(res) {
   ].sort((a, b) => rank[a[0]] - rank[b[0]] || (a[6] < b[6] ? 1 : -1));
 }
 A['s5-alert'] = t => openInfo(`s5-alert:${t.dataset.i}`, `[data-a="s5-alert"][data-i="${t.dataset.i}"]`);
-{ const base = infoTopic; infoTopic = function (topic) { if (!topic.startsWith('s5-alert:')) return base(topic); const a = s5Alerts(s5Trips(D().booking, s5Leg()))[+topic.split(':')[1]]; return { title: a[3], body: () => `<p class="ads-overline">${a[2]} · ${fmtShort(a[6])}</p><p>${a[4]}</p><p>${a[5]}</p><p class="info-draft">Sample alert. Alerts and their expiry come from the back end (AEM).</p>` }; }; }
+{ const base = infoTopic; infoTopic = function (topic) { if (topic.startsWith('s5trip:')) return s5TripTopic(topic); if (!topic.startsWith('s5-alert:')) return base(topic); const a = s5Alerts(s5Trips(D().booking, s5Leg()))[+topic.split(':')[1]]; return { title: a[3], dlg: true, body: () => `<p class="ads-overline">${a[2]} · ${fmtShort(a[6])}</p><p>${a[4]}</p><p>${a[5]}</p><p class="info-draft">Sample alert. Alerts and their expiry come from the back end (AEM).</p>` }; }; }
 
 // ---------- Results screen ----------
 SCR.handoff = (r, ri) => {
@@ -12992,6 +13011,7 @@ const s5ClsName = k => k === 'Rooms' ? 'Private rooms' : k;
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
   if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
+  if (nav().info) nav().info = null; // chosen from the Trip details dialog
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
   const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
   // NMA-1772 AC#3: a class opens Accommodations with that class selected. Multi-segment trips choose their bundle there
@@ -13477,6 +13497,9 @@ function s6SignInForPoints(where, focus) {
 const S6_EXIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s6-exit" aria-label="Revise search">${ic('edit')}</button>`;
 A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go back to Fare Finder with your search filled in. The trips, classes and fares you chose aren’t kept.', returnFocus: '.pane:last-child [data-a="s6-exit"]',
   actions: [['Revise search', 'primary', () => { D().s5sel = {}; const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1; if (i < 0) return; popTo(i); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Stay here', 'secondary', null]] });
+
+// Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && k !== 's5-menu') INFO[k].dlg = true;
 
 /* Sprint 4 prototype shell (not part of the app): a compact controller beside the device, collapsed by default
    and opened from a floating button. Opening or closing it never touches the demo state. */

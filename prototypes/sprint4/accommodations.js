@@ -217,3 +217,6 @@ function s6SignInForPoints(where, focus) {
 const S6_EXIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s6-exit" aria-label="Revise search">${ic('edit')}</button>`;
 A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go back to Fare Finder with your search filled in. The trips, classes and fares you chose aren’t kept.', returnFocus: '.pane:last-child [data-a="s6-exit"]',
   actions: [['Revise search', 'primary', () => { D().s5sel = {}; const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1; if (i < 0) return; popTo(i); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Stay here', 'secondary', null]] });
+
+// Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && k !== 's5-menu') INFO[k].dlg = true;

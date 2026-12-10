@@ -1231,3 +1231,11 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - The assistance loading button reads "Loading" (Figma TR.21, TR.29), with the square X button to cancel as before.
 - Profile's Large service animal help text matches Figma PA.2: small or medium service animals are added in Traveler information after a fare is chosen.
 - The dev-mode story notes (devstories.js) are regenerated from the coverage data with these changes.
+
+**Sprint 5 and 6 modals follow the Sprint 4 patterns (2026-12-10)**
+- Trip details (from the results and from Accommodations) opens as a centered dialog over the dimmed screen, the same pattern as station details (master ST.5) and the "No trains" dialogs. It keeps the loading skeleton, Route Details and Amenities tabs. From the results the class buttons sit in the dialog's footer; from Accommodations there are none, because the classes are already on that screen.
+- Sort and filter and the other Sprint 5 and 6 information (Compare classes, How prices are shown, Compare fare types, Pass Rider pricing, the border, discounts, service alerts, Upper or lower level) open as the same centered dialog instead of a bottom sheet.
+- Sort and filter's footer follows the Sprint 4 footer: the primary button ("Show N trains") with Clear all as a centered link under it.
+- Offline is only a toast. Trip details no longer shows an inline offline note; its toast reads "You’re offline. Times might not be up to date. Choosing a fare needs a connection." While a centered dialog is open, the dialog moves up so the toast sits below it, never on top of it.
+- Alert banners in these screens carry only links (What to expect, More, Try again) and the close X; none have buttons.
+- iPad and landscape are unchanged (their information sheets were already centered).
