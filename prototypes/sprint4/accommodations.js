@@ -219,4 +219,5 @@ A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go b
   actions: [['Revise search', 'primary', () => { D().s5sel = {}; const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1; if (i < 0) return; popTo(i); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Stay here', 'secondary', null]] });
 
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
-for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && k !== 's5-menu') INFO[k].dlg = true;
+// Sort and filter and Compare classes stay bottom sheets (with the Options menu).
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes'].includes(k)) INFO[k].dlg = true;

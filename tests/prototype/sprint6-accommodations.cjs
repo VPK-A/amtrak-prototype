@@ -41,8 +41,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/171 Northeast Regional/.test(t) && /6:10am/.test(t) && /8:44am/.test(t), 'AC#1 the card shows the trip chosen (train, departure, arrival)');
   ok(/Travelers: 1 adult|1 adult/.test(t) && await ev(() => /1 adult/.test(document.querySelector('#device .pane:last-child .s6-who').innerText)), 'AC#3 the number of travelers from Fare Finder');
   await p.locator(L + '.s6-trip [data-a="s5-trip-open"]').click(); await w(2200);
-  ok(await stack() === 'ff>handoff>s5faredep' && await ev(() => { const d = document.querySelector('#device .info-sheet--dlg.info-sheet--trip'); return !!d && /Route Details/.test(d.innerText) && /Amenities/.test(d.innerText) && !d.querySelector('.s5-class'); }), 'AC#2 the card opens Trip details (centered dialog): route and amenities, no class buttons');
-  await p.locator(D_ + '.info-sheet--trip [data-a="info-close"]').first().click(); await w(400);
+  ok(await stack() === 'ff>handoff>s5faredep>s5tripdep' && /Route Details/.test(await txt()) && /Amenities/.test(await txt()), 'AC#2 the card opens Trip details: route and amenities');
+  await p.locator(L + '[data-a="back"]').first().click(); await w(400);
   ok(await stack() === 'ff>handoff>s5faredep', 'Back from Trip details returns to Accommodations');
 
   // ---- NMA-1713: classes as on the results ----

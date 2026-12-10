@@ -92,6 +92,9 @@ function placeToast() {
     const cands = top ? $$('.pane__foot, .ads-actionfooter', top) : nav().sheet ? [] : $$('.ads-tabbar', dev);
     const foot = cands.filter(e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > d.bottom - 8 * z && b.top > d.top + d.height / 2; })[0];
     if (foot && !nav().info) gap = Math.round((d.bottom - foot.getBoundingClientRect().top) / z) + 24;
+    // a bottom sheet with its own action footer (Sort and filter): the toast sits 24px above that footer
+    const sfoot = nav().info && $('.info-layer .info-sheet:not(.info-sheet--dlg) .s5-sf__actions', dev);
+    if (sfoot) { const b = sfoot.getBoundingClientRect(); if (b.height > 0) gap = Math.round((d.bottom - b.top) / z) + 24; }
   }
   wrap.style.bottom = gap + 'px';
 }

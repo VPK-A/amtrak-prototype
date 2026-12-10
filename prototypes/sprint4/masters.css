@@ -578,9 +578,5 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert.ads-alert--error:has(+ .ads-field #ee-rel) { margin-bottom: -8.5px; }
 
 /* Sprint 5/6 supporting screens as centered dialogs (Sprint 4 modal pattern, master ST.5) */
-.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .info-body { padding: 0 0 0; gap: 0; }
-.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .s5tp-dlg { padding: 0 20px 16px; }
-.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .s5tp-dlg__foot { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 16px; background: var(--ads-background-surface-raised, #fff); border-top: 1px solid var(--ads-border-subtle); }
-.ds-next.device.device--m:not(.device--ipad) .info-sheet--trip .s5tp-dlg__foot .s5tp__cap { margin: 0; text-align: center; }
 /* a standing toast (offline) sits under the dialog, never on top of it */
 .ds-next.device.device--m:not(.device--ipad):has(.toast-wrap .ads-toast) .info-sheet.info-sheet--dlg { bottom: 92px; max-height: calc(100% - 196px); }
