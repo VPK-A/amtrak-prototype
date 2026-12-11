@@ -1277,3 +1277,18 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 ## Passenger discounts: one warning for Traveler with disability (2026-12-11)
 - Choosing Traveler with disability without saved disability assistance shows **Complete assistance first** with the Go to assistance link (Figma DS.2). That is now the only message for this case. Save no longer shows a second, red "Traveler with disability can’t be saved yet" banner. Instead it brings the same warning back, even if it was closed, moves focus to Go to assistance and saves nothing (NMA-43 BR8 AC2).
 - Closing the warning hides it until Traveler with disability is chosen again or Save is tapped.
+
+## Required fields show their error when you leave them (2026-12-11)
+- If the user enters a required field and leaves it without meeting its requirements, its inline error shows straight away, not only on Save. The error uses the same rules and wording as Save. Leaving a field once it meets its requirements removes its error.
+- Where this applies:
+  - Billing address: Street, City, State or province, ZIP or postal code
+  - Phone: the mobile or international number
+  - Employee pass: Pass number, Personal index number
+  - Passenger discounts: Membership ID
+  - Change email: Email or Guest Rewards number, Password, New email
+  - Service animal: skill or task
+- Checks that need the server (a wrong password, pass details that belong to someone else) still wait for Save.
+- After Clear, the empty fields look normal. Errors show only when the user tries to save, or enters a field and leaves it incomplete. Focus the prototype moves itself (Clear, a screen opening, a redraw) doesn't count as entering a field.
+- Code:
+  - `BLUR_CHECKS` in interact.js maps each form to its required fields and to the same error function its Save uses: `addressErrors`, `phoneErrors`, `employeeErrors`, `rpaError`, `newEmailError`.
+  - `renderSoon()` in core.js waits for a pressed pointer to be released before redrawing. Leaving a field by tapping Save, Back or Clear no longer risks losing the tap.

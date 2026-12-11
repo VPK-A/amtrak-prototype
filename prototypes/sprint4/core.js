@@ -500,7 +500,7 @@ function wireDevice() {
     const r = inputRoute(t); if (!r) return;
     setDraft(r, t);
     const hook = t.dataset.hook && HOOKS[t.dataset.hook]; if (hook) hook(r, t);
-    if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; setTimeout(render, 0); }
+    if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; renderSoon(); }
     else render();
   });
   // ADS tabs: Left/Right/Home/End move between tabs and select (automatic activation)
@@ -523,6 +523,12 @@ function wireDevice() {
   });
 }
 // Inputs inside V3's inline Profile editor write to that editor, not to the profile route
+// Redraw after the current event. While a pointer is pressed it waits for the release: a redraw in between would
+// replace the button being pressed (leaving a field by tapping Save, Back or Clear) and the tap would be lost.
+let POINTER_IS_DOWN = false, RENDER_AFTER_POINTER = false;
+function renderSoon() { if (POINTER_IS_DOWN) RENDER_AFTER_POINTER = true; else setTimeout(render, 0); }
+document.addEventListener('pointerdown', () => { POINTER_IS_DOWN = true; }, true);
+{ const done = () => { POINTER_IS_DOWN = false; if (RENDER_AFTER_POINTER) { RENDER_AFTER_POINTER = false; setTimeout(render, 0); } }; document.addEventListener('pointerup', done, true); document.addEventListener('pointercancel', done, true); }
 function inputRoute(t) { const ri = riOf(t); const r = routeAt(ri); return t.closest('[data-ri-edit]') && r && r.u.edit ? r.u.edit : r; }
 function setDraft(r, t) {
   r.u.d = r.u.d || {};

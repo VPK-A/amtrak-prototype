@@ -1162,12 +1162,16 @@ EDITORS.phone = (r, ri, inline) => {
   return { body, unchanged: !changed, saveDisabled: !changed, noSaveWhy: 'Make a change to save.' };
 };
 A['ph-more'] = (t, ri) => { const r = edRoute(ri); r.u.more = true; pendingFocus = '#ph-home'; render(); };
-SAVE.phone = (r, ri) => {
-  const x = r.u.d, e = {};
+function phoneErrors(x) {
+  const e = {};
   if (x.region === 'us') { if (!/^\d{10}$/.test(x.mobile)) e.mobile = 'Enter a valid phone number'; }
   else if (!/^\d{5,15}$/.test(x.intl)) e.intl = 'Enter a valid phone number';
   // The other numbers are checked only for US/Canada; International has no other numbers
   if (x.region === 'us') { if (x.home && !/^\d{10}$/.test(x.home)) e.home = 'Enter a valid phone number'; if (x.business && !/^\d{10}$/.test(x.business)) e.business = 'Enter a valid phone number'; if (x.ext && !/^\d{1,3}$/.test(x.ext)) e.ext = 'Enter up to 3 digits'; }
+  return e;
+}
+SAVE.phone = (r, ri) => {
+  const x = r.u.d, e = phoneErrors(x);
   r.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; }
   runSave(r, () => { D().profile.phone = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'phone'));
 };
@@ -1206,13 +1210,17 @@ EDITORS.address = (r, ri, inline) => {
 A['addr-remove'] = (t, ri) => dialog({ title: 'Clear all address fields?', body: 'This empties every field except Country. Your saved address stays until you save, and you’ll need to fill in the required fields to save.', returnFocus: '[data-a="addr-remove"]',
   actions: [['Cancel', 'secondary', null], ['Clear', 'destructive', () => { const r = edRoute(ri); Object.assign(r.u.d, { street: '', apt: '', city: '', state: '', zip: '' }); r.u.err = {}; r.u.undo = null; pendingFocus = '#ad-street'; render(); }]] });
 A['addr-undo'] = (t, ri) => { const r = edRoute(ri); Object.assign(r.u.d, r.u.undo); r.u.prevCountry = r.u.undo.country; r.u.undo = null; pendingFocus = '#ad-country'; render(); };
-SAVE.address = (r, ri) => {
-  const x = r.u.d, e = {}, usca = x.country === 'US' || x.country === 'CA';
+function addressErrors(x) {
+  const e = {}, usca = x.country === 'US' || x.country === 'CA';
   if (x.street.trim().length < 2 || x.street.length > 32) e.street = 'Enter a street address of 2 to 32 characters.';
   if ((x.apt || '').trim() && !APT_OK(x.apt.trim())) e.apt = 'Enter 2 to 32 letters or numbers. You can also use spaces and # - / . , \'';
   if (!x.city.trim()) e.city = 'Enter a city.'; else if (!/^[A-Za-zÀ-ÿ .'-]+$/.test(x.city)) e.city = 'Use letters only.';
   if (usca && !x.state) e.state = x.country === 'US' ? 'Choose a state.' : 'Choose a province.';
   if (!x.zip.trim()) e.zip = x.country === 'US' ? 'Enter a ZIP code.' : 'Enter a postal code.'; else if (!(ZIP[x.country] || ZIP_ANY).test(x.zip.trim())) e.zip = x.country === 'US' ? 'Enter a valid ZIP code.' : 'Enter a valid postal code.';
+  return e;
+}
+SAVE.address = (r, ri) => {
+  const x = r.u.d, e = addressErrors(x);
   r.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; }
   runSave(r, () => { D().profile.address = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'address'));
 };
@@ -1260,10 +1268,11 @@ SCR.discounts = (r, ri) => {
 // Closing the "Complete assistance first" warning hides it only until Traveler with disability is chosen again or Save is tapped (alertCloses in interact.js)
 function pwdWarnAgain() { const off = V().alertOff; if (off) [...off].forEach(k => { if (k.startsWith('Complete assistance first')) off.delete(k); }); }
 A['go-assist'] = (t, ri) => { const sh = sheet(); const dr = sh.stack[+ri]; dr.u.dirty = false; sh.stack = [sh.stack[0], R('profile'), R('assist-profile', { returnTo: 'discounts' })]; pendingFocus = 'title'; render(); };
+const rpaError = x => x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '') ? (v1() ? 'Enter a 6 to 10 digit membership ID, with no spaces.' : 'Check your membership number. Maximum 10 digits without spaces.') : '';
 A['disc-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, d = D();
   if (x.type === d.discount.type && (x.type !== 'rpa' || x.rpa === d.discount.rpa)) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; render(); return; } // nothing to save
-  if (x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '')) { r.u.err = { rpa: v1() ? 'Enter a 6 to 10 digit membership ID, with no spaces.' : 'Check your membership number. Maximum 10 digits without spaces.' }; pendingFocus = '#rpa-id'; render(); return; }
+  if (rpaError(x)) { r.u.err = { rpa: rpaError(x) }; pendingFocus = '#rpa-id'; render(); return; }
   if (x.type === 'pwd' && d.assist.cat !== 'disability') { pwdWarnAgain(); pendingFocus = '[data-a="go-assist"]'; render(); return; } // the same "Complete assistance first" prompt every time, even after it was closed
   r.u.err = {};
   runSave(r, () => { d.discount = { type: x.type, rpa: x.type === 'rpa' ? x.rpa : '' }; d.booking.disc = ['military', 'rpa'].includes(x.type) ? x.type : 'none'; }, () => { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; toast('Discount preference saved'); });
@@ -1429,10 +1438,11 @@ function reauthErrors(x) {
 A['vf-pw-show'] = () => { const c = nav().cover; c.u.showPw = !c.u.showPw; pendingFocus = '[data-a="vf-pw-show"]'; render(); };
 A['vf-reauth'] = () => { const c = nav().cover, x = c.u.d, e = reauthErrors(x); c.u.err = e; if (Object.keys(e).length) { pendingFocus = e.form ? '#vf-reauth-err' : '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'continue' }); };
 A['vf-signin'] = () => { const c = nav().cover, x = c.u.d, e = {}; if (!x.email) e.email = 'Enter your email or Guest Rewards number.'; else if (!/^\S+@\S+\.\S+$/.test(x.email) && !/^\d{6,12}$/.test(x.email.replace(/\s/g, ''))) e.email = 'Enter a valid email or Guest Rewards number.'; if (x.password === 'wrong') e.password = 'The email or password is incorrect.'; c.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'sign in' }); };
+const newEmailError = (v, cur) => !v ? 'Enter your new email.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Enter a valid email address.' : v.toLowerCase() === String(cur || '').toLowerCase() ? 'This is already your email. Enter a different one.' : '';
 A['vf-newemail'] = () => {
   const c = nav().cover, x = c.u.d, cur = D().profile.email;
   const v = (x.newEmail || '').trim();
-  const err = !v ? 'Enter your new email.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Enter a valid email address.' : v.toLowerCase() === cur.toLowerCase() ? 'This is already your email. Enter a different one.' : '';
+  const err = newEmailError(v, cur);
   c.u.err = err ? { newEmail: err } : {}; if (err) { pendingFocus = '#vf-new'; render(); return; }
   x.newEmail = v; runNet(c, () => {}, () => { sendCode(); coverNext(); pendingFocus = '#vf-code'; render(); }, { what: 'send the code' });
 };

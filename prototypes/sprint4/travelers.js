@@ -283,7 +283,7 @@ SCR['assist-mob'] = (r, ri) => {
   const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
     ref('628'); const sm = q === 'sa', task = (r.u.d.saTask || '').trim(), sizeOk = !sm || ['small', 'medium'].includes(r.u.d.saSize), ok_ = !!task && sizeOk, showErr = r.u.saErr;
-    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: showErr && !task ? AC.err.saTaskReq : '' });
+    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' }); // r.u.taskLeft: the field was left empty (interact.js)
     const sizes = sm ? AC.saSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('') : '';
     const sizeSet = sm ? `<fieldset class="ads-fieldset mobq__set" ${showErr && !sizeOk ? 'aria-describedby="mobq-size-err"' : ''}><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div>${showErr && !sizeOk ? `<p class="ads-helper ads-helper--error" id="mobq-size-err">${ic('alert-diamond')}<span>${AC.err.saSize}</span></p>` : ''}</fieldset>` : '';
     const body = `<div class="mobq mobq--large">${whoRow}${field}${sizeSet}<p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
@@ -320,7 +320,7 @@ A['mob-next'] = (t, ri) => {
   popTo(+r.p.pri);
 };
 // Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
-A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
+A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; r.u.taskLeft = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
 A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;

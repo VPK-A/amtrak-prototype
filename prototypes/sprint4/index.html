@@ -7668,7 +7668,7 @@ function wireDevice() {
     const r = inputRoute(t); if (!r) return;
     setDraft(r, t);
     const hook = t.dataset.hook && HOOKS[t.dataset.hook]; if (hook) hook(r, t);
-    if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; setTimeout(render, 0); }
+    if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; renderSoon(); }
     else render();
   });
   // ADS tabs: Left/Right/Home/End move between tabs and select (automatic activation)
@@ -7691,6 +7691,12 @@ function wireDevice() {
   });
 }
 // Inputs inside V3's inline Profile editor write to that editor, not to the profile route
+// Redraw after the current event. While a pointer is pressed it waits for the release: a redraw in between would
+// replace the button being pressed (leaving a field by tapping Save, Back or Clear) and the tap would be lost.
+let POINTER_IS_DOWN = false, RENDER_AFTER_POINTER = false;
+function renderSoon() { if (POINTER_IS_DOWN) RENDER_AFTER_POINTER = true; else setTimeout(render, 0); }
+document.addEventListener('pointerdown', () => { POINTER_IS_DOWN = true; }, true);
+{ const done = () => { POINTER_IS_DOWN = false; if (RENDER_AFTER_POINTER) { RENDER_AFTER_POINTER = false; setTimeout(render, 0); } }; document.addEventListener('pointerup', done, true); document.addEventListener('pointercancel', done, true); }
 function inputRoute(t) { const ri = riOf(t); const r = routeAt(ri); return t.closest('[data-ri-edit]') && r && r.u.edit ? r.u.edit : r; }
 function setDraft(r, t) {
   r.u.d = r.u.d || {};
@@ -9039,12 +9045,16 @@ EDITORS.phone = (r, ri, inline) => {
   return { body, unchanged: !changed, saveDisabled: !changed, noSaveWhy: 'Make a change to save.' };
 };
 A['ph-more'] = (t, ri) => { const r = edRoute(ri); r.u.more = true; pendingFocus = '#ph-home'; render(); };
-SAVE.phone = (r, ri) => {
-  const x = r.u.d, e = {};
+function phoneErrors(x) {
+  const e = {};
   if (x.region === 'us') { if (!/^\d{10}$/.test(x.mobile)) e.mobile = 'Enter a valid phone number'; }
   else if (!/^\d{5,15}$/.test(x.intl)) e.intl = 'Enter a valid phone number';
   // The other numbers are checked only for US/Canada; International has no other numbers
   if (x.region === 'us') { if (x.home && !/^\d{10}$/.test(x.home)) e.home = 'Enter a valid phone number'; if (x.business && !/^\d{10}$/.test(x.business)) e.business = 'Enter a valid phone number'; if (x.ext && !/^\d{1,3}$/.test(x.ext)) e.ext = 'Enter up to 3 digits'; }
+  return e;
+}
+SAVE.phone = (r, ri) => {
+  const x = r.u.d, e = phoneErrors(x);
   r.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; }
   runSave(r, () => { D().profile.phone = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'phone'));
 };
@@ -9083,13 +9093,17 @@ EDITORS.address = (r, ri, inline) => {
 A['addr-remove'] = (t, ri) => dialog({ title: 'Clear all address fields?', body: 'This empties every field except Country. Your saved address stays until you save, and you’ll need to fill in the required fields to save.', returnFocus: '[data-a="addr-remove"]',
   actions: [['Cancel', 'secondary', null], ['Clear', 'destructive', () => { const r = edRoute(ri); Object.assign(r.u.d, { street: '', apt: '', city: '', state: '', zip: '' }); r.u.err = {}; r.u.undo = null; pendingFocus = '#ad-street'; render(); }]] });
 A['addr-undo'] = (t, ri) => { const r = edRoute(ri); Object.assign(r.u.d, r.u.undo); r.u.prevCountry = r.u.undo.country; r.u.undo = null; pendingFocus = '#ad-country'; render(); };
-SAVE.address = (r, ri) => {
-  const x = r.u.d, e = {}, usca = x.country === 'US' || x.country === 'CA';
+function addressErrors(x) {
+  const e = {}, usca = x.country === 'US' || x.country === 'CA';
   if (x.street.trim().length < 2 || x.street.length > 32) e.street = 'Enter a street address of 2 to 32 characters.';
   if ((x.apt || '').trim() && !APT_OK(x.apt.trim())) e.apt = 'Enter 2 to 32 letters or numbers. You can also use spaces and # - / . , \'';
   if (!x.city.trim()) e.city = 'Enter a city.'; else if (!/^[A-Za-zÀ-ÿ .'-]+$/.test(x.city)) e.city = 'Use letters only.';
   if (usca && !x.state) e.state = x.country === 'US' ? 'Choose a state.' : 'Choose a province.';
   if (!x.zip.trim()) e.zip = x.country === 'US' ? 'Enter a ZIP code.' : 'Enter a postal code.'; else if (!(ZIP[x.country] || ZIP_ANY).test(x.zip.trim())) e.zip = x.country === 'US' ? 'Enter a valid ZIP code.' : 'Enter a valid postal code.';
+  return e;
+}
+SAVE.address = (r, ri) => {
+  const x = r.u.d, e = addressErrors(x);
   r.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; }
   runSave(r, () => { D().profile.address = clone(x); }, () => afterSave(ri, 'Profile has been updated', 'address'));
 };
@@ -9137,10 +9151,11 @@ SCR.discounts = (r, ri) => {
 // Closing the "Complete assistance first" warning hides it only until Traveler with disability is chosen again or Save is tapped (alertCloses in interact.js)
 function pwdWarnAgain() { const off = V().alertOff; if (off) [...off].forEach(k => { if (k.startsWith('Complete assistance first')) off.delete(k); }); }
 A['go-assist'] = (t, ri) => { const sh = sheet(); const dr = sh.stack[+ri]; dr.u.dirty = false; sh.stack = [sh.stack[0], R('profile'), R('assist-profile', { returnTo: 'discounts' })]; pendingFocus = 'title'; render(); };
+const rpaError = x => x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '') ? (v1() ? 'Enter a 6 to 10 digit membership ID, with no spaces.' : 'Check your membership number. Maximum 10 digits without spaces.') : '';
 A['disc-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, d = D();
   if (x.type === d.discount.type && (x.type !== 'rpa' || x.rpa === d.discount.rpa)) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; render(); return; } // nothing to save
-  if (x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '')) { r.u.err = { rpa: v1() ? 'Enter a 6 to 10 digit membership ID, with no spaces.' : 'Check your membership number. Maximum 10 digits without spaces.' }; pendingFocus = '#rpa-id'; render(); return; }
+  if (rpaError(x)) { r.u.err = { rpa: rpaError(x) }; pendingFocus = '#rpa-id'; render(); return; }
   if (x.type === 'pwd' && d.assist.cat !== 'disability') { pwdWarnAgain(); pendingFocus = '[data-a="go-assist"]'; render(); return; } // the same "Complete assistance first" prompt every time, even after it was closed
   r.u.err = {};
   runSave(r, () => { d.discount = { type: x.type, rpa: x.type === 'rpa' ? x.rpa : '' }; d.booking.disc = ['military', 'rpa'].includes(x.type) ? x.type : 'none'; }, () => { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; toast('Discount preference saved'); });
@@ -9306,10 +9321,11 @@ function reauthErrors(x) {
 A['vf-pw-show'] = () => { const c = nav().cover; c.u.showPw = !c.u.showPw; pendingFocus = '[data-a="vf-pw-show"]'; render(); };
 A['vf-reauth'] = () => { const c = nav().cover, x = c.u.d, e = reauthErrors(x); c.u.err = e; if (Object.keys(e).length) { pendingFocus = e.form ? '#vf-reauth-err' : '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'continue' }); };
 A['vf-signin'] = () => { const c = nav().cover, x = c.u.d, e = {}; if (!x.email) e.email = 'Enter your email or Guest Rewards number.'; else if (!/^\S+@\S+\.\S+$/.test(x.email) && !/^\d{6,12}$/.test(x.email.replace(/\s/g, ''))) e.email = 'Enter a valid email or Guest Rewards number.'; if (x.password === 'wrong') e.password = 'The email or password is incorrect.'; c.u.err = e; if (Object.keys(e).length) { pendingFocus = '[aria-invalid="true"]'; render(); return; } runNet(c, () => {}, () => coverNext(), { what: 'sign in' }); };
+const newEmailError = (v, cur) => !v ? 'Enter your new email.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Enter a valid email address.' : v.toLowerCase() === String(cur || '').toLowerCase() ? 'This is already your email. Enter a different one.' : '';
 A['vf-newemail'] = () => {
   const c = nav().cover, x = c.u.d, cur = D().profile.email;
   const v = (x.newEmail || '').trim();
-  const err = !v ? 'Enter your new email.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Enter a valid email address.' : v.toLowerCase() === cur.toLowerCase() ? 'This is already your email. Enter a different one.' : '';
+  const err = newEmailError(v, cur);
   c.u.err = err ? { newEmail: err } : {}; if (err) { pendingFocus = '#vf-new'; render(); return; }
   x.newEmail = v; runNet(c, () => {}, () => { sendCode(); coverNext(); pendingFocus = '#vf-code'; render(); }, { what: 'send the code' });
 };
@@ -10263,7 +10279,7 @@ SCR['assist-mob'] = (r, ri) => {
   const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
     ref('628'); const sm = q === 'sa', task = (r.u.d.saTask || '').trim(), sizeOk = !sm || ['small', 'medium'].includes(r.u.d.saSize), ok_ = !!task && sizeOk, showErr = r.u.saErr;
-    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: showErr && !task ? AC.err.saTaskReq : '' });
+    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' }); // r.u.taskLeft: the field was left empty (interact.js)
     const sizes = sm ? AC.saSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('') : '';
     const sizeSet = sm ? `<fieldset class="ads-fieldset mobq__set" ${showErr && !sizeOk ? 'aria-describedby="mobq-size-err"' : ''}><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div>${showErr && !sizeOk ? `<p class="ads-helper ads-helper--error" id="mobq-size-err">${ic('alert-diamond')}<span>${AC.err.saSize}</span></p>` : ''}</fieldset>` : '';
     const body = `<div class="mobq mobq--large">${whoRow}${field}${sizeSet}<p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
@@ -10300,7 +10316,7 @@ A['mob-next'] = (t, ri) => {
   popTo(+r.p.pri);
 };
 // Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
-A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
+A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; r.u.taskLeft = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
 A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;
@@ -10705,6 +10721,55 @@ A['alert-x'] = t => { V().alertOff.add(t.dataset.k); track('alert_dismissed', {}
 const renderBeforeAlertCloses = render;
 render = function () { renderBeforeAlertCloses.apply(this, arguments); alertCloses(); };
 
+// ---------- Required fields: leaving one without meeting its requirements shows its inline error ----------
+// A field is checked when the user entered it (tapped, clicked or tabbed in) and then left it. Focus the prototype
+// moves itself (a screen opening, Clear, a redraw) doesn't count, so after Clear the fields look normal until the
+// user tries to save or enters a field and leaves it incomplete. Each form uses the same rules its Save runs.
+// Leaving a field that now meets its requirements removes its error. Server checks (a wrong password, pass details
+// that belong to someone else) still wait for Save.
+const BLUR_CHECKS = {
+  address: { fields: ['street', 'city', 'state', 'zip'], err: r => addressErrors(r.u.d) },
+  phone: { fields: ['mobile', 'intl'], err: r => phoneErrors(r.u.d) },
+  employee: { fields: ['pass', 'index'], err: r => employeeErrors(r.u.d) },
+  discounts: { fields: ['rpa'], err: r => ({ rpa: rpaError(r.u.d) }) },
+  cover: { fields: ['email', 'password', 'newEmail'], err: (r, f) => {
+    const x = r.u.d || {}, step = r.steps && r.steps[r.i], id = (x.email || '').trim(), pw = x.password || '';
+    if (f === 'newEmail') return { newEmail: newEmailError((x.newEmail || '').trim(), D().profile.email) };
+    if (f === 'email') return { email: !id ? 'Enter your email or Guest Rewards number.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id) && !/^\d{6,12}$/.test(id.replace(/\s/g, '')) ? 'Enter a valid email or Guest Rewards number.' : '' };
+    if (f === 'password' && step === 'reauth') return { password: !pw ? 'Enter your password.' : pw.length < 8 && pw !== 'wrong' ? 'Passwords have at least 8 characters.' : '' };
+    return {};
+  } },
+  // Service animal skill or task (NMA-628): its error is shown from a flag rather than r.u.err
+  'assist-mob': { fields: ['saTask'], err: r => ({ saTask: (r.u.d.saTask || '').trim() ? '' : 'x' }), set: (r, f, msg) => { r.u.taskLeft = !!msg; } },
+};
+const blurCheckOf = r => !r ? null : r === nav().cover ? BLUR_CHECKS.cover : r.p && r.p.field && EDITORS[r.p.field] ? BLUR_CHECKS[r.p.field] : BLUR_CHECKS[r.s];
+let LAST_USER_INPUT = 0, IN_RENDER = 0, FIELD_ENTRY = null;
+const markUser = () => { LAST_USER_INPUT = Date.now(); };
+document.addEventListener('pointerdown', markUser, true);
+document.addEventListener('keydown', markUser, true);
+const fieldOf = t => t && t.dataset && t.dataset.f && t.matches('input:not([type=radio]):not([type=checkbox]), select, textarea') && t.closest('#device') ? t : null;
+document.addEventListener('focusin', e => {
+  const t = fieldOf(e.target); if (!t) return;
+  const r = inputRoute(t), f = t.dataset.f;
+  if (IN_RENDER && FIELD_ENTRY && FIELD_ENTRY.r === r && FIELD_ENTRY.f === f) return; // the same field, redrawn
+  FIELD_ENTRY = { r, f, user: !IN_RENDER && Date.now() - LAST_USER_INPUT < 800 };
+}, true);
+document.addEventListener('focusout', e => {
+  if (IN_RENDER) return; // a redraw replaces the field; the user didn't leave it
+  const t = fieldOf(e.target); if (!t) return;
+  const r = inputRoute(t), f = t.dataset.f, entry = FIELD_ENTRY;
+  if (!entry || entry.r !== r || entry.f !== f) return;
+  FIELD_ENTRY = null; if (!entry.user || !r || !r.u) return;
+  const chk = blurCheckOf(r); if (!chk || !chk.fields.includes(f)) return;
+  r.u.d = r.u.d || {};
+  const msg = (chk.err(r, f) || {})[f] || '';
+  if (chk.set) chk.set(r, f, msg);
+  else { const cur = r.u.err && typeof r.u.err === 'object' ? r.u.err : {}; if (!msg && !cur[f]) return; const next = Object.assign({}, cur); if (msg) next[f] = msg; else delete next[f]; r.u.err = next; }
+  renderSoon();
+}, true);
+const renderBeforeBlurChecks = render;
+render = function () { IN_RENDER++; try { return renderBeforeBlurChecks.apply(this, arguments); } finally { IN_RENDER--; } };
+
 /* Sprint 4 prototype: Fare Finder fields shared by Concepts 1 and 3.
    - Discount code (NMA-613): an always-visible optional field for monetary searches, after the traveler
      summary and before Find trains (placement proposed, Q21). Guests and members type a code; members with
@@ -10838,10 +10903,14 @@ EDITORS.employee = (r, ri, inline) => {
   tip('Employee pass: any 9-digit Pass number and 3-digit Index save. 999999999 shows the “doesn’t belong to you” error (NMA-20 BR4 AC3). Scenario › Pass Rider employee, pass removed shows details the backend removed (BR4 AC4).');
   return { body, unchanged: !!cur && unchanged, saveDisabled: unchanged, noSaveWhy: cur ? 'Make a change to save.' : 'Enter your pass details to save.', saveLabel: cur ? 'Save' : 'Add' };
 };
-SAVE.employee = (r, ri) => {
-  const x = r.u.d, d = D(), e = {};
+function employeeErrors(x) {
+  const e = {};
   if (!x.pass) e.pass = 'Enter your Pass number.'; else if (!PASS_RE.test(x.pass)) e.pass = 'Pass number not recognized. It has 9 numbers.';
   if (!x.index) e.index = 'Enter your Personal index number.'; else if (!INDEX_RE.test(x.index)) e.index = 'Personal index number not recognized. It has 3 numbers.';
+  return e;
+}
+SAVE.employee = (r, ri) => {
+  const x = r.u.d, d = D(), e = employeeErrors(x);
   if (!e.pass && !e.index && x.pass === '999999999') e.match = 'These details don’t belong to your account, so they weren’t saved. Check them, or contact Employee Services.';
   r.u.err = e;
   if (Object.keys(e).length) { pendingFocus = e.pass ? '[data-f="pass"]' : e.index ? '[data-f="index"]' : '.ads-alert--error'; render(); return; }

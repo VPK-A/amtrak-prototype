@@ -123,3 +123,52 @@ function alertCloses() {
 A['alert-x'] = t => { V().alertOff.add(t.dataset.k); track('alert_dismissed', {}); pendingFocus = 'title'; render(); };
 const renderBeforeAlertCloses = render;
 render = function () { renderBeforeAlertCloses.apply(this, arguments); alertCloses(); };
+
+// ---------- Required fields: leaving one without meeting its requirements shows its inline error ----------
+// A field is checked when the user entered it (tapped, clicked or tabbed in) and then left it. Focus the prototype
+// moves itself (a screen opening, Clear, a redraw) doesn't count, so after Clear the fields look normal until the
+// user tries to save or enters a field and leaves it incomplete. Each form uses the same rules its Save runs.
+// Leaving a field that now meets its requirements removes its error. Server checks (a wrong password, pass details
+// that belong to someone else) still wait for Save.
+const BLUR_CHECKS = {
+  address: { fields: ['street', 'city', 'state', 'zip'], err: r => addressErrors(r.u.d) },
+  phone: { fields: ['mobile', 'intl'], err: r => phoneErrors(r.u.d) },
+  employee: { fields: ['pass', 'index'], err: r => employeeErrors(r.u.d) },
+  discounts: { fields: ['rpa'], err: r => ({ rpa: rpaError(r.u.d) }) },
+  cover: { fields: ['email', 'password', 'newEmail'], err: (r, f) => {
+    const x = r.u.d || {}, step = r.steps && r.steps[r.i], id = (x.email || '').trim(), pw = x.password || '';
+    if (f === 'newEmail') return { newEmail: newEmailError((x.newEmail || '').trim(), D().profile.email) };
+    if (f === 'email') return { email: !id ? 'Enter your email or Guest Rewards number.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id) && !/^\d{6,12}$/.test(id.replace(/\s/g, '')) ? 'Enter a valid email or Guest Rewards number.' : '' };
+    if (f === 'password' && step === 'reauth') return { password: !pw ? 'Enter your password.' : pw.length < 8 && pw !== 'wrong' ? 'Passwords have at least 8 characters.' : '' };
+    return {};
+  } },
+  // Service animal skill or task (NMA-628): its error is shown from a flag rather than r.u.err
+  'assist-mob': { fields: ['saTask'], err: r => ({ saTask: (r.u.d.saTask || '').trim() ? '' : 'x' }), set: (r, f, msg) => { r.u.taskLeft = !!msg; } },
+};
+const blurCheckOf = r => !r ? null : r === nav().cover ? BLUR_CHECKS.cover : r.p && r.p.field && EDITORS[r.p.field] ? BLUR_CHECKS[r.p.field] : BLUR_CHECKS[r.s];
+let LAST_USER_INPUT = 0, IN_RENDER = 0, FIELD_ENTRY = null;
+const markUser = () => { LAST_USER_INPUT = Date.now(); };
+document.addEventListener('pointerdown', markUser, true);
+document.addEventListener('keydown', markUser, true);
+const fieldOf = t => t && t.dataset && t.dataset.f && t.matches('input:not([type=radio]):not([type=checkbox]), select, textarea') && t.closest('#device') ? t : null;
+document.addEventListener('focusin', e => {
+  const t = fieldOf(e.target); if (!t) return;
+  const r = inputRoute(t), f = t.dataset.f;
+  if (IN_RENDER && FIELD_ENTRY && FIELD_ENTRY.r === r && FIELD_ENTRY.f === f) return; // the same field, redrawn
+  FIELD_ENTRY = { r, f, user: !IN_RENDER && Date.now() - LAST_USER_INPUT < 800 };
+}, true);
+document.addEventListener('focusout', e => {
+  if (IN_RENDER) return; // a redraw replaces the field; the user didn't leave it
+  const t = fieldOf(e.target); if (!t) return;
+  const r = inputRoute(t), f = t.dataset.f, entry = FIELD_ENTRY;
+  if (!entry || entry.r !== r || entry.f !== f) return;
+  FIELD_ENTRY = null; if (!entry.user || !r || !r.u) return;
+  const chk = blurCheckOf(r); if (!chk || !chk.fields.includes(f)) return;
+  r.u.d = r.u.d || {};
+  const msg = (chk.err(r, f) || {})[f] || '';
+  if (chk.set) chk.set(r, f, msg);
+  else { const cur = r.u.err && typeof r.u.err === 'object' ? r.u.err : {}; if (!msg && !cur[f]) return; const next = Object.assign({}, cur); if (msg) next[f] = msg; else delete next[f]; r.u.err = next; }
+  renderSoon();
+}, true);
+const renderBeforeBlurChecks = render;
+render = function () { IN_RENDER++; try { return renderBeforeBlurChecks.apply(this, arguments); } finally { IN_RENDER--; } };
