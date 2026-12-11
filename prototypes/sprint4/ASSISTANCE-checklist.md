@@ -15,7 +15,7 @@
 
 1. Open the controls with the round button at the right edge.
 2. Use **Scenario** to load a starting point:
-   - Returning member (default)
+   - Returning member (the default is New member: no recents, empty Fare Finder)
    - Assistance: 4 travelers, different needs
    - Assistance: companion needs reassignment
    - Assistance: Pass Rider Leisure family

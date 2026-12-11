@@ -827,8 +827,8 @@ const ASSIST_DEMO = {
 
 // Scenarios seed one version's data. Each version keeps its own copy.
 const SCENARIOS = [
-  ['returning', 'Returning member (default)', 'Signed in. One favorite, three recent stations, nothing saved for discounts or assistance.'],
-  ['new', 'New user, no favorites or recents', 'Signed in, but no station history. Station search opens on the full list.'],
+  ['returning', 'Returning member', 'Signed in. One favorite, three recent stations, nothing saved for discounts or assistance.'],
+  ['new', 'New member, no favorites or recents (default)', 'Signed in, but no station history. Station search opens on the full list.'],
   ['assist', 'Saved assistance and PWD discount', 'Profile assistance says “I have a disability”, so a new booking starts with assistance on, Traveler 1’s answers prefilled from the profile and the PWD discount (NMA-614, NMA-612 BR6). Changes for the trip don’t change the profile.'],
   ['rpa', 'Saved RPA discount', 'Rail Passenger Association saved with a membership ID, so booking starts with that discount (NMA-612).'],
   ['mi', 'Middle initial already added', 'The one-time middle initial is saved and locked; it shows in the name (NMA-19).'],

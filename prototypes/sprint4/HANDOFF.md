@@ -1249,3 +1249,7 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - **Denied wording:** `NEAR_MSG.denied` is "Allow location access to find Amtrak stations near you" / "You can still search by name or browse the map." (configurable).
 - Tests: stationsearch checks the first-launch prompt; other station suites mark the map as already asked (`V().mapAsked = true`).
 - **One list card:** Stations in your area (or Near you) now sits in the same card as Saved, Recents and the full list, each under its own header (screens.js, `nearIn`). The approximate note has no icon and lines up with the header text.
+
+## Default scenario: New member (2026-12-11)
+
+- The prototype now opens on **New member** (signed in, no favorites, recents or earlier search), so the Fare Finder starts with empty From and To. Returning member, with New York to Washington filled from the last search (NMA-600 Scenario 9), is still in Prototype controls › Scenario. Reset demo goes back to New member.
