@@ -131,8 +131,10 @@ render = function () { renderBeforeAlertCloses.apply(this, arguments); alertClos
 // Leaving a field that now meets its requirements removes its error. Server checks (a wrong password, pass details
 // that belong to someone else) still wait for Save.
 const BLUR_CHECKS = {
-  address: { fields: ['street', 'city', 'state', 'zip'], err: r => addressErrors(r.u.d) },
-  phone: { fields: ['mobile', 'intl'], err: r => phoneErrors(r.u.d) },
+  // Optional fields (Apt, Home, Business, Extension, Date of birth) are checked only once something is typed in them
+  address: { fields: ['street', 'apt', 'city', 'state', 'zip'], err: r => addressErrors(r.u.d) },
+  phone: { fields: ['mobile', 'intl', 'home', 'business', 'ext'], err: r => phoneErrors(r.u.d) },
+  dob: { fields: ['dob'], err: r => { const x = (r.u.d.dob || '').trim(); return { dob: x && !validDob(x) ? 'Enter a valid date as MM/DD/YYYY' : '' }; } },
   employee: { fields: ['pass', 'index'], err: r => employeeErrors(r.u.d) },
   discounts: { fields: ['rpa'], err: r => ({ rpa: rpaError(r.u.d) }) },
   cover: { fields: ['email', 'password', 'newEmail'], err: (r, f) => {
@@ -142,6 +144,14 @@ const BLUR_CHECKS = {
     if (f === 'password' && step === 'reauth') return { password: !pw ? 'Enter your password.' : pw.length < 8 && pw !== 'wrong' ? 'Passwords have at least 8 characters.' : '' };
     return {};
   } },
+  // Fare Finder discount code (optional, NMA-613): format only. Leaving the field isn't a try; only Add counts toward the two tries.
+  code: { fields: ['code'], err: r => { const c = (r.u.d.code || '').trim(); return { code: c && !CODE_FORMAT.test(c) ? 'Please enter a valid discount code' : '' }; },
+    set: (r, f, msg) => { r.u.err = msg ? r.u.err || msg : ''; } },
+  // New booking › Apply code and Profile › My coupons (both optional): the format only, as Apply and Save check it
+  dcode: { fields: ['add'], err: r => { const c = (r.u.d.add || '').trim(); return { add: c && !CODE_FORMAT.test(c) ? 'This code isn’t valid. Check it and try again.' : '' }; },
+    set: (r, f, msg) => { r.u.err = msg ? r.u.err || msg : ''; } },
+  coupons: { fields: ['add'], err: r => { const c = (r.u.d.add || '').trim(); return { add: c && !/^[A-Za-z0-9]{14}$/.test(c) ? 'This code isn’t valid. Coupon codes should be 14 characters long.' : '' }; },
+    set: (r, f, msg) => { r.u.err = msg ? r.u.err || msg : ''; } },
   // Service animal skill or task (NMA-628): its error is shown from a flag rather than r.u.err
   'assist-mob': { fields: ['saTask'], err: r => ({ saTask: (r.u.d.saTask || '').trim() ? '' : 'x' }), set: (r, f, msg) => { r.u.taskLeft = !!msg; } },
 };

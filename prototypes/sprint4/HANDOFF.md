@@ -1288,6 +1288,14 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
   - Change email: Email or Guest Rewards number, Password, New email
   - Service animal: skill or task
 - Checks that need the server (a wrong password, pass details that belong to someone else) still wait for Save.
+- Optional fields get the same check, but only once something is typed in them. Leaving one empty never shows an error. Filled in incorrectly, these show their Save error when left:
+  - Apt, suite or unit
+  - Home, Business and Extension phone numbers
+  - Date of birth
+  - Apply code in New booking: "This code isn’t valid. Check it and try again."
+  - Add a coupon in My coupons: "…Coupon codes should be 14 characters long."
+  - Fare Finder discount code
+- For codes, leaving the field never counts as one of the two tries (NMA-613). Only Add or Apply does.
 - After Clear, the empty fields look normal. Errors show only when the user tries to save, or enters a field and leaves it incomplete. Focus the prototype moves itself (Clear, a screen opening, a redraw) doesn't count as entering a field.
 - Code:
   - `BLUR_CHECKS` in interact.js maps each form to its required fields and to the same error function its Save uses: `addressErrors`, `phoneErrors`, `employeeErrors`, `rpaError`, `newEmailError`.
