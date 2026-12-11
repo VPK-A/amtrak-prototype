@@ -17,7 +17,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
     await p.goto(URL); return p;
   };
   const D_ = '#device ';
-  const openMap = async (p, sc = 'returning', loc = 'stations:from') => { await p.evaluate(([sc, loc]) => { TB.v = 1; TB.dev = 'iphone'; VS[1] = makeVS(sc); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ goLoc(loc); }, [sc, loc]); await p.waitForTimeout(300); await p.click(D_ + '#ss-tab-map'); await p.waitForTimeout(400); };
+  const openMap = async (p, sc = 'returning', loc = 'stations:from') => { await p.evaluate(([sc, loc]) => { TB.v = 1; TB.dev = 'iphone'; VS[1] = makeVS(sc); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ goLoc(loc); }, [sc, loc]); await p.waitForTimeout(300); await p.evaluate(() => { V().mapAsked = true; }); await p.click(D_ + '#ss-tab-map'); await p.waitForTimeout(400); };
   const provider = p => p.evaluate(() => (document.querySelector('#device .ss-map') || {}).dataset?.provider);
   const st = p => p.evaluate(() => { const r = selRoute(); return r && { sel: r.u.mapSel || null, z: r.u.map && r.u.map.z, lat: r.u.map && r.u.map.lat, from: D().booking.from, to: D().booking.to, view: r.u.view }; });
 
@@ -94,7 +94,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await p.click(D_ + '[data-k="map-select"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => sheet().stack.length === 2 && sheet().stack[1].p.field === 'to' && !!D().booking.from && !D().booking.to), 'Select fills only the field being edited and stays open for To');
   await p.click(D_ + '.ss-head__back'); await p.waitForTimeout(400);
-  await p.click(D_ + '#ff-to'); await p.waitForTimeout(300); await p.click(D_ + '#ss-tab-map'); await p.waitForTimeout(400);
+  await p.click(D_ + '#ff-to'); await p.waitForTimeout(300); await p.evaluate(() => { V().mapAsked = true; }); await p.click(D_ + '#ss-tab-map'); await p.waitForTimeout(400);
   ok(await provider(p) === 'google' && await p.evaluate(() => !!document.querySelector('#device .gmap-slot .gmap-host') && !selRoute().u.mapSel && __gmStub.maps.length === 1), 'reopening: same Google map instance, nothing highlighted');
   await p.click(D_ + '#ss-tab-list'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => __gmStub.markers.size === 0 && !!document.querySelector('#device #ss-q')), 'List view: map markers removed, search back');
@@ -110,7 +110,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   p = await page(STUB + '\nwindow.S4_CONFIG = { googleMapsApiKey: "TEST-STUB" };');
   await p.evaluate(mock => { for (const m of mock) { const row = [m.code, m.city, m.state, m.st, m.name, '', m.zip]; STATIONS.push({ code: m.code, city: m.city, state: m.state, st: m.st, name: m.name, aliases: [], zip: m.zip }); ST[m.code] = STATIONS[STATIONS.length - 1]; if (m.geo) STATION_GEO[m.code] = m.geo; } }, MOCK);
   ok(await p.evaluate(() => geoIssues().sort().join()) === 'ZBD,ZNO,ZZE', 'missing, out-of-range and 0,0 coordinates flagged');
-  await p.evaluate(() => { TB.v = 1; VS[1] = makeVS('returning'); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ goLoc('stations:from'); }); await p.waitForTimeout(300); await p.click(D_ + '#ss-tab-map'); await p.waitForTimeout(300);
+  await p.evaluate(() => { TB.v = 1; VS[1] = makeVS('returning'); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ goLoc('stations:from'); }); await p.waitForTimeout(300); await p.evaluate(() => { V().mapAsked = true; }); await p.click(D_ + '#ss-tab-map'); await p.waitForTimeout(300);
   await p.evaluate(() => { const r = selRoute(); Object.assign(r.u.map, { lat: 40.2, lon: -76.7, z: 8 }); render(); }); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !!document.querySelector('#device .gmap-host .map-pin[data-code="ZVA"], #device .gmap-host .map-group[data-codes*="ZVA"]') && !document.querySelector('#device .gmap-host [data-code="ZNO"], #device .gmap-host [data-code="ZBD"], #device .gmap-host [data-code="ZZE"]')), 'valid mock station on the map; invalid ones left off');
   ok(/Not on the map \(missing or invalid coordinates\): ZNO, ZBD, ZZE|Not on the map \(missing or invalid coordinates\): .*ZNO/.test(await p.evaluate(() => document.querySelector('#notes').innerText)), 'reviewer note lists them');

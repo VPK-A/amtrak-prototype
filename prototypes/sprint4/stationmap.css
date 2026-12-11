@@ -421,3 +421,7 @@
    longer lists use the inset pattern above (From / To scrolls away, search docks). The mode is measured per render. */
 .ss-v3.ss-short .ss-card { max-height: var(--ss-card-max); overflow-y: auto; overscroll-behavior: contain; margin-bottom: 0; }
 .ss-v3.ss-short .ss-card .ads-stationrow__header { top: 0; }
+
+/* Approximate location: only the shaded area, no center dot (a dot would claim a precise position) */
+.map-me.map-me--approx, .ds-next .map-me.map-me--approx { width: 0; height: 0; background: transparent; box-shadow: none; }
+.map-me.map-me--approx::before { width: var(--acc); height: var(--acc); opacity: 0.3; border: 2px solid var(--ads-border-status-info); }

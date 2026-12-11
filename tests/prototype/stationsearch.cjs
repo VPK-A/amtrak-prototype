@@ -12,7 +12,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const go = (v, sc, loc, L = {}, dev = 'iphone', js = '') => ev(([v, sc, loc, L, dev, js]) => { TB.v = v; TB.dev = dev; TB.theme = 'light'; VS[v] = makeVS(sc); D().last = null; D().booking.from = D().booking.to = null; /* no earlier search: fields start empty */ V().loc = Object.assign(LOC_DEFAULT(), L); V().analytics = []; goLoc(loc); if (js) eval(js); render(); }, [v, sc, loc, L, dev, js]);
   const click = async sel => { await p.locator(D_ + sel).first().click(); await w(250); };
   const evs = () => ev(() => (V().analytics || []).map(e => e.ev));
-  const mapView = async () => { await click('[data-a="ss-view"][data-v="map"]'); await w(200); };
+  const mapView = async (ask = false) => { if (!ask) await ev(() => { V().mapAsked = true; }); await click('[data-a="ss-view"][data-v="map"]'); await w(200); };
   for (const v of [1]) {
     const T = `C${v}`;
     // ---- Shared selector: Departure via the list returns to New booking and sets only From ----
@@ -22,8 +22,11 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
     await p.fill(D_ + '#ss-q', 'PHL'); await w(150); await click('[data-a="choose-station"][data-code="PHL"]');
     ok(await stack() === 'booking:ff' && await ev(() => D().booking.from === 'PHL' && D().booking.to === 'WAS'), `${T} Departure changed; Arrival kept; back on New booking at once`);
     // ---- Arrival via the map (no permission request just for opening it) ----
-    await click('#ff-to'); await mapView();
-    ok(await ev(() => !nav().native) && await p.locator(D_ + '.ss-map').count() === 1, `${T} opening Map does not ask for location`);
+    await click('#ff-to'); await mapView(true);
+    ok(await ev(() => nav().native && nav().native.kind === 'perm') && await p.locator(D_ + '.ss-map').count() === 1, `${T} first launch of the map: the system location prompt shows over the open map (Brian)`);
+    await ev(() => { nav().native = null; render(); }); await w(150); // closed without answering (still not asked)
+    await click('[data-a="ss-view"][data-v="list"]'); await mapView(true);
+    ok(await ev(() => !nav().native), `${T} the map asks only on its first launch`);
     ok(await ev(() => sheet().stack.at(-1).u.map.why) === 'recent', `${T} without location the map starts on the recent station (proposal)`);
     const n0 = await p.locator(D_ + '.map-pin, ' + D_ + '.map-group').count(); ok(n0 > 0, `${T} markers for the visible area (${n0})`);
     // marker → info → another marker replaces it

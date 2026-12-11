@@ -1239,3 +1239,12 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Offline is only a toast. Trip details no longer shows an inline offline note; it now shows the offline toast like every other screen: "You’re offline. Times might not be up to date. Choosing a fare needs a connection." While a centered dialog is open, the dialog moves up so the toast sits below it, never on top of it.
 - Alert banners in these screens carry only links (What to expect, More, Try again) and the close X; none have buttons.
 - iPad and landscape are unchanged (their information sheets were already centered).
+
+## Location gaps from Brian's notes (2026-12-11)
+
+- **First launch of the map asks.** With location not yet asked, the system location prompt shows over the map the first time it opens (once per session, `mapFirstAsk` in stationmap.js). The map is already open behind it on the whole-US default view (or the most recent station). Don't Allow keeps that view and everything works. Allow moves the map to the user. If location was denied before, the system can't ask again, so the app shows "Allow location access to find Amtrak stations near you" with Not now and Open Settings. The list still never asks on its own.
+  - Flag for Product (NMA-1084 Scenario 1): "Access to Map View does not require the user to grant location permission unless Current Location functionality is explicitly invoked." The prompt now shows without that tap, but the map never waits on the answer.
+- **Approximate location on the map:** a shaded area only, no center dot. The first view and the my-location button zoom so the whole area fits (`accZoom`), then widen to the nearest station.
+- **Approximate location in the list:** titled "Stations in your area" (precise stays "Near you"), still sorted by distance with the 20 → 150 mile rule (NMA-1085 Scenario 7). Distances read "About". The note "Your location is approximate. Turn on Precise Location for more accurate nearby station results." with Use precise location shows only when the two closest stations are within twice the location accuracy of each other, so their order could be wrong.
+- **Denied wording:** `NEAR_MSG.denied` is "Allow location access to find Amtrak stations near you" / "You can still search by name or browse the map." (configurable).
+- Tests: stationsearch checks the first-launch prompt; other station suites mark the map as already asked (`V().mapAsked = true`).

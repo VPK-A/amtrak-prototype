@@ -101,7 +101,8 @@ const NEAR_MSG = {
   locating: 'Finding your location',
   loading: 'Finding nearby stations',
   deniedFirst: { title: 'Location isn’t enabled', body: 'You can still search by name or browse the map.' },
-  denied: { title: 'Location is off for Amtrak', body: 'To see stations near you, allow location in Settings. You can still search by name or browse the map.' },
+  denied: { title: 'Allow location access to find Amtrak stations near you', body: 'You can still search by name or browse the map.' },
+  approx: 'Your location is approximate. Turn on Precise Location for more accurate nearby station results.',
   servicesOff: { title: 'Location Services are off', ios: 'Turn on Location Services in Settings › Privacy & Security › Location Services. You can still search by name or browse the map.', android: 'Turn on Location in Settings › Location. You can still search by name or browse the map.' },
   unavailable: { title: 'We couldn’t find your location', body: 'Check your connection or move to an open area, then try again. You can still search by name or browse the map.' },
   data: { title: 'We couldn’t load nearby stations', body: 'Try again in a moment. You can still search by name or browse the map.' },
@@ -156,11 +157,15 @@ const uny = (y, z) => { const n = Math.PI - 2 * Math.PI * y / (TILE * 2 ** z); r
 let MAP_BOX = { w: 390, h: 420 }; // measured after each render
 const DEFAULT_VIEW = { lat: 39.5, lon: -96.5, z: 3, why: 'predefined' }; // the contiguous United States (NMA-1084 Scenario 11: a predefined location; proposal)
 // Initial extent: location known → around it, widened to include the nearest station (NMA-1084, UX to confirm);
-// otherwise the most recent station; otherwise a predefined view (proposal). Opening the map never asks for location.
+// otherwise the most recent station; otherwise a predefined view (proposal). The first launch of the map asks (mapFirstAsk).
+// Approximate location (NMA-1085 Location enablement: approximate TBD; proposal): the map starts no closer than the zoom
+// where the whole area of uncertainty fits, so the shaded circle is never bigger than the map.
+const accRadiusPx = (acc, z) => acc / 69 * TILE * 2 ** z / 360 * 1.3;
+function accZoom(p) { let z = 13; while (z > Z_MIN && 2 * accRadiusPx(p.acc, z) > Math.min(MAP_BOX.w, MAP_BOX.h) - 72) z--; return z; }
 function initialView() {
   if (locKnown()) {
     const p = devicePos(), n = nearbySearch(p).results[0] || STATIONS.filter(s => geoOf(s.code)).map(s => ({ code: s.code, mi: miles(p, geoOf(s.code)) })).sort((a, b) => a.mi - b.mi)[0];
-    let z = 13; const g = geoOf(n.code);
+    let z = p.approx ? accZoom(p) : 13; const g = geoOf(n.code);
     while (z > Z_MIN && (Math.abs(wx(g.lon, z) - wx(p.lon, z)) > MAP_BOX.w / 2 - 36 || Math.abs(wy(g.lat, z) - wy(p.lat, z)) > MAP_BOX.h / 2 - 48)) z--;
     return { lat: p.lat, lon: p.lon, z, why: 'location', nearest: n.code };
   }
@@ -213,7 +218,18 @@ A['ss-view'] = (t, ri) => {
   if (v === 'map') { r.u.map = r.u.map || initialView(); r.u.mapUsed = true; track('station_search_view_selected', { view: 'map', ...selProps(r) }); track(loc().map === 'fail' ? 'map_load_failed' : 'map_load_succeeded', { zoom: r.u.map.z, initial: r.u.map.why }); }
   else track('station_search_view_selected', { view: 'list', ...selProps(r) });
   pendingFocus = `#ss-tab-${v}`; render();
+  if (v === 'map') mapFirstAsk(r);
 };
+// First launch of the map with location off (Brian): the system prompt shows over the map, which is already open on the
+// default view (the United States, or the most recent station). Allowing moves the map to the user; Don't Allow keeps
+// the default view and the map works as before (NMA-1084 Scenarios 1 and 11). Once a permission was denied the system
+// can't ask again, so the app's own message offers Open Settings or Not now. Once per session.
+function mapFirstAsk(r) {
+  const L = loc(); if (V().mapAsked || locGranted() || loc().map === 'fail') return;
+  V().mapAsked = true;
+  if (L.perm === 'denied') { dialog({ title: NEAR_MSG.denied.title, body: esc(NEAR_MSG.denied.body), actions: [['Not now', 'secondary', null], ['Open Settings', 'primary', () => A['open-settings']({ dataset: { what: 'app' } })]], returnFocus: '#ss-tab-map' }); return; }
+  nativePerm(ok => { if (ok && locKnown()) { r.u.map = initialView(); r.u.mapSel = null; r.u.mapGroup = null; } pendingFocus = '#ss-tab-map'; render(); });
+}
 const selProps = r => ({ experience: SEL_NAMES[r.p.ctx || 'ff'], field: r.p.field === 'from' ? 'departure' : 'arrival' });
 
 // ---------- Nearby results (List view) ----------
@@ -230,7 +246,7 @@ function nearSection(r, ri) {
     else if (locGranted() && L.device === 'off') n.st = 'services-off';
     else if (locGranted()) {
       const c = V().nearCache, key = nearKey();
-      if (c && c.key === key) Object.assign(n, { st: 'results', results: c.results, radius: c.radius, approx: c.approx }); // already found this session
+      if (c && c.key === key) Object.assign(n, { st: 'results', results: c.results, radius: c.radius, approx: c.approx, acc: c.acc }); // already found this session
       else { n.st = 'locating'; setTimeout(() => { if (r.u.near === n && n.st === 'locating') nearLocate(r); }, 0); }
     } else if (L.perm === 'denied' && !V().locAlertOff) n.st = 'denied-alert';
   }
@@ -249,12 +265,17 @@ function nearSection(r, ri) {
   else if (n.st === 'none') body = recovery('none', NEAR_MSG.none, btn('near-explore', 'Explore map'));
   else if (n.st === 'results') {
     const approx = n.approx, rows = n.results.map((x, i) => stationRow(ST[x.code], r.p.field, 'near', { mi: x.mi, approx, rank: i + 1 })).join('');
-    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>Near you ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${approx ? `<p class="ss-near__approx">${ic('info-circle', 'ads-icon--sm')}<span>Your location is approximate, so distances are estimates. <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="Stations near you, closest first">${rows}</ul></div>`;
+    // Approximate: the list is titled "Stations in your area" (it can't claim to be nearest-first for certain), still sorted
+    // by distance (NMA-1085 Scenario 7). The note shows only when the order could be wrong: the two closest stations are
+    // nearer to each other in distance than the location's uncertainty (about twice its accuracy).
+    const unsure = approx && n.results.length > 1 && n.results[1].mi - n.results[0].mi < 2 * (n.acc || 3);
+    const head = approx ? 'Stations in your area' : 'Near you';
+    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${unsure ? `<p class="ss-near__approx">${ic('info-circle', 'ads-icon--sm')}<span>${esc(NEAR_MSG.approx)} <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
   }
   if (n.st === 'none') snote('Conflict (NMA-1085): the no-nearby-results scenario asks to zoom out to find a station, but the nearby rule caps the search at 150 miles. The prototype stops at 150 miles and offers Explore map instead of searching further. Needs a decision.');
   if (n.st === 'denied-alert') snote('Location denied: the alert can be dismissed (for this session) or Open settings goes to the app’s location settings. If access is still not allowed, the default view shows without the alert.');
   snote('Pattern (Gabby’s feedback): no “Nearby stations” link. If location was allowed at launch, nearby stations show by default; if denied, a dismissible alert; otherwise the default view. Try each with Prototype controls › Location permission.');
-  if (n.approx) snote('Approximate location: distances are labeled as estimates, and Use precise location asks in the app (iOS temporary precise prompt; Android 12+ precise upgrade dialog). Jira’s approximate-location handling is TBD; this is a proposal.');
+  if (n.approx) snote('Approximate location (Brian’s notes; Jira marks it TBD, so this is a proposal): the list is titled “Stations in your area” and distances read “About”. The note “Your location is approximate. Turn on Precise Location…” shows only when the two closest stations are closer in distance than the location’s uncertainty, so the order could be wrong. Use precise location asks in the app (iOS temporary precise prompt; Android 12+ precise upgrade dialog). On the map the area shows as a shaded circle with no center dot, and the zoom fits that area.');
   snote('Nearby results: 20 miles, widened by 20 miles only while nothing is found, to a maximum of 150 miles; no result-count limit. Station ineligibility filtering (“Hide Ineligible Stations”) is not applied: Jennifer’s Nov 3 comment moved it to a separate improvement story.');
   snote('Error and status messages for location and nearby search are configurable (NEAR_MSG in stationmap.js).');
   const list = n.st === 'results' ? body : '', msg = n.st === 'results' ? '' : body;
@@ -293,8 +314,8 @@ function nearLocate(r) {
       if (loc().data === 'fail') { n.st = 'data'; track('nearby_results_failed', {}); pendingFocus = '#near-msg'; render(); return; }
       const p = devicePos(), res = nearbySearch(p);
       if (!res.results.length) { n.st = 'none'; track('nearby_no_results', { max_radius_mi: 150 }); pendingFocus = '#near-msg'; render(); return; }
-      Object.assign(n, { st: 'results', results: res.results, radius: res.radius, approx: p.approx });
-      V().nearCache = { key: nearKey(), results: res.results, radius: res.radius, approx: p.approx };
+      Object.assign(n, { st: 'results', results: res.results, radius: res.radius, approx: p.approx, acc: p.acc });
+      V().nearCache = { key: nearKey(), results: res.results, radius: res.radius, approx: p.approx, acc: p.acc };
       track('nearby_results_loaded', { radius_mi: res.radius, count: res.results.length, precision: p.approx ? 'approximate' : 'precise' });
       if (!n.auto) pendingFocus = '.ss-nearlist .ads-stationrow__select'; render(); // loaded on its own: focus stays put
     }, 700);
@@ -389,7 +410,8 @@ function mapView(r, ri, field) {
   const m = r.u.map, sel = r.u.mapSel, groups = visibleMarkers(m), off = V().net === 'offline';
   if (m.why === 'location') snote('Initial map extent widened to include the nearest station around your location (NMA-1084: requested, flagged for UX confirmation).');
   if (m.why === 'recent') snote(`Without location: the map starts on your most recent station (${m.recent}). Proposal awaiting confirmation.`);
-  if (m.why === 'predefined') snote('Without location or recents (for example on first launch with location off): the map starts on a predefined view of the United States (NMA-1084 Scenario 11). Proposal awaiting confirmation.');
+  if (m.why === 'predefined') snote('Without location or recents (for example on first launch with location off): the map starts on a predefined view of the United States (NMA-1084 Scenario 11). On the first launch of the map the system location prompt shows over it (Brian); Don’t Allow keeps this view and the map works as before. Proposal awaiting confirmation.');
+  snote('Flag (NMA-1084 Scenario 1): “Access to Map View does not require the user to grant location permission unless Current Location functionality is explicitly invoked.” The first-launch prompt (Brian’s request) asks without that tap, but the map never waits on the answer: it is already open behind the prompt and Don’t Allow changes nothing. Needs Product to confirm.');
   snote('Conflict (NMA-1084): older Jira notes say GPS is required to render the map; the acceptance criteria allow manual browsing without GPS. The prototype follows the acceptance criteria. Needs confirmation.');
   if (selPair() && (r.p.ctx || 'ff') !== 'ts') snote('Needs alignment with the user story and Product: after Select on the map, the selector returns to the station list when another station is still needed, or to Fare Finder when From and To are both set.');
   snote('Closely spaced stations: markers that would overlap become a numbered group. Tapping it zooms in and lists the stations so each can be chosen (proposed interaction, awaiting review).');
@@ -397,7 +419,7 @@ function mapView(r, ri, field) {
   const cx = wx(m.lon, m.z), cy = wy(m.lat, m.z);
   const px = (lat, lon) => [wx(lon, m.z) - cx, wy(lat, m.z) - cy];
   // Placeholder map drawing: basemap.js mounts the offline basemap in .pmap-slot after each render
-  const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(8, p.acc / 69 * TILE * 2 ** m.z / 360 * 1.3); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
+  const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(8, accRadiusPx(p.acc, m.z)); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
   const pos = locKnown() ? devicePos() : null;
   const markers = groups.sort((a, b) => a.y - b.y || a.x - b.x).map(g => markerHtml(g, sel, pos, true)).join('');
   const inView = groups.reduce((a, g) => a + g.items.length, 0);
@@ -460,9 +482,9 @@ A['map-alert-dismiss'] = () => { const r = selRoute(); if (r) r.u.mapAlertOff = 
 A['map-retry'] = () => { loc().map = 'ok'; track('map_load_succeeded', { retry: 1 }); pendingFocus = '#ss-map'; render(); };
 A['map-locate'] = t => {
   const r = routeAt(selIndex());
-  const center = () => { const p = devicePos(); Object.assign(r.u.map, { lat: p.lat, lon: p.lon, z: Math.max(r.u.map.z, 11) }); track('map_centered_on_location', {}); pendingFocus = '[data-a="map-locate"]'; render(); };
+  const center = () => { const p = devicePos(); Object.assign(r.u.map, { lat: p.lat, lon: p.lon, z: p.approx ? accZoom(p) : Math.max(r.u.map.z, 11) }); track('map_centered_on_location', {}); pendingFocus = '[data-a="map-locate"]'; render(); };
   if (locKnown()) return center();
-  // Asking only happens here, because the person asked to see their location; opening the map never asks
+  // The my-location button asks whenever location is off; the first launch of the map also asks once (mapFirstAsk)
   const L = loc();
   if (L.device === 'off' && L.platform === 'android') { nativeDeviceOn(on => { if (on) A['map-locate'](t); else { pendingFocus = '[data-a="map-locate"]'; render(); } }); return; } // Android turns it on in the app
   if (L.device === 'off') { dialog({ title: NEAR_MSG.servicesOff.title, body: esc(NEAR_MSG.servicesOff[L.platform]), actions: [['Not now', 'secondary', null], ['Open Settings', 'primary', () => A['open-settings']({ dataset: { what: 'device' } })]], returnFocus: '[data-a="map-locate"]' }); return; }
