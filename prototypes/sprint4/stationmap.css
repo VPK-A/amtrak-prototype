@@ -12,7 +12,11 @@
 .ss-near__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); margin-top: var(--ads-space-4); }
 /* No icon; text lines up with the section header's text */
 .ss-near__approx { display: block; margin: 0; padding: var(--ads-space-12) var(--ads-space-20); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
-.ss-near__approx .ads-link { display: inline-block; margin-top: var(--ads-space-4); }
+/* Same 12px top and bottom as a station row; the link keeps a 44px tap area without adding visible space */
+.ss-near__approx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-block: 12px; line-height: 17px; }
+.ss-near__approx > span { display: contents; }
+.ss-near__approx .ads-link { position: relative; min-height: 0; line-height: 17px; }
+.ss-near__approx .ads-link::after { content: ""; position: absolute; inset: -14px -8px; }
 .ss-dist { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
 
 /* Map */

@@ -3915,7 +3915,11 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ss-near__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); margin-top: var(--ads-space-4); }
 /* No icon; text lines up with the section header's text */
 .ss-near__approx { display: block; margin: 0; padding: var(--ads-space-12) var(--ads-space-20); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
-.ss-near__approx .ads-link { display: inline-block; margin-top: var(--ads-space-4); }
+/* Same 12px top and bottom as a station row; the link keeps a 44px tap area without adding visible space */
+.ss-near__approx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-block: 12px; line-height: 17px; }
+.ss-near__approx > span { display: contents; }
+.ss-near__approx .ads-link { position: relative; min-height: 0; line-height: 17px; }
+.ss-near__approx .ads-link::after { content: ""; position: absolute; inset: -14px -8px; }
 .ss-dist { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
 
 /* Map */
@@ -11500,7 +11504,7 @@ function nearSection(r, ri) {
     // nearer to each other in distance than the location's uncertainty (about twice its accuracy).
     const unsure = approx && n.results.length > 1 && n.results[1].mi - n.results[0].mi < 2 * (n.acc || 3);
     const head = approx ? 'Stations in your area' : 'Near you';
-    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${unsure ? `<p class="ss-near__approx"><span>${esc(NEAR_MSG.approx)} <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
+    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${unsure ? `<p class="ss-near__approx"><span><span>${esc(NEAR_MSG.approx)}</span> <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
   }
   if (n.st === 'none') snote('Conflict (NMA-1085): the no-nearby-results scenario asks to zoom out to find a station, but the nearby rule caps the search at 150 miles. The prototype stops at 150 miles and offers Explore map instead of searching further. Needs a decision.');
   if (n.st === 'denied-alert') snote('Location denied: the alert can be dismissed (for this session) or Open settings goes to the app’s location settings. If access is still not allowed, the default view shows without the alert.');
