@@ -239,12 +239,22 @@ A['pick-travelers-done'] = (t, ri) => {
 // Clear (Figma TR.0, owner decision 4 Dec 2026): put the Travelers screen back to its defaults, the same values a new
 // booking starts with (1 adult, profile discount and assistance for a signed-in member, Leisure for a Pass Rider).
 // Stations, dates, booking type and codes are not on this screen and stay as they are. Back still undoes it.
+// When a traveler's discount or assistance was changed on this screen, Clear first asks in the centered destructive
+// dialog (same pattern as Clear on Billing address), so those choices aren't lost by accident
+const TRAV_CHOICES = ['tdisc', 'disc', 'assistOn', 'ask', 'assist', 'assistDone'];
+const travChoicesChanged = (b, f) => TRAV_CHOICES.some(k => JSON.stringify(b[k] ?? null) !== JSON.stringify(f[k] ?? null)) || Object.keys(b.ta || {}).length > 0;
 A['trav-clear'] = () => {
+  const b = D().booking, f = freshBooking(D());
+  if (travChoicesChanged(b, f)) return dialog({ title: 'Clear traveler choices?', body: 'This removes the discounts and assistance you chose for each traveler and puts the travelers back to the defaults.', returnFocus: '[data-a="trav-clear"]',
+    actions: [['Cancel', 'secondary', null], ['Clear', 'destructive', travClearNow]] });
+  travClearNow();
+};
+function travClearNow() {
   const b = D().booking, f = freshBooking(D());
   for (const k of ['pax', 'tdisc', 'disc', 'assistOn', 'ask', 'assist', 'assistDone', 'assistFromProfile', 'prType', 'prPax', 'prKinds']) b[k] = clone(f[k]);
   b.ta = {}; b.discReplaced = null; b.paxSaved = null; b.assistOffline = null; b.prSeen = false;
   pendingFocus = '[data-a="trav-clear"]'; render();
-};
+}
 // =====================================================================
 // Station search (NMA-600, 118, 984)
 // =====================================================================
@@ -1131,7 +1141,7 @@ SAVE.mi = (r, ri) => {
   if (!/^[a-zA-Z]{1}$/.test(x)) { r.u.err = { mi: 'Enter one letter, A to Z.' }; pendingFocus = '#ed-mi'; render(); return; }
   const go = () => runSave(r, () => { p.mi = ini; }, () => afterSave(ri, 'Profile has been updated', 'mi'));
   if (v2()) return go(); // V2 explained the one-time rule up front, with a name preview, so it doesn't ask again
-  dialog({ title: `Save “${ini}” as your middle initial?`, body: `Your name will show as ${esc(p.first)} ${ini} ${esc(p.last)}. You can only add your middle initial once. After saving, you won’t be able to change it in the app.`, actions: [['Cancel', 'secondary', null], ['Save', 'primary', go]], returnFocus: '[data-a="edit-save"]' });
+  dialog({ title: `Save “${ini}” as your middle initial?`, body: `Your name will show as ${esc(p.first)} ${ini} ${esc(p.last)}. You can only add your middle initial once. After saving, you won’t be able to change it in the app.`, actions: [['Cancel', 'secondary', null], ['Confirm', 'primary', go]], returnFocus: '[data-a="edit-save"]' });
 };
 // Phone (NMA-22)
 EDITORS.phone = (r, ri, inline) => {

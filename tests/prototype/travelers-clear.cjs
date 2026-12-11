@@ -22,11 +22,17 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
     const before = await pick();
     ok(before !== await fresh(), `${T}: setup differs from the defaults`);
     await click('[data-a="trav-clear"]', 600);
+    // A changed discount or assistance answer asks first (centered destructive dialog); counts alone clear straight away
+    const asked = await p.locator(D_ + '.pdialog').count();
+    ok(asked === (/tdisc|disc=|assist|ask=|\bta=/.test(setup) ? 1 : 0), `${T}: Clear asks first only when a discount or assistance choice changed (${asked})`);
+    if (asked) { await p.locator(D_ + '.pdialog button', { hasText: /^Clear$/ }).click(); await w(600); }
     ok(await pick() === await fresh(), `${T}: Clear resets travelers to the new-booking defaults`);
     ok(await p.locator(D_ + '[data-a="trav-clear"]').count() === 1 && await ev(() => document.activeElement && document.activeElement.dataset.a) === 'trav-clear', `${T}: screen stays open with focus on Clear`);
     await click('[data-a="back"]', 700);
     ok(await pick() === before, `${T}: Back after Clear restores the earlier travelers`);
-    await click('[data-a="pick-travelers"]', 800); await click('[data-a="trav-clear"]', 500); await click('[data-a="pick-travelers-done"]', 700);
+    await click('[data-a="pick-travelers"]', 800); await click('[data-a="trav-clear"]', 500);
+    if (await p.locator(D_ + '.pdialog').count()) { await p.locator(D_ + '.pdialog button', { hasText: /^Clear$/ }).click(); await w(500); }
+    await click('[data-a="pick-travelers-done"]', 700);
     ok(await pick() === await fresh() && await p.locator(D_ + '[data-a="trav-clear"]').count() === 0, `${T}: Clear then Save keeps the defaults and returns to New booking`);
   }
   ok(!errs.length, 'no page errors ' + errs.join('|'));
