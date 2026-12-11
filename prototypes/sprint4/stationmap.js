@@ -251,7 +251,7 @@ function nearSection(r, ri) {
     } else if (L.perm === 'denied' && !V().locAlertOff) n.st = 'denied-alert';
   }
   r.u.near = n;
-  let body = '';
+  let body = '', approxAlert = '';
   const recovery = (k, msg, acts) => `<div class="ads-alert ads-alert--${k === 'none' ? 'info' : 'warning'} ss-near__msg ss-localert" role="status" id="near-msg" data-k="${k}">${ic(k === 'none' ? 'info-circle' : 'alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(msg.title)}</p><p class="ads-alert__description">${esc(msg.body)}</p>${acts || ''}</div></div>`;
   const btn = (a, label, kind, extra = '') => `<button class="ads-link ads-link--sm linkbtn ss-localert__link" type="button" data-a="${a}" ${extra}>${label}</button>`; // the Alert's own link, never a button (Figma Alert: Show link)
   if (n.st === 'denied-alert') body = `<div class="ads-alert ads-alert--warning ss-localert" role="status" id="near-msg" data-k="denied">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(NEAR_MSG.deniedFirst.title)}</p><p class="ads-alert__description">${esc(NEAR_MSG.deniedFirst.body)}</p><button class="ads-link ads-link--sm linkbtn ss-localert__link" type="button" data-a="open-settings" data-what="app">Open settings</button></div><button class="ads-icon-btn ads-icon-btn--sm ss-localert__close" type="button" data-a="loc-alert-dismiss" aria-label="Dismiss: location isn’t allowed">${ic('close')}</button></div>`;
@@ -270,15 +270,18 @@ function nearSection(r, ri) {
     // nearer to each other in distance than the location's uncertainty (about twice its accuracy).
     const unsure = approx && n.results.length > 1 && n.results[1].mi - n.results[0].mi < 2 * (n.acc || 3);
     const head = approx ? 'Stations in your area' : 'Near you';
-    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${unsure ? `<p class="ss-near__approx"><span><span>${esc(NEAR_MSG.approx)}</span> <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
+    // Figma ST.3 "location is approximate" (211:116423): the note is an info Alert that opens the screen, above List and
+    // Map, with the Use precise location link and a close; dismissed for the session
+    if (unsure && !V().approxAlertOff) approxAlert = `<div class="ads-alert ads-alert--info ss-localert ss-approxalert" role="status" id="near-approx">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">${esc(NEAR_MSG.approx)}</p><button class="ads-link linkbtn ss-localert__link" type="button" data-a="near-precise">Use precise location</button></div><button class="ads-icon-btn ads-icon-btn--sm ss-localert__close" type="button" data-a="near-approx-off" aria-label="Dismiss: your location is approximate">${ic('close')}</button></div>`;
+    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div><ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
   }
   if (n.st === 'none') snote('Conflict (NMA-1085): the no-nearby-results scenario asks to zoom out to find a station, but the nearby rule caps the search at 150 miles. The prototype stops at 150 miles and offers Explore map instead of searching further. Needs a decision.');
   if (n.st === 'denied-alert') snote('Location denied: the alert can be dismissed (for this session) or Open settings goes to the app’s location settings. If access is still not allowed, the default view shows without the alert.');
   snote('Pattern (Gabby’s feedback): no “Nearby stations” link. If location was allowed at launch, nearby stations show by default; if denied, a dismissible alert; otherwise the default view. Try each with Prototype controls › Location permission.');
-  if (n.approx) snote('Approximate location (Brian’s notes; Jira marks it TBD, so this is a proposal): the list is titled “Stations in your area” and distances read “About”. The note “Your location is approximate. Turn on Precise Location…” shows only when the two closest stations are closer in distance than the location’s uncertainty, so the order could be wrong. Use precise location asks in the app (iOS temporary precise prompt; Android 12+ precise upgrade dialog). On the map the area shows as a shaded circle with no center dot, and the zoom fits that area.');
+  if (n.approx) snote('Approximate location (Brian’s notes; Jira marks it TBD, so this is a proposal): the list is titled “Stations in your area” and distances read “About”. The info alert “Your location is approximate. Turn on Precise Location…” (Figma ST.3, above List and Map, with a close that hides it for the session) shows only when the two closest stations are closer in distance than the location’s uncertainty, so the order could be wrong. Use precise location asks in the app (iOS temporary precise prompt; Android 12+ precise upgrade dialog). On the map (Figma ST.10) approximate location is a gray shaded circle with no center dot, and the zoom fits that area; precise location is a red dot in a small gray ring.');
   snote('Nearby results: 20 miles, widened by 20 miles only while nothing is found, to a maximum of 150 miles; no result-count limit. Station ineligibility filtering (“Hide Ineligible Stations”) is not applied: Jennifer’s Nov 3 comment moved it to a separate improvement story.');
   snote('Error and status messages for location and nearby search are configurable (NEAR_MSG in stationmap.js).');
-  const list = n.st === 'results' ? body : '', msg = n.st === 'results' ? '' : body;
+  const list = n.st === 'results' ? body : '', msg = n.st === 'results' ? approxAlert : body;
   return `${msg ? `<section class="ss-near" aria-label="Stations near you">${msg}</section>` : ''}<!--near-split-->${list}`; // messages end the selector's top block; nearby results start the list
 }
 // While the device location or the nearby stations are being found, the List view shows a toast with a spinner (Figma ST.12)
@@ -321,6 +324,7 @@ function nearLocate(r) {
     }, 700);
   }, 800);
 }
+A['near-approx-off'] = () => { V().approxAlertOff = true; pendingFocus = '#ss-q'; render(); };
 A['loc-alert-dismiss'] = () => { V().locAlertOff = true; const r = selRoute(); if (r && r.u.near) r.u.near.st = 'idle'; track('location_alert_dismissed', {}); pendingFocus = '#ss-q'; render(); };
 A['near-explore'] = (t, ri) => {
   const r = routeAt(selIndex()), p = locKnown() ? devicePos() : null;
@@ -419,7 +423,7 @@ function mapView(r, ri, field) {
   const cx = wx(m.lon, m.z), cy = wy(m.lat, m.z);
   const px = (lat, lon) => [wx(lon, m.z) - cx, wy(lat, m.z) - cy];
   // Placeholder map drawing: basemap.js mounts the offline basemap in .pmap-slot after each render
-  const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(8, accRadiusPx(p.acc, m.z)); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
+  const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(22, accRadiusPx(p.acc, m.z)); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
   const pos = locKnown() ? devicePos() : null;
   const markers = groups.sort((a, b) => a.y - b.y || a.x - b.x).map(g => markerHtml(g, sel, pos, true)).join('');
   const inView = groups.reduce((a, g) => a + g.items.length, 0);

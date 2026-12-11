@@ -430,3 +430,15 @@
 /* Approximate location: only the shaded area, no center dot (a dot would claim a precise position) */
 .map-me.map-me--approx, .ds-next .map-me.map-me--approx { width: 0; height: 0; background: transparent; box-shadow: none; }
 .map-me.map-me--approx::before { width: var(--acc); height: var(--acc); opacity: 0.3; border: 2px solid var(--ads-border-status-info); }
+/* ---------- Your location, Figma gallery (ST.10 precise 211:116960 / approximate 211:116826) ---------- */
+/* Precise: Map Dot, a 22px ring (black at 20%, 1px neutral-500 stroke) around a 12px red dot */
+.map-me, .ds-next .map-me { width: 22px; height: 22px; box-sizing: border-box; background: rgb(0 0 0 / 0.2); border: 1px solid var(--ads-color-neutral-500); box-shadow: none; }
+.map-me::before { display: none; }
+.map-me::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%); border-radius: var(--ads-radius-full); background: var(--ads-color-red-700); }
+/* Approximate: Location Approximate, the accuracy area only (same fill and stroke), no center dot */
+.map-me.map-me--approx, .ds-next .map-me.map-me--approx { width: var(--acc); height: var(--acc); background: rgb(0 0 0 / 0.2); border: 1px solid var(--ads-color-neutral-500); }
+.map-me.map-me--approx::before, .map-me.map-me--approx::after { display: none; }
+/* Approximate list (Figma ST.3 211:116423): the info Alert above List and Map */
+.ss-approxalert .ads-alert__content { gap: var(--ads-space-12); padding: var(--ads-space-16) var(--ads-space-12); }
+.ss-approxalert .ss-localert__link { margin-top: 0; font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); min-height: 0; }
+.ss-approxalert .ads-alert__icon { margin-top: 14px; }
