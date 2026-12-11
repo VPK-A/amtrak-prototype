@@ -580,3 +580,5 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 /* Sprint 5/6 supporting screens as centered dialogs (Sprint 4 modal pattern, master ST.5) */
 /* a standing toast (offline) sits under the dialog, never on top of it */
 .ds-next.device.device--m:not(.device--ipad):has(.toast-wrap .ads-toast) .info-sheet.info-sheet--dlg { bottom: 92px; max-height: calc(100% - 196px); }
+
+.ds-next.device.device--m .psheet .ss-nearlist .ss-near__approx { padding-inline: 16px; border-bottom: 1px solid var(--ads-border-subtle); }

@@ -362,9 +362,11 @@ function stationSearch(r, ri, field, inline) {
   }
   selNotes(r.p.ctx || 'ff');
   const [nearTop, nearList] = nearSection(r, ri).split('<!--near-split-->');
-  if (v1() && nearTop && h.includes(head + tabs)) h = h.replace(head + tabs, head + nearTop.replace('class="ss-near"', 'class="ss-near ss-near--top"') + tabs) + '</div>' + PANEL + nearList; // master gallery ST.19 to ST.21: the location alert opens the screen, above List and Map
-  else h += nearTop + '</div>' + PANEL + nearList; // top block: group, search, Nearby stations; then the lists
-  let L = '';
+  // Nearby stations share one list card with Saved and Recents (and the full list): one section each, under its own header
+  const nearIn = ssInset() && nearList.includes('ss-nearlist'), nearOut = nearIn ? '' : nearList;
+  if (v1() && nearTop && h.includes(head + tabs)) h = h.replace(head + tabs, head + nearTop.replace('class="ss-near"', 'class="ss-near ss-near--top"') + tabs) + '</div>' + PANEL + nearOut; // master gallery ST.19 to ST.21: the location alert opens the screen, above List and Map
+  else h += nearTop + '</div>' + PANEL + nearOut; // top block: group, search, Nearby stations; then the lists
+  let L = nearIn ? nearList : '';
   if (favs.length) L += `<div class="stsection"><div class="ads-stationrow__header"><span>Saved</span></div><ul class="stlist" aria-label="Saved stations">${favs.map(s => stationRow(s, field, 'fav')).join('')}</ul></div>`;
   if (recs.length) L += `<div class="stsection"><div class="ads-stationrow__header"><span>Recents</span><button class="ads-link ads-link--sm ss-clearrec" type="button" data-a="clear-recents" data-ret="#ss-q">Clear recents</button></div><ul class="stlist" aria-label="Recent stations">${recs.map(s => stationRow(s, field, 'rec')).join('')}</ul></div>`;
   const hint = favs.length && !recs.length ? `<p class="ss-savehint">Bookmark a station to save it.</p>` : ''; // Figma ST.9

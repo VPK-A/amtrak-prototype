@@ -3913,8 +3913,9 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ss-myloc .ads-group__lead { color: var(--ads-content-icon-brand); }
 .ss-near__busy { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0; padding: var(--ads-space-8) var(--ads-space-4); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
 .ss-near__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); margin-top: var(--ads-space-4); }
-.ss-near__approx { display: flex; gap: var(--ads-space-8); margin: var(--ads-space-8) var(--ads-space-4); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
-.ss-near__approx .ads-icon { flex: none; color: var(--ads-content-icon-info); margin-top: 2px; }
+/* No icon; text lines up with the section header's text */
+.ss-near__approx { display: block; margin: 0; padding: var(--ads-space-12) var(--ads-space-20); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
+.ss-near__approx .ads-link { display: inline-block; margin-top: var(--ads-space-4); }
 .ss-dist { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
 
 /* Map */
@@ -5856,6 +5857,8 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 /* Sprint 5/6 supporting screens as centered dialogs (Sprint 4 modal pattern, master ST.5) */
 /* a standing toast (offline) sits under the dialog, never on top of it */
 .ds-next.device.device--m:not(.device--ipad):has(.toast-wrap .ads-toast) .info-sheet.info-sheet--dlg { bottom: 92px; max-height: calc(100% - 196px); }
+
+.ds-next.device.device--m .psheet .ss-nearlist .ss-near__approx { padding-inline: 16px; border-bottom: 1px solid var(--ads-border-subtle); }
 
 /* Dev mode: the panel beside the device with the Sprint 4 stories and the prototype controls (prototype tooling, outside the device) */
 .dev-fab { position: fixed; z-index: 41; left: max(var(--ads-space-16), env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: var(--ads-space-8); min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-16); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-full); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-weight: 600; box-shadow: var(--ads-shadow-elevation-sm, 0 2px 8px rgba(0, 0, 0, .16)); cursor: pointer; }
@@ -8217,9 +8220,11 @@ function stationSearch(r, ri, field, inline) {
   }
   selNotes(r.p.ctx || 'ff');
   const [nearTop, nearList] = nearSection(r, ri).split('<!--near-split-->');
-  if (v1() && nearTop && h.includes(head + tabs)) h = h.replace(head + tabs, head + nearTop.replace('class="ss-near"', 'class="ss-near ss-near--top"') + tabs) + '</div>' + PANEL + nearList; // master gallery ST.19 to ST.21: the location alert opens the screen, above List and Map
-  else h += nearTop + '</div>' + PANEL + nearList; // top block: group, search, Nearby stations; then the lists
-  let L = '';
+  // Nearby stations share one list card with Saved and Recents (and the full list): one section each, under its own header
+  const nearIn = ssInset() && nearList.includes('ss-nearlist'), nearOut = nearIn ? '' : nearList;
+  if (v1() && nearTop && h.includes(head + tabs)) h = h.replace(head + tabs, head + nearTop.replace('class="ss-near"', 'class="ss-near ss-near--top"') + tabs) + '</div>' + PANEL + nearOut; // master gallery ST.19 to ST.21: the location alert opens the screen, above List and Map
+  else h += nearTop + '</div>' + PANEL + nearOut; // top block: group, search, Nearby stations; then the lists
+  let L = nearIn ? nearList : '';
   if (favs.length) L += `<div class="stsection"><div class="ads-stationrow__header"><span>Saved</span></div><ul class="stlist" aria-label="Saved stations">${favs.map(s => stationRow(s, field, 'fav')).join('')}</ul></div>`;
   if (recs.length) L += `<div class="stsection"><div class="ads-stationrow__header"><span>Recents</span><button class="ads-link ads-link--sm ss-clearrec" type="button" data-a="clear-recents" data-ret="#ss-q">Clear recents</button></div><ul class="stlist" aria-label="Recent stations">${recs.map(s => stationRow(s, field, 'rec')).join('')}</ul></div>`;
   const hint = favs.length && !recs.length ? `<p class="ss-savehint">Bookmark a station to save it.</p>` : ''; // Figma ST.9
@@ -11495,7 +11500,7 @@ function nearSection(r, ri) {
     // nearer to each other in distance than the location's uncertainty (about twice its accuracy).
     const unsure = approx && n.results.length > 1 && n.results[1].mi - n.results[0].mi < 2 * (n.acc || 3);
     const head = approx ? 'Stations in your area' : 'Near you';
-    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${unsure ? `<p class="ss-near__approx">${ic('info-circle', 'ads-icon--sm')}<span>${esc(NEAR_MSG.approx)} <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
+    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${unsure ? `<p class="ss-near__approx"><span>${esc(NEAR_MSG.approx)} <button class="ads-link ads-link--sm linkbtn" type="button" data-a="near-precise">Use precise location</button></span></p>` : ''}<ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
   }
   if (n.st === 'none') snote('Conflict (NMA-1085): the no-nearby-results scenario asks to zoom out to find a station, but the nearby rule caps the search at 150 miles. The prototype stops at 150 miles and offers Explore map instead of searching further. Needs a decision.');
   if (n.st === 'denied-alert') snote('Location denied: the alert can be dismissed (for this session) or Open settings goes to the app’s location settings. If access is still not allowed, the default view shows without the alert.');

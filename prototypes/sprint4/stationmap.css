@@ -10,8 +10,9 @@
 .ss-myloc .ads-group__lead { color: var(--ads-content-icon-brand); }
 .ss-near__busy { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0; padding: var(--ads-space-8) var(--ads-space-4); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
 .ss-near__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); margin-top: var(--ads-space-4); }
-.ss-near__approx { display: flex; gap: var(--ads-space-8); margin: var(--ads-space-8) var(--ads-space-4); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
-.ss-near__approx .ads-icon { flex: none; color: var(--ads-content-icon-info); margin-top: 2px; }
+/* No icon; text lines up with the section header's text */
+.ss-near__approx { display: block; margin: 0; padding: var(--ads-space-12) var(--ads-space-20); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
+.ss-near__approx .ads-link { display: inline-block; margin-top: var(--ads-space-4); }
 .ss-dist { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
 
 /* Map */
