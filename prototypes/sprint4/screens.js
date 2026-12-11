@@ -1248,6 +1248,7 @@ SCR.discounts = (r, ri) => {
   let cond = '';
   if (x.type === 'rpa') cond = fieldHtml({ id: 'rpa-id', f: 'rpa', label: 'Membership ID', type: 'tel', value: x.rpa, digits: 10, req: true, help: '6 to 10 digits, no spaces.', err: e.rpa });
   if (x.type === 'pwd' && !hasDis) cond = `<div class="ads-alert ads-alert--warning" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">Complete assistance first</p><p class="ads-alert__description ads-body-small">This discount is saved when your assistance says “I have a disability”. ${v2() ? 'We’ll bring you back here when you’re done.' : ''}</p><div class="ads-alert__actions">${alertLink('go-assist', 'Go to assistance')}</div></div></div>`;
+  if (r.u.prevType !== x.type) { if (x.type === 'pwd') pwdWarnAgain(); r.u.prevType = x.type; } // choosing it again brings the prompt back after a close
   const condTop = v1() && x.type === 'pwd' && !hasDis ? cond : ''; if (condTop) cond = ''; // master gallery DS.2: the warning sits at the top of the screen
   const body = `${intro('Choose one discount. It will be pre-selected when you book. Senior and Youth discounts are chosen when you book.')}${netAlert(r)}${condTop}
     <fieldset class="ads-fieldset"><legend class="ads-field-label">Discount preference</legend><div class="ads-fieldset__options">${['none', 'military', 'rpa', 'pwd'].map(k => opt(k) + (x.type === k && cond ? `<div class="condfield">${cond}</div>` : '')).join('')}</div></fieldset>
@@ -1256,12 +1257,14 @@ SCR.discounts = (r, ri) => {
   if (v3()) return { title: 'Passenger discounts', kind: 'push', body, foot: busyBtn(r, 'Save', 'Saving', `data-a="disc-save" ${changed ? '' : 'disabled'}`), offlineText: 'Connect to the internet to continue.' };
   return Object.assign(edShell(r, 'Passenger discounts', body, 'disc-save'), { offlineText: 'Connect to the internet to continue.' });
 };
+// Closing the "Complete assistance first" warning hides it only until Traveler with disability is chosen again or Save is tapped (alertCloses in interact.js)
+function pwdWarnAgain() { const off = V().alertOff; if (off) [...off].forEach(k => { if (k.startsWith('Complete assistance first')) off.delete(k); }); }
 A['go-assist'] = (t, ri) => { const sh = sheet(); const dr = sh.stack[+ri]; dr.u.dirty = false; sh.stack = [sh.stack[0], R('profile'), R('assist-profile', { returnTo: 'discounts' })]; pendingFocus = 'title'; render(); };
 A['disc-save'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, d = D();
   if (x.type === d.discount.type && (x.type !== 'rpa' || x.rpa === d.discount.rpa)) { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; render(); return; } // nothing to save
   if (x.type === 'rpa' && !/^\d{6,10}$/.test(x.rpa || '')) { r.u.err = { rpa: v1() ? 'Enter a 6 to 10 digit membership ID, with no spaces.' : 'Check your membership number. Maximum 10 digits without spaces.' }; pendingFocus = '#rpa-id'; render(); return; }
-  if (x.type === 'pwd' && d.assist.cat !== 'disability') { r.u.alert = { kind: 'custom', tone: 'error', title: 'Traveler with disability can’t be saved yet', text: 'Save assistance with “I have a disability” first.' }; pendingFocus = '[data-a="go-assist"]'; render(); return; }
+  if (x.type === 'pwd' && d.assist.cat !== 'disability') { pwdWarnAgain(); pendingFocus = '[data-a="go-assist"]'; render(); return; } // the same "Complete assistance first" prompt every time, even after it was closed
   r.u.err = {};
   runSave(r, () => { d.discount = { type: x.type, rpa: x.type === 'rpa' ? x.rpa : '' }; d.booking.disc = ['military', 'rpa'].includes(x.type) ? x.type : 'none'; }, () => { r.u.dirty = false; popTo(+ri - 1); pendingFocus = '[data-k="row-disc"]'; toast('Discount preference saved'); });
 };
