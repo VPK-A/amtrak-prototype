@@ -870,7 +870,7 @@ The comparison options in Prototype controls were removed, and the prototype kee
 - **Every editor** (Middle initial, Phone, Billing address, Date of birth, Passenger discounts, Assistance requests, Employee pass) has a chevron Back, the title, a plain close, and **Save in the action footer**, with no grabber. Cancel and the header Save are gone. Save is always available: with nothing changed it returns to Profile; otherwise the editor's checks run as before. Back with unsaved changes still asks *Discard changes?*.
 - **Middle initial:** one full-width field with its helper; no marker.
 - **Phone:** a *Mobile phone number* card: Phone number (helper *Must be 10 digits; numbers only.*), then Number type (US/Canada, International, stacked) and its helper. *Add phone number* (secondary, full width) adds an *Other phone numbers* card with Home, Business and Extension.
-- **Billing address:** one column (State, then ZIP code). Required markers are kept, as requested. *Remove billing address* is a full-width destructive button.
+- **Billing address:** one column (State, then ZIP code). Required markers are kept, as requested. *Clear* is a link under Save that empties the form (see below).
 - **Date of birth:** one optional field with the MM/DD/YYYY placeholder; the open question about allowed dates (Q6) moved to the screen notes.
 - **Passenger discounts:** descriptions without *Eligibility details: content pending.*
 - **Assistance requests:** the two types, with no empty-state line.
@@ -1253,3 +1253,11 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 ## Default scenario: New member (2026-12-11)
 
 - The prototype now opens on **New member** (signed in, no favorites, recents or earlier search), so the Fare Finder starts with empty From and To. Returning member, with New York to Washington filled from the last search (NMA-600 Scenario 9), is still in Prototype controls › Scenario. Reset demo goes back to New member.
+
+## Billing address: Clear empties the form (2026-12-11)
+
+- *Clear* keeps the same button and confirmation pattern, but it no longer removes the saved address. The dialog reads **Clear all address fields?** / "This empties every field except Country. Your saved address stays until you save, and you'll need to fill in the required fields to save." with Cancel and Clear (destructive).
+- Clear empties Street address, Apt, City, State or province and ZIP or postal code, keeps the editor open and puts focus on Street address. Nothing is saved.
+- Save then runs the usual checks: each empty required field shows its inline error ("Enter a street address of 2 to 32 characters.", "Enter a city.", "Choose a state.", "Enter a ZIP code.") and focus moves to the first one (NMA-23 BR4 AC3). Back asks *Discard changes?* and keeps the saved address.
+- Clear shows when an address is saved or any field has text.
+- Flag (NMA-23): the story title says Delete, and there's now no way to delete a saved address, only to replace it. Product to confirm.

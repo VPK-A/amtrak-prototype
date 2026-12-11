@@ -1189,11 +1189,12 @@ EDITORS.address = (r, ri, inline) => {
     ${fieldHtml({ id: 'ad-city', f: 'city', label: 'City', value: x.city, req: true, autocomplete: 'address-level2', err: e.city })}
     ${stateSel}${fieldHtml({ id: 'ad-zip', f: 'zip', label: zipLabel, value: x.zip, req: true, autocomplete: 'postal-code', inputmode: cty === 'US' ? 'numeric' : 'text', help: cty === 'CA' ? 'For example, K1A 0B1.' : '', err: e.zip })}
 `;
-  return { body, unchanged: JSON.stringify(x) === JSON.stringify(a), saveDisabled: JSON.stringify(x) === JSON.stringify(a), noSaveWhy: a.street ? 'Make a change to save.' : 'Enter an address to add it.', saveLabel: a.street ? 'Save' : 'Add', footExtra: a.street ? `<button class="ads-btn ads-btn--secondary ads-btn--block addr-remove" type="button" data-a="addr-remove">Clear</button>` : '' };
+  return { body, unchanged: JSON.stringify(x) === JSON.stringify(a), saveDisabled: JSON.stringify(x) === JSON.stringify(a), noSaveWhy: a.street ? 'Make a change to save.' : 'Enter an address to add it.', saveLabel: a.street ? 'Save' : 'Add', footExtra: (a.street || ['street', 'apt', 'city', 'state', 'zip'].some(k => x[k])) ? `<button class="ads-btn ads-btn--secondary ads-btn--block addr-remove" type="button" data-a="addr-remove">Clear</button>` : '' };
 };
-// NMA-23: delete, with confirmation; the row then offers Add
-A['addr-remove'] = (t, ri) => dialog({ title: 'Remove billing address?', body: 'It will be removed from your profile. You can add one again at any time.', returnFocus: '[data-a="addr-remove"]',
-  actions: [['Cancel', 'secondary', null], ['Remove', 'destructive', () => { const r = edRoute(ri); runSave(r, () => { D().profile.address = { country: 'US', street: '', apt: '', city: '', state: '', zip: '' }; }, () => afterSave(ri, 'Billing address removed', 'address')); }]] });
+// NMA-23: Clear empties the form (same destructive button and confirmation). Nothing is saved: the saved address
+// stays until Save, and Save runs the usual checks, so empty required fields show their inline errors (BR4 AC3).
+A['addr-remove'] = (t, ri) => dialog({ title: 'Clear all address fields?', body: 'This empties every field except Country. Your saved address stays until you save, and you’ll need to fill in the required fields to save.', returnFocus: '[data-a="addr-remove"]',
+  actions: [['Cancel', 'secondary', null], ['Clear', 'destructive', () => { const r = edRoute(ri); Object.assign(r.u.d, { street: '', apt: '', city: '', state: '', zip: '' }); r.u.err = {}; r.u.undo = null; pendingFocus = '#ad-street'; render(); }]] });
 A['addr-undo'] = (t, ri) => { const r = edRoute(ri); Object.assign(r.u.d, r.u.undo); r.u.prevCountry = r.u.undo.country; r.u.undo = null; pendingFocus = '#ad-country'; render(); };
 SAVE.address = (r, ri) => {
   const x = r.u.d, e = {}, usca = x.country === 'US' || x.country === 'CA';

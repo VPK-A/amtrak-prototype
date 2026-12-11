@@ -126,8 +126,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await go(v, 'returning', 'edit:phone'); await dclick('input[data-f="region"][value="intl"]'); await p.fill(D + 'input[data-f="intl"]', '12'); await p.locator(D + 'input[data-f="intl"]').dispatchEvent('change'); await dclick('[data-a="edit-save"]'); await w(300);
     ok(/Enter a valid phone number/.test(await txt()) && await p.locator(D + 'select[data-f="cc"]').count() === 1, `${T} 22 international format and country code validation`);
     // NMA-23 billing delete
-    await go(v, 'returning', 'edit:address'); await dclick('[data-a="addr-remove"]'); ok(await dlg() === 'Remove billing address?', `${T} 23 delete asks first`);
-    await dlgBtn(1); await w(900); ok(await ev(() => !D().profile.address.street) && /Billing address removed/.test(await txt()), `${T} 23 address removed`);
+    await go(v, 'returning', 'edit:address'); await dclick('[data-a="addr-remove"]'); ok(await dlg() === 'Clear all address fields?', `${T} 23 Clear asks first`);
+    await dlgBtn(1); await w(600); ok(await ev(() => !!D().profile.address.street && !document.querySelector('#device #ad-street').value && !document.querySelector('#device #ad-city').value), `${T} 23 Clear empties the form; the saved address stays`);
     // NMA-26-28 Profile assistance: failure keeps answers, retry saves
     await go(v, 'returning', 'assist-profile', 'error'); await ev(() => { const r = sheet().stack[sheet().stack.length - 1]; r.u.d = { cat: 'station', dis: [], wc: '', needs: ['seat'], for: '', mob: 'aid', sa: 'no' }; render(); });
     ok(await p.locator(D + 'input[data-f="cat"]').count() === 2, `${T} 26 Profile offers two types only`);
