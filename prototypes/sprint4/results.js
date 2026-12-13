@@ -548,16 +548,19 @@ SCR.s5trip = (r, ri) => {
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
   return Object.assign(base, { foot,
-    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
+    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
       <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
 };
 function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const names = `${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? '<span class="s5k__plus">+ additional service</span>' : ''}${exp && t.isNew ? '<span class="s5k__new">New train</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
-  // Concept 1: the header opens the card in place. Concept 2: it opens the trip details sheet.
-  const head = exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}" aria-label="${sr}. Trip details">${names}</button>`
+  // Figma Sprint 5 379:14010 (Trip Card - Final): New train is a flag in the card's top corner, more services read "+ 1 service",
+  // and the header ends with a Details link. The whole header is the button, so the link is its visible label.
+  const plusTxt = exp ? `+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}` : '+ additional service';
+  const names = `${exp && t.isNew ? '<span class="s5k__new">New train</span>' : ''}${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">${plusTxt}</span>` : ''}${!exp && t.isNew ? '<span class="s5k__new">New train</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ''}, ${svc[1]}`;
+  // Concept 1: the header opens the trip details page. Concept 2: it opens the trip details sheet.
+  const head = exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}">${names}<span class="ads-sr-only">, ${svc[1]}. </span><span class="s5k__details"><span class="s5k__dt"><span class="ads-sr-only">Trip </span>Details</span>${ic('chevron-right', 'ads-icon--sm')}</span></button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
   // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
   // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
@@ -715,7 +718,7 @@ SCR.handoff = (r, ri) => {
   let trail = '', figTools = '';
   if (figV) {
     const many = all.length > 1, f = s5().filt, sortK = s5().sort;
-    const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : 'Seat prices are per traveler, one way';
+    const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : figV === 'f1' ? 'One-way price per traveler. Discounts applied later.' : 'Seat prices are per traveler, one way';
     const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
     const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
     const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : `${S5_PTS_SIGNIN} after you choose a fare to use points.`;

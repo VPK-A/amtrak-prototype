@@ -1300,3 +1300,21 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Code:
   - `BLUR_CHECKS` in interact.js maps each form to its required fields and to the same error function its Save uses: `addressErrors`, `phoneErrors`, `employeeErrors`, `rpaError`, `newEmailError`.
   - `renderSoon()` in core.js waits for a pressed pointer to be released before redrawing. Leaving a field by tapping Save, Back or Clear no longer risks losing the tap.
+
+## Search results: Trip Card - Final (Figma Sprint 5, 379:14010)
+
+The results screen (Concept 1, the default) now mirrors the "Trip Card - Final" section of the Sprint 5 Figma file.
+
+- **Card header:** white with a rule under it; Acela keeps the blue tint. It ends with a "Details" link and chevron. The whole header is still one button that opens trip details.
+- **New train:** a flag in the card's top left corner instead of a pill beside the name.
+- **More than one service:** "+ 1 service" (or "+ 2 services") instead of "+ additional service", on the card and on the trip details page.
+- **Card frame:** subtle border (#ded7d2) with the small elevation shadow.
+- **Price note:** "One-way price per traveler. Discounts applied later." with the number of results on its own line below. The points, discount and Pass Rider variants of the note are unchanged.
+- **Filter band:** "Compare classes" and "Sort & Filter" are regular weight.
+- **Header pill:** no edit icon on results. The pill still opens Edit search.
+
+Open points for the team:
+
+- The new note wording differs from the earlier NMA-1098 / NMA-1717 wording ("Seat prices are per traveler, one way"). Accommodations still uses the earlier wording.
+- Figma shows 36px Back and Close buttons; the prototype keeps 44px for the touch target.
+- Figma shows the discount callout on a sold-out card; the prototype still hides it there.

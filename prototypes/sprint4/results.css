@@ -942,3 +942,22 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 /* Sign in inside the Pay with points supporting text: inline, same font and size as the text around it, no extra height */
 .s5-ptsin, .ds-next .s5-ptsin, .device .s5-ptsin { display: inline; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; letter-spacing: inherit; vertical-align: baseline; text-box: none; color: var(--ads-content-text-link); text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
 .s5-ptsin::before { content: none; }
+
+/* Figma Sprint 5 379:14010 (Trip Card - Final, Dec 2026). Card: subtle border with the small elevation. Header: white with a rule
+   under it (Acela keeps its tint), a 16px service icon, "Details" as a link at its end, and New train as a flag in the top corner. */
+.pane--s5res .s5k, .ds-next .pane--s5res .s5k { border-color: var(--ads-border-subtle, #ded7d2); box-shadow: 0 2px 4px rgba(0, 0, 0, .1); }
+.s5k__head.s5k__head--page, .ds-next .s5k__head.s5k__head--page { position: relative; height: auto; min-height: 40px; padding: var(--ads-space-12, 12px) var(--ads-space-16, 16px); gap: var(--ads-space-4, 4px); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5k.is-acela .s5k__head.s5k__head--page, .ds-next .s5k.is-acela .s5k__head.s5k__head--page { background: var(--ads-background-surface-selected, #ddedfc); border-bottom-color: transparent; }
+.s5k__head--page > .ads-icon { width: 16px; height: 16px; }
+.s5k__head--page:has(.s5k__new), .ds-next .s5k__head--page:has(.s5k__new) { padding-top: var(--ads-space-24, 24px); }
+.s5k__head--page .s5k__new { position: absolute; top: 0; left: 0; height: auto; min-width: 0; margin: 0; padding: var(--ads-space-4, 4px) var(--ads-space-8, 8px); border-radius: 0 0 var(--ads-radius-8, 8px) 0; font-size: 12px; font-weight: 400; line-height: 1; }
+.s5k__details { flex: none; display: inline-flex; align-items: center; gap: var(--ads-space-4, 4px); margin-inline-start: auto; padding-inline-start: var(--ads-space-8, 8px); font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-link, #064cb0); white-space: nowrap; }
+.s5k__dt { text-decoration: underline; text-decoration-thickness: from-font; text-underline-position: from-font; }
+.s5k__details .ads-icon { width: 16px; height: 16px; flex: none; }
+/* Compare classes and Sort & Filter are regular-weight links; the header pill has no edit icon on the results */
+.pane--s5res .s5fh__link, .ds-next .pane--s5res .s5fh__link { font-weight: 400; }
+.pane--s5res:not(.pane--s5hdr) .ads-navbar__pillt .ads-icon { display: none; }
+/* Price note, then the number of results on its own line under it */
+.pane--s5res .s5n:not(.s6-note) { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--ads-space-12, 12px); height: auto; color: var(--ads-content-text-secondary, #534b45); }
+.pane--s5res .s5n:not(.s6-note) .s5n__t { font-size: 13px; line-height: 16px; }
+.pane--s5res .s5n:not(.s6-note) .s5n__n { font-size: 12px; line-height: 1; }
