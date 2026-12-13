@@ -1318,3 +1318,23 @@ Open points for the team:
 - The new note wording differs from the earlier NMA-1098 / NMA-1717 wording ("Seat prices are per traveler, one way"). Accommodations still uses the earlier wording.
 - Figma shows 36px Back and Close buttons; the prototype keeps 44px for the touch target.
 - Figma shows the discount callout on a sold-out card; the prototype still hides it there.
+
+## Search results flow: Figma "NextGen Mobile App Designs - SPRINT 5 & 6", Master Screens (1:35)
+
+Matched to the iPhone portrait light frames (390 wide). Layout boxes were checked against Figma node positions; text boxes are cap-trimmed (`text-box: trim-both cap alphabetic`) as in Figma. The device font is SF Pro, so glyph-level checks need a Mac or iPhone.
+
+- **Results (836:30665):** navigation ends at 112px with 36px round buttons and a 40px search pill; 42px band with "Compare classes" and "Sort and Filter"; 40px card header; card heights 230 / 246 / 263 / 281 / 156. The "Search details" accordion is not on this concept.
+- **Alerts (1327:342618):** ADS Alert banners with a "Read more" link and a close button. Station alerts are labeled by station code.
+- **Filtered, no match (1327:306513):** a warning banner with "Clear filters" replaces the empty card.
+- **Price (1158:39408) and Pass Rider (1327:366455) dialogs:** ADS Modal with a 52px header; Pass Rider uses headings and a rule-separated table.
+- **Trip details (880:60170, 1327:295224):** 40px service band, 13px tabs, flat 44px amenity accordions, 88px class buttons in the footer.
+- **No trains (1050:26462):** "No available trains on this route on Thu, Nov. 5" with two actions: "See trains on …" and "Change my search". The earlier third button (alternative date) is removed.
+- **Sort & Filter (1092:56052):** "Sort by" card of radio rows (Departure Time, Most Direct, Shortest Trip, Lowest Fare) and a "Filters" card of accordions with count badges; Route starts collapsed unless a route is chosen; "Save" and "Clear" in the footer.
+
+Open points against Figma (business rules and data kept as is):
+
+- Default sort stays Most Direct (NMA-758); Figma shows Departure Time selected.
+- Figma's last time range reads "6pm - 12pm"; the prototype keeps "6pm – 12am".
+- Golf stays in Add-ons when the trips returned offer it (Figma lists Bike and Pets).
+- The band link reads "Sort and Filter" and the sheet title "Sort & Filter", as in Figma.
+- Compare classes is unchanged: the Master Screens section is empty and the off-canvas exploration (tabs with photos) differs from the approved NMA-756 table.
