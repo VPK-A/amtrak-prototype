@@ -1148,3 +1148,5 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 
 /* Toast, error (Figma Toast Notification Type=error, used for every offline message): background red-700 */
 .ds-next .ads-toast--error { background: var(--ads-color-red-700); }
+/* A chosen type with no follow-up questions (I do not need assistance): no space reserved below the label */
+.ds-next .assist-opt.is-selected:not(:has(> .assist-branch)) { padding-bottom: 0; }

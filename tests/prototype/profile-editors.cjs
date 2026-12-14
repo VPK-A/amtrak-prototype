@@ -55,7 +55,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Passenger discounts
   await open('row-disc'); ok(!/content pending/.test(await pane()) && /Passenger types and discount rules/.test(await pane()), 'Passenger discounts: descriptions as in the design; rules link');
   // Assistance requests
-  await open('row-assist'); ok(await ev(() => [...document.querySelectorAll('#device input[name$="-cat"]')].map(i => i.value).join()) === 'disability,station' && !/With nothing selected/.test(await pane()), 'Assistance requests: two types, no empty-state line');
+  await open('row-assist'); ok(await ev(() => [...document.querySelectorAll('#device input[name$="-cat"]')].map(i => i.value).join()) === 'disability,station,none' && /I do not need assistance/.test(await pane()) && !/With nothing selected/.test(await pane()), 'Assistance requests: two types plus I do not need assistance (design update 14 Dec 2026), no empty-state line');
   // Employee pass
   await open('row-employee', 'passrider');
   ok(await ev(() => ['ee-rel', 'ee-pass', 'ee-index'].every(id => document.querySelector(`#device label[for="${id}"] .ads-field__marker--required`))) && /Must be 9 digits\./.test(await pane()) && /Must be 3 digits\./.test(await pane()), 'Employee pass: required markers kept; helpers');
