@@ -333,7 +333,7 @@ A['mob-next'] = (t, ri) => {
 };
 // Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
 A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; r.u.taskLeft = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
-A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
+A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; const row = t.closest('.assist-mobrow'); push('assist-mob', { pri: +ri, q, edit: true }, +ri); if (row && row.id) sheet().stack[sheet().stack.length - 1].opener = `#${row.id} .assist-mobrow__btn`; };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;
 A.back = (t, ri) => { const r = routeAt(ri); if (r && r.s === 'assist-mob' && (r.u.step || 1) === 2) { r.u.step = 1; pendingFocus = '#mobq-legend'; render(); return; } if (r && r.s === 'assist-mob') { const par = mobParent(r); if (par) par.u.mobPending = null; } return backBeforeMob(t, ri); };

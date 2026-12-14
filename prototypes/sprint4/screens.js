@@ -832,7 +832,10 @@ function mobRow(x, q, idp, e, r) {
   return selRow({ id: `${idp}-mob`, label: AC.mobTitle, icon: 'wheelchair-space', done, value: done ? esc(q === 'sit' ? AC.devShort[x.dev] : mobSummary(x, q)) : '', err: e.mob, tag: done && fromProfileAns(r, pr => mobQ(pr) === q && mobAnswered(pr, q) && mobSummary(pr, q) === mobSummary(x, q)) });
 }
 function detailsBlock(r, x, idp, e) {
-  if (v2() || paFigma(r) || r.u.mode !== 'profile') return ''; // Fare Finder/booking: no follow-up questions (NMA-27/28/29/628). Figma PA.2: no Mobility needs card or Service animal details on the Profile form
+  if (v2() || r.u.mode !== 'profile') return ''; // Fare Finder/booking: no follow-up questions (NMA-27/28/29/628)
+  // Figma PA.11: in Profile a finished follow-up questionnaire shows as a cell under the needs. Tapping it reopens the
+  // questionnaire to change or clear its answers. An unanswered one has no cell: Save opens its page (A['assist-save']).
+  if (paFigma(r)) { const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'); return (mq && mobAnswered(x, mq) ? mobRow(x, mq, idp, e, r) : '') + (big && saLargeDone(x) ? saRow(x, idp, e, r) : ''); }
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
   let h = '', top = (mq ? mobRow(x, mq, idp, e, r) : '') + (big ? saRow(x, idp, e, r) : '');

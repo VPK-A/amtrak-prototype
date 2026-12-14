@@ -6144,6 +6144,14 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 /* Passenger discounts (DS.3): the Membership ID field uses the same rule and indent under its option */
 .ds-next .condfield { margin: 0 0 var(--ads-space-16) 48px !important; padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-16) !important; border: 0 !important; border-left: 2px solid var(--ads-border-default, #897f78) !important; background: none !important; }
 .ds-next .condfield .ads-field, .ds-next .condfield .ads-control, .ds-next .condfield input { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+/* Figma PA.11 (9814:128319): a finished follow-up questionnaire is a cell under the needs, inside the rule */
+.ds-next .assistform .assist-branch > .assist-mobrow { margin: 0 !important; gap: 6px !important; }
+.ds-next .assistform .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: -6px !important; }
+.ds-next .assistform .assist-branch > .assist-mobrow + .assist-mobrow { margin-top: calc(-1 * var(--ads-space-4)) !important; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top { min-height: 0; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__chev { width: 24px; height: 24px; }
 
 /* Dev mode: the panel beside the device with the Sprint 4 stories and the prototype controls (prototype tooling, outside the device) */
 .dev-fab { position: fixed; z-index: 41; left: max(var(--ads-space-16), env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: var(--ads-space-8); min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-16); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-full); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-weight: 600; box-shadow: var(--ads-shadow-elevation-sm, 0 2px 8px rgba(0, 0, 0, .16)); cursor: pointer; }
@@ -9004,7 +9012,10 @@ function mobRow(x, q, idp, e, r) {
   return selRow({ id: `${idp}-mob`, label: AC.mobTitle, icon: 'wheelchair-space', done, value: done ? esc(q === 'sit' ? AC.devShort[x.dev] : mobSummary(x, q)) : '', err: e.mob, tag: done && fromProfileAns(r, pr => mobQ(pr) === q && mobAnswered(pr, q) && mobSummary(pr, q) === mobSummary(x, q)) });
 }
 function detailsBlock(r, x, idp, e) {
-  if (v2() || paFigma(r) || r.u.mode !== 'profile') return ''; // Fare Finder/booking: no follow-up questions (NMA-27/28/29/628). Figma PA.2: no Mobility needs card or Service animal details on the Profile form
+  if (v2() || r.u.mode !== 'profile') return ''; // Fare Finder/booking: no follow-up questions (NMA-27/28/29/628)
+  // Figma PA.11: in Profile a finished follow-up questionnaire shows as a cell under the needs. Tapping it reopens the
+  // questionnaire to change or clear its answers. An unanswered one has no cell: Save opens its page (A['assist-save']).
+  if (paFigma(r)) { const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'); return (mq && mobAnswered(x, mq) ? mobRow(x, mq, idp, e, r) : '') + (big && saLargeDone(x) ? saRow(x, idp, e, r) : ''); }
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
   let h = '', top = (mq ? mobRow(x, mq, idp, e, r) : '') + (big ? saRow(x, idp, e, r) : '');
@@ -10630,7 +10641,7 @@ A['mob-next'] = (t, ri) => {
 };
 // Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
 A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; r.u.taskLeft = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
-A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
+A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; const row = t.closest('.assist-mobrow'); push('assist-mob', { pri: +ri, q, edit: true }, +ri); if (row && row.id) sheet().stack[sheet().stack.length - 1].opener = `#${row.id} .assist-mobrow__btn`; };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;
 A.back = (t, ri) => { const r = routeAt(ri); if (r && r.s === 'assist-mob' && (r.u.step || 1) === 2) { r.u.step = 1; pendingFocus = '#mobq-legend'; render(); return; } if (r && r.s === 'assist-mob') { const par = mobParent(r); if (par) par.u.mobPending = null; } return backBeforeMob(t, ri); };

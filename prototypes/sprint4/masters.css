@@ -604,3 +604,11 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 /* Passenger discounts (DS.3): the Membership ID field uses the same rule and indent under its option */
 .ds-next .condfield { margin: 0 0 var(--ads-space-16) 48px !important; padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-16) !important; border: 0 !important; border-left: 2px solid var(--ads-border-default, #897f78) !important; background: none !important; }
 .ds-next .condfield .ads-field, .ds-next .condfield .ads-control, .ds-next .condfield input { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+/* Figma PA.11 (9814:128319): a finished follow-up questionnaire is a cell under the needs, inside the rule */
+.ds-next .assistform .assist-branch > .assist-mobrow { margin: 0 !important; gap: 6px !important; }
+.ds-next .assistform .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: -6px !important; }
+.ds-next .assistform .assist-branch > .assist-mobrow + .assist-mobrow { margin-top: calc(-1 * var(--ads-space-4)) !important; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top { min-height: 0; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__chev { width: 24px; height: 24px; }
