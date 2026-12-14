@@ -596,6 +596,8 @@ function scaleDevice() {
     const fw = phone ? (iw <= 500 ? iw : 430) : iw, s = phone ? fw / 390 : 1;
     dev.style.width = (fw / s) + 'px'; dev.style.height = (fh / s) + 'px'; dev.style.transform = s === 1 ? 'none' : `scale(${s})`; dev.style.setProperty('--full-scale', s);
     $('#deviceBox').style.width = fw + 'px'; $('#deviceBox').style.height = fh + 'px';
+    // A phone with a notch or Dynamic Island: the Exit pill moves into the status area so it never covers a screen title
+    const app = $('.app', dev); document.body.classList.toggle('has-notch', !!app && app.offsetTop * s >= 24);
     return;
   }
   const dims = { iphone: [390, 844], ipad: [834, 1194] }[TB.dev];

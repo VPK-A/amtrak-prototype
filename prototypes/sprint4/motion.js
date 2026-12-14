@@ -102,8 +102,10 @@ function flipCards(dev, before) {
 // ---------- Transitions, decided by comparing the state before and after each render ----------
 function sheetRadius(ps) { const c = getComputedStyle(ps); return `${c.borderTopLeftRadius} ${c.borderTopRightRadius} ${c.borderBottomRightRadius} ${c.borderBottomLeftRadius}`; }
 function insetTo(ps, o) { const p = rectIn(ps); return `inset(${o.y - p.y}px ${p.x + p.w - (o.x + o.w)}px ${p.y + p.h - (o.y + o.h)}px ${o.x - p.x}px round ${o.h / 2}px)`; }
-const RISE = () => IPAD() ? [{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }] : [{ translate: '0 100%' }, { translate: '0 0' }];
-const SINK = () => IPAD() ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 40px' }] : [{ translate: '0 0' }, { translate: '0 100%' }];
+// On a phone the sheet travels with transform, like the pushes: every phone browser runs it the same way. iPad sheets are
+// centered with their own transform, so they keep the separate translate property.
+const RISE = () => IPAD() ? [{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }] : [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }];
+const SINK = () => IPAD() ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 40px' }] : [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }];
 const FADE_IN = [{ opacity: 0 }, { opacity: 1 }], FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
 const BEHIND = [{ transform: 'scale(1)' }, { transform: 'scale(0.96)' }];
 // Presentation: the sheet rises from the bottom, the scrim fades in, the screen behind settles back

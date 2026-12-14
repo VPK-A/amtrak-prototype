@@ -1157,3 +1157,10 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-cx .s5-cx__link::after { content: ''; position: absolute; inset: -16px -8px; }
 .s5-cx__field select { field-sizing: content; }
 .s5-cx--text { margin-top: 0; }
+/* Sort & Filter footer: pinned flush to the drawer's bottom edge (no negative offset against the drawer's padding, which
+   let a strip of the list show under the buttons whenever the device is scaled, as it is on most phones in the full
+   screen view). On a phone with a home indicator the footer takes the bottom safe area. */
+.device .info-body:has(.s5-sf__actions) { padding-bottom: 0; }
+.device .s5-sf__actions { bottom: 0; margin-bottom: 0; box-shadow: 0 2px 0 var(--ads-background-surface-default); } /* the 2px covers the last pixel row when the scaled device ends on a half pixel */
+.device .s5-sf__actions--m { box-shadow: 0 2px 0 var(--ads-background-surface-raised, #fff); }
+.device .s5-sf__actions:not(.s5-sf__actions--m) { padding-bottom: max(var(--ads-space-20), env(safe-area-inset-bottom, 0px)); }
