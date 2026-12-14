@@ -146,7 +146,7 @@ const pwdApplies = b => asks(b, holderKey(b)) && b.assistDone && b.assist.cat ==
 function payV1(b) {
   ref('624');
   const member = D().signedIn;
-  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'Sign in after you choose a fare to use points', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'Sign in after you choose a fare to use points', subHtml: !member && s6FfPrompt() ? `${S5_PTS_SIGNIN} after you choose a fare to use points.` : '', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
   // A guest's description runs to two lines; the modifier lets the footer keep the Figma spacing (FF.22)
   return member ? row : row.replace('class="ads-pointsrow"', 'class="ads-pointsrow ads-pointsrow--long"');
 }

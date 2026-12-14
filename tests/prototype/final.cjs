@@ -7,7 +7,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
   await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../../prototypes/sprint4/index.html')).href);
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const w = ms => p.waitForTimeout(ms), D = '#device ', ev = (f, a) => p.evaluate(f, a);
-  const go = (v, sc, loc = 'ff', net = 'online') => ev(([v, sc, loc, net]) => { TB.v = v; TB.dev = 'iphone'; TB.text = 100; TB.theme = 'light'; VS[v] = makeVS(sc); VS[v].net = net; V().toast = null; goLoc(loc); }, [v, sc, loc, net]);
+  const go = (v, sc, loc = 'ff', net = 'online') => ev(([v, sc, loc, net]) => { TB.v = v; TB.s6ff = 'later'; /* Sprint 4 checks: NMA-624 sign in after choosing a fare */ TB.dev = 'iphone'; TB.text = 100; TB.theme = 'light'; VS[v] = makeVS(sc); VS[v].net = net; V().toast = null; goLoc(loc); }, [v, sc, loc, net]);
   const dclick = async sel => { await p.locator(D + sel).first().dispatchEvent('click'); await w(250); };
   const txt = () => ev(() => document.querySelector('#device').innerText.replace(/\s+/g, ' '));
   const stack = () => ev(() => nav().sheet ? nav().sheet.stack.map(r => r.s).join('>') : '');

@@ -8327,7 +8327,7 @@ const pwdApplies = b => asks(b, holderKey(b)) && b.assistDone && b.assist.cat ==
 function payV1(b) {
   ref('624');
   const member = D().signedIn;
-  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'Sign in after you choose a fare to use points', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'Sign in after you choose a fare to use points', subHtml: !member && s6FfPrompt() ? `${S5_PTS_SIGNIN} after you choose a fare to use points.` : '', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
   // A guest's description runs to two lines; the modifier lets the footer keep the Figma spacing (FF.22)
   return member ? row : row.replace('class="ads-pointsrow"', 'class="ads-pointsrow ads-pointsrow--long"');
 }
@@ -13825,10 +13825,10 @@ document.addEventListener('toggle', e => { if (e.target.classList && e.target.cl
 // ---------- Prototype controls (Sprint 6) ----------
 const S6_BAL = [['ok', '12,450 points (enough to book)'], ['low', '60 points (fewer than 100)']];
 const S6_LVL = [['both', 'Upper and lower available'], ['nolower', 'Lower level sold out'], ['noupper', 'Upper level sold out']];
-const S6_FFPTS = [['later', 'Sign in after choosing a fare (Sprint 4)'], ['prompt', 'Ask to sign in when turned on (NMA-691)']];
+const S6_FFPTS = [['prompt', 'Ask to sign in when turned on (NMA-691, default)'], ['later', 'Sign in after choosing a fare (Sprint 4)']]; // design update 14 Dec 2026: the NMA-691 prompt is the default for guests
 const s6Bal = () => (typeof TB !== 'undefined' && TB.s6bal === 'low') ? 60 : 12450;
 const s6LvlAvail = () => { const v = typeof TB !== 'undefined' && TB.s6lvl; return { upper: v !== 'noupper', lower: v !== 'nolower' }; };
-const s6FfPrompt = () => typeof TB !== 'undefined' && TB.s6ff === 'prompt';
+const s6FfPrompt = () => typeof TB === 'undefined' || TB.s6ff !== 'later';
 (function s6Controls() {
   if (typeof document === 'undefined') return;
   const wire = (id, opts, key) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); el.value = TB[key] || opts[0][0]; el.addEventListener('change', e => { TB[key] = e.target.value; render(); }); };
