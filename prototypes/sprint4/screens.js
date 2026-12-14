@@ -661,10 +661,10 @@ A['bk-disc'] = t => { D().booking.disc = t.value; pendingFocus = `[data-a="bk-di
 // =====================================================================
 // The traveler a booking questionnaire is for (route param t), and their label
 const assistWho = r => { const b = D().booking, key = (r && r.p && r.p.t) || firstKey(b); return travelerList(b).find(t => t.key === key) || { key, n: 1, label: 'Traveler 1' }; };
-// A legacy "none" answer reads as nothing selected. In booking mode a small or medium service animal answered
+// In Profile a "none" answer reads as nothing selected; when booking it stays chosen. In booking mode a small or medium service animal answered
 // earlier is kept aside (animalLater) for the second questionnaire in Traveler information.
 const toDraft = (m, mode) => {
-  const x = { cat: m.cat === 'none' ? '' : m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
+  const x = { cat: m.cat === 'none' && mode !== 'booking' ? '' : m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
   if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { if (v1()) { x.needs = x.needs.filter(n => n !== 'animal'); } else { x.sa = 'yes'; x.saSize = x.animal; x.needs = x.needs.filter(n => n !== 'animal'); } x.animal = ''; }
   // Profile no longer offers the small or medium Service animal option (design change 2026-12-09): only Large service animal
   if (mode !== 'booking' && v1()) x.needs = x.needs.filter(n => n !== 'sa');
@@ -855,7 +855,8 @@ function companionWhy(b, key) {
 }
 // Type of help. branch (one-page form) is the follow-up for the chosen type, shown directly beneath it.
 function catBlock(r, x, idp, mode, e, branch) {
-  const cats = mode === 'booking' ? ['disability', 'station', 'companion'] : ['disability', 'station'];
+  // "I do not need assistance" is back as the last option (design update 14 Dec 2026), matching the AEM questionnaire and the story
+  const cats = mode === 'booking' ? ['disability', 'station', 'companion', 'none'] : ['disability', 'station'];
   const b = D().booking, who = assistWho(r), open = mode === 'booking' && companionOpen(b, who.key);
   const opts = cats.map(k => {
     const sel = x.cat === k, off = k === 'companion' && !open && !sel;
