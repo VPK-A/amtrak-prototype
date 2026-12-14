@@ -1341,12 +1341,12 @@ Open points against Figma (business rules and data kept as is):
 
 ## Motion system: navigation and presentation
 
-One system with two ways of moving, defined in `motion.js` (tokens `MT` and `EASE` in `core.js`). Both use the same curve, `EASE.glide` = `cubic-bezier(0.32, 0.72, 0, 1)`.
+One system with two ways of moving, defined in `motion.js` (tokens `MT` and `EASE` in `core.js`). Navigation and presentation enter on the same curve, `EASE.glide` = `cubic-bezier(0.3, 0.1, 0.1, 1)`; a surface that is dismissed leaves on `EASE.leave` = `cubic-bezier(0.4, 0, 0.8, 0.5)`, which starts gently and speeds up.
 
 | Type | Used for | Movement | Timing |
 |---|---|---|---|
-| Navigation | Second-level screens and anything opened by a chevron: station selector, results, trip details, travelers, a deeper level inside a sheet | New screen slides in from the right; the screen underneath drifts left 28% and dims to 90%. Back reverses it. | `MT.nav` 420 ms |
-| Presentation | Modals: New booking, drawers (Compare classes, Sort & Filter), covers, dialogs | Rises from the bottom over a scrim; the screen behind scales to 0.96. Closing sends it back down. A dialog rises 24px and fades. | `MT.present` 460 ms in, `MT.dismiss` 340 ms out |
+| Navigation | Second-level screens and anything opened by a chevron: station selector, results, trip details, travelers, a deeper level inside a sheet | New screen slides in from the right; the screen underneath drifts left 28% and dims to 90%. Back reverses it. | `MT.nav` 380 ms |
+| Presentation | Modals: New booking, drawers (Compare classes, Sort & Filter), covers, dialogs | Rises from the bottom over a scrim; the screen behind scales to 0.96. Closing sends it back down. A dialog rises 24px and fades. | `MT.present` 420 ms in, `MT.dismiss` 300 ms out |
 | Tabs | The app tab bar and tabs inside a screen | The view changes in place: the new view rises 16px and fades in; the indicator slides. | `MT.tab` 280 ms |
 
 - iPad sheets are centered cards, so they rise 40px and fade instead of traveling the full height.
@@ -1366,3 +1366,11 @@ A tab per class (Coach, Business, First, Private room) replaces the comparison t
 
 - **New train flag:** the card header grows to 52px when the flag is present, so the flag sits above the service name (as in Figma Sprint 5 379:14010). The card is 168px instead of 156px.
 - **Clear stations:** hidden while the From/To card is folded for searching, so it no longer sits on the search field. It returns with the card.
+
+Implementation notes for the motion system:
+
+- Every transition starts on the first painted frame of the new screen (`onPaint` in `motion.js`). Before this, the clock started while the screen was still being built, so the first visible frame had already skipped about a quarter of the travel.
+- A re-render during a transition re-applies the animation at its current time and cancels the previous copy, so animations never stack.
+- Each screen in a push has an opaque background, so the screen underneath doesn't show through the one sliding over it.
+- The dimming of the screen underneath is a veil (`::after` opacity), not a filter, so nothing is repainted while it moves.
+- The screen behind a sheet holds its settled-back scale in CSS (`.has-overlay .app`) for as long as the sheet is up.

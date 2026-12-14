@@ -5,8 +5,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ic = (n, cls = '') => `<span class="ads-icon ads-icon--${n}${cls ? ' ' + cls : ''}" aria-hidden="true"></span>`;
 const clone = o => JSON.parse(JSON.stringify(o));
 // Motion tokens (Amtrak mobile motion system). Starting values inside the proposed ranges; tune on devices.
-const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120, nav: 420, present: 460, dismiss: 340, tab: 280 };
-const EASE = { glide: 'cubic-bezier(0.32, 0.72, 0, 1)', standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
+const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120, nav: 380, present: 420, dismiss: 300, tab: 280 };
+const EASE = { glide: 'cubic-bezier(0.3, 0.1, 0.1, 1)', leave: 'cubic-bezier(0.4, 0, 0.8, 0.5)', standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // Pass Rider default travel type: Leisure always starts selected, also for Business Pass holders (owner decision, Figma FF.29),
 // so a Pass Rider booking is never without a travel type and Find trains is never held back for one.
@@ -441,8 +441,8 @@ function renderSheet(sh, covered) {
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
-    sh._anim = { dir: n >= sh._n ? 'fwd' : 'back', under: replaced ? [sh._top, n - 1] : n > sh._n ? [st[n - 2], n - 2] : [sh._top, sh._n - 1], start: Date.now(), until: Date.now() + NAV_MS };
-    clearTimeout(navAnimT); navAnimT = setTimeout(() => { if (sh._anim && Date.now() >= sh._anim.until - 5) { sh._anim = null; render(); } }, NAV_MS + 10);
+    sh._anim = { dir: n >= sh._n ? 'fwd' : 'back', under: replaced ? [sh._top, n - 1] : n > sh._n ? [st[n - 2], n - 2] : [sh._top, sh._n - 1], start: Date.now(), until: Date.now() + NAV_MS + 80 };
+    clearTimeout(navAnimT); navAnimT = setTimeout(() => { if (sh._anim && Date.now() >= sh._anim.until - 5) { sh._anim = null; render(); } }, NAV_MS + 90);
   }
   if (sh._anim && Date.now() >= sh._anim.until) sh._anim = null;
   sh._n = n; sh._top = top; sh._split = splitOK || selfSplit;

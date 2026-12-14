@@ -2,11 +2,13 @@
 
    NAVIGATION (going deeper): a second-level screen, or anything opened by a chevron, is pushed. The new
    screen slides in from the right over the one it came from, which drifts left 28% and dims; Back reverses
-   it. MT.nav (420 ms) on EASE.glide. A deeper level inside a sheet moves the same way, inside the sheet.
+   it. MT.nav (380 ms) on EASE.glide. A deeper level inside a sheet moves the same way, inside the sheet.
 
    PRESENTATION (a task on top): modals, sheets, drawers and dialogs rise from the bottom over a scrim while
-   the screen behind settles back (scale 0.96); closing sends them back down. MT.present (460 ms) in,
-   MT.dismiss (340 ms) out, on the same EASE.glide curve, so both kinds feel like one hand. A dialog is a
+   the screen behind settles back (scale 0.96); closing sends them back down. MT.present (420 ms) in on
+   EASE.glide, the same curve as navigation, so both kinds feel like one hand; MT.dismiss (300 ms) out on
+   EASE.leave, which starts gently and speeds up as the surface leaves. Every transition starts on the first
+   painted frame of the new screen (onPaint), so none of the movement is skipped. A dialog is a
    small modal: it rises 24px and fades. Tabs change in place: the new view rises 16px and fades in
    (MT.tab, 280 ms) while the indicator slides to the new tab.
 
@@ -26,17 +28,23 @@ function rectIn(el) {
   const dev = devEl(), d = dev.getBoundingClientRect(), s = d.width / dev.offsetWidth || 1, r = el.getBoundingClientRect();
   return { x: (r.left - d.left) / s, y: (r.top - d.top) / s, w: r.width / s, h: r.height / s };
 }
+// The clock starts on the first frame the new screen is painted, so no part of the movement is skipped
+// while the screen is being built. Until then the animation is held at its first keyframe.
+const onPaint = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
 // A "live" animation survives re-renders: after every render it's applied again at its current time
 function play(key, sel, frames, opts, stagger = 0) {
+  MOTION.live.filter(x => x.key === key).forEach(x => (x.anims || []).forEach(a => a.cancel()));
   MOTION.live = MOTION.live.filter(x => x.key !== key);
-  const spec = { key, sel, frames, opts, stagger, start: performance.now() };
+  const spec = { key, sel, frames, opts, stagger, start: null, anims: [] };
   MOTION.live.push(spec); applySpec(spec);
+  onPaint(() => { spec.start = performance.now(); if (MOTION.live.includes(spec)) applySpec(spec); });
 }
 function applySpec(spec) {
-  const els = $$(spec.sel, devEl()), t = performance.now() - spec.start;
+  const els = $$(spec.sel, devEl()), held = spec.start == null, t = held ? 0 : performance.now() - spec.start;
   const total = (spec.opts.duration || 0) + (spec.opts.delay || 0) + spec.stagger * Math.max(0, els.length - 1);
+  (spec.anims || []).forEach(a => a.cancel()); spec.anims = [];
   if (t >= total) return false;
-  els.forEach((el, i) => { const a = el.animate(spec.frames, Object.assign({ fill: 'both' }, spec.opts, { delay: (spec.opts.delay || 0) + i * spec.stagger })); a.currentTime = t; });
+  els.forEach((el, i) => { const a = el.animate(spec.frames, Object.assign({ fill: 'both' }, spec.opts, { delay: (spec.opts.delay || 0) + i * spec.stagger })); a.currentTime = t; if (held) a.pause(); spec.anims.push(a); });
   return true;
 }
 // Something that has just left the screen fades or slides out as a copy, so state changes stay immediate
@@ -108,17 +116,26 @@ function openSheetMotion(dev) {
   play('sheet', '.sheet-layer .psheet', RISE(), { duration: MT.present, easing: EASE.glide });
 }
 // Navigation: the new screen slides in from the right; the one underneath drifts left and dims. Back reverses it.
-const NAV_UNDER = { transform: 'translateX(-28%)', filter: 'brightness(0.9)' }, NAV_REST = { transform: 'translateX(0)', filter: 'brightness(1)' };
+// The dimming is a veil over the screen (its ::after), so nothing is repainted while it moves.
+const NAV_OFF = 'translateX(-28%)', NAV_VEIL = 0.14;
 function pushMotion(sh) {
   const a = sh._anim; if (!a) return;
-  const t = Date.now() - a.start, top = $('.navstage__top', devEl()), under = $('.navstage__under', devEl());
-  const run = (el, frames, dur) => { if (!el) return; const x = el.animate(frames, { duration: dur, easing: EASE.glide, fill: 'both' }); x.currentTime = Math.min(t, dur); };
+  const dev = devEl(), top = $('.navstage__top', dev), under = $('.navstage__under', dev);
+  if (a.t0 == null && !a.wait) { a.wait = true; onPaint(() => { a.t0 = performance.now(); if (sh._anim === a) pushMotion(sh); }); }
+  const held = a.t0 == null, t = held ? 0 : performance.now() - a.t0;
+  (a.anims || []).forEach(x => x.cancel()); a.anims = [];
+  const run = (el, frames, dur, pseudo) => { if (!el) return; const x = el.animate(frames, Object.assign({ duration: dur, easing: EASE.glide, fill: 'both' }, pseudo ? { pseudoElement: pseudo } : {})); x.currentTime = Math.min(t, dur); if (held) x.pause(); a.anims.push(x); };
   if (motionOff()) return run(top, FADE_IN, MT.fade);
   const st = sh.stack, topR_ = st[st.length - 1], underR = a.under && a.under[0];
-  // From → To inside the station selector is the same screen changing field, not a new level: a cross-fade
+  // From to To inside the station selector is the same screen changing field, not a new level: a cross-fade
   if (stationFocus() && topR_.s === 'stations' && underR && underR.s === 'stations') return run(top, FADE_IN, MT.control);
-  if (a.dir === 'fwd') { run(top, [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], NAV_MS); run(under, [NAV_REST, NAV_UNDER], NAV_MS); }
-  else { run(top, [NAV_UNDER, NAV_REST], NAV_MS); run(under, [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], NAV_MS); }
+  if (a.dir === 'fwd') {
+    run(top, [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], NAV_MS);
+    run(under, [{ transform: 'translateX(0)' }, { transform: NAV_OFF }], NAV_MS); run(under, [{ opacity: 0 }, { opacity: NAV_VEIL }], NAV_MS, '::after');
+  } else {
+    run(top, [{ transform: NAV_OFF }, { transform: 'translateX(0)' }], NAV_MS); run(top, [{ opacity: NAV_VEIL }, { opacity: 0 }], NAV_MS, '::after');
+    run(under, [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], NAV_MS);
+  }
 }
 // Tabs: remember which tab is selected in each tab list, so the view that replaces it can rise into place
 function tabKey(g) { return [...g.querySelectorAll('[role="tab"]')].map(t => t.id || t.textContent.trim()).join('|'); }
@@ -139,16 +156,16 @@ function afterRenderMotion(dev, prev, cur, ghosts, ind, tabs) {
       play('dlg', '.dialog-layer .pdialog', off ? FADE_IN : [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: off ? MT.fade : MT.panel, easing: EASE.glide });
       play('dlgscrim', '.dialog-layer', [{ backgroundColor: 'transparent' }, {}], { duration: MT.panel, easing: EASE.glide });
     }
-    if (prev.dialog && !cur.dialog) ghostOut(ghosts.dialog, off ? FADE_OUT : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(16px)' }], off ? MT.fade : MT.control, EASE.glide);
+    if (prev.dialog && !cur.dialog) ghostOut(ghosts.dialog, off ? FADE_OUT : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(16px)' }], off ? MT.fade : MT.control, EASE.leave);
     if (!prev.cover && cur.cover) play('cover', '.cover-layer .pcover', off ? FADE_IN : RISE(), { duration: off ? MT.fade : MT.present, easing: EASE.glide });
-    if (prev.cover && !cur.cover) ghostOut(ghosts.cover, off ? FADE_OUT : SINK(), off ? MT.fade : MT.dismiss, EASE.glide);
+    if (prev.cover && !cur.cover) ghostOut(ghosts.cover, off ? FADE_OUT : SINK(), off ? MT.fade : MT.dismiss, EASE.leave);
     if (cur.toast !== prev.toast) toastMotion(dev, prev.toast, cur.toast, ghosts.toast, off);
     // Supporting information is a presentation too: its sheet rises over a dimmed, inactive task, and goes back down on close
     if (!prev.info && cur.info) {
       play('info', '.info-layer .info-sheet', off ? FADE_IN : RISE(), { duration: off ? MT.fade : MT.present, easing: EASE.glide });
       play('infoscrim', '.info-layer .info-scrim', FADE_IN, { duration: off ? MT.fade : MT.present, easing: EASE.glide });
     }
-    if (prev.info && !cur.info) ghostOut(ghosts.info, off ? FADE_OUT : SINK(), off ? MT.fade : MT.dismiss, EASE.glide);
+    if (prev.info && !cur.info) ghostOut(ghosts.info, off ? FADE_OUT : SINK(), off ? MT.fade : MT.dismiss, EASE.leave);
     if (prev.info && cur.info && prev.info !== cur.info) {
       // Navigation inside a sheet: the deeper level comes in from the right (Back: from the left) while the sheet eases to its new height
       const fwd = cur.info.length > prev.info.length, sh = $('.info-layer .info-sheet', dev);
@@ -196,10 +213,10 @@ closeSheet = function (force) {
   const dev = devEl();
   MOTION.closing = sh;
   const l = $('.sheet-layer', dev); if (l) l.classList.add('is-closing');
-  play('sheet', '.sheet-layer .psheet', SINK(), { duration: MT.dismiss, easing: EASE.glide });
-  play('scrim', '.sheet-layer .sheet-scrim', FADE_OUT, { duration: MT.dismiss, easing: EASE.glide });
-  play('app', '.app', [BEHIND[1], BEHIND[0]], { duration: MT.dismiss, easing: EASE.glide });
-  setTimeout(() => { if (MOTION.closing === sh && nav().sheet === sh) { closeSheetBeforeMotion(true); } MOTION.closing = null; }, MT.dismiss);
+  play('sheet', '.sheet-layer .psheet', SINK(), { duration: MT.dismiss, easing: EASE.leave });
+  play('scrim', '.sheet-layer .sheet-scrim', FADE_OUT, { duration: MT.dismiss, easing: EASE.leave });
+  play('app', '.app', [BEHIND[1], BEHIND[0]], { duration: MT.dismiss, easing: EASE.standard });
+  setTimeout(() => { if (MOTION.closing === sh && nav().sheet === sh) { closeSheetBeforeMotion(true); } MOTION.closing = null; }, MT.dismiss + 50);
 };
 // Tabs: reselecting the current tab scrolls it to the top; each tab keeps its own scroll position
 const tabBeforeMotion = A.tab;
