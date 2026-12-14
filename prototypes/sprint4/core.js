@@ -5,8 +5,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ic = (n, cls = '') => `<span class="ads-icon ads-icon--${n}${cls ? ' ' + cls : ''}" aria-hidden="true"></span>`;
 const clone = o => JSON.parse(JSON.stringify(o));
 // Motion tokens (Amtrak mobile motion system). Starting values inside the proposed ranges; tune on devices.
-const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120 };
-const EASE = { standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
+const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120, nav: 420, present: 460, dismiss: 340, tab: 280 };
+const EASE = { glide: 'cubic-bezier(0.32, 0.72, 0, 1)', standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // Pass Rider default travel type: Leisure always starts selected, also for Business Pass holders (owner decision, Figma FF.29),
 // so a Pass Rider booking is never without a travel type and Find trains is never held back for one.
@@ -423,7 +423,7 @@ function paneHtml(r, ri, ctx) {
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
-const NAV_MS = MT.panel;
+const NAV_MS = MT.nav;
 let navAnimT;
 function renderSheet(sh, covered) {
   const st = sh.stack, n = st.length, ipad = IPAD();

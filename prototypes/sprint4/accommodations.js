@@ -220,4 +220,4 @@ A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go b
 
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
 // Sort and filter and Compare classes stay bottom sheets (with the Options menu).
-for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes'].includes(k)) INFO[k].dlg = true;
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-refund'].includes(k)) INFO[k].dlg = true;

@@ -1,10 +1,19 @@
-/* Sprint 4 prototype: motion, following the Amtrak mobile motion system prompts.
-   One small token scale (MT, EASE in core.js) used everywhere:
-     tap 100 ms · control 200 ms · panel 280 ms · shared 360 ms · close 260 ms · stagger 35 ms · fade 120 ms
-   Principles: source and destination stay related; the user's action leads; one element gets the primary
-   movement; content reveals after its container settles; motion never delays travel information.
-   Under reduced motion (system setting or the toolbar), spatial travel, scale and blur are replaced by
-   short fades or direct changes, with the same focus order.
+/* Sprint 4 prototype: motion. One system, two ways of moving through the app.
+
+   NAVIGATION (going deeper): a second-level screen, or anything opened by a chevron, is pushed. The new
+   screen slides in from the right over the one it came from, which drifts left 28% and dims; Back reverses
+   it. MT.nav (420 ms) on EASE.glide. A deeper level inside a sheet moves the same way, inside the sheet.
+
+   PRESENTATION (a task on top): modals, sheets, drawers and dialogs rise from the bottom over a scrim while
+   the screen behind settles back (scale 0.96); closing sends them back down. MT.present (460 ms) in,
+   MT.dismiss (340 ms) out, on the same EASE.glide curve, so both kinds feel like one hand. A dialog is a
+   small modal: it rises 24px and fades. Tabs change in place: the new view rises 16px and fades in
+   (MT.tab, 280 ms) while the indicator slides to the new tab.
+
+   Supporting tokens (MT, EASE in core.js): tap 100 · control 200 · fade 120 · stagger 35 ms.
+   Principles: the user's action leads; one surface gets the primary movement; state changes are immediate
+   and motion never delays travel information. Under reduced motion (system setting or the toolbar), travel
+   and scale are replaced by short fades or direct changes, with the same focus order.
    Animations run with the Web Animations API and are re-applied at the right point if the screen
    re-renders mid-transition, so a render never restarts or cuts a transition short. */
 
@@ -85,73 +94,70 @@ function flipCards(dev, before) {
 // ---------- Transitions, decided by comparing the state before and after each render ----------
 function sheetRadius(ps) { const c = getComputedStyle(ps); return `${c.borderTopLeftRadius} ${c.borderTopRightRadius} ${c.borderBottomRightRadius} ${c.borderBottomLeftRadius}`; }
 function insetTo(ps, o) { const p = rectIn(ps); return `inset(${o.y - p.y}px ${p.x + p.w - (o.x + o.w)}px ${p.y + p.h - (o.y + o.h)}px ${o.x - p.x}px round ${o.h / 2}px)`; }
+const RISE = () => IPAD() ? [{ opacity: 0, translate: '0 40px' }, { opacity: 1, translate: '0 0' }] : [{ translate: '0 100%' }, { translate: '0 0' }];
+const SINK = () => IPAD() ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 40px' }] : [{ translate: '0 0' }, { translate: '0 100%' }];
+const FADE_IN = [{ opacity: 0 }, { opacity: 1 }], FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
+const BEHIND = [{ transform: 'scale(1)' }, { transform: 'scale(0.96)' }];
+// Presentation: the sheet rises from the bottom, the scrim fades in, the screen behind settles back
 function openSheetMotion(dev) {
   const ps = $('.sheet-layer .psheet', dev); if (!ps) return;
-  if (motionOff()) { play('sheet', '.sheet-layer .psheet', [{ opacity: 0 }, { opacity: 1 }], { duration: MT.fade }); return; }
-  play('scrim', '.sheet-layer .sheet-scrim', [{ opacity: 0 }, { opacity: 1 }], { duration: MT.shared, easing: EASE.standard });
-  play('app', '.app', [{ filter: 'blur(0px)', transform: 'scale(1)' }, { filter: 'blur(3px)', transform: 'scale(0.985)' }], { duration: MT.shared, easing: EASE.settle });
-  const o = MOTION.origin && performance.now() - MOTION.origin.at < 600 ? MOTION.origin : null; MOTION.origin = null;
-  if (o) {
-    // Shared element: the compact "New booking · Where to?" control grows into the booking surface
-    play('sheet', '.sheet-layer .psheet', [{ clipPath: insetTo(ps, o) }, { clipPath: `inset(0px round ${sheetRadius(ps)})` }], { duration: MT.shared, easing: EASE.settle });
-    play('sheet-content', '.sheet-layer .ads-navbar, .sheet-layer .pane__body > *:nth-child(-n+8), .sheet-layer .pane__foot', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: MT.control, delay: MT.shared * 0.45, easing: EASE.standard }, MT.stagger);
-  } else play('sheet', '.sheet-layer .psheet', IPAD() ? [{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }] : [{ translate: '0 100%' }, { translate: '0 0' }], { duration: MT.panel + 40, easing: EASE.settle });
+  MOTION.origin = null;
+  if (motionOff()) { play('sheet', '.sheet-layer .psheet', FADE_IN, { duration: MT.fade }); return; }
+  play('scrim', '.sheet-layer .sheet-scrim', FADE_IN, { duration: MT.present, easing: EASE.glide });
+  play('app', '.app', BEHIND, { duration: MT.present, easing: EASE.glide });
+  play('sheet', '.sheet-layer .psheet', RISE(), { duration: MT.present, easing: EASE.glide });
 }
+// Navigation: the new screen slides in from the right; the one underneath drifts left and dims. Back reverses it.
+const NAV_UNDER = { transform: 'translateX(-28%)', filter: 'brightness(0.9)' }, NAV_REST = { transform: 'translateX(0)', filter: 'brightness(1)' };
 function pushMotion(sh) {
   const a = sh._anim; if (!a) return;
   const t = Date.now() - a.start, top = $('.navstage__top', devEl()), under = $('.navstage__under', devEl());
-  const run = (el, frames, dur) => { if (!el) return; const x = el.animate(frames, { duration: dur, easing: EASE.standard, fill: 'both' }); x.currentTime = Math.min(t, dur); };
-  if (motionOff()) return run(top, [{ opacity: 0 }, { opacity: 1 }], MT.fade);
+  const run = (el, frames, dur) => { if (!el) return; const x = el.animate(frames, { duration: dur, easing: EASE.glide, fill: 'both' }); x.currentTime = Math.min(t, dur); };
+  if (motionOff()) return run(top, FADE_IN, MT.fade);
   const st = sh.stack, topR_ = st[st.length - 1], underR = a.under && a.under[0];
-  const focusTop = stationFocus() && topR_.s === 'stations', focusUnder = stationFocus() && underR && underR.s === 'stations';
-  if (focusTop && focusUnder) return run(top, [{ opacity: 0 }, { opacity: 1 }], MT.control); // From → To inside the focused view
-  const clipFor = (el, f) => { const p = rectIn(el); return `inset(${Math.max(0, f.y - p.y)}px ${Math.max(0, p.x + p.w - (f.x + f.w))}px ${Math.max(0, p.y + p.h - (f.y + f.h))}px ${Math.max(0, f.x - p.x)}px round 16px)`; };
-  if (a.dir === 'fwd' && focusTop) {
-    // The tapped field grows into the focused search view; the task behind fades back
-    const f = MOTION.field && performance.now() - MOTION.field.at < 1500 ? MOTION.field.rect : null;
-    if (f && top) run(top, [{ clipPath: clipFor(top, f) }, { clipPath: 'inset(0px round 0px)' }], NAV_MS);
-    else run(top, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], NAV_MS);
-    run(top && top.querySelector('.pane__body'), [{ opacity: 0 }, { opacity: 1 }], NAV_MS * 0.7);
-    run(under, [{ opacity: 1 }, { opacity: 0 }], NAV_MS);
-    return;
-  }
-  if (a.dir === 'back' && focusUnder) {
-    // Back from the focused view: it collapses into the field, and the task returns updated
-    const fld = top && (top.querySelector(`#ff-${underR.p.field}`) || top.querySelector('#gs-where'));
-    if (fld && under) run(under, [{ clipPath: 'inset(0px round 0px)', opacity: 1 }, { clipPath: clipFor(under, rectIn(fld)), opacity: 0.4 }], NAV_MS);
-    else run(under, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px)' }], NAV_MS);
-    run(top, [{ opacity: 0.4 }, { opacity: 1 }], NAV_MS);
-    return;
-  }
-  if (a.dir === 'fwd') { run(top, [{ transform: 'translateX(100%)' }, { transform: 'none' }], NAV_MS); run(under, [{ transform: 'none' }, { transform: 'translateX(-25%)', opacity: 0.7 }], NAV_MS); }
-  else { run(top, [{ transform: 'translateX(-25%)', opacity: 0.7 }, { transform: 'none', opacity: 1 }], NAV_MS); run(under, [{ transform: 'none' }, { transform: 'translateX(100%)' }], NAV_MS); }
+  // From → To inside the station selector is the same screen changing field, not a new level: a cross-fade
+  if (stationFocus() && topR_.s === 'stations' && underR && underR.s === 'stations') return run(top, FADE_IN, MT.control);
+  if (a.dir === 'fwd') { run(top, [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], NAV_MS); run(under, [NAV_REST, NAV_UNDER], NAV_MS); }
+  else { run(top, [NAV_UNDER, NAV_REST], NAV_MS); run(under, [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], NAV_MS); }
 }
-function afterRenderMotion(dev, prev, cur, ghosts, ind) {
+// Tabs: remember which tab is selected in each tab list, so the view that replaces it can rise into place
+function tabKey(g) { return [...g.querySelectorAll('[role="tab"]')].map(t => t.id || t.textContent.trim()).join('|'); }
+function captureTabs(dev) { const out = {}; $$('[role="tablist"]', dev).forEach(g => { const s = g.querySelector('[role="tab"][aria-selected="true"]'); if (s) out[tabKey(g)] = s.id || s.textContent.trim(); }); return out; }
+function tabMotion(dev, before, off) {
+  $$('[role="tablist"]', dev).forEach(g => {
+    const s = g.querySelector('[role="tab"][aria-selected="true"]'), was = before[tabKey(g)]; if (!s || was == null || was === (s.id || s.textContent.trim())) return;
+    const id = s.getAttribute('aria-controls'), panel = (id && dev.querySelector('#' + CSS.escape(id))) || (g.parentElement && g.parentElement.querySelector('[role="tabpanel"]')) || g.nextElementSibling;
+    if (panel) panel.animate(off ? FADE_IN : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: off ? MT.fade : MT.tab, easing: EASE.glide });
+  });
+}
+function afterRenderMotion(dev, prev, cur, ghosts, ind, tabs) {
   const same = prev.v === cur.v && prev.dev === cur.dev && prev.orient === cur.orient;
   const off = motionOff();
   if (same) {
     if (!prev.sheet && cur.sheet) openSheetMotion(dev);
     if (!prev.dialog && cur.dialog) {
-      play('dlg', '.dialog-layer .pdialog', off ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: off ? MT.fade : MT.control, easing: EASE.settle });
-      play('dlgscrim', '.dialog-layer', [{ backgroundColor: 'transparent' }, {}], { duration: MT.control });
+      play('dlg', '.dialog-layer .pdialog', off ? FADE_IN : [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: off ? MT.fade : MT.panel, easing: EASE.glide });
+      play('dlgscrim', '.dialog-layer', [{ backgroundColor: 'transparent' }, {}], { duration: MT.panel, easing: EASE.glide });
     }
-    if (prev.dialog && !cur.dialog) ghostOut(ghosts.dialog, off ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.98)' }], MT.fade);
-    if (!prev.cover && cur.cover) play('cover', '.cover-layer .pcover', off || IPAD() ? [{ opacity: 0 }, { opacity: 1 }] : [{ translate: '0 100%' }, { translate: '0 0' }], { duration: off ? MT.fade : MT.panel + 40, easing: EASE.settle });
-    if (prev.cover && !cur.cover) ghostOut(ghosts.cover, off || IPAD() ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0' }, { translate: '0 100%' }], off ? MT.fade : MT.close);
+    if (prev.dialog && !cur.dialog) ghostOut(ghosts.dialog, off ? FADE_OUT : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(16px)' }], off ? MT.fade : MT.control, EASE.glide);
+    if (!prev.cover && cur.cover) play('cover', '.cover-layer .pcover', off ? FADE_IN : RISE(), { duration: off ? MT.fade : MT.present, easing: EASE.glide });
+    if (prev.cover && !cur.cover) ghostOut(ghosts.cover, off ? FADE_OUT : SINK(), off ? MT.fade : MT.dismiss, EASE.glide);
     if (cur.toast !== prev.toast) toastMotion(dev, prev.toast, cur.toast, ghosts.toast, off);
-    // Tab switch: top-level destinations change in place, with no transition; only the tab indicator moves
-    // Supporting information: the sheet rises from the bottom over a dimmed, inactive task, and reverses on close
+    // Supporting information is a presentation too: its sheet rises over a dimmed, inactive task, and goes back down on close
     if (!prev.info && cur.info) {
-      play('info', '.info-layer .info-sheet', off ? [{ opacity: 0 }, { opacity: 1 }] : IPAD() ? [{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }] : [{ translate: '0 100%' }, { translate: '0 0' }], { duration: off ? MT.fade : MT.shared, easing: EASE.settle });
-      play('infoscrim', '.info-layer .info-scrim', [{ opacity: 0 }, { opacity: 1 }], { duration: off ? MT.fade : MT.shared, easing: EASE.standard });
+      play('info', '.info-layer .info-sheet', off ? FADE_IN : RISE(), { duration: off ? MT.fade : MT.present, easing: EASE.glide });
+      play('infoscrim', '.info-layer .info-scrim', FADE_IN, { duration: off ? MT.fade : MT.present, easing: EASE.glide });
     }
-    if (prev.info && !cur.info) ghostOut(ghosts.info, off ? [{ opacity: 1 }, { opacity: 0 }] : IPAD() ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 24px' }] : [{ translate: '0 0' }, { translate: '0 100%' }], off ? MT.fade : MT.close);
+    if (prev.info && !cur.info) ghostOut(ghosts.info, off ? FADE_OUT : SINK(), off ? MT.fade : MT.dismiss, EASE.glide);
     if (prev.info && cur.info && prev.info !== cur.info) {
-      // A deeper level inside the same sheet: content moves sideways, the sheet eases to its new height
+      // Navigation inside a sheet: the deeper level comes in from the right (Back: from the left) while the sheet eases to its new height
       const fwd = cur.info.length > prev.info.length, sh = $('.info-layer .info-sheet', dev);
-      if (sh && ghosts.infoH && !off) sh.animate([{ height: ghosts.infoH + 'px' }, { height: sh.offsetHeight + 'px' }], { duration: MT.panel, easing: EASE.standard });
-      play('infobody', '.info-layer .info-head > *, .info-layer .info-body', off ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${fwd ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: off ? MT.fade : MT.panel, easing: EASE.standard });
+      if (sh && ghosts.infoH && !off) sh.animate([{ height: ghosts.infoH + 'px' }, { height: sh.offsetHeight + 'px' }], { duration: MT.nav, easing: EASE.glide });
+      play('infobody', '.info-layer .info-head > *, .info-layer .info-body', off ? FADE_IN : [{ opacity: 0, transform: `translateX(${fwd ? 30 : -30}%)` }, { opacity: 1, transform: 'translateX(0)' }], { duration: off ? MT.fade : MT.nav, easing: EASE.glide });
     }
+    // Tabs: the app's own tab bar and tabs inside a screen change in place; the new view rises a little as it arrives
+    if (prev.tab && cur.tab !== prev.tab && !cur.sheet) play('apptab', '.app-main', off ? FADE_IN : [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: off ? MT.fade : MT.tab, easing: EASE.glide });
+    if (!(cur.sheet && cur.sheet._anim) && prev.info === cur.info) tabMotion(dev, tabs, off);
     // Expandable cards: the previous section collapses and the next expands; the cards around them reposition
     if (cur.sheet && prev.sheet === cur.sheet && !cur.sheet._anim && !off) flipCards(dev, ghosts.cards);
     // Version 2 guided sections: the opened section's content arrives after the card settles
@@ -170,39 +176,30 @@ const renderBeforeMotion = render;
 render = function () {
   const dev = devEl(); if (!dev) return renderBeforeMotion();
   const ghosts = { info: $('.info-layer', dev), infoH: ($('.info-layer .info-sheet', dev) || {}).offsetHeight, cards: captureCards(dev), dialog: $('.dialog-layer', dev), cover: $('.cover-layer', dev), toast: $('.toast-wrap', dev) && $('.toast-wrap .ads-toast', dev) ? $('.toast-wrap', dev) : null };
-  const ind = captureIndicators(dev), prev = MOTION.prev;
+  const ind = captureIndicators(dev), tabs = captureTabs(dev), prev = MOTION.prev;
   renderBeforeMotion();
   const n = nav(), open = $('.gs.is-open', dev);
   dev.classList.toggle('mo-reduced', motionOff());
   dev.classList.toggle('has-overlay', !!(n.sheet || n.cover));
   const cur = { v: TB.v, dev: TB.dev, orient: TB.orient, sheet: n.sheet, dialog: n.dialog, cover: n.cover, toast: toastKey(dev), tab: n.tab, info: n.info ? n.info.stack.join('>') : null, gsOpen: open ? open.id.slice(3) : null };
-  afterRenderMotion(dev, prev, cur, ghosts, ind);
+  afterRenderMotion(dev, prev, cur, ghosts, ind, tabs);
   MOTION.prev = cur;
 };
 
 // ---------- Actions that need motion context ----------
-// Opening booking from the Book tab: remember the compact control as the shared element's source
-const openBookingBeforeMotion = A['open-booking'];
-A['open-booking'] = (t, ri, e) => {
-  MOTION.origin = t && t.closest && t.closest('.app') ? Object.assign(rectIn(t), { at: performance.now() }) : null;
-  openBookingBeforeMotion(t, ri, e);
-};
-// Closing a sheet: collapse back into the Book control, or slide down; then remove it
+// Closing a sheet: it goes back down the way it came, then it's removed
 const closeSheetBeforeMotion = closeSheet;
 closeSheet = function (force) {
   const sh = sheet(); if (!sh) return;
   if (!force && sh.stack.some(r => r.u.dirty || (r.u.edit && r.u.edit.u.dirty))) return closeSheetBeforeMotion(force);
   if (motionOff() || MOTION.closing === sh) { MOTION.closing = null; return closeSheetBeforeMotion(true); }
-  const dev = devEl(), ps = $('.sheet-layer .psheet', dev), src = sh.id === 'booking' ? $('.app [data-a="open-booking"]', dev) : null;
+  const dev = devEl();
   MOTION.closing = sh;
   const l = $('.sheet-layer', dev); if (l) l.classList.add('is-closing');
-  if (ps && src) {
-    play('sheet', '.sheet-layer .psheet', [{ clipPath: `inset(0px round ${sheetRadius(ps)})` }, { clipPath: insetTo(ps, rectIn(src)) }], { duration: MT.close, easing: EASE.exit });
-    play('sheet-content', '.sheet-layer .psheet__panes', [{ opacity: 1 }, { opacity: 0 }], { duration: MT.close * 0.6, easing: EASE.exit });
-  } else play('sheet', '.sheet-layer .psheet', IPAD() ? [{ opacity: 1 }, { opacity: 0, translate: '0 24px' }] : [{ translate: '0 0' }, { translate: '0 100%' }], { duration: MT.close, easing: EASE.exit });
-  play('scrim', '.sheet-layer .sheet-scrim', [{ opacity: 1 }, { opacity: 0 }], { duration: MT.close, easing: EASE.exit });
-  play('app', '.app', [{ filter: 'blur(3px)', transform: 'scale(0.985)' }, { filter: 'blur(0px)', transform: 'scale(1)' }], { duration: MT.close, easing: EASE.standard });
-  setTimeout(() => { if (MOTION.closing === sh && nav().sheet === sh) { closeSheetBeforeMotion(true); } MOTION.closing = null; }, MT.close);
+  play('sheet', '.sheet-layer .psheet', SINK(), { duration: MT.dismiss, easing: EASE.glide });
+  play('scrim', '.sheet-layer .sheet-scrim', FADE_OUT, { duration: MT.dismiss, easing: EASE.glide });
+  play('app', '.app', [BEHIND[1], BEHIND[0]], { duration: MT.dismiss, easing: EASE.glide });
+  setTimeout(() => { if (MOTION.closing === sh && nav().sheet === sh) { closeSheetBeforeMotion(true); } MOTION.closing = null; }, MT.dismiss);
 };
 // Tabs: reselecting the current tab scrolls it to the top; each tab keeps its own scroll position
 const tabBeforeMotion = A.tab;

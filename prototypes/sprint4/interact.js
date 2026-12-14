@@ -73,12 +73,6 @@ A['info-close'] = () => { const i = nav().info; if (!i) return; nav().info = nul
 A['code-info'] = t => openInfo('codes', `[data-a="code-info"]`);
 A['youth-alone'] = () => openInfo('youth-alone', '[data-a="youth-alone"]');
 
-// ---------- Focused station search: remember the field it grows out of ----------
-const pickStationBeforeFocus = A['pick-station'];
-A['pick-station'] = (t, ri) => {
-  if (stationFocus() && t && t.getBoundingClientRect) MOTION.field = { rect: rectIn(t), at: performance.now() };
-  pickStationBeforeFocus(t, ri);
-};
 
 // ---------- Toast position (Figma ST.9, ST.12, FF.8, PF.2) ----------
 // 24px above the bottom edge of the screen, or 24px above the sticky footer or tab bar when one is showing there.

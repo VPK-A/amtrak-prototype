@@ -1338,3 +1338,31 @@ Open points against Figma (business rules and data kept as is):
 - Golf stays in Add-ons when the trips returned offer it (Figma lists Bike and Pets).
 - The band link reads "Sort and Filter" and the sheet title "Sort & Filter", as in Figma.
 - Compare classes is unchanged: the Master Screens section is empty and the off-canvas exploration (tabs with photos) differs from the approved NMA-756 table.
+
+## Motion system: navigation and presentation
+
+One system with two ways of moving, defined in `motion.js` (tokens `MT` and `EASE` in `core.js`). Both use the same curve, `EASE.glide` = `cubic-bezier(0.32, 0.72, 0, 1)`.
+
+| Type | Used for | Movement | Timing |
+|---|---|---|---|
+| Navigation | Second-level screens and anything opened by a chevron: station selector, results, trip details, travelers, a deeper level inside a sheet | New screen slides in from the right; the screen underneath drifts left 28% and dims to 90%. Back reverses it. | `MT.nav` 420 ms |
+| Presentation | Modals: New booking, drawers (Compare classes, Sort & Filter), covers, dialogs | Rises from the bottom over a scrim; the screen behind scales to 0.96. Closing sends it back down. A dialog rises 24px and fades. | `MT.present` 460 ms in, `MT.dismiss` 340 ms out |
+| Tabs | The app tab bar and tabs inside a screen | The view changes in place: the new view rises 16px and fades in; the indicator slides. | `MT.tab` 280 ms |
+
+- iPad sheets are centered cards, so they rise 40px and fade instead of traveling the full height.
+- Reduced motion (system setting or the toolbar) replaces travel and scale with 120 ms fades.
+- Removed for consistency: New booking growing out of the Book control, and the station selector growing out of the tapped field. Changing From to To inside the station selector stays a cross-fade, because it is the same screen.
+
+## Compare classes drawer (Figma 1322:304876)
+
+A tab per class (Coach, Business, First, Private room) replaces the comparison table. Each tab has a photo, a description, a bordered list of what the class offers, "What's included", and a Refund policy link that opens a deeper level inside the drawer. Private room adds a room type select and the amenities shared by every room.
+
+- NMA-756 content is kept: every class has a tab, and a class that isn't on these trains says "Not on these trains".
+- Photos come from Figma for Coach and Roomette only. Other classes and rooms show a placeholder.
+- Descriptions for Business, First, Bedroom, Family Room and Accessible Bedroom, and the Refund policy text, are sample copy.
+- Icons added from the Figma library: shower, attendant, AGR rewards.
+
+## Overlap fixes
+
+- **New train flag:** the card header grows to 52px when the flag is present, so the flag sits above the service name (as in Figma Sprint 5 379:14010). The card is 168px instead of 156px.
+- **Clear stations:** hidden while the From/To card is folded for searching, so it no longer sits on the search field. It returns with the card.
