@@ -2,6 +2,10 @@
 
 ## Review scope (current)
 
+**Badges and pricing sheet (Dec 14, 2026).**
+- **New train on sold-out and canceled trips:** hidden, per the NMA-755 business rules (no badge on fully sold-out or canceled trips, even when eligible). A trip with only one class sold out keeps it.
+- **Pricing sheet:** the cart-mode text now says "Discount will be applied to cart", matching the cards. The fare option tag on Choose a fare still reads "Discount applicable".
+
 **Trip cards and header (Dec 8, 2026; Figma Sprint 5 863:13407 and ADS Modal Header 3241:39587).**
 - **Trip cards:** the discount line reads "Discount will be applied to cart". The new-train badge reads "New train". Sold out, "N left at this price" and "Self-transfer required" use the info blue.
 - **Header on search results and Accommodations:** 44px round Back and Close buttons, with a centered pill that shows the route, an edit icon and the trip line (leg, date, travelers).
