@@ -12992,21 +12992,21 @@ const s5FiltCount = f => f.tod.length + f.route.length + f.cls.length + f.add.le
 const s5Filtered = (list, f) => list.filter(t => (!f.tod.length || f.tod.some(k => { const x = S5_TOD.find(y => y[0] === k), m = t.dep % 1440; return m >= x[2] && m < x[3]; }))
   && (!f.route.length || t.routes.some(r => f.route.includes(r))) && (!f.cls.length || f.cls.some(k => k in t.cls)) && (!f.add.length || f.add.some(a => t.add.includes(a))));
 const s5Leg = () => { const sh = sheet(), top = sh && sh.stack[sh.stack.length - 1]; return top && top.p && top.p.leg === 'ret' ? 'ret' : 'dep'; };
-INFO['s5-sort'] = { title: 'Sort & Filter', body: () => {
+INFO['s5-sort'] = { title: 'Sort & filter', body: () => {
   const st = s5(), d = st.draft = st.draft || { sort: st.sort, f: JSON.parse(JSON.stringify(st.filt)), open: { route: st.filt.route.length > 0 } };
   const all = s5Trips(D().booking, s5Leg()).list;
   const routes = [...new Set(all.flatMap(t => t.routes))], clss = S5_CLASS_ORDER.filter(k => all.some(t => k in t.cls)), adds = S5_ADDONS.filter(a => all.some(t => t.add.includes(a)));
   const box = (g, v, l) => { const id = `s5sf-${g}-${v.replace(/\W+/g, '')}`; return `<label class="ads-choice ads-checkbox" for="${id}"><input type="checkbox" id="${id}" data-a="s5-sf" data-g="${g}" data-v="${esc(v)}" ${d.f[g].includes(v) ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${esc(l)}</span></span></label>`; };
-  // Figma Master Screens "Sort & Filter" (1092:56052): two labeled list containers on the page background. "Sort by" is a
+  // Figma Master Screens "Sort & filter" (1092:56052): two labeled list containers on the page background. "Sort by" is a
   // card of radio rows; "Filters" is a card of accordions (60px headers, a count badge when something is chosen,
   // 44px checkbox rows). Save and Clear sit in the white footer.
   const openG = d.open = d.open || { route: false };
   const set = (g, legend, items) => { if (!items.length) return ''; const o = openG[g] !== false, n = d.f[g].length;
     return `<section class="s5-sfg${o ? ' is-open' : ''}"><h4 class="s5-sfg__h"><button class="s5-sfg__btn" type="button" id="s5sfg-${g}" data-a="s5-sf-grp" data-g="${g}" aria-expanded="${o}" aria-controls="s5sfp-${g}"><span class="s5-sfg__l"><span class="s5-sfg__t">${legend}</span>${n ? `<span class="s5-sfg__badge">${n}<span class="ads-sr-only"> selected</span></span>` : ''}</span>${ic(o ? 'chevron-up' : 'chevron-down')}</button></h4><div class="s5-sfg__p s5-sortset" id="s5sfp-${g}" role="group" aria-labelledby="s5sfg-${g}"${o ? '' : ' hidden'}>${items.join('')}</div></section>`; };
-  const sortL = { dep: 'Departure Time', direct: 'Most Direct', dur: 'Shortest Trip', fare: 'Lowest Fare' };
+  const sortL = { dep: 'Departure time', direct: 'Most direct', dur: 'Shortest trip', fare: 'Lowest fare' };
   return `<div class="s5-sf s5-sf--m"><section class="s5-sfl"><h3 class="s5-sfl__h" id="s5sfl-sort">Sort by</h3><div class="s5-sfl__card"><div class="s5-sfl__in s5-sortset" role="radiogroup" aria-labelledby="s5sfl-sort">${S5_SORT_ORDER.map(k => `<label class="ads-choice ads-radio" for="s5s-${k}"><input type="radio" name="s5sort" id="s5s-${k}" data-a="s5-sf" data-g="sort" data-v="${k}" ${d.sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${sortL[k]}</span></span></label>`).join('')}</div></div></section>
     <section class="s5-sfl"><h3 class="s5-sfl__h">Filters</h3><div class="s5-sfl__card">${set('tod', 'Time of day', S5_TOD.map(([k, l]) => box('tod', k, l)))}${set('route', 'Route', routes.map(r => box('route', r, r)))}${set('cls', 'Class of service', clss.map(k => box('cls', k, k === 'First' ? 'First class' : s5ClsName(k))))}${set('add', 'Add-ons for your trip', adds.map(a => box('add', a, a === 'Pet' ? 'Pets' : a)))}</div></section></div>
-    <div class="s5-sf__actions s5-sf__actions--stack s5-sf__actions--m"><button class="ads-btn s5-sf__save" type="button" data-a="s5-sf-save">Save</button><button class="ads-link linkbtn s5-sf__clearlink s5-sf__clear" type="button" data-a="s5-sf-clear">Clear</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and Filter” on results. Sort and filter is hidden when there’s only one trip. Closing without Save keeps the current results. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
+    <div class="s5-sf__actions s5-sf__actions--stack s5-sf__actions--m"><button class="ads-btn s5-sf__save" type="button" data-a="s5-sf-save">Save</button><button class="ads-link linkbtn s5-sf__clearlink s5-sf__clear" type="button" data-a="s5-sf-clear">Clear</button></div>${snote('NMA-758 (Ready for Design): Most direct is the default sort. Filters can be combined; within a group a trip matches any choice. The count of filters shows next to “Sort and filter” on results. Sort and filter is hidden when there’s only one trip. Closing without Save keeps the current results. Add-ons beyond Bike, Pet and Golf are NMA-1172 (future).')}`;
 } };
 // Figma "Filter options": Filters and Sort by are separate sheets. Filters keeps a draft until Save; Sort applies on choice.
 INFO['s5-filters'] = { title: 'Filters', body: () => {
@@ -13020,7 +13020,7 @@ INFO['s5-filters'] = { title: 'Filters', body: () => {
     <div class="s5-sf__actions s5-sf__actions--stack"><button class="ads-btn s5-sf__save" type="button" data-a="s5-filt-save">Save</button>${s5FiltCount(d.f) ? '<button class="ads-link linkbtn s5-sf__clearlink" type="button" data-a="s5-filt-clear">Clear all</button>' : ''}</div>${snote('NMA-758: filters can be combined; within a group a trip matches any choice. Closing without Save keeps the current results. Figma shows Save only; Clear all is kept from the story and shows once a filter is chosen.')}`;
 } };
 INFO['s5-sortby'] = { title: 'Sort by', body: () => `<div class="s5-sf s5-sf--sort"><div class="s5-sortset" role="radiogroup" aria-label="Sort by">${S5_SORT_ORDER.map(k => `<label class="ads-choice ads-radio" for="s5so-${k}"><input type="radio" name="s5sortby" id="s5so-${k}" data-a="s5-sortpick" data-v="${k}" ${s5().sort === k ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${S5_SORT_LABEL[k]}</span></span></label>`).join('')}</div></div>${snote('NMA-758: one sort at a time; Most direct is the default. Choosing an option applies it and closes the sheet.')}` };
-const S5_SORT_ORDER = ['dep', 'direct', 'dur', 'fare'], S5_SORT_LABEL = { dep: 'Departure Time', direct: 'Most Direct', dur: 'Fastest', fare: 'Lowest Fare' }, S5_SORT_SHORT = { dep: 'Departure', direct: 'Most direct', dur: 'Fastest', fare: 'Lowest fare' };
+const S5_SORT_ORDER = ['dep', 'direct', 'dur', 'fare'], S5_SORT_LABEL = { dep: 'Departure time', direct: 'Most direct', dur: 'Fastest', fare: 'Lowest fare' }, S5_SORT_SHORT = { dep: 'Departure', direct: 'Most direct', dur: 'Fastest', fare: 'Lowest fare' };
 A['s5-filt-open'] = () => { s5().draft = null; openInfo('s5-filters', '[data-a="s5-filt-open"]'); };
 A['s5-filt-save'] = () => { const st = s5(); st.filt = st.draft.f; st.draft = null; nav().info = null; pendingFocus = '[data-a="s5-filt-open"]'; render(); };
 A['s5-filt-clear'] = () => { const d = s5().draft; d.f = s5NoFilt(); pendingFocus = '[data-a="s5-filt-save"]'; render(); };
@@ -13433,9 +13433,9 @@ SCR.handoff = (r, ri) => {
     const cmp = `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>`;
     const sortL = l => many ? `<button class="ads-link ads-link--sm linkbtn s5c__link" type="button" data-a="s5-sortby-open" aria-haspopup="dialog">${l}</button>` : '';
     if (figV === 'f1') {
-      // Edit goes back to the completed Fare Finder; Compare classes and Sort & Filter sit in a band under the header
+      // Edit goes back to the completed Fare Finder; Compare classes and Sort & filter sit in a band under the header
       trail = S5_CLOSE_BTN;
-      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and Filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and Filter${nf ? ` (${nf})` : ''}</button>` : '';
+      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and filter${nf ? ` (${nf})` : ''}</button>` : '';
       figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
       const chips = [...f.tod.map(v => ['tod', v, S5_TOD.find(y => y[0] === v)[1]]), ...f.route.map(v => ['route', v, v]), ...f.cls.map(v => ['cls', v, s5ClsName(v)]), ...f.add.map(v => ['add', v, v])];
