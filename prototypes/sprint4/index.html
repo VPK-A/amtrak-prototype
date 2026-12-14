@@ -7740,7 +7740,7 @@ var render = function () {
   if (pendingFocus === 'title') target = $$('[data-title]', dev).filter(e => !e.closest('[inert]')).pop() ; // a screen starts on its title (station search isn't made active)
   else if (pendingFocus) target = $(pendingFocus, dev);
   else if (keep) target = $(keep, dev);
-  if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  if (target) { const reveal = pendingFocus !== null && pendingFocus !== 'title'; target.focus({ preventScroll: true }); if (reveal) revealInScroller(target); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
   // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
   const alertNow = n0.sheet && topR() ? topR().u.alert || null : null;
@@ -7985,6 +7985,26 @@ const VERSION_NAMES = { 1: 'New booking', 2: 'Guided', 4: 'Compact' };
 const REVIEWED = [1], ARCHIVED = [2, 4];
 const VERSION_LINES = { 1: 'Follows Core Flow. Lists open focused editors with Cancel and Save. On iPad the parent stays on the left and the editor opens on the right.', 2: 'Shows one decision at a time, explains dependencies before they cause errors, and skips steps that don’t apply. On iPad a step rail sits beside the question.', 3: 'Fare Finder: a navy header with the booking-mode controls over a rounded light surface; stations, dates and travelers open in rounded sheets over it; the discount code sits on the surface. It also carries the Sprint 4 Fare Finder variants: traveler types, discount codes, Use points, TripLink and Pass Rider. Profile: summaries you edit in place.', 4: 'Fare Finder: a white rounded sheet with a large “Find a train” heading, compact station and date controls, and aligned rows for travelers, assistance, discounts and codes, each with its own Edit action. Booking modes sit in context under the heading. Stations, dates and traveler details open in focused sheets. Profile and Account work as in Version 1.' };
 function setSeg(sel, v) { $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+// Focus never scrolls on its own. Safari scrolls every ancestor to reveal a focused element, including the clipped device
+// frame, and it does so while a sheet is still below the screen: the sheet then rises inside a shifted frame, overshoots
+// and snaps back. So focus is set without scrolling, and a focused control is revealed only inside its own list.
+function revealInScroller(el) {
+  const dev = $('#device'); if (!dev || !el) return;
+  let sc = el.parentElement;
+  while (sc && sc !== dev && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 1)) sc = sc.parentElement;
+  if (!sc || sc === dev) return;
+  const z = dev.getBoundingClientRect().height / dev.offsetHeight || 1, t = el.getBoundingClientRect(), v = sc.getBoundingClientRect(), pad = 12 * z;
+  if (t.top < v.top + pad) sc.scrollTop -= (v.top + pad - t.top) / z; else if (t.bottom > v.bottom - pad) sc.scrollTop += (t.bottom - (v.bottom - pad)) / z;
+}
+// Safety net: anything that isn't a list (the device frame, a sheet, a screen in a push) can never stay scrolled
+document.addEventListener('scroll', e => {
+  const t = e.target, dev = $('#device');
+  if (t === document || t === document.documentElement || t === document.body) { if (TB.full && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); return; }
+  if (!dev || !(t instanceof Element) || !dev.contains(t) || (!t.scrollTop && !t.scrollLeft)) return;
+  const cs = getComputedStyle(t);
+  if (t.scrollTop && !/(auto|scroll)/.test(cs.overflowY)) t.scrollTop = 0;
+  if (t.scrollLeft && !/(auto|scroll)/.test(cs.overflowX)) t.scrollLeft = 0;
+}, true);
 function scaleDevice() {
   const dev = $('#device'), stage = $('#stage'); if (!dev || !stage) return;
   // Full screen view: no mockup frame, no status bar; the app fills the window (phone width is capped on wide screens)
