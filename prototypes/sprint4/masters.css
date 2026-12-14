@@ -582,3 +582,25 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m:not(.device--ipad):has(.toast-wrap .ads-toast) .info-sheet.info-sheet--dlg { bottom: 92px; max-height: calc(100% - 196px); }
 
 .ds-next.device.device--m .psheet .ss-nearlist .ss-near__approx { padding-inline: 16px; border-bottom: 1px solid var(--ads-border-subtle); }
+
+/* ---------- Assistance questionnaire, Figma NEW section 9806:139690 (AS.1–AS.22, PA.2–PA.5) ----------
+   The chosen type has no card. Its follow-up questions sit on the page background, indented 48px behind a
+   2px vertical rule, 16px from the rule, with 20px between questions. Content and rules are unchanged. */
+.ds-next .assistform .assist-opt.is-selected { border: 0 !important; background: none !important; padding-bottom: var(--ads-space-8) !important; margin: 0 !important; }
+.ds-next .assistform .assist-opt.is-selected:not(:has(> .assist-branch)) { padding-bottom: 0 !important; }
+.ds-next .assistform .assist-opt.is-selected + .assist-opt { margin-top: 0 !important; }
+.ds-next .assistform .assist-opt.is-selected > .ads-choice { margin-top: 0 !important; }
+.ds-next .assistform .assist-opt > .assist-branch { margin: 0 0 0 48px !important; padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-16) !important; border: 0 !important; border-left: 2px solid var(--ads-border-default, #897f78) !important; background: none !important; gap: var(--ads-space-20) !important; }
+.ds-next .assistform .assist-opt:has(> .ads-choice .ads-choice__supporting) > .assist-branch { margin-top: var(--ads-space-8) !important; }
+/* A question with an error: a white box with the error border, from the rule to the right edge (AS.7) */
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error) { margin: 0 0 0 -1px !important; padding: var(--ads-space-12) !important; border: 1px solid var(--ads-border-status-error) !important; background: var(--ads-background-surface-default, #fff); }
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error):first-child { margin-top: -1px !important; }
+/* Question labels wrap inside the narrower column ("Need help as a personal companion? (optional)") */
+.ds-next .assistform .assist-branch legend.ads-field-label { white-space: normal !important; }
+/* Vertical rhythm from the frames: 96px from a two-line option with supporting text to the next option's label (AS.1),
+   and the first disability question 8px under its option (AS.2) */
+.ds-next .assistform .assist-opt:not(.is-selected):has(.ads-choice__supporting) { padding-bottom: 0 !important; margin-bottom: -6px; }
+.ds-next .assistform .assist-opt.is-selected:has(> .ads-choice input[value="disability"]) > .assist-branch > fieldset:first-child:not(:has(> .ads-helper--error)) { margin-top: -6px; }
+/* Passenger discounts (DS.3): the Membership ID field uses the same rule and indent under its option */
+.ds-next .condfield { margin: 0 0 var(--ads-space-16) 48px !important; padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-16) !important; border: 0 !important; border-left: 2px solid var(--ads-border-default, #897f78) !important; background: none !important; }
+.ds-next .condfield .ads-field, .ds-next .condfield .ads-control, .ds-next .condfield input { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
