@@ -97,13 +97,13 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
     await click('.ss-head__back'); await click('#ff-from'); await w(300);
     ok(await p.locator(D_ + '#near-msg').count() === 0, `${T} dismissed: stays dismissed for the session`);
     await rec({ perm: 'denied', platform: 'ios' }, 'denied'); await click('#near-msg [data-a="open-settings"]');
-    ok(await ev(() => [...document.querySelectorAll('#device .native--prefs button')].map(b => b.textContent).join('|')) === 'Always|Only While Using the App|Never' && /Amtrak Location Preferences/.test(await txt()), `${T} Open settings: the app’s location preferences (simulated)`);
+    ok(await ev(() => [...document.querySelectorAll('#device .native--placeholder button')].map(b => b.textContent).join('|')) === 'Allow location|Allow approximate location|Keep location off' && /Opens device Settings for the Amtrak app/.test(await txt()) && /Settings › Amtrak › Location/.test(await txt()), `${T} Open settings: placeholder for device Settings at the Amtrak app level`);
     await click('.native [data-v="keep"]');
     ok(await p.locator(D_ + '.native').count() === 0 && await p.locator(D_ + '#near-msg').count() === 0 && await p.locator(D_ + '.ss-nearlist').count() === 0, `${T} still denied (Never): the default view, without the alert`);
-    await rec({ perm: 'denied', platform: 'ios' }, 'denied'); await click('#near-msg [data-a="open-settings"]'); await click('.native button:nth-of-type(2)'); await w(1700);
+    await rec({ perm: 'denied', platform: 'ios' }, 'denied'); await click('#near-msg [data-a="open-settings"]'); await click('.native [data-v="precise"]'); await w(1700);
     ok(/Near you/.test(await txt()) && await p.locator(D_ + '#near-msg').count() === 0, `${T} allowed in settings: nearby stations show`);
     await rec({ perm: 'denied', platform: 'android' }, 'denied'); await click('#near-msg [data-a="open-settings"]');
-    ok(await p.locator(D_ + '.native--settings.native--android').count() === 1, `${T} Android: Open settings shows the app’s location settings (simulated)`);
+    ok(await p.locator(D_ + '.native--placeholder').count() === 1 && /App info › Amtrak › Permissions › Location/.test(await txt()), `${T} Android: Open settings shows the placeholder with the Android path`);
     await click('.native [data-v="precise"]'); await w(1700); ok(/Near you/.test(await txt()), `${T} Android: allowing in settings shows nearby stations`);
     // other states when location is allowed
     ok(await rec({ perm: 'precise', device: 'off' }, 'services-off'), `${T} Location Services off: guidance and Settings`);

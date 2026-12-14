@@ -4359,6 +4359,16 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ss-approxalert .ss-localert__link { margin-top: 0; font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); min-height: 0; }
 .ss-approxalert .ads-alert__icon { margin-top: 14px; }
 
+/* A group's list scrolls under its header: the "N stations here" title and close button stay in view */
+.ss-mapcard .map-card:has(.map-card__list) .map-card__head { position: sticky; top: 0; z-index: 1; background: inherit; }
+/* The card clips its rounded corners with overflow: clip, not hidden: hidden would make the card its own scroll box and stop the header sticking */
+.ss-mapcard .map-card:has(.map-card__list) { overflow: clip; }
+/* Open settings placeholder: the real app launches device Settings on the Amtrak app's page */
+.native--placeholder .native__eyebrow { margin: 18px 16px 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.native--placeholder .native__title { padding-top: 4px; padding-bottom: 6px; }
+.native--placeholder .native__note { margin: 0; padding: 0 16px 12px; font-size: 14px; line-height: 1.4; }
+.native--placeholder .native__sub { margin: 0; padding: 0 16px 10px; font-size: 13px; opacity: .7; }
+
 /* Sprint 5 · Fare search results. Layout only: every surface, colour, radius and type size is an ADS token,
    and every control is an existing component (Card, Badge, Alert, Button, Link, Accordion, Radio). */
 .pane--s5 .pane__body { display: flex; flex-direction: column; gap: var(--ads-space-16); padding: var(--ads-space-12) var(--ads-space-20) var(--ads-space-20); }
@@ -11785,7 +11795,7 @@ function initialView() {
 function markerHtml(g, sel, pos, placed) {
   const at = placed ? ` style="left:calc(50% + ${g.x.toFixed(1)}px);top:calc(50% + ${g.y.toFixed(1)}px)"` : '';
   if (g.items.length > 1) {
-    const names = g.items.map(p => `${p.s.city}, ${p.s.st} (${p.s.code})`).join('; ');
+    const names = g.items.map(p => p.s.code).sort(byCityName).map(c => `${ST[c].city}, ${ST[c].st} (${c})`).join('; ');
     return `<button class="map-group" type="button" data-a="map-group" data-codes="${g.items.map(p => p.s.code).join(',')}"${at} aria-label="${g.items.length} stations close together: ${esc(names)}. Zoom in and list them">${g.items.length}</button>`;
   }
   const s = g.items[0].s, t = STATION_TYPES[geoOf(s.code).type], on = sel === s.code, dist = pos ? `, ${spokenMi(miles(pos, geoOf(s.code)), pos.approx)}` : '';
@@ -12005,7 +12015,9 @@ function renderNative(o) {
     if (and) return `<div class="native native--android" role="alertdialog" aria-modal="true" aria-labelledby="nat-t"><div class="native__card">${ic('map-pin')}<p class="native__title" id="nat-t">Allow <b>Amtrak</b> to access this device’s location?</p><div class="native__acc" role="radiogroup" aria-label="Location accuracy"><button type="button" role="radio" aria-checked="${o.precise}" data-a="native-precise" class="native__acc-opt${o.precise ? ' is-on' : ''}">Precise</button><button type="button" role="radio" aria-checked="${!o.precise}" data-a="native-precise" class="native__acc-opt${!o.precise ? ' is-on' : ''}">Approximate</button></div><button type="button" data-a="native-perm" data-native data-v="while">While using the app</button><button type="button" data-a="native-perm" data-native data-v="once">Only this time</button><button type="button" data-a="native-perm" data-native data-v="deny">Don’t allow</button></div></div>`;
     return `<div class="native native--ios" role="alertdialog" aria-modal="true" aria-labelledby="nat-t" aria-describedby="nat-b"><div class="native__card"><p class="native__title" id="nat-t">Allow “Amtrak” to use your location?</p><p class="native__body" id="nat-b">Amtrak uses your location to show stations near you.</p><div class="native__map" aria-hidden="true">${ic('map-pin')}</div><button type="button" class="native__toggle" data-a="native-precise" role="switch" aria-checked="${o.precise}">Precise: ${o.precise ? 'On' : 'Off'}</button><button type="button" data-a="native-perm" data-native data-v="once">Allow Once</button><button type="button" data-a="native-perm" data-native data-v="while">Allow While Using App</button><button type="button" data-a="native-perm" data-native data-v="deny">Don’t Allow</button></div></div>`;
   }
-  if (o.what === 'app' && !and) return `<div class="native native--prefs" role="alertdialog" aria-modal="true" aria-labelledby="nat-t"><div class="native__sheet"><p class="native__title" id="nat-t">Amtrak Location Preferences</p>${[['precise', 'Always'], ['precise', 'Only While Using the App'], ['keep', 'Never']].map(([v, l], i) => `<button type="button" data-a="native-settings" data-v="${v}" ${i === 0 ? 'data-native' : ''}>${l}</button>`).join('')}</div></div>`; // Figma 3896:173633 (simulated)
+  // Open settings for the app (location turned off for Amtrak): a placeholder. The real app launches the device's
+  // Settings app on Amtrak's own page; the prototype can't, so it says so and lets the tester pick the outcome.
+  if (o.what === 'app') return `<div class="native native--prefs native--placeholder" role="dialog" aria-modal="true" aria-labelledby="nat-t" aria-describedby="nat-b"><div class="native__sheet"><p class="native__eyebrow">Placeholder</p><p class="native__title" id="nat-t">Opens device Settings for the Amtrak app</p><p class="native__note" id="nat-b">In the app, Open settings launches the device’s Settings app on the Amtrak app’s own page, where location access can be turned on. ${and ? 'On Android this is App info › Amtrak › Permissions › Location.' : 'On iPhone this is Settings › Amtrak › Location.'} The prototype can’t open device settings.</p><p class="native__sub">Choose what happens in Settings:</p>${[['precise', 'Allow location'], ['approx', 'Allow approximate location'], ['keep', 'Keep location off']].map(([v, l], i) => `<button type="button" data-a="native-settings" data-v="${v}" ${i === 0 ? 'data-native' : ''}>${l}</button>`).join('')}</div></div>`;
   const rows = o.what === 'device'
     ? [['on', and ? 'Use location: On' : 'Location Services: On'], ['keep', 'Leave off']]
     : and ? [['precise', 'Allow only while using the app (precise)'], ['approx', 'Allow only while using the app (approximate)'], ['ask', 'Ask every time'], ['keep', 'Don’t allow']]
@@ -12064,8 +12076,10 @@ function mapFoot(r) {
   const s = ST[r.u.mapSel], f = r.p.field, ctx = r.p.ctx || 'ff';
   return `<button class="ads-btn ads-btn--block" type="button" data-a="choose-station" data-code="${s.code}" data-field="${f}" data-k="map-select" aria-label="Select ${esc(s.city)}, ${esc(s.name)} as your ${ctx === 'ts' ? '' : f === 'from' ? 'departure ' : 'arrival '}station">Select</button>`;
 }
+// A group's stations are listed alphabetically by city, then by station name (as the saved stations list is)
+const byCityName = (a, b) => ST[a].city.localeCompare(ST[b].city) || ST[a].name.localeCompare(ST[b].name);
 function groupCard(r) {
-  const codes = r.u.mapGroup;
+  const codes = r.u.mapGroup.slice().sort(byCityName);
   return `<section class="map-card ads-card" aria-labelledby="map-card-t" id="map-card"><div class="map-card__head"><div class="map-card__text"><h3 class="map-card__title" id="map-card-t" tabindex="-1">${codes.length} stations here</h3><p class="map-card__name">Select one.</p></div><button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="map-unselect" aria-label="Close station list">${ic('close')}</button></div><ul class="stlist map-card__list" aria-label="Stations here">${codes.map(c => { const s = ST[c], saved = D().fav.includes(c); return `<li class="ads-stationrow"><button class="ads-stationrow__select" type="button" data-a="map-pin" data-code="${c}"><span class="ads-stationrow__code">${s.code}</span><span class="ads-stationrow__text"><span class="ads-stationrow__name">${esc(s.city)}, ${s.st}</span><span class="ads-stationrow__detail">${esc(s.name)}</span></span></button><button class="ads-stationrow__star ss-details" type="button" data-a="map-details" data-code="${c}" aria-label="Details for ${esc(s.city)}, ${esc(s.name)}">${ic('info-circle')}</button><button class="ads-stationrow__star" type="button" data-a="fav" data-code="${c}" aria-pressed="${saved}" aria-label="Save ${esc(s.city)}, ${s.code}">${ic(saved ? 'bookmark-filled' : 'bookmark')}</button></li>`; }).join('')}</ul></section>`;
 }
 // Interactions: select a marker (tentative), group, zoom, pan, locate, details
