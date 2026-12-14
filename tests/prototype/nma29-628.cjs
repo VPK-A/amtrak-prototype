@@ -30,7 +30,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(/Do you have any other needs\?/.test(await txt()) && await ev(() => [...document.querySelectorAll('#device input[data-f="needs"]')].map(i => i.value).join()) === 'seat,station,animal' && /Large service animal/.test(await txt()) && !(await has('animal')), 'Profile: only Large service animal is offered (small or medium option removed 2026-12-09), no size radios on the form');
   await pick('dis', 'mobility'); ok(/About wheelchair space/.test(await txt()) && await ev(() => { const q = document.querySelector('#device .wcq legend'); return /Will you bring a wheelchair( \(need wheelchair space\))?\?/.test(q.textContent) && !!q.querySelector('.ads-field__marker--required'); }), 'wheelchair question with its asterisk and the About wheelchair space link (NMA-621)');
   await open({ cat: 'disability', dis: ['mobility'], wc: 'yes', dev: 'manual' });
-  ok(!(await row()) && !(await p.locator(D_ + '.assist-details').count()) && await ev(() => { const h = document.querySelector('#pa-needs-why'), n = document.querySelector('#device .pane__body .ads-alert'); return h && h.classList.contains('ads-sr-only') && (!n || !!n.closest('.ads-sr-only')); }), 'PA.2: no Mobility needs card, no Service animal details, no visible helper line or discount note');
+  ok(await row() && !(await p.locator(D_ + '.assist-details').count()) && await ev(() => { const h = document.querySelector('#pa-needs-why'), n = document.querySelector('#device .pane__body .ads-alert'); return h && h.classList.contains('ads-sr-only') && (!n || !!n.closest('.ads-sr-only')); }), 'PA.2/PA.11: the finished Mobility needs answer shows as a cell; no Service animal details, no visible helper line or discount note');
   await open({ cat: 'disability' });
   await save(); ok(/Choose at least one disability|disability/.test(await txt()) && await ev(() => sheet().stack.at(-1).s) === 'assist-profile', 'a disability is still required to save');
 
@@ -51,7 +51,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await p.click(D_ + '[data-a="back"]'); await w(400);
   ok(await top() === 'assist-mob' && /Step 1 of 2/.test(await txt()) && await ev(() => document.querySelector('#device input[value="amtrak"]').checked), 'Back from step 2 returns to step 1 with the answer kept');
   await next(); await card('yes'); await next();
-  ok(await top() === 'assist-profile' && await ev(() => { const d = sheet().stack.at(-1).u.d; return d.needs.includes('seat') && d.mob === 'amtrak' && d.mobHelp === 'yes'; }) && !(await row()), 'finishing returns with Accessible seat filled and the answers kept (no card in Profile)');
+  ok(await top() === 'assist-profile' && await ev(() => { const d = sheet().stack.at(-1).u.d; return d.needs.includes('seat') && d.mob === 'amtrak' && d.mobHelp === 'yes'; }) && await row(), 'finishing returns with Accessible seat filled, the answers kept and a Mobility needs cell (PA.11)');
   ok(/Accessible seat selected\. Mobility needs answered\./.test(await txt()), 'the change is announced');
   await pick('needs', 'seat'); await pick('needs', 'seat'); // Profile has no Change button: checking the need again reopens its questions, prefilled
   ok(await top() === 'assist-mob' && await ev(() => document.querySelector('#device input[value="amtrak"]').checked), 'checking Accessible seat again reopens the questions with the earlier answer');
@@ -101,7 +101,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(/Choose at least one disability\./.test(await txt()) && await ev(() => document.activeElement.matches('input[data-f="dis"]')) && await ev(() => { const r = document.activeElement.closest('label').getBoundingClientRect(), v = [...document.querySelectorAll('#device section.pane')].pop().querySelector('.pane__scroll').getBoundingClientRect(); return r.top >= v.top && r.bottom <= v.bottom; }), 'a blocked save says what’s missing and takes focus to the question, in view');
   await axe('profile form errors');
   await open({ cat: 'station', needs: ['station', 'seat'], mob: 'aid' }); q = await qs();
-  ok(!q.sa && !q.mob, 'station assistance with an accessible seat: no extra sections on the Profile form');
+  ok(!q.sa && q.mob, 'station assistance with an accessible seat: no service animal questions, the finished Mobility needs answer shows as a cell (PA.11)');
   // NMA-628 AC3: checking Large service animal opens its one question (skill or task) on its own page
   await open({ cat: 'disability', dis: ['vision'] }); await pick('needs', 'animal');
   ok(await top() === 'assist-mob' && !(await par()).needs.includes('animal') && /What skill or task does your animal provide\?/.test(await txt()) && !(await has('saSize')) && !/Step \d of/.test(await txt()) && await ev(() => document.querySelector('#device .pane:last-child .pane__title, #device .pane:last-child h2') ? /Large service animal/.test(document.querySelector('#device').innerText) : true), 'NMA-628 AC3: Large service animal asks the skill or task only, one step, no size');

@@ -763,7 +763,7 @@ const ASSIST_COPY = {
   mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making reservations. If you’re traveling without a wheelchair but need an accessible seat, contact us at <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a>.',
   mobCall: 'Call <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a> to share additional information or discuss specific assistance requests.', // Figma AS.15, AS.16: the phone number is the link
   mobLegend: 'Which of these do you need?',
-  mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid', 'Like a cane, crutches or a walker.']],
+  mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid, like a cane, crutches or a walker', '']],
   mobShort: { amtrak: 'Amtrak wheelchair', own: 'Own collapsible wheelchair', aid: 'Mobility aid' },
   mobHelpLegend: 'Do you need help moving in the wheelchair?', mobHelpOpts: [['yes', 'Yes, I need help moving in the wheelchair'], ['no', 'No, I don’t need help']],
   mobTypeLegend: 'What type of collapsible wheelchair is it?', mobTypes: [['manual', 'Manual collapsible wheelchair'], ['power', 'Power (battery) collapsible wheelchair']],
