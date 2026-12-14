@@ -731,8 +731,9 @@ const ASSIST_COPY = {
   largeBlocked: 'Not available with an accessible seat when you bring a wheelchair. Clear Accessible seat to choose this.',
   typeLegend: 'Type of assistance', profileTypeLegend: 'Assistance type',
   catHelp: { disability: '', station: 'Station assistance is included. The Traveler with disability discount doesn’t apply.', companion: 'Gets the Companion discount instead of other passenger discounts. Each traveler with a disability may bring one personal companion.', none: '' },
-  companionNoDisability: 'Not available yet: another traveler on this booking needs to choose “I have a disability” first.',
-  companionFull: 'Not available: each traveler with a disability may bring one personal companion, and every traveler with a disability on this booking already has one.',
+  companionNoDisability: 'Not available yet: another traveler on this booking needs to choose “I have a disability” first.', // no longer shown (design update 14 Dec 2026)
+  companionAlone: 'Not available: a personal companion travels with another traveler. Add a traveler to choose this.',
+  companionFull: 'Not available: each personal companion needs a different traveler with a disability, and there aren’t enough other travelers on this booking.',
   disLegend: 'Select applicable disabilities',
   wcQuestion: 'Will you bring a wheelchair (need wheelchair space)?',
   needsLegend: 'Do you have other needs?', needsLocked: 'Select at least one disability above to choose other needs.',

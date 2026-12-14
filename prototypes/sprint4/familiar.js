@@ -85,7 +85,7 @@ function travelerCards(b, r) {
   const d = D(), list = travelerList(b), fromProfile = d.signedIn && ['military', 'rpa'].includes(d.discount.type) && b.disc === d.discount.type;
   if (!list.length) return '';
   const cards = list.map(t => {
-    const err = travelerError(b, t), id = `tc-${t.key}`;
+    const err = shownTravelerError(b, t), id = `tc-${t.key}`;
     const arow = assistanceRow(b, t, r, err), onCard = arow.includes(`id="${id}-err"`); // the error is on the saved card; if that card isn't shown it falls back to the bottom of the traveler card
     return `<li class="fam-card${err ? ' has-error' : ''}${onCard ? ' has-error--oncard' : ''}" id="${id}" aria-labelledby="${id}-h"${err ? ` aria-describedby="${id}-err"` : ''}><h4 class="fam-card__title" id="${id}-h">${esc(famTitle(t))}</h4>${discountRow(b, t, fromProfile)}${arow}${err && !onCard ? `<p class="ads-helper ads-helper--error" id="${id}-err">${ic('alert-diamond')}<span>${esc(err)}</span></p>` : ''}</li>`;
   }).join('');

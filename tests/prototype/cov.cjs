@@ -56,7 +56,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await go(v, 'guest'); await w(200);
     ok(await p.locator(D + '#ff-points[role="switch"]').count() === 1 && await ev(() => D().booking.pay) === 'cash', `${T} 624 guest sees Pay with points (switch), cash by default`);
     await dclick('#ff-points');
-    ok(!(await ev(() => !!nav().cover)) && /sign in to use your points after you choose a fare/.test(await txt()), `${T} 624 guest chooses points without signing in`);
+    ok(!(await ev(() => !!nav().cover)) && /Sign in after you choose a fare to use points/.test(await txt()), `${T} 624 guest chooses points without signing in`);
     ok(await p.locator(D + '#ff-coderow').count() === 0, `${T} 613 code hidden for points`);
     await ev(() => { D().booking.from = 'NYP'; D().booking.to = 'WAS'; render(); }); await dclick('[data-a="find-trains"]'); await w(900);
     ok(/Points \(guest signs in after choosing a fare\)/.test(await txt()), `${T} 624 guest points carried into the search`);

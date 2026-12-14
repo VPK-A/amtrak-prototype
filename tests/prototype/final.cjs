@@ -37,7 +37,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     const pay = await ev(() => { const f = document.querySelector('#device .ads-actionfooter .ads-pointsrow'); if (!f) return null; const fb = document.querySelector('#device [data-a="find-trains"]').getBoundingClientRect(), r = f.getBoundingClientRect(), sw = f.querySelector('input[role="switch"]'); return { h: Math.round(r.height), btnH: Math.round(fb.height), checked: sw.checked, above: r.bottom <= fb.top }; });
     ok(pay && !pay.checked && pay.h <= pay.btnH && pay.above, `${T} 7 Pay with points is a switch above Find trains, off by default (${JSON.stringify(pay)})`);
     await dclick('#ff-points'); ok(await ev(() => D().booking.pay) === 'points' && await p.locator(D + '#ff-coderow').count() === 0, `${T} 7 points hides the code row`);
-    await go(v, 'guest'); await dclick('#ff-points'); ok(/sign in to use your points after you choose a fare/.test(await txt()), `${T} 7 guest points kept`);
+    await go(v, 'guest'); await dclick('#ff-points'); ok(/Sign in after you choose a fare to use points/.test(await txt()), `${T} 7 guest points kept`);
     // 8 no "Choosing"
     await go(v, 'returning', 'stations:to'); ok(!/Choosing|Changing/.test(await txt()), `${T} 8 station search without "Choosing"`);
     await go(v, 'returning', 'calendar:dep'); await ev(() => { D().booking.trip = 'rt'; D().booking.ret = D().booking.dep; render(); }); ok(!/Choosing/.test(await ev(() => document.querySelector('#device').innerHTML)), `${T} 8 calendar without "Choosing" (incl. labels)`);

@@ -25,13 +25,13 @@ function flTravelerTags(b) {
 // One line per traveler, with their own Add, Edit or Remove
 function flAssistLines(b) {
   const lines = travelerList(b).map(t => {
-    const a = assistRec(b, t.key), on = a.done, c = on ? a.m.cat : null, items = on ? assistSummaryItems(a.m) : [], err = travelerError(b, t);
+    const a = assistRec(b, t.key), on = a.done, c = on ? a.m.cat : null, items = on ? assistSummaryItems(a.m) : [], err = shownTravelerError(b, t);
     const what = !on ? 'None' : c === 'none' ? 'No help needed' : c === 'companion' ? `Personal companion to ${tShort(travelerList(b).find(z => z.key === a.m.for) || { n: '?' })}` : items[0];
     const more = on && c !== 'companion' ? items.slice(1).filter(x => x !== 'No other needs').join(' · ') : '';
     const acts = on ? flAct('assist-edit', 'Edit', `Edit assistance for ${t.label}`, `data-t="${t.key}"`) + flAct('assist-remove', 'Remove', `Remove assistance for ${t.label}`, `data-t="${t.key}"`) : flAct('assist-edit', 'Add', `Add assistance for ${t.label}`, `data-t="${t.key}"`);
     return `<li class="fl-al${err ? ' is-error' : ''}"><span class="fl-al__who">${tShort(t)} ${esc(t.short)}</span><span class="fl-al__what">${esc(what)}${more ? `<small>${esc(more)}</small>` : ''}${err ? `<small class="fl-al__err">${ic('alert-diamond', 'ads-icon--sm')}${esc(err)}</small>` : ''}</span><span class="fl-al__acts">${acts}</span></li>`;
   }).join('');
-  const prob = assistProblems(b);
+  const prob = shownAssistProblems(b);
   return `<div class="fl-assistlist">${prob.length ? `<p class="ads-helper ads-helper--error" id="atl-err" tabindex="-1">${ic('alert-diamond')}<span>Assistance needs a change. See the marked traveler.</span></p>` : ''}<ul class="fl-als" aria-label="Assistance by traveler">${lines}</ul></div>`;
 }
 // One-line offline explanation with a way forward

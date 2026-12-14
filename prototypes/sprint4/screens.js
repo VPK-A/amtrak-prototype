@@ -146,7 +146,7 @@ const pwdApplies = b => asks(b, holderKey(b)) && b.assistDone && b.assist.cat ==
 function payV1(b) {
   ref('624');
   const member = D().signedIn;
-  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'You’ll sign in to use your points after you choose a fare.', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
+  const row = pointsRow({ id: 'ff-points', title: 'Pay with points', sub: member ? '12,450 points available' : 'Sign in after you choose a fare to use points', checked: b.pay === 'points', attrs: 'data-a="pay-points"' });
   // A guest's description runs to two lines; the modifier lets the footer keep the Figma spacing (FF.22)
   return member ? row : row.replace('class="ads-pointsrow"', 'class="ads-pointsrow ads-pointsrow--long"');
 }
@@ -158,7 +158,7 @@ function payControl(b, id) {
   // Compact DS radio group, subordinate to Find trains
   const opt = (v, label) => `<label class="ads-choice ads-radio paychoice"><input type="radio" name="${id}" data-a="ffc-set" data-key="pay" data-v="${v}" value="${v}" ${b.pay === v ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label">${label}</span></label>`;
   const seg = `<div class="payset" role="radiogroup" aria-labelledby="${id}-l"><span class="payset__legend" id="${id}-l">Pay with</span>${opt('cash', 'Cash')}${opt('points', member ? 'Points · 12,450' : 'Points')}</div>`;
-  return seg + (b.pay === 'points' && !member ? `<p class="ads-helper paynote">You’ll sign in to use your points after you choose a fare.</p>` : '');
+  return seg + (b.pay === 'points' && !member ? `<p class="ads-helper paynote">Sign in after you choose a fare to use points</p>` : '');
 }
 function travelersRow(r, opts = {}) { return travField(r, D().booking, opts); }
 // Version 1: booking modes as plain labeled controls above the form (TripLink NMA-622, Pass Rider NMA-623, 1016)
@@ -232,6 +232,8 @@ A['pick-travelers'] = (t, ri) => push('travelers', {}, +ri);
 A['pick-travelers-done'] = (t, ri) => {
   // Figma TR.26: Save is enabled for a signed-in child without an adult; it keeps the screen and moves to the error
   if (travelerProblems(D().booking).length) { pendingFocus = '#pr-problems, .ffc-problems'; render(); return; }
+  // A personal companion needs a traveler with a disability on the booking: Save shows the error and stays (design update 14 Dec 2026)
+  if (assistProblems(D().booking).length) { D().booking.compCheck = true; pendingFocus = '#atl-err, .fam-card.has-error, .fl-al.is-error'; render(); return; }
   const b = D().booking; if (intentOf(b) === 'pr') b.prSeen = true; // prSeen: the New booking row now lists the saved travelers by name
   pop();
 };
@@ -849,8 +851,7 @@ function animalSize(x, idp, e, largeOff) {
 }
 // Why Personal companion can't be chosen for this traveler right now
 function companionWhy(b, key) {
-  const others = travelerList(b).filter(t => t.key !== key && assistCat(b, t.key) === 'disability');
-  return others.length ? AC.companionFull : AC.companionNoDisability;
+  return travelerList(b).length < 2 ? AC.companionAlone : AC.companionFull;
 }
 // Type of help. branch (one-page form) is the follow-up for the chosen type, shown directly beneath it.
 function catBlock(r, x, idp, mode, e, branch) {
