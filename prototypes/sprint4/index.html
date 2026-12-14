@@ -9892,14 +9892,18 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
     } else {
     const p = b.pax, seated = paxSeated(p), probs = paxProblems(p);
     ok = !probs.length;
-    const row = ([k, l, ages]) => counter(k, l, `${ages}`, p[k], p[k] > 0, canAdd(p, k), 'std', paxErrorFor(p, k) ? `<span class="ads-helper ads-helper--error fam-counterr">${ic('alert-diamond')}<span>${paxErrorFor(p, k)}</span></span>` : '', k === 'youth' ? ` <button class="ads-link ads-link--sm ffc-inlinelink" type="button" data-a="youth-alone">Traveling alone?</button>` : '');
+    // Eight-traveler limit: the eighth seat is accepted quietly. A ninth tap shows the alert and keeps the count at 8;
+    // plus buttons that would add a seat then stay disabled (even after the alert is dismissed) until the count drops below 8.
+    if (paxOccupied(p) < MAX_PAX) r.u.maxHit = r.u.maxShown = false;
+    const plusOk = k => canAdd(p, k) || (paxOccupied(p) >= MAX_PAX && !r.u.maxHit);
+    const row = ([k, l, ages]) => counter(k, l, `${ages}`, p[k], p[k] > 0, plusOk(k), 'std', paxErrorFor(p, k) ? `<span class="ads-helper ads-helper--error fam-counterr">${ic('alert-diamond')}<span>${paxErrorFor(p, k)}</span></span>` : '', k === 'youth' ? ` <button class="ads-link ads-link--sm ffc-inlinelink" type="button" data-a="youth-alone">Traveling alone?</button>` : '');
     // Youth, Child and Infant sit under one "Children and infants" row, collapsed each time Traveler selection opens.
     // Expanding or collapsing only shows or hides the counters; counts are kept and summarised in the header.
     const KIDS = ['youth', 'child', 'infant'], kidsOpen = !!r.u.kidsOpen || KIDS.some(k => paxErrorFor(p, k)); // a row with an error is never hidden
     const kidsSum = KIDS.filter(k => p[k]).map(k => `${p[k]} ${(p[k] > 1 ? PAX_PLURAL[k] : PAX_LABEL[k]).toLowerCase()}`).join(', ');
     const kidsHead = `<button class="ffc-count ffc-kids" type="button" data-a="kids-toggle" id="ffc-kids-h" aria-expanded="${kidsOpen}" aria-controls="ffc-kids-rows"><span class="ffc-count__text"><span class="ffc-count__label">Children &amp; infants</span><span class="ffc-count__sub">${kidsSum && !kidsOpen ? esc(kidsSum) : 'Ages 15 &amp; under'}</span></span>${ic('chevron-down', 'ffc-kids__chev')}</button>`;
     const counts = PAX.filter(([k]) => !KIDS.includes(k)).map(row).join('') + kidsHead + `<div class="ffc-kids__rows" id="ffc-kids-rows" role="group" aria-label="Children &amp; infants"${kidsOpen ? '' : ' hidden'}>${PAX.filter(([k]) => KIDS.includes(k)).map(row).join('')}</div>`;
-    const limit = paxOccupied(p) >= MAX_PAX ? `<div class="ads-alert ads-alert--warning trav-limit" role="status">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div></div>` : '';
+    const limit = r.u.maxShown ? `<div class="ads-alert ads-alert--warning trav-limit" role="alert" id="trav-limit" tabindex="-1">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div><button class="ads-icon-btn ads-icon-btn--sm ads-alert__close" type="button" data-a="pax-max-close" aria-label="Dismiss: traveler limit">${ic('close')}</button></div>` : '';
     const ratio = p.infant > lapCap(p) && !probs.length ? '<p class="ss-note">Each infant beyond the number of adults, seniors and young adults takes a seat and pays the child fare.</p>' : '';
     why = probs.join(' ');
     const fromProfile = d.signedIn && ['military', 'rpa'].includes(d.discount.type) && b.disc === d.discount.type;
@@ -9935,8 +9939,11 @@ A['pr-pick'] = t => {
   else { b.prPax.people = Object.assign({}, b.prPax.people); if (t.checked) b.prPax.people[k] = 1; else delete b.prPax.people[k]; }
   pendingFocus = `#prr-${k}`; render();
 };
-A.pax = t => {
+A.pax = (t, ri) => {
   const b = D().booking, k = t.dataset.k, dlt = +t.dataset.d, g = t.dataset.g;
+  if (g === 'std' && dlt > 0 && !canAdd(b.pax, k)) { // a ninth traveler: show the limit alert, keep the count at 8
+    const r = routeAt(ri); r.u.maxHit = r.u.maxShown = true; pendingFocus = '#trav-limit'; render(); return;
+  }
   if (g === 'prme') { b.prPax.me = dlt > 0; pendingFocus = `[data-a="pax"][data-g="prme"][data-d="${-dlt}"]:not(:disabled), [data-a="pax"][data-g="prme"]:not(:disabled)`; render(); return; } // the signed-in traveler: 0 or 1
   if (g === 'prp') { // a named person on the pass: 0 or 1; their answers stay with them if they're added again
     b.prPax.people = Object.assign({}, b.prPax.people); if (dlt > 0) b.prPax.people[k] = 1; else delete b.prPax.people[k];
@@ -9950,6 +9957,8 @@ A.pax = t => {
   if (dlt < 0 && was > 0 && v1()) forgetTraveler(b, g === 'pr' ? `pr-${k}-${was}` : `${k}-${was}`);
   pendingFocus = `[data-a="pax"][data-g="${g}"][data-k="${k}"][data-d="${dlt}"]:not(:disabled), [data-a="pax"][data-g="${g}"][data-k="${k}"]:not(:disabled)`; render();
 };
+// Dismissing the limit alert leaves the plus buttons disabled until the count drops below 8
+A['pax-max-close'] = (t, ri) => { routeAt(ri).u.maxShown = false; pendingFocus = '[data-a="pax"][data-g="std"][data-d="-1"]:not(:disabled)'; render(); };
 function forgetTraveler(b, key) {
   b.ta = b.ta || {};
   if (key === holderKey(b)) { b.assist = blankAssist(); b.assistDone = false; b.assistFromProfile = false; if (key === 'adult-1') b.disc = freshBooking(D()).disc; }
