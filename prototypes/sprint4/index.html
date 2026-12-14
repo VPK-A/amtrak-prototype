@@ -6089,7 +6089,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .psheet .pane--mobq .mobq__bar i.is-done { background: var(--ads-background-interactive-primary, #064cb0); }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: 0; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card--two:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
-.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card .ads-choice__supporting { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Design update 14 Dec 2026: the supporting line under an option ("Like a cane, crutches or a walker.") shows again */
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who { top: 1px; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -5px; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--two):last-child { margin-bottom: 5px; }
@@ -6152,6 +6152,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
 .ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
 .ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__chev { width: 24px; height: 24px; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:last-child:has(.ads-choice__supporting) { margin-bottom: 12px; }
 
 /* Dev mode: the panel beside the device with the Sprint 4 stories and the prototype controls (prototype tooling, outside the device) */
 .dev-fab { position: fixed; z-index: 41; left: max(var(--ads-space-16), env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: var(--ads-space-8); min-height: var(--ads-size-interactive-md); padding: 0 var(--ads-space-16); border: 1px solid var(--ads-border-default); border-radius: var(--ads-radius-full); background: var(--ads-background-surface-default); color: var(--ads-content-text-primary); font: inherit; font-weight: 600; box-shadow: var(--ads-shadow-elevation-sm, 0 2px 8px rgba(0, 0, 0, .16)); cursor: pointer; }
