@@ -8383,7 +8383,7 @@ const travChoicesChanged = (b, f) => TRAV_CHOICES.some(k => JSON.stringify(b[k] 
 A['trav-clear'] = () => {
   const b = D().booking, f = freshBooking(D());
   if (travChoicesChanged(b, f)) return dialog({ title: 'Clear traveler choices?', body: 'This removes the discounts and assistance you chose for each traveler and puts the travelers back to the defaults.', returnFocus: '[data-a="trav-clear"]',
-    actions: [['Cancel', 'secondary', null], ['Clear', 'destructive', travClearNow]] });
+    actions: [['Cancel', 'secondary', null], ['Confirm', 'destructive', travClearNow]] });
   travClearNow();
 };
 function travClearNow() {
