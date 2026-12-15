@@ -26,8 +26,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/NYP New York .* WAS Washington/.test(t) && /Thu, Nov 5 · 1 adult · 11 trips/.test(t), 'AC1 header: route, date, travelers and number of results');
   ok(c.length === 11, 'AC7 every trip returned is shown (11), none truncated');
   const segs = await ev(() => s5Sorted(s5Trips(D().booking, 'dep').list).map(x => [x.segs, x.dep, x.status, x.low]));
-  ok(segs.every((x, i) => !i || x[0] > segs[i - 1][0] || (x[0] === segs[i - 1][0] && x[1] >= segs[i - 1][1])), 'AC6 default order: most direct first, then earliest departure');
-  ok(segs.findIndex(x => x[2] === 'canceled') < segs.findIndex(x => x[0] > 1) && segs.findIndex(x => x[3] === Infinity) < segs.findIndex(x => x[0] > 1), 'AC6 canceled and sold-out trips keep their sorted place');
+  ok(segs.every((x, i) => !i || x[1] >= segs[i - 1][1]), 'AC6 default order: earliest departure first (Departure time is the default sort)');
+  ok(segs.some(x => x[2] === 'canceled') && segs.some(x => x[3] === Infinity) && segs.findIndex(x => x[3] === Infinity) < segs.length - 1, 'AC6 canceled and sold-out trips keep their sorted place');
   ok(c.some(x => /Canceled/.test(x.text)) && c.some(x => /Delayed 25 min/.test(x.text)), 'AC4 delayed and canceled trips are shown');
   ok(c.some(x => x.cls.length && x.cls.every(k => k[2] === 'Sold out')), 'AC5 a fully sold-out trip is still shown');
   await open('returning', "D().booking.dep = TODAY_S"); await find();
@@ -290,7 +290,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const allIds = await shown();
   await p.locator(D_ + '[data-a="s5-sf-open"]').click(); await w(400);
   t = await txt();
-  ok(/Sort & filter/.test(t) && ['Sort by', 'Most direct', 'Departure time', 'Shortest trip', 'Lowest fare', 'Filters', 'Time of day', 'Route', 'Class of service', 'Add-ons for your trip', '12am – 6am', '6pm – 12am', 'Bike', 'Golf'].every(x => t.includes(x)) && await p.locator(D_ + '#s5sfg-route[aria-expanded="false"]').count() === 1 && await ev(() => document.querySelector('#device #s5s-direct').checked), 'the sheet has the four sorts (Most direct by default) and the four filter groups, from the trips returned');
+  ok(/Sort & filter/.test(t) && ['Sort by', 'Most direct', 'Departure time', 'Fastest trip', 'Lowest fare', 'Filters', 'Time of day', 'Route', 'Class of service', 'Add-ons for your trip', '12am – 6am', '6pm – 12am', 'Bike', 'Golf'].every(x => t.includes(x)) && await p.locator(D_ + '#s5sfg-route[aria-expanded="false"]').count() === 1 && await ev(() => document.querySelector('#device #s5s-dep').checked), 'the sheet has the four sorts (Departure time by default) and the four filter groups, from the trips returned');
   await p.locator(D_ + '#s5sfg-route').click(); await w(200);
   await p.locator(D_ + 'label[for="s5sf-route-Acela"]').click(); await w(200);
   ok(/^1/.test(await p.locator(D_ + '#s5sfg-route .s5-sfg__badge').innerText()) && await p.locator(D_ + '[data-a="s5-sf-save"]').innerText() === 'Save' && await p.locator(D_ + '[data-a="s5-sf-clear"]').innerText() === 'Clear', 'a group with a choice shows a count badge; the buttons are Save and Clear (Figma 1092:56052)');
@@ -306,7 +306,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await shown() === 't2,t6' && (await ev(() => document.querySelector('#device .s5-sf__n').textContent)) === '2' && /Showing 2 of 11 trains · sorted by departure time/.test(await txt()), `saving filters the trips and shows the count of filters (${await shown()})`);
   await p.locator(D_ + '[data-a="s5-sf-open"]').click(); await w(400);
   await p.locator(D_ + '[data-a="s5-sf-clear"]').click(); await w(200);
-  ok(await ev(() => document.querySelector('#device #s5s-direct').checked && ![...document.querySelectorAll('#device .info-sheet input[type=checkbox]')].some(x => x.checked)), 'Clear all resets every section to the default');
+  ok(await ev(() => document.querySelector('#device #s5s-dep').checked && ![...document.querySelectorAll('#device .info-sheet input[type=checkbox]')].some(x => x.checked)), 'Clear all resets every section to the default');
   await p.locator(D_ + 'label[for="s5sf-tod-night"]').click(); await w(150);
   await p.locator(D_ + '[data-a="s5-sf-save"]').click(); await w(400);
   ok(/No trains match your filters/.test(await txt()) && await p.locator(D_ + '[data-a="s5-sf-reset"]').count() === 1, 'filters with no matches say so');
@@ -467,7 +467,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   }
   // ---- Concept 2 (Figma Filter options, Option 2): sticky Filters and Sort, chips, Pay with, Compare classes ----
   await ev(() => { TB.s5vNext = 'f2'; }); await open('returning'); await find();
-  ok(/11 results/.test(await txt()) && await p.locator(D_ + '.s5b [data-a="s5-filt-open"]').count() === 1 && /Sort: Most direct/.test(await p.locator(D_ + '.s5b [data-a="s5-sortby-open"]').innerText()) && await p.locator(D_ + '.ads-navbar .s5-hbtn').count() === 0 && await ev(() => getComputedStyle(document.querySelector('#device .s5b')).position) === 'sticky', 'Concept 2: Filters and Sort sit in a bar that stays in view; the header has no button');
+  ok(/11 results/.test(await txt()) && await p.locator(D_ + '.s5b [data-a="s5-filt-open"]').count() === 1 && /Sort: Departure/.test(await p.locator(D_ + '.s5b [data-a="s5-sortby-open"]').innerText()) && await p.locator(D_ + '.ads-navbar .s5-hbtn').count() === 0 && await ev(() => getComputedStyle(document.querySelector('#device .s5b')).position) === 'sticky', 'Concept 2: Filters and Sort sit in a bar that stays in view; the header has no button');
   ok(await p.locator(D_ + '.s5pw #s5-points').count() === 1 && !(await p.locator(D_ + '#s5-points').isChecked()) && /12,450 points available/.test(await p.locator(D_ + '.s5pw').innerText()) && await p.locator(D_ + '.s5c__alone [data-topic="s5-classes"]').count() === 1 && await p.locator(D_ + '.ads-actionfooter #s5-points').count() === 0, 'Concept 2: Pay with points is a switch in the page with Compare classes under it; the footer switch is gone');
   await p.locator(D_ + '[data-a="s5-filt-open"]').click(); await w(400);
   ok(/Time of day/.test(await txt()) && /Class of service/.test(await txt()) && await p.locator(D_ + '#s5sfg-tod[aria-expanded="true"]').count() === 1 && await p.locator(D_ + '#s5sfg-route[aria-expanded="false"]').count() === 1 && await p.locator(D_ + '[data-a="s5-filt-save"]').innerText() === 'Save' && !/Sort by/.test(await p.locator(D_ + '.s5-sf--filters').innerText()), 'Filters sheet: Time of day and Class of service open, Route and Add-ons closed, Save; sorting is not in it (NMA-758)');
@@ -482,7 +482,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await p.locator(D_ + '.s5chip').count() === 1, 'Filters sheet: closing without Save keeps the current results');
   await ev(() => { nav().info = null; s5().filt = s5NoFilt(); render(); });
   await p.locator(D_ + '[data-a="s5-sortby-open"]').click(); await w(400);
-  ok(await p.locator(D_ + '.s5-sf--sort input[type="radio"]').count() === 4 && /Departure time/.test(await txt()) && await p.locator(D_ + '#s5so-direct').isChecked(), 'Sort by sheet: four options, Most direct chosen by default');
+  ok(await p.locator(D_ + '.s5-sf--sort input[type="radio"]').count() === 4 && /Departure time/.test(await txt()) && await p.locator(D_ + '#s5so-dep').isChecked(), 'Sort by sheet: four options, Departure time chosen by default');
   await p.locator(D_ + 'label[for="s5so-dep"]').click(); await w(400);
   ok(await ev(() => s5().sort === 'dep' && !nav().info) && /Sort: Departure/.test(await txt()) && await ev(() => document.querySelector('#device .s5k').dataset.trip) === await ev(() => s5Sorted(s5Trips(D().booking, 'dep').list)[0].id), 'Sort by: choosing an option applies it and closes the sheet');
   await p.locator(D_ + '.s5pw__sw').click(); await w(300);
@@ -514,7 +514,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '.pane:last-child [data-a="s5-edit"]').click(); await w(500);
   ok(await stack() === 'ff' && await ev(() => { const b = D().booking; return b.from === 'NYP' && b.to === 'BOS' && b.trip === 'rt' && !!b.ret && document.activeElement.dataset.a === 'find-trains'; }), 'Edit from the return leg goes straight back to the Fare Finder, still filled in, with focus on Find trains');
   await ev(() => { D().booking.to = 'WAS'; render(); }); await find();
-  ok(await stack() === 'ff>handoff' && await ev(() => s5().sort === 'direct' && !Object.keys(D().s5sel || {}).length && !(D().cart || []).length) && /^NYP → WAS Departure/.test(await ev(() => document.querySelector('#device .pane:last-child .ads-navbar').innerText.replace(/\s+/g, ' '))), 'Find trains starts a new search: new results, default sort, no trips chosen');
+  ok(await stack() === 'ff>handoff' && await ev(() => s5().sort === 'dep' && !Object.keys(D().s5sel || {}).length && !(D().cart || []).length) && /^NYP → WAS Departure/.test(await ev(() => document.querySelector('#device .pane:last-child .ads-navbar').innerText.replace(/\s+/g, ' '))), 'Find trains starts a new search: new results, default sort, no trips chosen');
   await ev(() => { s5().filt.tod = ['morning']; render(); }); ok(/Sort and filter \(1\)/.test(await p.locator(D_ + '.s5fh [data-a="s5-sf-open"]').innerText()), 'Concept 1: Sort & filter carries the count of filters'); await ev(() => { s5().filt = s5NoFilt(); render(); });
   await p.locator(D_ + '.s5fh [data-a="s5-sf-open"]').click(); await w(400); ok(/Sort by/.test(await txt()) && /Time of day/.test(await txt()), 'Sort & filter opens one sheet with sort and filters (NMA-758)'); await ev(() => { nav().info = null; render(); });
   await p.locator(D_ + '.s5fh [data-topic="s5-classes"]').click(); await w(400); t = await txt();
