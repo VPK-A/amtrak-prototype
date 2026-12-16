@@ -300,8 +300,9 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
     const fromProfile = d.signedIn && ['military', 'rpa'].includes(d.discount.type) && b.disc === d.discount.type;
     const discs = paxList(b).map(t => {
       const x = tdiscOf(b, t), opts = discOpts(b, t), label = `Traveler ${t.n} · ${PAX_LABEL[t.type]}`;
+      const noPick = !!(b.tdiscNo && b.tdiscNo[t.key]);
       const info = x === 'pwd' ? `Applied because ${esc(t.label || `Traveler ${t.n}`)} has a disability in assistance. ${q(9)}` : x === 'companion' ? `Applied because Traveler ${t.n} is a personal companion in assistance. It replaces other passenger discounts. ${q(9)}` : x === 'senior' ? 'Seniors get the senior discount automatically when eligible.' : x === 'infant' ? 'Infants travel on an adult’s lap.' : x === 'infantchild' ? 'More infants than adults: this infant pays the child fare.' : x === 'childfare' ? 'Children pay the child fare.' : x === 'none' ? (t.type === 'adult' || t.type === 'ya' ? 'Adults and young adults don’t get a passenger-type discount.' : 'No discount.') : DISCOUNTS[x] ? DISCOUNTS[x].info : '';
-      const ctl = opts && !['pwd', 'companion'].includes(x) ? `<div class="ads-control ads-control--select"><select id="td-${t.key}" data-f="td" data-nodirty data-hook="tdisc" data-key="${t.key}" aria-describedby="td-${t.key}-h">${opts.map(o => o === 'none' ? `<option value="none" disabled hidden ${x === 'none' ? 'selected' : ''}>Select a discount</option>` : `<option value="${o}" ${x === o ? 'selected' : ''}>${TDISC_LABEL[o]}</option>`).join('')}</select>${ic('chevron-down')}${ic('chevron-down')}</div>` : `<p class="ffc-fixedval">${TDISC_LABEL[x]}</p>`;
+      const ctl = opts && !['pwd', 'companion'].includes(x) ? `<div class="ads-control ads-control--select"><select id="td-${t.key}" data-f="td" data-nodirty data-hook="tdisc" data-key="${t.key}" aria-describedby="td-${t.key}-h">${opts.map(o => o === 'none' ? `<option value="" disabled hidden ${x === 'none' && !noPick ? 'selected' : ''}>Select a discount</option><option value="none" ${x === 'none' && noPick ? 'selected' : ''}>No discount</option>` : `<option value="${o}" ${x === o ? 'selected' : ''}>${TDISC_LABEL[o]}</option>`).join('')}</select>${ic('chevron-down')}${ic('chevron-down')}</div>` : `<p class="ffc-fixedval">${TDISC_LABEL[x]}</p>`;
       return `<div class="ffc-disc"><label class="ffc-disc__label" ${opts && !['pwd', 'companion'].includes(x) ? `for="td-${t.key}"` : ''}>${label}${t.n === 1 && fromProfile && x === b.disc ? ' <span class="ads-lock">From your profile</span>' : ''}</label>${ctl}<p class="ads-helper" id="td-${t.key}-h">${info}</p></div>`;
     }).join('');
     // Core Flow order: travelers, then assistance, then each traveler's discount
@@ -383,7 +384,7 @@ A.close = A.scrim = (t, ri) => {
 // Core Flow links Youth to the unaccompanied-minor rules; the content comes from AEM (NMA-611 BR3)
 A['youth-alone'] = () => dialog({ title: 'Traveling alone?', returnFocus: '[data-a="youth-alone"]', actions: [['Close', 'primary', null]],
   body: 'In the app, a youth needs an adult or senior on the same booking. The Unaccompanied Minors policy will be added here from AEM.' }); // NMA-611 BR5 AC2: the policy text is AEM content
-HOOKS.tdisc = (r, t) => { setTdisc(D().booking, t.dataset.key, t.value); pendingFocus = '#' + CSS.escape(t.id); };
+HOOKS.tdisc = (r, t) => { const b = D().booking; b.tdiscNo = Object.assign({}, b.tdiscNo, { [t.dataset.key]: t.value === 'none' }); setTdisc(b, t.dataset.key, t.value); pendingFocus = '#' + CSS.escape(t.id); };
 
 // ---------- Handoff ----------
 function handoffExtra(b) {

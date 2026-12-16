@@ -254,7 +254,7 @@ A['trav-clear'] = () => {
 function travClearNow() {
   const b = D().booking, f = freshBooking(D());
   for (const k of ['pax', 'tdisc', 'disc', 'assistOn', 'ask', 'assist', 'assistDone', 'assistFromProfile', 'prType', 'prPax', 'prKinds']) b[k] = clone(f[k]);
-  b.ta = {}; b.discReplaced = null; b.paxSaved = null; b.assistOffline = null; b.prSeen = false;
+  b.ta = {}; b.tdiscNo = null; b.discReplaced = null; b.paxSaved = null; b.assistOffline = null; b.prSeen = false;
   pendingFocus = '[data-a="trav-clear"]'; render();
 }
 // =====================================================================
