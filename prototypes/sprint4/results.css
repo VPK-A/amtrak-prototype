@@ -1164,3 +1164,89 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .device .s5-sf__actions { bottom: 0; margin-bottom: 0; box-shadow: 0 2px 0 var(--ads-background-surface-default); } /* the 2px covers the last pixel row when the scaled device ends on a half pixel */
 .device .s5-sf__actions--m { box-shadow: 0 2px 0 var(--ads-background-surface-raised, #fff); }
 .device .s5-sf__actions:not(.s5-sf__actions--m) { padding-bottom: max(var(--ads-space-20), env(safe-area-inset-bottom, 0px)); }
+
+/* ---- Sprint 5 screen gallery parity (Figma RQjEESMngqw2Uxodb979dD 600:34080, 17 Dec 2026) ---- */
+/* Delayed: no label in the card corner. Under each new time: the scheduled time struck through, then "Delayed", both 13px in the warning color. */
+.s5k__late { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5k__late > * { width: 100%; }
+.s5k__was, .s5k__delayed { display: block; height: 9px; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-warning, #bc4d00); text-box: trim-both cap alphabetic; }
+.s5k__was { text-decoration: line-through; }
+/* Alert and info dialogs on results: the body starts 8px under the 52px header; a heading sits on its paragraph; 16px between blocks */
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-head { margin-bottom: 8px; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body { padding: 1px 24px 16px; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p:first-child { text-box: none; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p.s5-ih { margin-bottom: 0; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p.s5-ih > b { font-size: 17px; font-weight: 600; }
+/* Filters that match nothing: a centered message under the results count, not an alert */
+.s5-empty { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding: 34px 0 var(--ads-space-32, 32px); text-align: center; }
+.s5-empty p { margin: 0; }
+.s5-empty__t { font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-primary, #051231); }
+.s5-empty__b { font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+/* Round trip: the header names the leg, so the step line is for screen readers only */
+.pane--s5res .s5-head__step { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pane--s5res .s5-head:not(:has(> :nth-child(2))) { display: contents; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body:not(:has(.s5-prt)) { gap: 0; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p { line-height: 26px; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p > b:first-child { font-size: 17px; }
+/* Alerts under the Compare classes band start where the Pay with points card does; one that can't be closed keeps the close button's column */
+.pane--s5res .s5fh + .ads-alert { margin-top: 5px; }
+.pane--s5res .ads-alert[data-noclose] { padding-right: 44px; }
+.pane--s5res .ads-alert__description:first-child { text-wrap: balance; }
+.s5-empty { gap: 2px; padding-top: 21px; }
+.s5-empty .s5-empty__l { position: relative; align-self: center; min-height: 0; line-height: 1.5; }
+.s5-empty .s5-empty__l::after { content: ""; position: absolute; inset: -12px; }
+/* Type sizes from the gallery: times 17px, Details 13px, "+ 1 service", transfers and Sale 12px */
+.pane--s5res .s5k__time, .s5tp__times .s5k__time { font-size: 17px; }
+.s5k__head--page .s5k__dt { font-size: 13px; }
+.s5k__plus, .s5k__type, .s5k__self, .s5k .s5-class__sale { font-size: 12px; }
+.pane--s5res .s5pw__s, .pane--s5res .s5n { position: relative; top: -1px; }
+.pane--s5res .ads-alert ~ .s5c.s5c--pay { margin-top: 0; }
+.pane--s5res .ads-alert__description { text-wrap: pretty; }
+.pane--s5res .ads-alert__description:first-child { text-wrap: pretty; }
+.s5-br { display: none; }
+.ds-next.device.device--m:not(.device--ipad) .s5-br { display: inline; }
+.pane--s5res .ads-alert[data-noclose] { padding-right: 0; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body { padding-bottom: 17px; }
+/* Trip details: Service summary card */
+.s5ss { margin: -10px 0 3px; }
+.s5ss__h { margin: 0 0 4px; font-size: 12px; font-weight: 400; line-height: 18px; color: var(--ads-content-text-primary, #051231); }
+.s5ss__list { list-style: none; margin: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5ss__list li { display: flex; align-items: center; gap: 5px; min-height: 20px; font-size: 13px; line-height: 19.5px; }
+.s5ss__list .ads-icon { flex: none; width: 16px; height: 16px; color: var(--ads-content-text-secondary, #534b45); }
+.s5ss__list b, .s5ss__c { flex: 1 1 0; min-width: 0; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5ss__c { display: flex; flex-direction: column; }
+.s5ss__n { flex: none; font-size: 12px; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5ss__self, .s5tr__self { font-size: 12px; font-weight: 400; line-height: 18px; color: var(--ads-content-text-info, #1166d7); }
+/* Trip details: a transfer is a row on the timeline with a ring marker */
+.s5tr__lay { margin: -3px 0 0; padding: 0; display: flex; flex-direction: row; align-items: stretch; gap: 0; background: none; border-radius: 0; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5tr__lay .s5tr__track::before { background: repeating-linear-gradient(to bottom, var(--ads-content-text-info, #1166d7) 0 2px, transparent 2px 4px); }
+.s5tr__lay .s5tr__track::after { content: ''; position: absolute; left: 0; top: 19px; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--ads-content-text-info, #1166d7); border-radius: 50%; background: var(--ads-background-surface-raised, #fff); }
+.s5tr__lay .s5tr__body { padding-bottom: var(--ads-space-12, 12px); }
+.s5tr__self { margin-top: -6px; text-box: trim-both cap alphabetic; }
+/* Trip row: three equal columns with no gap; the arrow runs the full middle column; station names stop 8px short of it */
+.pane--s5res .s5k__trip, .s5tp__times .s5k__trip { gap: 0; }
+.pane--s5res .s5k__trip .s5k__mid, .s5tp__times .s5k__mid { flex: 1 0 0; width: auto; min-width: 0; max-width: none; }
+.pane--s5res .s5k__trip .s5k__col, .s5tp__times .s5k__col { flex: 1 0 0; width: auto; min-width: 0; }
+.pane--s5res .s5k__trip .s5k__stn { width: calc(100% - 8px); }
+.pane--s5res .s5k__arrow, .s5tp__times .s5k__arrow { background: url("data:image/svg+xml,%3Csvg width='4.5' height='7.364' viewBox='0 0 4.5 7.364' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.5 0.5 3.68 3.68 0.5 6.86' stroke='%23534B45' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 4.5px 7.364px no-repeat, linear-gradient(var(--ads-content-text-secondary, #534b45), var(--ads-content-text-secondary, #534b45)) left center / calc(100% - 1px) 1px no-repeat; }
+.s5ss { margin: -5px 0 -2px; }
+.s5tr__stops .ads-link, .ds-next .s5tr__stops .ads-link, .ds-next.device .s5tr__stops .linkbtn { display: block; height: 9px; min-height: 0; margin: 0; line-height: 9px; text-box: none; }
+/* Trimmed one-line text that also truncates was clipping descenders (the "g" in Regional, the comma in "New York, NY"): give the box room and pull it back */
+.s5k__head--page .s5k__name, .s5tp__band .s5k__name, .s5tr__stn > span { padding-block: 4px; margin-block: -4px; }
+.s5tr__stn { gap: 11.5px; }
+.s5ss { margin-bottom: 0; }
+.s5ss__h { margin-bottom: 3px; }
+.pane--s5trip .pane__foot .s5tp__cap { position: relative; top: -4px; }
+.s5tp__cos .s5-class__name { position: relative; top: -1px; }
+/* Sort & Filter sheet: starts 66px down; the Sort by card has one border */
+.ds-next.device.device--m:not(.device--ipad) .info-sheet:has(.s5-sf--m) { max-height: calc(100% - 60px); }
+.s5-sf--m .s5-sfl__in { border: 0; }
+.pane--s5res .s5k__trip .s5k__stn { width: calc(100% - 6px); }
+.pane--s5res .ads-alert ~ .s5c.s5c--pay { margin-top: 1px; }
+.s5-empty { padding-top: 20px; }
+/* New train flag: the header row keeps its 40px under the 24px flag band */
+.pane--s5res .s5k__head.s5k__head--page:has(.s5k__new), .ds-next .pane--s5res .s5k__head.s5k__head--page:has(.s5k__new) { height: 60px; padding-top: 32px; padding-bottom: 12px; }
+.ds-next.device.device--m:not(.device--ipad) .net-alert { margin-bottom: -1px; }
+.ds-next.device.device--m:not(.device--ipad) .net-alert .ads-alert__title { position: relative; top: -2px; }
+.ds-next.device.device--m:not(.device--ipad) .net-alert :is(.ads-alert__description, .ads-alert__actions) { position: relative; top: -1px; }
+.pane--s5res .s5k__head--page .s5k__new { display: flex; align-items: center; height: 24px; box-sizing: border-box; }

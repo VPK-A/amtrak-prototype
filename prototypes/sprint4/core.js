@@ -261,7 +261,7 @@ function netAlert(r) {
   const a = r.u.alert; if (!a) return '';
   if (a.kind === 'offline') return alertBox('warning', 'You’re offline', `Connect to the internet to ${a.what}. Everything you entered is kept.`);
   if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', alertLink('retry', 'Try again'), true);
-  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true); // NMA-759 AC#3/AC#4: retry or dismiss
+  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true).replace('class="ads-alert ', 'class="ads-alert net-alert '); // NMA-759 AC#3/AC#4: retry or dismiss
   if (a.kind === 'custom') return alertBox(a.tone, a.title, a.text, a.action || '');
   return '';
 }
@@ -359,7 +359,7 @@ var render = function () {
 function renderDevice() {
   OFFLINE_TOAST = null;
   const n = nav(), overlay = !!(n.sheet || n.cover || n.dialog || n.info || n.native);
-  let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right">${ic('wifi', 'ads-icon--sm')}<span class="dev-batt"></span></span></div>`;
+  let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right"><svg class="dev-cell" width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5.3" y="5.5" width="3" height="6.5" rx="1"/><rect x="10.7" y="3" width="3" height="9" rx="1"/><rect x="16" y="0" width="3" height="12" rx="1"/></svg><svg class="dev-wifi" width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.3 4.3a10.4 10.4 0 0 1 14.4 0"/><path d="M4.2 7.3a6.3 6.3 0 0 1 8.6 0"/><path d="M8.5 11.6 6.7 9.8a2.6 2.6 0 0 1 3.6 0z" fill="currentColor" stroke="none"/></svg><svg class="dev-batt" width="27" height="12" viewBox="0 0 27 12" fill="currentColor"><rect x="0" y="0" width="25" height="12" rx="3.8"/><rect x="26" y="4" width="1.2" height="4" rx=".6" opacity=".45"/></svg></span></div>`;
   h += `<div class="app app--${n.tab}" ${overlay ? 'inert' : ''}>${IPAD() ? ipadNav() : appHeader()}<main class="app-main" data-scroll="main" aria-label="${esc(tabLabel(n.tab))}">${TABS[n.tab]()}</main>${IPAD() ? '' : tabBar()}</div>`;
   if (n.sheet) h += renderSheet(n.sheet, !!(n.cover || n.dialog || n.info || n.native));
   if (n.cover) h += renderCover(n.cover, !!(n.dialog || n.info));

@@ -1378,3 +1378,19 @@ Implementation notes for the motion system:
 - Each screen in a push has an opaque background, so the screen underneath doesn't show through the one sliding over it.
 - The dimming of the screen underneath is a veil (`::after` opacity), not a filter, so nothing is repainted while it moves.
 - The screen behind a sheet holds its settled-back scale in CSS (`.has-overlay .app`) for as long as the sheet is up.
+
+## Sprint 5 screen gallery parity (17 Dec 2026)
+
+The prototype's Figma view (iPhone, portrait, light) was matched to the Sprint 5 screen gallery (Figma `RQjEESMngqw2Uxodb979dD`, section `600:34080`). Screens were compared pixel by pixel at 390 × 844.
+
+- **Status bar:** 17px time 20px from the edge; signal, Wi-Fi and a full battery.
+- **Delayed trips (cards and Trip details):** no "Delayed" label in the card corner. Under each new time, the scheduled time is struck through and "Delayed" follows, both 13px in the warning color. Screen readers also get "by N minutes".
+- **Trip row:** times are 17px; three equal columns; the arrow fills the middle column; "Details" is 13px; "+ 1 service", transfer counts and "Sale" are 12px.
+- **Alerts:** the border alert reads "Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document." and can't be closed. The points alert is one line: "Promo codes and coupons don’t apply to points. Passenger discounts still apply."
+- **Alert and info dialogs:** the body starts 8px under the header, 26px lines, 16px between blocks, a bold "Service alert · date" line and bold section headings that sit on their paragraph.
+- **No trains match your filters:** a centered message with a "Clear filters" link (was a warning alert).
+- **Sort & Filter:** "Sort and Filter" / "Sort & Filter" capitalization, "(n)" count in the link, time ranges with a hyphen ("12am - 6am").
+- **Trip details:** a Service summary card when a trip has more than one service; a transfer is a row on the timeline ("Transfer", city, "45min layover", "Self-transfer required"); route times show the new time only for a delayed train.
+- **Round trip:** the "Step 1 of 2" line is for screen readers only (the header names the leg).
+
+Kept on purpose where the gallery differs (rules or content, not layout): Departure time as the default sort, canceled and sold-out trips in the list, each service's own stops and times in Trip details for multi-service trips, "Operated by a partner bus company", the amenities list, and "6pm - 12am" (the gallery reads "6pm - 12pm").

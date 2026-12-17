@@ -105,7 +105,7 @@ function alertCloses() {
   const dev = $('#device'); if (!dev) return; const v = V(), sk = alertScreenKey();
   if (v.alertScreen !== sk) { v.alertScreen = sk; v.alertOff = new Set(); }
   $$('.ads-alert', dev).forEach(el => {
-    if (el.closest('.cover-layer, .mo-ghost')) return;
+    if (el.closest('.cover-layer, .mo-ghost') || el.hasAttribute('data-noclose')) return;
     const k = alertKey(el); if (!k) return;
     if (v.alertOff.has(k)) { el.remove(); return; }
     if ([...el.children].some(c => c.matches('button, .ads-icon-btn') && (/^(Dismiss|Close)/i.test(c.getAttribute('aria-label') || '') || /close|dismiss/i.test((c.dataset.a || '') + ' ' + c.className)))) return; // has its own close

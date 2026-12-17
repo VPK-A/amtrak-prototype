@@ -1628,12 +1628,12 @@ body:not(.chrome-hidden) .main { grid-template-columns: minmax(0, 1fr) calc(var(
 .device--ipad { border-radius: 26px; box-shadow: 0 0 0 14px #111, 0 0 0 15px #444, 0 24px 60px rgb(0 0 0 / 0.3); }
 .device--iphone.device--landscape { border-radius: 40px; }
 #deviceBox { margin: 14px; }
-.dev-status { position: absolute; top: 0; left: 0; right: 0; height: 50px; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; font-size: 15px; font-weight: 600; pointer-events: none; }
+/* Figma Sprint 5 gallery (600:34080): 17px time 20px from the edge, centered 32px down; signal, Wi-Fi and a full battery */
+.dev-status { position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 17px; font-weight: 600; pointer-events: none; }
 .device--ipad .dev-status, .device--landscape .dev-status { height: 26px; padding: 0 24px; font-size: 13px; }
 .device--iphone.device--landscape .dev-status { padding: 0 56px; }
-.dev-status__right { display: flex; align-items: center; gap: 6px; }
-.dev-batt { width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; position: relative; }
-.dev-batt::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+.dev-status__right { display: flex; align-items: center; gap: 7px; }
+.dev-status svg { display: block; flex: none; }
 .app { position: absolute; inset: 50px 0 0; display: flex; flex-direction: column; }
 .device--ipad .app, .device--landscape .app { top: 26px; }
 .device--iphone.device--landscape .app { left: 44px; right: 44px; }
@@ -2762,6 +2762,7 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .navstage__top, .navstage__under { will-change: transform; }
 /* Each screen in a push is opaque, so the screen underneath never shows through the one sliding over it */
 .psheet__panes, .navstage, .navstage__top, .navstage__under { background-color: inherit; }
+.dev-status > span:first-child { position: relative; top: 1px; }
 
 /* ADS Next: this branch's only design system
    The concept normalized against ADS Next (Global) and Mobile ADS. Every rule is scoped to .ds-next, which
@@ -5538,6 +5539,92 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .device .s5-sf__actions--m { box-shadow: 0 2px 0 var(--ads-background-surface-raised, #fff); }
 .device .s5-sf__actions:not(.s5-sf__actions--m) { padding-bottom: max(var(--ads-space-20), env(safe-area-inset-bottom, 0px)); }
 
+/* ---- Sprint 5 screen gallery parity (Figma RQjEESMngqw2Uxodb979dD 600:34080, 17 Dec 2026) ---- */
+/* Delayed: no label in the card corner. Under each new time: the scheduled time struck through, then "Delayed", both 13px in the warning color. */
+.s5k__late { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s5k__late > * { width: 100%; }
+.s5k__was, .s5k__delayed { display: block; height: 9px; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-warning, #bc4d00); text-box: trim-both cap alphabetic; }
+.s5k__was { text-decoration: line-through; }
+/* Alert and info dialogs on results: the body starts 8px under the 52px header; a heading sits on its paragraph; 16px between blocks */
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-head { margin-bottom: 8px; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body { padding: 1px 24px 16px; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p:first-child { text-box: none; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p.s5-ih { margin-bottom: 0; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p.s5-ih > b { font-size: 17px; font-weight: 600; }
+/* Filters that match nothing: a centered message under the results count, not an alert */
+.s5-empty { display: flex; flex-direction: column; align-items: center; gap: var(--ads-space-8, 8px); padding: 34px 0 var(--ads-space-32, 32px); text-align: center; }
+.s5-empty p { margin: 0; }
+.s5-empty__t { font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--ads-content-text-primary, #051231); }
+.s5-empty__b { font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+/* Round trip: the header names the leg, so the step line is for screen readers only */
+.pane--s5res .s5-head__step { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pane--s5res .s5-head:not(:has(> :nth-child(2))) { display: contents; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body:not(:has(.s5-prt)) { gap: 0; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p { line-height: 26px; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body > p > b:first-child { font-size: 17px; }
+/* Alerts under the Compare classes band start where the Pay with points card does; one that can't be closed keeps the close button's column */
+.pane--s5res .s5fh + .ads-alert { margin-top: 5px; }
+.pane--s5res .ads-alert[data-noclose] { padding-right: 44px; }
+.pane--s5res .ads-alert__description:first-child { text-wrap: balance; }
+.s5-empty { gap: 2px; padding-top: 21px; }
+.s5-empty .s5-empty__l { position: relative; align-self: center; min-height: 0; line-height: 1.5; }
+.s5-empty .s5-empty__l::after { content: ""; position: absolute; inset: -12px; }
+/* Type sizes from the gallery: times 17px, Details 13px, "+ 1 service", transfers and Sale 12px */
+.pane--s5res .s5k__time, .s5tp__times .s5k__time { font-size: 17px; }
+.s5k__head--page .s5k__dt { font-size: 13px; }
+.s5k__plus, .s5k__type, .s5k__self, .s5k .s5-class__sale { font-size: 12px; }
+.pane--s5res .s5pw__s, .pane--s5res .s5n { position: relative; top: -1px; }
+.pane--s5res .ads-alert ~ .s5c.s5c--pay { margin-top: 0; }
+.pane--s5res .ads-alert__description { text-wrap: pretty; }
+.pane--s5res .ads-alert__description:first-child { text-wrap: pretty; }
+.s5-br { display: none; }
+.ds-next.device.device--m:not(.device--ipad) .s5-br { display: inline; }
+.pane--s5res .ads-alert[data-noclose] { padding-right: 0; }
+.ds-next.device.device--m:not(.device--ipad):has(.pane--s5res) .info-sheet--dlg .info-body { padding-bottom: 17px; }
+/* Trip details: Service summary card */
+.s5ss { margin: -10px 0 3px; }
+.s5ss__h { margin: 0 0 4px; font-size: 12px; font-weight: 400; line-height: 18px; color: var(--ads-content-text-primary, #051231); }
+.s5ss__list { list-style: none; margin: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); }
+.s5ss__list li { display: flex; align-items: center; gap: 5px; min-height: 20px; font-size: 13px; line-height: 19.5px; }
+.s5ss__list .ads-icon { flex: none; width: 16px; height: 16px; color: var(--ads-content-text-secondary, #534b45); }
+.s5ss__list b, .s5ss__c { flex: 1 1 0; min-width: 0; font-weight: 600; color: var(--ads-content-text-secondary, #534b45); }
+.s5ss__c { display: flex; flex-direction: column; }
+.s5ss__n { flex: none; font-size: 12px; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5ss__self, .s5tr__self { font-size: 12px; font-weight: 400; line-height: 18px; color: var(--ads-content-text-info, #1166d7); }
+/* Trip details: a transfer is a row on the timeline with a ring marker */
+.s5tr__lay { margin: -3px 0 0; padding: 0; display: flex; flex-direction: row; align-items: stretch; gap: 0; background: none; border-radius: 0; font-size: 13px; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s5tr__lay .s5tr__track::before { background: repeating-linear-gradient(to bottom, var(--ads-content-text-info, #1166d7) 0 2px, transparent 2px 4px); }
+.s5tr__lay .s5tr__track::after { content: ''; position: absolute; left: 0; top: 19px; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--ads-content-text-info, #1166d7); border-radius: 50%; background: var(--ads-background-surface-raised, #fff); }
+.s5tr__lay .s5tr__body { padding-bottom: var(--ads-space-12, 12px); }
+.s5tr__self { margin-top: -6px; text-box: trim-both cap alphabetic; }
+/* Trip row: three equal columns with no gap; the arrow runs the full middle column; station names stop 8px short of it */
+.pane--s5res .s5k__trip, .s5tp__times .s5k__trip { gap: 0; }
+.pane--s5res .s5k__trip .s5k__mid, .s5tp__times .s5k__mid { flex: 1 0 0; width: auto; min-width: 0; max-width: none; }
+.pane--s5res .s5k__trip .s5k__col, .s5tp__times .s5k__col { flex: 1 0 0; width: auto; min-width: 0; }
+.pane--s5res .s5k__trip .s5k__stn { width: calc(100% - 8px); }
+.pane--s5res .s5k__arrow, .s5tp__times .s5k__arrow { background: url("data:image/svg+xml,%3Csvg width='4.5' height='7.364' viewBox='0 0 4.5 7.364' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.5 0.5 3.68 3.68 0.5 6.86' stroke='%23534B45' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 4.5px 7.364px no-repeat, linear-gradient(var(--ads-content-text-secondary, #534b45), var(--ads-content-text-secondary, #534b45)) left center / calc(100% - 1px) 1px no-repeat; }
+.s5ss { margin: -5px 0 -2px; }
+.s5tr__stops .ads-link, .ds-next .s5tr__stops .ads-link, .ds-next.device .s5tr__stops .linkbtn { display: block; height: 9px; min-height: 0; margin: 0; line-height: 9px; text-box: none; }
+/* Trimmed one-line text that also truncates was clipping descenders (the "g" in Regional, the comma in "New York, NY"): give the box room and pull it back */
+.s5k__head--page .s5k__name, .s5tp__band .s5k__name, .s5tr__stn > span { padding-block: 4px; margin-block: -4px; }
+.s5tr__stn { gap: 11.5px; }
+.s5ss { margin-bottom: 0; }
+.s5ss__h { margin-bottom: 3px; }
+.pane--s5trip .pane__foot .s5tp__cap { position: relative; top: -4px; }
+.s5tp__cos .s5-class__name { position: relative; top: -1px; }
+/* Sort & Filter sheet: starts 66px down; the Sort by card has one border */
+.ds-next.device.device--m:not(.device--ipad) .info-sheet:has(.s5-sf--m) { max-height: calc(100% - 60px); }
+.s5-sf--m .s5-sfl__in { border: 0; }
+.pane--s5res .s5k__trip .s5k__stn { width: calc(100% - 6px); }
+.pane--s5res .ads-alert ~ .s5c.s5c--pay { margin-top: 1px; }
+.s5-empty { padding-top: 20px; }
+/* New train flag: the header row keeps its 40px under the 24px flag band */
+.pane--s5res .s5k__head.s5k__head--page:has(.s5k__new), .ds-next .pane--s5res .s5k__head.s5k__head--page:has(.s5k__new) { height: 60px; padding-top: 32px; padding-bottom: 12px; }
+.ds-next.device.device--m:not(.device--ipad) .net-alert { margin-bottom: -1px; }
+.ds-next.device.device--m:not(.device--ipad) .net-alert .ads-alert__title { position: relative; top: -2px; }
+.ds-next.device.device--m:not(.device--ipad) .net-alert :is(.ads-alert__description, .ads-alert__actions) { position: relative; top: -1px; }
+.pane--s5res .s5k__head--page .s5k__new { display: flex; align-items: center; height: 24px; box-sizing: border-box; }
+
 /* =====================================================================================================
    Master Screens (Figma "NEW - Master Screens", page 9042:233343): iPhone, portrait.
    Loaded last. Values come from the masters' Booking Template, Modal Header, .modalSubheader, Tabs and
@@ -7705,7 +7792,7 @@ function netAlert(r) {
   const a = r.u.alert; if (!a) return '';
   if (a.kind === 'offline') return alertBox('warning', 'You’re offline', `Connect to the internet to ${a.what}. Everything you entered is kept.`);
   if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', alertLink('retry', 'Try again'), true);
-  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true); // NMA-759 AC#3/AC#4: retry or dismiss
+  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true).replace('class="ads-alert ', 'class="ads-alert net-alert '); // NMA-759 AC#3/AC#4: retry or dismiss
   if (a.kind === 'custom') return alertBox(a.tone, a.title, a.text, a.action || '');
   return '';
 }
@@ -7803,7 +7890,7 @@ var render = function () {
 function renderDevice() {
   OFFLINE_TOAST = null;
   const n = nav(), overlay = !!(n.sheet || n.cover || n.dialog || n.info || n.native);
-  let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right">${ic('wifi', 'ads-icon--sm')}<span class="dev-batt"></span></span></div>`;
+  let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right"><svg class="dev-cell" width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5.3" y="5.5" width="3" height="6.5" rx="1"/><rect x="10.7" y="3" width="3" height="9" rx="1"/><rect x="16" y="0" width="3" height="12" rx="1"/></svg><svg class="dev-wifi" width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.3 4.3a10.4 10.4 0 0 1 14.4 0"/><path d="M4.2 7.3a6.3 6.3 0 0 1 8.6 0"/><path d="M8.5 11.6 6.7 9.8a2.6 2.6 0 0 1 3.6 0z" fill="currentColor" stroke="none"/></svg><svg class="dev-batt" width="27" height="12" viewBox="0 0 27 12" fill="currentColor"><rect x="0" y="0" width="25" height="12" rx="3.8"/><rect x="26" y="4" width="1.2" height="4" rx=".6" opacity=".45"/></svg></span></div>`;
   h += `<div class="app app--${n.tab}" ${overlay ? 'inert' : ''}>${IPAD() ? ipadNav() : appHeader()}<main class="app-main" data-scroll="main" aria-label="${esc(tabLabel(n.tab))}">${TABS[n.tab]()}</main>${IPAD() ? '' : tabBar()}</div>`;
   if (n.sheet) h += renderSheet(n.sheet, !!(n.cover || n.dialog || n.info || n.native));
   if (n.cover) h += renderCover(n.cover, !!(n.dialog || n.info));
@@ -11059,7 +11146,7 @@ function alertCloses() {
   const dev = $('#device'); if (!dev) return; const v = V(), sk = alertScreenKey();
   if (v.alertScreen !== sk) { v.alertScreen = sk; v.alertOff = new Set(); }
   $$('.ads-alert', dev).forEach(el => {
-    if (el.closest('.cover-layer, .mo-ghost')) return;
+    if (el.closest('.cover-layer, .mo-ghost') || el.hasAttribute('data-noclose')) return;
     const k = alertKey(el); if (!k) return;
     if (v.alertOff.has(k)) { el.remove(); return; }
     if ([...el.children].some(c => c.matches('button, .ads-icon-btn') && (/^(Dismiss|Close)/i.test(c.getAttribute('aria-label') || '') || /close|dismiss/i.test((c.dataset.a || '') + ' ' + c.className)))) return; // has its own close
@@ -12985,17 +13072,17 @@ INFO['s5-fares'] = { title: 'Compare fare types', body: () => {
 const S5_PR_RULES = [['Coach', '20% discount; fully refundable', 'Fully refundable'], ['Business (non-Acela)', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Private rooms', '20% discount; refundable with a $25 cancellation fee', '$25 fee; non-refundable'], ['Acela Business', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Acela First', '20% discount; refundable with a $40 cancellation fee', '$40 fee; non-refundable']];
 const S5_PR_LATE = { Business: 10, Rooms: 25, First: 40 };
 INFO['s5-prpolicy'] = { title: 'Pass Rider pricing', body: () => `<h3 class="s5-prh">Leisure travel</h3><p class="s5-prp">Prices shown are retail fares. Your Pass Rider discount is applied when you choose a fare. Within 1 hour of departure, the discounted Pass Rider fare is shown instead.</p><p class="s5-prp">Child and disability discounts are applied on top of your Pass Rider discount.</p><div class="s5-prt" role="table" aria-label="Leisure pass fare rules"><div role="row" class="s5-prt__r s5-prt__r--h"><span role="columnheader">Class</span><span role="columnheader">More than 1 hour before departure</span><span role="columnheader">1 hour or less before departure</span></div>${S5_PR_RULES.map(([c, a, z]) => `<div role="row" class="s5-prt__r"><span role="rowheader">${c}</span><span role="cell">${a}</span><span role="cell">${z}</span></div>`).join('')}</div><h3 class="s5-prh">Business travel</h3><p class="s5-prp">Every class you can book shows $0. On Acela, Business class is available, First class isn’t.</p><p class="info-draft">Sample policy. The policy text comes from the content source (AEM).</p>${snote('NMA-1140 (Ready for Design): classes offered and Pass Rider prices come from the back end; the app shows what’s returned. Auto Train restrictions are NMA-1016. Leisure discount details on results are NMA-764 (grooming). Testing can’t finish before Jan 18; design and build are in Sprint 5.')}` };
-INFO['s5-border'] = { title: 'Crossing the U.S.–Canada border', body: () => `<p><b>Before you book</b></p><p>Every traveler needs a valid passport or other approved travel document. Enter each traveler’s name exactly as it appears on that document.</p><p><b>At the border</b></p><p>Customs and immigration officers board the train or meet it at the station. Inspections can add time to your trip.</p><p><b>Who can cross</b></p><p>Entry rules depend on your citizenship and travel history. Check that every traveler is eligible to enter before you book.</p><p><b>When you arrive</b></p><p>Stay in your seat with your documents ready until officers clear the train. Some travelers are asked for a second, more detailed screening, which can take longer.</p><p><b>Good to know</b></p><p>Arrive at least 60 minutes before departure. Children traveling without both parents may need a consent letter.</p><p class="info-draft">Sample content. Requirements come from the content source.</p>${snote('NMA-1095: shown only when the trip crosses the U.S.–Canada border. Content is configurable and available offline.')}` };
+INFO['s5-border'] = { title: 'Crossing the U.S.–Canada border', body: () => `<p class="s5-ih"><b>Before you book</b></p><p>Every traveler needs a valid passport or other approved travel document. Enter each traveler’s name exactly as it appears on that document.</p><p class="s5-ih"><b>At the border</b></p><p>Customs and immigration officers board the train or meet it at the station. Inspections can add time to your trip.</p><p class="s5-ih"><b>Who can cross</b></p><p>Entry rules depend on your citizenship and travel history. Check that every traveler is eligible to enter before you book.</p><p class="s5-ih"><b>When you arrive</b></p><p>Stay in your seat with your documents ready until officers clear the train. Some travelers are asked for a second, more detailed screening, which can take longer.</p><p class="s5-ih"><b>Good to know</b></p><p>Arrive at least 60 minutes before departure. Children traveling without both parents may need a consent letter.</p><p class="info-draft">Sample content. Requirements come from the content source.</p>${snote('NMA-1095: shown only when the trip crosses the U.S.–Canada border. Content is configurable and available offline.')}` };
 // NMA-758 (Ready for Design): Sort (one option; Departure time by default since the 15 Dec 2026 design update, the story says Most direct) and Filters (time of day, route, class of
 // service, add-ons; any number, OR within a group). Routes, classes and add-ons come from the trips returned.
 // Exit discards changes; Show trains saves them; Clear all resets to the default. Works offline.
-const S5_TOD = [['night', '12am – 6am', 0, 360], ['morning', '6am – 12pm', 360, 720], ['afternoon', '12pm – 6pm', 720, 1080], ['evening', '6pm – 12am', 1080, 1440]];
+const S5_TOD = [['night', '12am - 6am', 0, 360], ['morning', '6am - 12pm', 360, 720], ['afternoon', '12pm - 6pm', 720, 1080], ['evening', '6pm - 12am', 1080, 1440]];
 const S5_ADDONS = ['Bike', 'Pet', 'Golf'];
 const s5FiltCount = f => f.tod.length + f.route.length + f.cls.length + f.add.length;
 const s5Filtered = (list, f) => list.filter(t => (!f.tod.length || f.tod.some(k => { const x = S5_TOD.find(y => y[0] === k), m = t.dep % 1440; return m >= x[2] && m < x[3]; }))
   && (!f.route.length || t.routes.some(r => f.route.includes(r))) && (!f.cls.length || f.cls.some(k => k in t.cls)) && (!f.add.length || f.add.some(a => t.add.includes(a))));
 const s5Leg = () => { const sh = sheet(), top = sh && sh.stack[sh.stack.length - 1]; return top && top.p && top.p.leg === 'ret' ? 'ret' : 'dep'; };
-INFO['s5-sort'] = { title: 'Sort & filter', body: () => {
+INFO['s5-sort'] = { title: 'Sort & Filter', body: () => {
   const st = s5(), d = st.draft = st.draft || { sort: st.sort, f: JSON.parse(JSON.stringify(st.filt)), open: { route: st.filt.route.length > 0 } };
   const all = s5Trips(D().booking, s5Leg()).list;
   const routes = [...new Set(all.flatMap(t => t.routes))], clss = S5_CLASS_ORDER.filter(k => all.some(t => k in t.cls)), adds = S5_ADDONS.filter(a => all.some(t => t.add.includes(a)));
@@ -13200,22 +13287,24 @@ function s5TripRoute(t, r) {
   const multi = t.segs > 1, delayed = t.status === 'delayed';
   const segs = multi ? s5Segs(t, r).map(q => Object.assign({}, q, { dep: q.dep - t.delay, arr: q.arr - t.delay })) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train', from: ST[r.from], to: ST[r.to], dep: t.dep, arr: t.arr, layover: 0 }];
   const dt = m => `${parse(addDays(r.date, Math.floor(m / 1440))).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}, `;
-  const tm = m => delayed ? `${dt(m + t.delay)}<s class="s5f__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s> <b><span class="ads-sr-only">Now </span>${s5kTime(m + t.delay)}</b>` : `${dt(m)}${s5kTime(m)}`;
+  const tm = m => delayed ? `${dt(m + t.delay)}${s5kTime(m + t.delay)}<span class="ads-sr-only"> (scheduled ${s5kTime(m)})</span>` : `${dt(m)}${s5kTime(m)}`;
   const stn = q => `<span class="s5tr__stn"><span>${esc(q.city)}, ${q.st}</span><span>${esc(q.name)}</span><span>${q.code}</span></span>`;
   const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
   const rows = segs.map((q, i) => {
     const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep;
     const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
     const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5tr__row s5tr__row--stop"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(x0)}</span></span><span class="s5tr__t">${tm(m)}</span></span></li>`; }).join('') : '';
-    const lay = q.layover ? `<p class="s5tr__lay"><span class="s5tr__lab">Layover</span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${s5kDur(q.layover)}</span></span>${t.self ? '<span class="s5tr__self">Self-transfer: you make this connection on your own. Allow time to collect your bags and reach your next departure.</span>' : ''}</p>` : '';
+    const lay = q.layover ? `<p class="s5tr__lay"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Transfer</span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${s5kDur(q.layover)} layover</span></span>${t.self ? '<span class="s5tr__self">Self-transfer required<span class="ads-sr-only">: you make this connection on your own. Allow time to collect your bags and reach your next departure.</span></span>' : ''}</span></p>` : '';
     return `<section class="s5tr" aria-label="Service ${i + 1}: ${esc(q.name)}"><ol class="s5tr__tl">
       <li class="s5tr__row s5tr__row--start"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b></span>${op ? `<span class="s5tr__op">${esc(op)}</span>` : ''}<span class="s5tr__lab">Departs</span><span class="s5tr__val">${stn(q.from)}<span class="s5tr__t">${tm(q.dep)}</span></span></span></li>
       <li class="s5tr__row s5tr__row--gap"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__val"><span class="s5tr__stops"><b>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'}` : nonstop ? 'Nonstop' : 'Direct'}</b>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</span><span class="s5tr__t">${s5kDur(span)}</span></span></span></li>${mid}
       <li class="s5tr__row s5tr__row--end"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Arrives</span><span class="s5tr__val">${stn(q.to)}<span class="s5tr__t">${tm(q.arr)}</span></span></span></li></ol></section>${lay}`;
   }).join('');
   const xb = t.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-  const note = delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
-  return `${note}${xb}${rows}${multi ? `<p class="s5tr__tot">Total trip time: ${s5kDur(t.dur)}</p>` : ''}`;
+  const note = delayed ? `<p class="ads-sr-only">This train is running ${t.delay} minutes late.</p>` : '';
+  // Figma gallery TD.3: more than one service starts with a Service summary (each service, and each transfer between them)
+  const sum = multi ? `<section class="s5ss" aria-labelledby="s5ss-h"><p class="s5ss__h" id="s5ss-h">Service summary</p><ul class="s5ss__list">${segs.map((q, i) => `<li>${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b><span class="s5ss__n">Service ${i + 1}</span></li>${q.layover ? `<li>${ic('trip-multisegment', 'ads-icon--sm')}<span class="s5ss__c"><b>${esc(q.to.city)}, ${q.to.st}</b>${t.self ? '<span class="s5ss__self">Self-transfer required</span>' : ''}</span><span class="s5ss__n">Transfer ${i + 1}</span></li>` : ''}`).join('')}</ul></section>` : '';
+  return `${note}${xb}${sum}${rows}${multi ? `<p class="s5tr__tot ads-sr-only">Total trip time: ${s5kDur(t.dur)}</p>` : ''}`;
 }
 function s5TripAmenities(t, r) {
   const multi = t.segs > 1;
@@ -13238,9 +13327,9 @@ SCR.s5trip = (r, ri) => {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
-  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
-  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}</span>` : ''}</span>`;
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
+  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}</span>` : ''}${t.self ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
   const tab = s5().dtab === 'services' ? 'services' : 'route', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
   const noteTxt = it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : b.pay === 'points' && ['standard', 'personal'].includes(it) ? 'Prices in points, per traveler, one way' : 'Seat prices are per traveler, one way';
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
@@ -13265,10 +13354,10 @@ function s5C2Card(t, r, b, ctx, x) {
   // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
   // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
   const badges = exp ? [] : [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
-  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : delayed ? `<span class="s5k__status s5k__status--warn">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span>` : '';
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
   const discRow = exp && x.disc && !x.canceled && !soldOut ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount will be applied to cart: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount will be applied to cart</span></button>` : '';
   const status = discRow ? `<div class="s5k__tags">${discRow}${statusTxt}</div>` : badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
-  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${(exp ? s5tpDate : s5kDate)(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
+  const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${(exp ? s5tpDate : s5kDate)(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi && !exp ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}${exp && t.self ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
   const extra = x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight');
   // Class buttons: "from" before each price, the Sale tag in the corner, and the seats left as the back end sends them
@@ -13353,7 +13442,7 @@ function s5Alerts(res) {
 A['s5-al-x'] = t => { (s5().alx || (s5().alx = {}))[t.dataset.k] = 1; pendingFocus = '[data-a="s5-al-x"], [data-a="s5-sf-open"]'; render(); };
 A['s5-nof-x'] = () => { s5().nofX = JSON.stringify(s5().filt); pendingFocus = '[data-a="s5-sf-open"]'; render(); };
 A['s5-alert'] = t => openInfo(`s5-alert:${t.dataset.i}`, `[data-a="s5-alert"][data-i="${t.dataset.i}"]`);
-{ const base = infoTopic; infoTopic = function (topic) { if (!topic.startsWith('s5-alert:')) return base(topic); const a = s5Alerts(s5Trips(D().booking, s5Leg()))[+topic.split(':')[1]]; return { title: a[3], dlg: true, body: () => `<p class="ads-overline">${a[2]} · ${fmtShort(a[6])}</p><p>${a[4]}</p><p>${a[5]}</p><p class="info-draft">Sample alert. Alerts and their expiry come from the back end (AEM).</p>` }; }; }
+{ const base = infoTopic; infoTopic = function (topic) { if (!topic.startsWith('s5-alert:')) return base(topic); const a = s5Alerts(s5Trips(D().booking, s5Leg()))[+topic.split(':')[1]]; return { title: a[3], dlg: true, body: () => `<p class="s5-ih"><b>${a[2]} · ${fmtShort(a[6])}</b></p><p>${a[4]}</p><p>${a[5]}</p><p class="info-draft">Sample alert. Alerts and their expiry come from the back end (AEM).</p>` }; }; }
 
 // ---------- Results screen ----------
 SCR.handoff = (r, ri) => {
@@ -13387,8 +13476,8 @@ SCR.handoff = (r, ri) => {
     <div class="s5-tools__links">${infoLink('s5-classes', 'Compare classes')}${all.length > 1 ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-sf-open" aria-label="Sort and filter${nf ? ` ${nf}` : ''}. Sorted by ${S5_SORTS[s5().sort][0]}${nf ? `, ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and filter${nf ? ` <span class="ads-badge ads-badge--info s5-sf__n">${nf}</span>` : ''}</button>` : ''}</div>
     ${nf && list.length ? `<p class="s5-sf__shown" role="status">Showing ${list.length} of ${all.length} trains · sorted by ${S5_SORTS[s5().sort][0].toLowerCase()}</p>` : ''}
     <p class="s5-proposed">${[s5Disc(b) ? ['Discount pricing', 'strikethrough'] : null, s5c() === 'c1' ? (s5v() === 'legacy' ? ['Concept Update 1', 'compare classes'] : null) : s5c() === 'c3' ? ['Concept Update 3', 'rails'] : s5c() === 'c4' ? ['Concept Update 4', 'departure board'] : null].filter(Boolean).map(([id, l]) => `<span class="ads-lock s5-tag">Proposed · ${id} ${l}</span>`).join('')}</p></div>`;
-  const border = res.border ? alertBox('info', 'This trip crosses the U.S.–Canada border', 'Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')) : '';
-  const ptsCode = pts && b.code && b.codeState !== 'ineligible' ? alertBox('info', 'Promo codes and coupons don’t apply to points', `Your code ${esc(b.code.code || b.codeText)} isn’t used while prices are in points. It comes back if you switch to cash. Passenger discounts still apply.`) : '';
+  const border = res.border ? alertBox('info', 'This trip crosses the U.S.–<br class="s5-br">Canada border', 'Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document.', infoLink('s5-border', 'What to expect')).replace('<div class="ads-alert ', '<div data-noclose class="ads-alert ') : '';
+  const ptsCode = pts && b.code && b.codeState !== 'ineligible' ? alertBox('info', '', 'Promo codes and coupons don’t apply to points. Passenger discounts still apply.') : '';
   const noAssist = b.s5NoAssist ? alertBox('warning', 'Searching without your assistance request', `The assistance you asked for isn’t available at ${esc(ST[b.from].name)}. You chose to continue without it.`) : '';
   const allSold = all.length && !all.some(t => t.low !== Infinity && t.status !== 'canceled') ? alertBox('info', 'Every train is sold out', 'You can still see the full schedule. Go back to try another date.') : '';
   // Figma Master Screens (Service and Station Alerts): each alert is an ADS Alert banner with its type, one line and Read more.
@@ -13419,7 +13508,7 @@ SCR.handoff = (r, ri) => {
   if (sd && !all.length) trips = `<div class="s5-nofilt s5-noret" role="status"><p class="ads-body"><b>No return trains after your departure arrives</b></p><p class="ads-body-small">${sdOut} arrives in ${esc(ST[res.to].city)} at ${sdArr}${sd.out.days ? ' the next day' : ''}. A same-day return has to leave at least ${S5_RT_BUFFER} minutes later, and no train on ${fmtShort(res.date)} does.</p><div class="s5-noret__acts"><button class="ads-btn ads-btn--primary ads-btn--sm" type="button" data-a="s5-outagain">Choose another departure</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-edit">Change return date</button></div></div>`;
   if (!list.length && all.length) {
     const fk = JSON.stringify(s5().filt);
-    if (figV === 'f1') { trips = ''; if (s5().nofX !== fk) alerts += `<ul class="s5-alerts__list s5-nofilt-al" role="status">${s5Al('warning', 'No trains match your filters', 'Try fewer filters to see more trains.', '<button class="ads-link linkbtn s5-al__l" type="button" data-a="s5-sf-reset">Clear filters</button>', '<button class="ads-icon-btn s5-al__x" type="button" data-a="s5-nof-x" aria-label="Dismiss: No trains match your filters">' + ic('close') + '</button>')}</ul>`; }
+    if (figV === 'f1') trips = `<div class="s5-empty" role="status"><p class="s5-empty__t">No trains match your filters</p><p class="s5-empty__b">Try fewer filters to see more trains.</p><button class="ads-link ads-link--sm linkbtn s5-empty__l" type="button" data-a="s5-sf-reset">Clear filters</button></div>`;
     else trips = `<div class="s5-nofilt" role="status"><p class="ads-body"><b>No trains match your filters</b></p><p class="ads-body-small">Try fewer filters to see more trains.</p><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-sf-reset">Clear filters</button></div>`;
   }
   // Figma header action: Concept 1 has an options menu (sort, filter, compare, pricing); Concept 2 has Filter with its count
@@ -13438,7 +13527,7 @@ SCR.handoff = (r, ri) => {
     if (figV === 'f1') {
       // Edit goes back to the completed Fare Finder; Compare classes and Sort & filter sit in a band under the header
       trail = S5_CLOSE_BTN;
-      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and filter${nf ? ` (${nf})` : ''}</button>` : '';
+      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and Filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and Filter${nf ? ` (${nf})` : ''}</button>` : '';
       figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
       const chips = [...f.tod.map(v => ['tod', v, S5_TOD.find(y => y[0] === v)[1]]), ...f.route.map(v => ['route', v, v]), ...f.cls.map(v => ['cls', v, s5ClsName(v)]), ...f.add.map(v => ['add', v, v])];
