@@ -1250,3 +1250,8 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .ds-next.device.device--m:not(.device--ipad) .net-alert .ads-alert__title { position: relative; top: -2px; }
 .ds-next.device.device--m:not(.device--ipad) .net-alert :is(.ads-alert__description, .ads-alert__actions) { position: relative; top: -1px; }
 .pane--s5res .s5k__head--page .s5k__new { display: flex; align-items: center; height: 24px; box-sizing: border-box; }
+
+/* Sprint 5 review (prototype control): Compare classes holds a placeholder, centered in the dialog */
+.s5-moved { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ads-space-12, 12px); min-height: 200px; padding: var(--ads-space-24, 24px) var(--ads-space-16, 16px); box-sizing: border-box; text-align: center; color: var(--ads-content-text-secondary, #534b45); border: 1px dashed var(--ads-border-default, #beb6b0); border-radius: var(--ads-radius-8, 8px); }
+.s5-moved .ads-icon { width: 32px; height: 32px; }
+.info-sheet .info-body p.s5-moved__t { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ads-content-text-primary, #051231); }

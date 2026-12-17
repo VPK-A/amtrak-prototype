@@ -191,7 +191,8 @@ const S5_CMP_ROOM_ALL = [['lounge', 'Lounge access available at select stations'
 const S5_CMP_TABS = [['Coach', 'Coach'], ['Business', 'Business'], ['First', 'First'], ['Rooms', 'Private room']];
 A['s5-cmp-tab'] = t => { s5().cmpTab = t.dataset.v; pendingFocus = `#s5cmp-${t.dataset.v}`; render(); };
 A['s5-cmp-room'] = t => { s5().cmpRoom = t.value; pendingFocus = '#s5cmp-room'; render(); };
-INFO['s5-classes'] = { title: 'Compare classes', body: () => {
+INFO['s5-classes'] = { title: 'Compare classes', get dlg() { return s5rev(); }, body: () => {
+  if (s5rev()) return `<div class="s5-moved" role="status">${ic('calendar')}<p class="s5-moved__t">Design moved to Sprint 6</p></div>`;
   const sh = sheet(), top = sh && sh.stack[sh.stack.length - 1], leg = top && top.p && top.p.leg === 'ret' ? 'ret' : 'dep';
   const here = new Set(S5_CLASS_ORDER.filter(k => s5Trips(D().booking, leg).list.some(t => k in t.cls)));
   const st = s5(), tab = S5_CMP_TABS.some(([k]) => k === st.cmpTab) ? st.cmpTab : (S5_CMP_TABS.find(([k]) => here.has(k)) || S5_CMP_TABS[0])[0];
@@ -219,6 +220,10 @@ const S5_NEW_TRAIN_ON = true; // NMA-755 AC8: showing the New train badge is con
 const S5_RT_BUFFER = 45; // NMA-1109 BR#3.2: minutes between a same-day departure's arrival and the earliest return (AEM)
 const S5_UNRESERVED = ['SAC', 'EMY', 'OKJ']; // Capitol Corridor stations in the mock: unreserved Coach
 // Mock back end: the same search always returns the same trips. Times, durations and fares come "from the back end".
+// Sprint 5 review (prototype control): Sprint 6 designs are held back so a review sees Sprint 5 scope only
+const s5rev = () => !!TB.s5rev;
+// Turning it on while Accommodations is open returns to the results
+function s5RevApply() { if (!s5rev()) return; const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum'].includes(x.s)); if (i > 0) sh.stack.length = i; }
 function s5Trips(b, leg) {
   const from = leg === 'ret' ? b.to : b.from, to = leg === 'ret' ? b.from : b.to, date = leg === 'ret' ? b.ret : b.dep;
   const h = s5hash([from, to].sort().join('')), base = 150 + h % 180, fare = 29 + h % 60, out = s5().outcome, via = ST[['PHL', 'NYP', 'WAS', 'CHI', 'ALB'].find(c => c !== from && c !== to && ST[c])];
@@ -267,6 +272,9 @@ function s5Trips(b, leg) {
     const s = (D().s5sel || {}).dep, o = s && s5Trips(b, 'dep').list.find(x => x.id === s.trip);
     if (o) { const arr = o.arr + o.delay, ready = arr + S5_RT_BUFFER; sameDay = { arr, ready, total: list.length, out: o }; list = list.filter(t => t.dep >= ready); }
   }
+  // Sprint 5 review: canceled trips and trips with every class sold out are left out of the results (the
+  // "Every train sold out" outcome keeps its trips, since that state is the point of that outcome)
+  if (s5rev()) list = list.filter(t => t.status !== 'canceled' && (out === 'soldout' || t.low !== Infinity));
   return { from, to, date, list, border: out === 'border' || xb, sameDay };
 }
 // Cross-border trips (Sprint 5): real Amtrak corridors into Canada. Montreal: Adirondack from New York via Albany.
@@ -865,6 +873,7 @@ const s5ClsName = k => k === 'Rooms' ? 'Private rooms' : k;
 // NMA-762: the urgency message and count come from the back end, for one class at its displayed fare (seats or rooms)
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
+  if (s5rev()) { toast('Accommodations is part of Sprint 6', 'info'); return; } // Sprint 5 review: the class buttons stay, the page does not open
   if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
   const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);

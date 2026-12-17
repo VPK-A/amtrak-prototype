@@ -180,20 +180,17 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
 - **Screen notes** (right-hand panel): the stories, open questions, provisional placements and things to try for the screen you're on. Tapping a Q marker highlights its entry.
 - **Verification codes:** 123456 works, 000000 has expired, anything else is wrong.
 
-## Dev mode: Sprint 4 stories in the prototype
+## Prototype controls and Sprint 5 review
 
-The prototype controls open from the **Prototype controls** button on the left. A segmented control at the top of the panel switches between **Dev mode** and **Controls**; there is no separate dev mode switch. A link ending in `#dev` opens the panel on Dev mode, and the view last used is remembered in the browser.
+The prototype controls open from the round button on the right edge of the page. Dev mode (the Sprint 4 story browser beside the device, with its recorded steps) was removed on 17 December 2026; the controls are unchanged.
 
-- **One panel holds both views.** The panel docks on the left. **Controls** is the full set of prototype settings and is the view shown first. **Dev mode** is the Sprint 4 story list and reader. In full screen view the button stays out of the way unless Dev mode is the current view.
-- **Dev mode** lists all 42 Sprint 4 user stories as one-line rows grouped by area, with a coverage dot, search and a coverage filter (21 covered, 19 with design decisions, 2 with a gap).
-- **Reading a story.** Picking a story opens a reader:
-  - Its screens are numbered steps at the top (214 in all). Selecting a step, or Previous and Next, sets the scenario and controls that state needs and replays the taps, so the device lands on the state the coverage review describes. Replay sets it up again; each screen links to its Figma frame.
-  - **On this screen** lists only the acceptance criteria that screen shows, with how each is met. It stays beside the device while you keep tapping in the prototype.
-  - **All criteria** is collapsed by default. Each criterion opens to show what the story asks for, what the design does, the rationale for any design decision and the screens that show it.
-- **Layout.** From 900px wide the panel docks beside the device. Below that, and in full screen view, the panel steps aside after it sets up a state and a small bar keeps the story, Previous, Next and Read story in reach (above the device, or floating at the bottom in full screen view, where Hide tucks it away).
-- The content is the Sprint 4 design coverage review of 8 December 2026, unchanged. Dev mode is tooling around the device; it changes no screen and no business rule.
-- Files: `devmode.js` and `devmode.css` (panel), `devstories.js` (stories, coverage, screens), `devrecipes.js` (the steps for each state, taken from the scripts that captured the coverage review's screenshots), `devshim.js` (runs those steps in the page).
-- Checked: all 214 states were replayed in the built page with no errors and compared with the coverage review's screenshots. Recorded steps run on iPhone in portrait; some long screens open at the top rather than scrolled to the detail the review's screenshot shows.
+**Sprint 5 review** is a switch in the controls. It is off by default and is remembered in the browser (`s4-s5rev`). While it is on, the prototype shows Sprint 5 scope only:
+
+- **Compare classes** opens as a centered dialog with a "Design moved to Sprint 6" placeholder in place of the class comparison.
+- **Search results** leave out canceled trips and trips with every class sold out. The "Every train sold out" search outcome keeps its trips, because that state is what the outcome shows. A trip with one sold-out class and one bookable class stays.
+- **Class buttons** on the trip cards and in Trip details stay as designed but do not open Accommodations; a message says it is part of Sprint 6. Turning the switch on while Accommodations is open returns to the results.
+
+These are prototype review settings, not business rules. Code: `s5rev()` in `results.js`, the switch in `src.html` and `core.js`.
 
 ## Sources
 

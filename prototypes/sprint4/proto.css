@@ -1154,3 +1154,7 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 /* Each screen in a push is opaque, so the screen underneath never shows through the one sliding over it */
 .psheet__panes, .navstage, .navstage__top, .navstage__under { background-color: inherit; }
 .dev-status > span:first-child { position: relative; top: 1px; }
+/* Prototype controls: the Sprint 5 review switch and its hint */
+.ctl__rev { gap: 0; padding-bottom: var(--ads-space-12); border-bottom: 1px solid var(--ads-border-subtle); }
+.ctl__rev .ads-switch__label { font-weight: 600; }
+.ctl__hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ads-content-text-secondary); }
