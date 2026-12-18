@@ -1,13 +1,13 @@
 # Phone user test (Sprint 5 and 6 designs)
 
-A self-guided test page that shows exported Figma design screens one task at a time and records success, taps, time and answers. Testers are split across the layout variants of each design.
+A self-guided test page that runs the working prototype in a frame, one task at a time, and records success, time and answers. A test-only layer restyles the prototype to match the Figma designs and adds the layout options being compared. Testers are split across the layout variants of each design.
 
-- `tasks.js`: the script (tasks, variants, hotspots, questions)
+- `tasks.js`: the script (tasks, variants, presets, success checks, questions)
 - `app.js`, `body.html`, `shell.css`: the test page
-- `img/`: the design screens, 390 px wide, exported from the Figma file (Sprint 5 screens, Sprint 6 screens, Trip Card Updates)
-- `build.py [artifact-url]`: writes `out/index.html`, `out/img/` and `out/test.html` for local preview (not committed)
+- `figlayer.js`, `figlayer.css`: the test-only layer on the prototype (alert layouts, canceled and sold-out card positions, fare selection layouts, “Selected” markers, Compare fares). It is appended only to the test build; `prototypes/sprint4` is unchanged
+- `bridge.js`: sets up each task in the prototype and reports what the tester does to the test page
+- `img/`: screenshots of the prototype layouts for the side-by-side preference tasks
+- `build.py [artifact-url]`: writes `out/index.html`, `out/proto.html`, `out/img/` and `out/test.html` for local preview (not committed). Run `npm run build:standalone` in `prototypes/sprint4` first
 
-Hotspot rectangles in `tasks.js` are `[x, y, width, height]` in image pixels.
-
-Artifact: https://claude.ai/artifact/MQBFm5yw9qoQqxyhUaimcs (publish `out/index.html` with `img/` as supporting files).
+Artifact: https://claude.ai/artifact/MQBFm5yw9qoQqxyhUaimcs (publish `out/index.html` with `out/proto.html` and `img/` as supporting files).
 Plan and script: https://claude.ai/artifact/AyvVfDTk2f62KwA4ES3S2t

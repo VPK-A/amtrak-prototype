@@ -1,0 +1,198 @@
+/* Figma layer for the user test (appended to the prototype build for the test only).
+   Brings the prototype in line with the Figma sections under test (Sprint 5 screens 12/15, Trip Card Updates, Sprint 6
+   screens 12/15) and adds the layout options being compared. Settings come from the test page through the bridge:
+     FIG.alerts  stacked | accordion | chevron | more
+     FIG.cx      inplace | bottom | bottomTitle
+     FIG.fare    stacked | nested | tiles
+     FIG.mark    bar | pill | button | none
+   The prototype's business rules are untouched: fares, room types and prices still come from its own functions. */
+(function () {
+  var on = window.parent !== window || /fig/.test(location.hash);
+  if (!on) return;
+  var FIG = window.FIG = { alerts: 'stacked', cx: 'inplace', fare: 'stacked', mark: 'bar', alOpen: false, cf: null };
+  document.documentElement.classList.add('fig');
+  var $h = function (html) { var t = document.createElement('template'); t.innerHTML = html; return t; };
+
+  /* ---------- Trips: the trains in the Figma designs (New York to Boston) ---------- */
+  var baseTrips = s5Trips;
+  s5Trips = function (b, leg) {
+    var res = baseTrips(b, leg);
+    if (!(res.from === 'NYP' && res.to === 'BOS') || s5().outcome === 'soldout' || s5().outcome === 'single') return res;
+    var by = {}; res.list.forEach(function (t) { by[t.id] = t; });
+    var two = by.t9, mk = function (src, o) { return Object.assign({}, src, { left: {}, sale: [], add: [], isNew: false, roomSold: [], access: false }, o); };
+    var H = function (h, m) { return h * 60 + m; };
+    var list = [
+      mk(by.t3, { num: '93', name: 'Northeast Regional', dep: H(9, 25), delay: 25, status: 'delayed', dur: 287, cls: { Coach: null, Business: 80 }, add: ['Pet'] }),
+      mk(two, { id: 't9', num: '141 + 195', name: 'Northeast Regional, 2 trains', dep: H(9, 50), dur: 370, cls: { Coach: 48 }, add: ['Bike'] }),
+      mk(by.t4, { num: '125', name: 'Northeast Regional', dep: H(10, 35), dur: 281, cls: { Coach: 35, Business: 76 }, sale: ['Coach'], add: ['Bike', 'Pet'] }),
+      mk(by.t5, { num: '79', name: 'Carolinian', dep: H(11, 15), dur: 295, status: 'canceled', cls: { Coach: 39, Business: 75 } }),
+      mk(by.t7, { num: '19', name: 'Crescent', dep: H(14, 15), dur: 303, cls: { Coach: 28, Business: 68, Rooms: 346 }, sale: ['Coach'], left: { Rooms: 1 }, access: true, add: ['Bike', 'Pet'] }),
+      mk(by.t6, { num: '1440', name: 'Acela', dep: H(15, 40), dur: 222, cls: { Business: null, First: null } }),
+      mk(two, { id: 't2', num: '2165 + 67', name: 'Acela and Northeast Regional, 2 trains', segNames: ['Acela', 'Northeast Regional'], dep: H(16, 5), dur: 285, cls: { Coach: 23, Business: 63 }, left: { Coach: 2, Business: 2 } }),
+      mk(two, { id: 't8', num: '105 + 66', name: 'Carolinian and Northeast Regional, 2 trains', segNames: ['Carolinian', 'Northeast Regional'], dep: H(17, 40), dur: 21 * 60 + 5, layover: 600, cls: { Coach: 23, Business: 63 }, left: { Coach: 3, Business: 3 } })
+    ];
+    if (FIG.newTrain) list[2].isNew = true;
+    list.forEach(function (t) {
+      t.routes = Array.from(new Set(t.segNames || [t.name])); t.arr = t.dep + t.dur; t.days = Math.floor((t.arr + t.delay) / 1440);
+      var open = Object.keys(t.cls).filter(function (k) { return t.cls[k] != null; });
+      t.first = (function (k) { return k ? t.cls[k] : Infinity; })(S5_CLASS_ORDER.find(function (k) { return t.cls[k] != null; }));
+      t.low = Math.min.apply(null, open.map(function (k) { return t.cls[k]; }).concat(Infinity)); t.border = false;
+    });
+    res.list = list; return res;
+  };
+
+  /* ---------- Results: alert layouts and where canceled and sold-out trains sit ---------- */
+  A['fig-al'] = function () { FIG.alOpen = !FIG.alOpen; pendingFocus = '.pane:last-child [data-a="fig-al"]'; render(); };
+  var chev = function (up) { return ic(up ? 'chevron-up' : 'chevron-down', 'ads-icon--sm'); };
+  function alerts(root) {
+    var sec = root.querySelector('.s5-alerts'); if (!sec) return;
+    var ul = sec.querySelector('.s5-alerts__list'), items = Array.prototype.slice.call(ul.children), n = items.length, open = FIG.alOpen, v = FIG.alerts;
+    sec.classList.add('fg-al', 'fg-al--' + v);
+    if (v === 'stacked' || !n) return;
+    var btn = function (cls, inner, label) { return '<button class="' + cls + '" type="button" data-a="fig-al" aria-expanded="' + open + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</button>'; };
+    if (v === 'accordion') {
+      ul.insertAdjacentHTML('beforebegin', btn('fg-al__row', '<span class="fg-al__t">Service alerts (' + n + ')' + ic('info-circle', 'ads-icon--sm') + '</span>' + chev(open)));
+      if (!open) ul.remove();
+    } else if (v === 'chevron') {
+      ul.insertAdjacentHTML('beforebegin', '<p class="fg-al__h">Service alerts (' + n + ')</p>');
+      if (!open) items.slice(1).forEach(function (li) { li.remove(); });
+      if (n > 1) ul.insertAdjacentHTML('afterend', btn('fg-al__chev', chev(open), open ? 'Show fewer alerts' : 'Show all ' + n + ' alerts'));
+    } else if (v === 'more') {
+      if (n > 1) {
+        var rest = document.createElement('ul'); rest.className = 'fg-al__rest s5-alerts__list';
+        items.slice(1).forEach(function (li) { rest.appendChild(li); });
+        ul.insertAdjacentHTML('afterend', btn('fg-al__row fg-al__row--more', '<span class="fg-al__t">More service alerts (' + (n - 1) + ')</span>' + chev(open)));
+        if (open) sec.appendChild(rest);
+      }
+    }
+  }
+  function offCards(root) {
+    var list = root.querySelector('.s5-list'); if (!list) return;
+    var off = [];
+    Array.prototype.forEach.call(list.children, function (li) {
+      var st = li.querySelector('.s5k__status--error, .s5k__status--info'); if (!st || li.querySelector('.s5k__cos')) return;
+      var det = li.querySelector('.s5k__details'); if (det) det.replaceWith(st);
+      var tags = li.querySelector('.s5k__tags'); if (tags && !tags.textContent.trim()) tags.remove();
+      li.classList.add('fg-off'); off.push(li);
+    });
+    if (!off.length || FIG.cx === 'inplace') return;
+    if (FIG.cx === 'bottom') { off.forEach(function (li) { list.appendChild(li); }); return; }
+    var ul = document.createElement('ul'); ul.className = list.className + ' fg-offlist'; ul.setAttribute('aria-labelledby', 'fg-offh');
+    off.forEach(function (li) { ul.appendChild(li); });
+    list.insertAdjacentHTML('afterend', '<h4 class="fg-offh" id="fg-offh">Sold out and canceled trains</h4>'); list.nextElementSibling.after(ul);
+  }
+  var baseRes = SCR.handoff;
+  SCR.handoff = function (r, ri) {
+    var o = baseRes(r, ri); if (!o || typeof o.body !== 'string' || o.body.indexOf('s5-list') < 0) return o;
+    var t = $h(o.body); alerts(t.content); offCards(t.content); o.body = t.innerHTML;
+    if (FIG.disc) o.body = o.body.split('<span>Discount will be applied to cart</span>').join('<span>' + FIG.disc + '</span>');
+    return o;
+  };
+
+  /* ---------- Fare selection (Sprint 6 screens 12/15) ---------- */
+  var usd = function (v) { return '$' + (Math.round(v * 100) % 100 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US')); };
+  function fareBullets(n) {
+    var f = S5_FT[n], pct = (f.cancel.match(/(\d+)%/) || [])[1];
+    var top = pct ? [pct + '% cancellation fee applies'] : ['Changes permitted', 'No cancellation fee'];
+    top.push('100% AGR points earned');
+    var bag = ['1 free personal item', f.carry + ' free carry-on bag' + (f.carry > 1 ? 's' : '') + (f.checked ? '' : ', $20/additional bag')];
+    if (f.checked) bag.push(f.checked + ' free checked bag' + (f.checked > 1 ? 's' : '') + ', $20/additional bag');
+    return { top: top, bag: bag };
+  }
+  var row = function (t, icn, cls) { return '<li class="fg-b' + (cls ? ' ' + cls : '') + '">' + ic(icn || 'check', 'ads-icon--sm') + '<span>' + t + '</span></li>'; };
+  var bl = function (n) { var x = fareBullets(n); return '<ul class="fg-bl">' + x.top.map(function (t) { return row(t); }).join('') + '</ul><ul class="fg-bl">' + row('Baggage allowance', 'luggage', 'fg-b--h') + x.bag.map(function (t) { return row(t); }).join('') + '</ul>'; };
+  var head = function (label, link) { return '<div class="fg-h"><span class="fg-h__l">' + label + '</span>' + (link || '') + '</div>'; };
+  var lnk = function (topic, label) { return '<button class="ads-link linkbtn fg-lnk" type="button" data-a="info" data-topic="' + topic + '">' + label + '</button>'; };
+  var mark = function (pos) {
+    if (FIG.mark === 'bar' && pos === 'top') return '<span class="fg-mark fg-mark--bar">Selected</span>';
+    if (FIG.mark === 'pill' && pos === 'in') return '<span class="fg-mark fg-mark--pill">' + ic('check-circle', 'ads-icon--sm') + 'Selected</span>';
+    return '';
+  };
+  var sel = function (on, a, v, cls, inner, label) { return '<div class="' + cls + (on ? ' is-sel' : '') + '" role="radio" tabindex="0" aria-checked="' + on + '" data-a="' + a + '" data-v="' + v + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</div>'; };
+  var note = '<p class="fg-note"><span>One-way price per traveler. Discounts applied later.</span><button class="ads-icon-btn ads-icon-btn--sm fg-note__i" type="button" data-a="info" data-topic="s5-pricing" aria-label="How prices are shown">' + ic('info-circle', 'ads-icon--sm') + '</button></p>';
+  var pager = '<div class="fg-pager" role="group" aria-label="More fares"><button type="button" data-a="fig-car" data-d="-1" aria-label="Previous fare">' + ic('chevron-left', 'ads-icon--sm') + '</button><button type="button" data-a="fig-car" data-d="1" aria-label="Next fare">' + ic('chevron-right', 'ads-icon--sm') + '</button></div>';
+  A['fig-car'] = function (t) { var c = t.closest('.fg-carwrap').querySelector('[data-car]'), k = c.firstElementChild; c.scrollBy({ left: +t.dataset.d * (k.offsetWidth + 16), behavior: 'smooth' }); };
+
+  function faresHtml(fares, pick, layout, room) {
+    var price = function (f) { return usd(f[2] != null ? f[2] : f[1]); };
+    var saleIc = function (n) { return n === 'Sale' ? '<span class="fg-sale$" aria-hidden="true">$</span>' : ''; };
+    if (layout === 'stacked') return '<div class="fg-fares" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
+      var s = f[0] === pick;
+      return sel(s, 's5-pick', f[0], 'fg-fare', '<span class="fg-fare__top">' + ic(s ? 'radio-selected' : 'radio-unselected') + '<b class="fg-fare__n">' + f[0] + '</b><b class="fg-fare__p">' + price(f) + '</b></span>' + (f[0] === 'Sale' ? '<span class="fg-tag">Sale</span>' : '') + '<div class="fg-fare__b">' + bl(f[0]) + '</div>', f[0] + ', ' + price(f));
+    }).join('') + '</div>';
+    if (layout === 'nested') return '<div class="fg-carwrap"><div class="fg-car" data-car="f" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
+      var s = f[0] === pick;
+      return sel(s, 's5-pick', f[0], 'fg-card' + (s && !room && FIG.mark === 'bar' ? ' has-bar' : ''), (s && !room ? mark('top') : '') + '<div class="fg-card__in">' + (s && !room ? mark('in') : '') + '<span class="fg-card__top"><b class="fg-fare__n">' + f[0] + saleIc(f[0]) + '</b><b class="fg-fare__p' + (f[0] === 'Sale' ? ' is-sale' : '') + '">' + price(f) + '</b></span>' + bl(f[0]) + (FIG.mark === 'button' ? '<span class="fg-mark fg-mark--btn' + (s ? ' is-on' : '') + '">' + (s ? 'Selected' : 'Select') + '</span>' : '') + '</div>', f[0] + ', ' + price(f));
+    }).join('') + '</div>' + pager + '</div>';
+    return '<div class="fg-carwrap"><div class="fg-tiles" data-car="t" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
+      var s = f[0] === pick;
+      return sel(s, 's5-pick', f[0], 'fg-tile' + (s && FIG.mark !== 'none' ? ' has-bar' : ''), (s && FIG.mark !== 'none' ? '<span class="fg-mark fg-mark--bar">Selected</span>' : '') + '<span class="fg-tile__n">' + f[0] + '</span><span class="fg-tile__f">from</span><span class="fg-tile__p' + (f[0] === 'Sale' ? ' is-sale' : '') + '">' + price(f) + '</span>', f[0] + ', ' + price(f));
+    }).join('') + '</div><div class="fg-dots" aria-hidden="true">' + fares.map(function (f) { return '<i' + (f[0] === pick ? ' class="on"' : '') + '></i>'; }).join('') + '</div><div class="fg-detail">' + bl(pick) + '</div></div>';
+  }
+  var ROOM_IC = { roomette: ['shower'], bedroom: ['bedroom', 'shower'], family: ['bedroom', 'shower'], accessible: ['wheelchair', 'toilet'] };
+  function roomBullets(k) { var t = S5_ROOM_TYPES[k], i = ROOM_IC[k] || []; return '<ul class="fg-bl fg-bl--room">' + row(t.cap.replace(/^Up to/, 'Fits'), 'people') + t.feats.map(function (f, j) { return row(f, i[j] || 'check'); }).join('') + '</ul>'; }
+
+  var baseFare = SCR.s5fare;
+  SCR.s5fare = function (r, ri) {
+    var o = baseFare(r, ri), b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(function (x) { return x.id === r.p.trip; }), cls = r.p.cls;
+    if (!tr || tr.segs > 1 || intentOf(b) === 'pr') return o; // bundles and Pass Rider are not in these designs
+    var room = cls === 'Rooms', rtypes = room ? s5RoomTypesOf(tr) : [];
+    var rtype = room ? (rtypes.find(function (x) { return x.k === r.u.rtype && !x.sold; }) || s6RoomDefault(b, rtypes)).k : null;
+    var fs = s5FareSet(b, tr, res, cls, null, rtype), fares = fs.fares, pick = r.u.fare && fares.some(function (f) { return f[0] === r.u.fare; }) ? r.u.fare : fares[0][0];
+    var L = FIG.fare, keys = S5_CLASS_ORDER.filter(function (k) { return k in tr.cls; }), ci = keys.indexOf(cls);
+    var card = s6TripCard(b, tr, res).replace(/<p class="s6-who">[\s\S]*$/, '');
+    var classes = '<div class="fg-sec fg-sec--cls">' + head('Choose class of service', lnk('s5-classes', 'Compare classes')) + s6ClassBtns(b, tr, res, cls, false) + '</div>';
+    var fareHead = head('Choose a fare', lnk('s5-fares', 'Compare fares'));
+    var body;
+    if (!room) {
+      body = L === 'stacked' ? '<div class="fg-sec">' + fareHead + note + faresHtml(fares, pick, L) + '</div>'
+        : L === 'nested' ? '<div class="fg-sec fg-sec--car">' + fareHead + faresHtml(fares, pick, L) + '</div>'
+          : '<div class="fg-sec fg-sec--box"><div class="fg-box" style="--nx:' + (ci * 109 + 50) + 'px">' + fareHead + faresHtml(fares, pick, L) + '</div></div>';
+    } else {
+      var rprice = function (k) { return usd(s5RoomUnit(tr, k) * s5RoomsFor(b, k)); };
+      var rhead = function (k, radio, s) { var left = k === 'roomette' && tr.left.Rooms ? '<span class="fg-room__left">' + tr.left.Rooms + ' left</span>' : ''; return '<span class="fg-room__top">' + (radio ? ic(s ? 'radio-selected' : 'radio-unselected') : '') + '<span class="fg-room__nm"><b class="fg-fare__n">' + S5_ROOM_TYPES[k].name + '</b>' + left + '</span><b class="fg-fare__p">' + rprice(k) + '</b></span>'; };
+      var rooms = rtypes.map(function (x) {
+        var k = x.k, s = k === rtype, nm = S5_ROOM_TYPES[k].name + ', ' + rprice(k);
+        if (L === 'stacked') return sel(s, 's5-rtype', k, 'fg-fare fg-room', rhead(k, true, s) + '<div class="fg-fare__b">' + roomBullets(k) + '</div>', nm);
+        if (!s) return sel(false, 's5-rtype', k, 'fg-fare fg-room fg-room--flat', rhead(k, false, false) + '<div class="fg-fare__b">' + roomBullets(k) + '</div>', nm);
+        var inner = L === 'nested' ? '<div class="fg-room__fares">' + fareHead + '</div>' + faresHtml(fares, pick, 'nested', true)
+          : '<div class="fg-room__box">' + fareHead + faresHtml(fares, pick, 'tiles', true) + '</div>';
+        return '<div class="fg-fare fg-room fg-room--flat fg-room--open is-sel' + (L === 'nested' && FIG.mark === 'bar' ? ' has-bar' : '') + '" role="group" aria-label="' + nm + ', selected">' + (L === 'nested' ? mark('top') : '') + '<div class="fg-room__hd">' + (L === 'nested' ? mark('in') : '') + rhead(k, false, true) + '<div class="fg-fare__b">' + roomBullets(k) + '</div></div>' + inner + '</div>';
+      }).join('');
+      var amen = L === 'stacked' ? '<div class="fg-sec fg-sec--amen"><div class="fg-amen"><p class="fg-amen__h">All Private room amenities</p><ul class="fg-bl fg-bl--room">' + row('Lounge access available at select stations', 'lounge') + row('Upgraded bedding, pillows, towels &amp; linens', 'bedroom') + row('Complimentary meals', 'cafe') + row('First Class attendant onboard', 'attendant') + '</ul></div></div>' : '';
+      body = amen + '<div class="fg-sec">' + head('Choose a room type', '<button class="ads-link linkbtn fg-lnk" type="button" data-a="fig-rooms">Compare room types</button>') + '<div class="fg-fares" role="radiogroup" aria-label="Room type">' + rooms + '</div></div>'
+        + (L === 'stacked' ? '<div class="fg-sec">' + fareHead + note + faresHtml(fares, pick, 'stacked') + '</div>' : '');
+    }
+    o.title = 'Fare selection'; o.titleSub = ''; o.titleBtn = null; o.cls = (o.cls || '') + ' pane--fig';
+    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + '">' + card + (room || L === 'stacked' ? '' : note) + '<div class="fg-details">' + classes + body + '</div></div>';
+    return o;
+  };
+  A['fig-rooms'] = function () { s5().cmpTab = 'Rooms'; openInfo('s5-classes', '[data-a="fig-rooms"]'); };
+
+  /* Compare fares (Figma: one fare per tab, what it includes and what it does not) */
+  A['fig-cf'] = function (t) { FIG.cf = t.dataset.v; pendingFocus = '#figcf-' + t.dataset.v.replace('+', 'p'); render(); };
+  INFO['s5-fares'] = { title: 'Compare fares', body: function () {
+    var names = Object.keys(S5_FT), n = names.indexOf(FIG.cf) >= 0 ? FIG.cf : names[0], f = S5_FT[n], no = /^No /.test(f.changes);
+    var li = function (ok, t) { return '<li class="fg-b' + (ok ? '' : ' fg-b--no') + '">' + ic(ok ? 'check' : 'close', 'ads-icon--sm') + '<span>' + t + '<span class="ads-sr-only">' + (ok ? '' : ' (not included)') + '</span></span></li>'; };
+    var pct = (f.cancel.match(/(\d+)%/) || [])[1];
+    return '<div class="ads-tabs ads-tabs--fill fg-cf__tabs" role="tablist" aria-label="Fare">' + names.map(function (k) { return '<button class="ads-tab" type="button" role="tab" id="figcf-' + k.replace('+', 'p') + '" aria-selected="' + (k === n) + '" data-a="fig-cf" data-v="' + k + '">' + k + '</button>'; }).join('') + '</div>'
+      + '<div class="fg-cf"><ul class="fg-bl">' + li(!no, no ? 'No changes permitted' : 'Changes permitted') + li(n === 'Flex+', n === 'Flex+' ? 'Seat choice included' : 'No seat choice') + li(true, pct ? pct + '% cancellation fee applies' : 'No cancellation fee') + li(true, '100% AGR points earned') + '</ul>'
+      + '<ul class="fg-bl">' + row('Baggage allowance', 'luggage', 'fg-b--h') + li(true, '1 free personal item') + li(true, f.carry + ' free carry-on bag' + (f.carry > 1 ? 's' : '') + ', $20/additional bag') + li(!!f.checked, f.checked ? f.checked + ' free checked bag' + (f.checked > 1 ? 's' : '') : '$20/checked bag') + '</ul></div>'
+      + '<p class="fg-cf__links">' + infoLink('s5-refund', 'Refund policy', 'push') + infoLink('s5-refund', 'Cancellation policy', 'push') + '</p>';
+  } };
+
+  /* Keep a fare carousel where the tester left it when the screen redraws */
+  var carX = {};
+  document.addEventListener('scroll', function (e) { var c = e.target; if (c && c.dataset && c.dataset.car) carX[c.dataset.car] = c.scrollLeft; }, true);
+  var baseRender = render;
+  render = function () {
+    var r = baseRender.apply(this, arguments);
+    document.querySelectorAll('#device .pane:last-child [data-car]').forEach(function (c) {
+      var s = c.querySelector('.is-sel'), x = carX[c.dataset.car] || 0;
+      c.scrollLeft = x;
+      if (s && (s.offsetLeft - c.offsetLeft < x || s.offsetLeft - c.offsetLeft + s.offsetWidth > x + c.clientWidth)) c.scrollLeft = Math.max(0, s.offsetLeft - c.offsetLeft);
+    });
+    return r;
+  };
+  window.figSet = function (o) { Object.keys(o || {}).forEach(function (k) { FIG[k] = o[k]; }); FIG.alOpen = false; FIG.cf = null; carX = {}; };
+})();

@@ -3,7 +3,7 @@
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var rid = LS.get('ut_rid'); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set('ut_rid', rid); }
-  var R = { v: 2, rid: rid, role: '', freq: '', pass: false, order: [], dev: '', t0: 0, t1: 0, parts: [], tasks: {}, overall: {} };
+  var R = { v: 3, rid: rid, role: '', freq: '', pass: false, order: [], dev: '', t0: 0, t1: 0, parts: [], tasks: {}, overall: {} };
   var db = null, user = null, uid = null, canEdit = false;
   var screens = ['gate', 'welcome', 'task', 'qs', 'partdone', 'final', 'thanks', 'results'];
   function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); if (id !== 'task') window.scrollTo(0, 0); var h = $(id).querySelector('h1,h2'); if (h) { h.tabIndex = -1; try { h.focus({ preventScroll: true }); } catch (e) {} } }
@@ -50,49 +50,47 @@
     check();
   }
 
-  /* ----- design screen viewer ----- */
-  var cur = null, list = [], idx = 0, partI = 0, tStart = 0, scr = null, vdef = null, locked = false;
-  var shot = $('shot'), pic = $('pic'), dot = $('dot');
+  /* ----- prototype frame ----- */
+  var frame = $('proto'), ready = false, pending = null, cur = null, list = [], idx = 0, partI = 0, mem = {}, tStart = 0, vdef = null, armed = false;
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
-  function variantOf(t) { if (!t.variants) return t; return t.variants[hash(rid + (t.vkey || t.id)) % t.variants.length]; }
-  function showScreen(id) { scr = id; var s = vdef.screens[id]; pic.src = 'img/' + s.img; shot.scrollTop = 0; dot.hidden = true; }
-  function hit() { var rec = R.tasks[cur.id]; if (rec.ok) return; rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = 'Recorded. Tap Done when you are ready.'; }
-  pic.addEventListener('click', function (e) {
-    if (!cur || cur.kind === 'look' || cur.kind === 'pick' || locked) return;
-    var b = pic.getBoundingClientRect(), k = 390 / b.width, x = Math.round((e.clientX - b.left) * k), y = Math.round((e.clientY - b.top) * k);
-    var rec = R.tasks[cur.id]; if (rec.taps.length < 20) rec.taps.push([scr, x, y]);
-    var sp = null; vdef.screens[scr].spots.forEach(function (s) { if (!sp && x >= s.r[0] && x <= s.r[0] + s.r[2] && y >= s.r[1] && y <= s.r[1] + s.r[3]) sp = s; });
-    if (cur.kind === 'first') {
-      locked = true; dot.style.left = (e.clientX - b.left) + 'px'; dot.style.top = (e.clientY - b.top) + 'px'; dot.hidden = false;
-      rec.ok = !!(sp && sp.win); rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = 'Tap recorded.';
-      return;
-    }
-    if (!sp) return;
-    if (sp.go) { showScreen(sp.go); if ((cur.win || vdef.win) === sp.go) hit(); }
-    if (sp.win) { dot.style.left = (e.clientX - b.left) + 'px'; dot.style.top = (e.clientY - b.top) + 'px'; dot.hidden = false; hit(); }
+  function variantOf(t) { if (!t.variants) return null; return t.variants[hash(rid + (t.vkey || t.id)) % t.variants.length]; }
+  function presetOf(t, v) { var p = JSON.parse(JSON.stringify(t.preset || {})); if (v && v.fig) { p.fig = p.fig || {}; for (var k in v.fig) p.fig[k] = v.fig[k]; } return p; }
+  function send(preset) { if (!frame.src) frame.src = 'proto.html#full'; if (!ready) { pending = preset; return; } armed = false; frame.contentWindow.postMessage({ ut: 1, type: 'setup', preset: preset }, '*'); }
+  window.addEventListener('message', function (e) {
+    if (e.source !== frame.contentWindow) return; var m = e.data; if (!m || m.ut !== 1) return;
+    if (m.type === 'ready') { ready = true; if (pending) { var p = pending; pending = null; send(p); } }
+    if (m.type === 'set') { armed = true; $('load').hidden = true; tStart = Date.now(); }
+    if (m.type === 'state' && armed && cur && cur.kind === 'do' && !$('task').hidden) onState(m.state);
   });
+  function onState(s) {
+    var rec = R.tasks[cur.id]; if (!rec || rec.ok) return;
+    if (location.protocol === 'file:') window.__s = s;
+    var hit = false; try { hit = !!(cur.ok && cur.ok(s, mem)); } catch (e) {}
+    if (hit) { rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = 'Recorded. Tap Done when you are ready.'; }
+  }
 
-  if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return { cur: cur, def: vdef, scr: scr }; }; window.__R = function () { return R; }; } /* local test hooks only */
+  if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return vdef && vdef.id; }; window.__R = function () { return R; }; } /* local test hooks only */
   /* ----- flow ----- */
   function partTasks(pid) { return TASKS.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); }); }
   function startPart() { list = partTasks(R.order[partI]); idx = 0; runTask(); }
   function runTask() {
-    cur = list[idx]; vdef = variantOf(cur); locked = false;
-    R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, taps: [], a: {} }; if (cur.variants) R.tasks[cur.id].v = vdef.id;
+    cur = list[idx]; vdef = variantOf(cur); mem = {};
+    R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, a: {} }; if (vdef) R.tasks[cur.id].v = vdef.id;
     $('meta1').textContent = 'Part ' + (partI + 1) + ' · Task ' + (idx + 1) + ' of ' + list.length; $('meta2').textContent = 'Test ' + rid;
     $('bar').style.width = Math.round(idx / list.length * 100) + '%';
     $('ask').textContent = cur.ask; $('live').textContent = '';
-    var passive = cur.kind === 'look' || cur.kind === 'pick';
+    var passive = cur.kind !== 'do';
     $('skip').hidden = passive; $('done').className = 'go'; $('done').textContent = passive ? 'Answer questions' : 'Done';
     $('back').hidden = true; $('done').hidden = false;
-    var opts = $('opts'); opts.textContent = ''; opts.hidden = cur.kind !== 'pick'; shot.hidden = cur.kind === 'pick'; $('extra').textContent = '';
-    if (cur.kind === 'pick') cur.options.forEach(function (o) { var f = el('figure'); f.appendChild(el('figcaption', '', 'Option ' + o[0])); var i = el('img'); i.src = 'img/' + o[1]; i.alt = 'Option ' + o[0]; f.appendChild(i); opts.appendChild(f); });
-    else { showScreen(vdef.start); (cur.extra || []).forEach(function (x) { var i = el('img'); i.src = 'img/' + x; i.alt = ''; $('extra').appendChild(i); }); }
-    show('task'); tStart = Date.now();
+    var opts = $('opts'), pick = cur.kind === 'pick'; opts.textContent = ''; opts.hidden = !pick; frame.hidden = pick;
+    show('task');
+    if (pick) { $('load').hidden = true; cur.options.forEach(function (o) { var f = el('figure'); f.appendChild(el('figcaption', '', 'Option ' + o[0])); var i = el('img'); i.src = 'img/' + o[1]; i.alt = 'Option ' + o[0]; f.appendChild(i); opts.appendChild(f); }); }
+    else { $('load').hidden = false; send(presetOf(cur, vdef)); }
+    tStart = Date.now();
   }
   function endTask(gave) {
     var rec = R.tasks[cur.id]; rec.ms = Date.now() - tStart; rec.gave = !!gave;
-    if (cur.kind === 'look' || cur.kind === 'pick') rec.ok = null;
+    if (cur.kind !== 'do') rec.ok = null;
     $('qTitle').textContent = 'Task ' + (idx + 1) + ' of ' + list.length; build($('qHost'), cur.qs, rec.a, $('qNext')); show('qs');
   }
   $('done').onclick = function () { endTask(false); };
@@ -162,7 +160,7 @@
   function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
   function pct(n, d) { return d ? Math.round(n / d * 100) : null; }
   function imports() { try { return JSON.parse(LS.get('ut_imports') || '[]'); } catch (e) { return []; } }
-  function valid(r) { return r && typeof r === 'object' && r.v === 2 && typeof r.rid === 'string' && r.tasks && typeof r.tasks === 'object'; }
+  function valid(r) { return r && typeof r === 'object' && r.v === 3 && typeof r.rid === 'string' && r.tasks && typeof r.tasks === 'object'; }
   function openResults() {
     show('results'); $('rBody').textContent = ''; $('rNote').textContent = 'Loading answers…';
     var done = function (rows) {
@@ -191,7 +189,7 @@
         (t.variants || [null]).forEach(function (vr) {
         var recs = vr ? allRecs.filter(function (x) { return x.v === vr.id; }) : allRecs;
         var n = recs.length, m = { succ: null, comp: null, ease: null };
-        if (t.kind === 'flow' || t.kind === 'first') m.succ = pct(recs.filter(function (x) { return x.ok === true; }).length, n);
+        if (t.kind === 'do') m.succ = pct(recs.filter(function (x) { return x.ok === true; }).length, n);
         var cq = t.qs.filter(function (q) { return q.correct != null; });
         if (cq.length) { var c = 0, d = 0; recs.forEach(function (x) { cq.forEach(function (q) { if (x.a[q.id] != null) { d++; if (x.a[q.id] === q.correct) c++; } }); }); m.comp = pct(c, d); }
         if (t.qs.some(function (q) { return q.id === 'ease'; })) m.ease = median(recs.map(function (x) { return x.a.ease; }).filter(function (v) { return typeof v === 'number'; }));

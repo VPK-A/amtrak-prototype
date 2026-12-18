@@ -9,8 +9,8 @@
 
 <div id="welcome" class="page" hidden><div class="col">
   <h1>Help us test a train booking app</h1>
-  <p>You will try a few short tasks on designs for a booking app, and answer a question or two after each. About 8 minutes.</p>
-  <div class="card"><ol class="steps"><li>Read the task at the top of the screen.</li><li>Try it on the screen below. These are pictures of designs: only some spots respond to taps, and some text is placeholder (like “XX%”).</li><li>Tap <b>Done</b>, or <b>I can’t find it</b>. Both are useful answers.</li></ol>
+  <p>You will try a few short tasks in a booking app that is still being designed, and answer a question or two after each. About 8 minutes.</p>
+  <div class="card"><ol class="steps"><li>Read the task at the top of the screen.</li><li>Try it in the app below. It works like a real app, so tap, scroll and go back as you normally would. The trains and prices are samples, and nothing is booked.</li><li>Tap <b>Done</b>, or <b>I can’t find it</b>. Both are useful answers.</li></ol>
   <p class="muted">We are testing the design, not you. We do not ask for your name. Your answers are stored with a random code and read only by the project team. If you are signed in to Claude at work, the team may be able to see that you opened this page.</p></div>
   <div id="wHost" style="display:flex;flex-direction:column;gap:18px"></div>
   <button class="btn" id="begin" type="button">Start</button>
@@ -25,7 +25,7 @@
     <div class="row"><button id="skip" type="button">I can’t find it</button><button id="done" class="go" type="button">Done</button><button id="back" class="go" type="button" hidden>Back to questions</button></div>
     <span id="live" aria-live="polite" style="position:absolute;left:-9999px"></span>
   </div>
-  <div class="frame"><div id="shot" class="shot"><div class="pw"><img id="pic" alt="Design screen being tested"><span id="dot" class="dot" hidden></span></div><div id="extra" class="extra"></div></div>
+  <div class="frame"><iframe id="proto" title="Booking app being tested"></iframe><div class="load" id="load">Loading the app…</div>
     <div id="opts" class="opts" hidden></div></div>
 </div>
 
