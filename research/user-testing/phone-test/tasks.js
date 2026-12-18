@@ -1,49 +1,10 @@
 /* The study script. Each task: where the prototype starts, what the tester is asked, how success is detected, and the follow-up questions. */
 var EASE = { id: 'ease', type: 'ease', q: 'How easy was that?' };
 var PARTS = [
-  { id: 'A', name: 'Finding a train', sprint: 'Sprint 5' },
   { id: 'B', name: 'Changes, alerts and trip details', sprint: 'Sprint 6' },
   { id: 'C', name: 'Choosing a seat, fare or room', sprint: 'Sprint 6' }
 ];
 var TASKS = [
-  /* ---------- Part A: Sprint 5 ---------- */
-  { id: 'A1', part: 'A', stories: 'NMA-748, 1094, 1096', item: 'Results list and trip card',
-    preset: {}, kind: 'do',
-    ask: 'You are going from New York to Washington on Thursday, Nov 5. You must arrive before 9:00 am and want the cheapest seat. Tap the price you would choose.',
-    ok: function (s) { return s.top && s.top.s === 's5fare' && s.top.trip === 't1' && s.top.cls === 'Coach'; },
-    stop: function (s) { return s.top && s.top.s === 's5fare'; },
-    qs: [EASE, { id: 'miss', type: 'text', q: 'Was anything on the list of trains confusing or missing? (optional)' }] },
-  { id: 'A2', part: 'A', stories: 'NMA-762, 755', item: 'Low inventory message and Sale badge',
-    preset: {}, kind: 'look',
-    ask: 'Look at the 6:10 am train (do not tap). Under the Coach price it says “2 left at this price”. Then scroll down and find a price marked “Sale”.',
-    qs: [{ id: 'left', type: 'choice', q: 'What does “2 left at this price” mean?', correct: 1,
-        opts: ['Only 2 seats are left on the train', '2 seats are left at $33, then the price may go up', '2 trains are left today', 'Not sure'] },
-      { id: 'sale', type: 'choice', q: 'What does “Sale” tell you?', correct: 0,
-        opts: ['That class is at a reduced price on that train', 'The whole train is discounted', 'I need a coupon code to get that price', 'Not sure'] }] },
-  { id: 'A3', part: 'A', stories: 'NMA-758', item: 'Default sort order',
-    preset: {}, kind: 'look',
-    ask: 'Do not tap anything yet. Scroll the list and work out what order the trains are in.',
-    qs: [{ id: 'order', type: 'choice', q: 'What order is the list in?', correct: 0,
-        opts: ['Earliest departure first', 'Cheapest first', 'Fastest trip first', 'Direct trains first', 'Not sure'] },
-      { id: 'want', type: 'choice', q: 'What order would you want to see first?',
-        opts: ['Earliest departure first', 'Cheapest first', 'Fastest trip first', 'Direct trains first', 'No preference'] }] },
-  { id: 'A4', part: 'A', stories: 'NMA-758', item: 'Sort and Filter',
-    preset: {}, kind: 'do',
-    ask: 'Change the list so it shows only trains leaving between 12pm and 6pm, with the lowest fare first.',
-    ok: function (s) { return s.sort === 'fare' && (s.filt.tod || []).indexOf('afternoon') >= 0 && !s.info.length; },
-    qs: [EASE, { id: 'sf', type: 'text', q: 'Anything you expected in Sort and Filter that was not there? (optional)' }] },
-  { id: 'A5', part: 'A', stories: 'NMA-761', item: 'Dollars or points',
-    preset: { scenario: 'returning' }, kind: 'do',
-    ask: 'You are signed in and have reward points. Find out how many points a Coach seat on the 6:10 am train costs.',
-    ok: function (s) { return s.pay === 'points'; },
-    qs: [{ id: 'pts', type: 'choice', q: 'How many points is that Coach seat?', correct: 0,
-        opts: ['1,140 points', '3,300 points', '2,660 points', 'I could not find it'] }, EASE] },
-  { id: 'A6', part: 'A', stories: 'NMA-759', item: 'No trains on the chosen date',
-    preset: { outcome: 'nodate', auto: false }, kind: 'do',
-    ask: 'Tap “Find trains”. There are no trains that day. Get to a list of trains on the nearest day that has some.',
-    ok: function (s, m) { if (s.dlg) m.dlg = 1; return !!m.dlg && !s.dlg && s.dep !== '2026-11-05' && s.stack.indexOf('handoff') >= 0; },
-    qs: [{ id: 'clear', type: 'ease', q: 'How clear was the message about why there were no trains?', lo: 'Not clear', hi: 'Very clear' }, EASE] },
-
   /* ---------- Part B: Sprint 6, moved stories ---------- */
   { id: 'B1', part: 'B', stories: 'NMA-760', item: 'Service and station alerts',
     preset: { outcome: 'alerts' }, kind: 'do',
