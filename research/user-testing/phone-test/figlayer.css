@@ -46,7 +46,11 @@
 .fig .fg-mark--pill{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px 0 6px;margin-bottom:8px;border-radius:9999px;font-size:13px;line-height:24px;color:#fff;background:#064cb0}
 .fig .fg-mark--pill .ads-icon{width:16px;height:16px;color:#fff}
 .fig .fg-mark--btn{display:block;margin-top:12px;height:32px;box-sizing:border-box;border:1px solid #064cb0;border-radius:4px;font-size:13px;font-weight:600;line-height:30px;text-align:center;color:#064cb0;background:#fff}
-.fig .fg-mark--btn.is-on{background:#ddedfc}
+.fig .fg-mark--btn.is-on{display:flex;align-items:center;justify-content:center;gap:6px;background:#b9d9f8}
+.fig .fg-mark--btn .ads-icon{width:16px;height:16px;color:#064cb0}
+.fig .fg--btn .fg-fare__top{padding-left:16px}
+.fig .fg--btn .fg-fare__b{padding-left:16px}
+.fig .fg--btn .fg-room:not(.fg-room--flat) .fg-fare__b{padding-left:16px}
 .fig .fg-pager{align-self:center;display:flex;width:58px;height:26px;box-sizing:border-box;border:1px solid #897f78;border-radius:4px;background:#fff}
 .fig .fg-pager button{flex:1;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#534b45;position:relative}
 .fig .fg-pager button::after{content:"";position:absolute;inset:-9px 0}

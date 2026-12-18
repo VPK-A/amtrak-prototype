@@ -1,10 +1,9 @@
 /* Figma layer for the user test (appended to the prototype build for the test only).
-   Brings the prototype in line with the Figma sections under test (Sprint 5 screens 12/15, Trip Card Updates, Sprint 6
-   screens 12/15) and adds the layout options being compared. Settings come from the test page through the bridge:
-     FIG.alerts  stacked | accordion | chevron | more
-     FIG.cx      inplace | bottom | bottomTitle
-     FIG.fare    stacked | nested | tiles
-     FIG.mark    bar | pill | button | none
+   Brings the prototype in line with the Figma section under test (“User testing screens”) and adds the layout options being compared. Settings come from the test page through the bridge:
+     FIG.alerts  chevron | more            (in the test; stacked and accordion are no longer tested)
+     FIG.cx      inplace | bottom          (in the test; bottomTitle is no longer tested)
+     FIG.fare    stacked | nested          (in the test; tiles is no longer tested)
+     FIG.mark    button                    (in the test: Select and Selected buttons; bar, pill and none are no longer tested)
    The prototype's business rules are untouched: fares, room types and prices still come from its own functions. */
 (function () {
   var on = window.parent !== window || /fig/.test(location.hash);
@@ -108,6 +107,8 @@
     if (FIG.mark === 'pill' && pos === 'in') return '<span class="fg-mark fg-mark--pill">' + ic('check-circle', 'ads-icon--sm') + 'Selected</span>';
     return '';
   };
+  var sbtn = function (s) { return FIG.mark === 'button' ? '<span class="fg-mark fg-mark--btn' + (s ? ' is-on' : '') + '">' + (s ? ic('check-circle', 'ads-icon--sm') + 'Selected' : 'Select') + '</span>' : ''; };
+  var radio = function (s) { return FIG.mark === 'button' ? '' : ic(s ? 'radio-selected' : 'radio-unselected'); };
   var sel = function (on, a, v, cls, inner, label) { return '<div class="' + cls + (on ? ' is-sel' : '') + '" role="radio" tabindex="0" aria-checked="' + on + '" data-a="' + a + '" data-v="' + v + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</div>'; };
   var note = '<p class="fg-note"><span>One-way price per traveler. Discounts applied later.</span><button class="ads-icon-btn ads-icon-btn--sm fg-note__i" type="button" data-a="info" data-topic="s5-pricing" aria-label="How prices are shown">' + ic('info-circle', 'ads-icon--sm') + '</button></p>';
   var pager = '<div class="fg-pager" role="group" aria-label="More fares"><button type="button" data-a="fig-car" data-d="-1" aria-label="Previous fare">' + ic('chevron-left', 'ads-icon--sm') + '</button><button type="button" data-a="fig-car" data-d="1" aria-label="Next fare">' + ic('chevron-right', 'ads-icon--sm') + '</button></div>';
@@ -118,11 +119,11 @@
     var saleIc = function (n) { return n === 'Sale' ? '<span class="fg-sale$" aria-hidden="true">$</span>' : ''; };
     if (layout === 'stacked') return '<div class="fg-fares" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
       var s = f[0] === pick;
-      return sel(s, 's5-pick', f[0], 'fg-fare', '<span class="fg-fare__top">' + ic(s ? 'radio-selected' : 'radio-unselected') + '<b class="fg-fare__n">' + f[0] + '</b><b class="fg-fare__p">' + price(f) + '</b></span>' + (f[0] === 'Sale' ? '<span class="fg-tag">Sale</span>' : '') + '<div class="fg-fare__b">' + bl(f[0]) + '</div>', f[0] + ', ' + price(f));
+      return sel(s, 's5-pick', f[0], 'fg-fare', '<span class="fg-fare__top">' + radio(s) + '<b class="fg-fare__n">' + f[0] + '</b><b class="fg-fare__p">' + price(f) + '</b></span>' + (f[0] === 'Sale' && FIG.mark !== 'button' ? '<span class="fg-tag">Sale</span>' : '') + '<div class="fg-fare__b">' + bl(f[0]) + sbtn(s) + '</div>', f[0] + ', ' + price(f));
     }).join('') + '</div>';
     if (layout === 'nested') return '<div class="fg-carwrap"><div class="fg-car" data-car="f" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
       var s = f[0] === pick;
-      return sel(s, 's5-pick', f[0], 'fg-card' + (s && !room && FIG.mark === 'bar' ? ' has-bar' : ''), (s && !room ? mark('top') : '') + '<div class="fg-card__in">' + (s && !room ? mark('in') : '') + '<span class="fg-card__top"><b class="fg-fare__n">' + f[0] + saleIc(f[0]) + '</b><b class="fg-fare__p' + (f[0] === 'Sale' ? ' is-sale' : '') + '">' + price(f) + '</b></span>' + bl(f[0]) + (FIG.mark === 'button' ? '<span class="fg-mark fg-mark--btn' + (s ? ' is-on' : '') + '">' + (s ? 'Selected' : 'Select') + '</span>' : '') + '</div>', f[0] + ', ' + price(f));
+      return sel(s, 's5-pick', f[0], 'fg-card' + (s && !room && FIG.mark === 'bar' ? ' has-bar' : ''), (s && !room ? mark('top') : '') + '<div class="fg-card__in">' + (s && !room ? mark('in') : '') + '<span class="fg-card__top"><b class="fg-fare__n">' + f[0] + saleIc(f[0]) + '</b><b class="fg-fare__p' + (f[0] === 'Sale' ? ' is-sale' : '') + '">' + price(f) + '</b></span>' + bl(f[0]) + sbtn(s) + '</div>', f[0] + ', ' + price(f));
     }).join('') + '</div>' + pager + '</div>';
     return '<div class="fg-carwrap"><div class="fg-tiles" data-car="t" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
       var s = f[0] === pick;
@@ -150,21 +151,21 @@
           : '<div class="fg-sec fg-sec--box"><div class="fg-box" style="--nx:' + (ci * 109 + 50) + 'px">' + fareHead + faresHtml(fares, pick, L) + '</div></div>';
     } else {
       var rprice = function (k) { return usd(s5RoomUnit(tr, k) * s5RoomsFor(b, k)); };
-      var rhead = function (k, radio, s) { var left = k === 'roomette' && tr.left.Rooms ? '<span class="fg-room__left">' + tr.left.Rooms + ' left</span>' : ''; return '<span class="fg-room__top">' + (radio ? ic(s ? 'radio-selected' : 'radio-unselected') : '') + '<span class="fg-room__nm"><b class="fg-fare__n">' + S5_ROOM_TYPES[k].name + '</b>' + left + '</span><b class="fg-fare__p">' + rprice(k) + '</b></span>'; };
+      var rhead = function (k, rad, s) { var left = k === 'roomette' && tr.left.Rooms ? '<span class="fg-room__left">' + tr.left.Rooms + ' left</span>' : ''; return '<span class="fg-room__top">' + (rad ? radio(s) : '') + '<span class="fg-room__nm"><b class="fg-fare__n">' + S5_ROOM_TYPES[k].name + '</b>' + left + '</span><b class="fg-fare__p">' + rprice(k) + '</b></span>'; };
       var rooms = rtypes.map(function (x) {
         var k = x.k, s = k === rtype, nm = S5_ROOM_TYPES[k].name + ', ' + rprice(k);
-        if (L === 'stacked') return sel(s, 's5-rtype', k, 'fg-fare fg-room', rhead(k, true, s) + '<div class="fg-fare__b">' + roomBullets(k) + '</div>', nm);
+        if (L === 'stacked') return sel(s, 's5-rtype', k, 'fg-fare fg-room', rhead(k, true, s) + '<div class="fg-fare__b">' + roomBullets(k) + sbtn(s) + '</div>', nm);
         if (!s) return sel(false, 's5-rtype', k, 'fg-fare fg-room fg-room--flat', rhead(k, false, false) + '<div class="fg-fare__b">' + roomBullets(k) + '</div>', nm);
         var inner = L === 'nested' ? '<div class="fg-room__fares">' + fareHead + '</div>' + faresHtml(fares, pick, 'nested', true)
           : '<div class="fg-room__box">' + fareHead + faresHtml(fares, pick, 'tiles', true) + '</div>';
         return '<div class="fg-fare fg-room fg-room--flat fg-room--open is-sel' + (L === 'nested' && FIG.mark === 'bar' ? ' has-bar' : '') + '" role="group" aria-label="' + nm + ', selected">' + (L === 'nested' ? mark('top') : '') + '<div class="fg-room__hd">' + (L === 'nested' ? mark('in') : '') + rhead(k, false, true) + '<div class="fg-fare__b">' + roomBullets(k) + '</div></div>' + inner + '</div>';
       }).join('');
-      var amen = L === 'stacked' ? '<div class="fg-sec fg-sec--amen"><div class="fg-amen"><p class="fg-amen__h">All Private room amenities</p><ul class="fg-bl fg-bl--room">' + row('Lounge access available at select stations', 'lounge') + row('Upgraded bedding, pillows, towels &amp; linens', 'bedroom') + row('Complimentary meals', 'cafe') + row('First Class attendant onboard', 'attendant') + '</ul></div></div>' : '';
+      var amen = L === 'stacked' && FIG.mark !== 'button' ? '<div class="fg-sec fg-sec--amen"><div class="fg-amen"><p class="fg-amen__h">All Private room amenities</p><ul class="fg-bl fg-bl--room">' + row('Lounge access available at select stations', 'lounge') + row('Upgraded bedding, pillows, towels &amp; linens', 'bedroom') + row('Complimentary meals', 'cafe') + row('First Class attendant onboard', 'attendant') + '</ul></div></div>' : '';
       body = amen + '<div class="fg-sec">' + head('Choose a room type', '<button class="ads-link linkbtn fg-lnk" type="button" data-a="fig-rooms">Compare room types</button>') + '<div class="fg-fares" role="radiogroup" aria-label="Room type">' + rooms + '</div></div>'
         + (L === 'stacked' ? '<div class="fg-sec">' + fareHead + note + faresHtml(fares, pick, 'stacked') + '</div>' : '');
     }
     o.title = 'Fare selection'; o.titleSub = ''; o.titleBtn = null; o.cls = (o.cls || '') + ' pane--fig';
-    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + '">' + card + (room || L === 'stacked' ? '' : note) + '<div class="fg-details">' + classes + body + '</div></div>';
+    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + (FIG.mark === 'button' ? ' fg--btn' : '') + '">' + card + (room || L === 'stacked' ? '' : note) + '<div class="fg-details">' + classes + body + '</div></div>';
     return o;
   };
   A['fig-rooms'] = function () { s5().cmpTab = 'Rooms'; openInfo('s5-classes', '[data-a="fig-rooms"]'); };

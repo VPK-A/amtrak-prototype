@@ -31,7 +31,7 @@
   function setup(p) {
     TB.theme = 'light'; TB.s5rev = false; TB.full = true;
     VS[1] = makeVS(p.scenario || 'guest'); V().toast = null; V().net = 'online';
-    if (window.figSet) figSet(Object.assign({ alerts: 'stacked', cx: 'inplace', fare: 'stacked', mark: 'bar', newTrain: false, disc: '' }, p.fig || {}));
+    if (window.figSet) figSet(Object.assign({ alerts: 'more', cx: 'inplace', fare: 'stacked', mark: 'button', newTrain: false, disc: '' }, p.fig || {}));
     goLoc('ff');
     var b = D().booking;
     b.from = p.from || 'NYP'; b.to = p.to || 'BOS'; b.dep = p.dep || '2033-10-12';
