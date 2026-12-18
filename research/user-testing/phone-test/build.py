@@ -6,7 +6,7 @@ url = sys.argv[1] if len(sys.argv) > 1 else ''
 qr = ''
 if url:
     js = "const q=require(process.argv[1]);const c=q(0,'M');c.addData(process.argv[2]);c.make();process.stdout.write(c.createSvgTag({cellSize:4,margin:0,scalable:true}));"
-    qr = subprocess.run(['node', '-e', js, os.path.join(H, 'qrgen.js'), url], capture_output=True, text=True, check=True).stdout
+    qr = subprocess.run(['node', '-e', js, os.path.join(H, 'qrgen.cjs'), url], capture_output=True, text=True, check=True).stdout
 os.makedirs(os.path.join(H, 'out'), exist_ok=True)
 body = r('body.html').replace('<!--QR-->', qr).replace('<!--URL-->', url)
 page = ('<title>Train booking test</title>\n<meta name="claude:search" content="User test of the train booking prototype: Sprint 5 results and Sprint 6 accommodations, phone tasks and questions">\n'
