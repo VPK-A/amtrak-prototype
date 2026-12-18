@@ -1,6 +1,6 @@
 <div id="gate" class="page" hidden><div class="col">
   <h1>Train booking test</h1>
-  <p>This test is made for a phone. Point your phone camera at the code to open it there. It takes about 5 minutes.</p>
+  <p>This test is made for a phone. Point your phone camera at the code to open it there. It takes about 8 minutes.</p>
   <div class="card"><div class="gate"><div class="qr" role="img" aria-label="QR code that opens this test"><!--QR--></div>
     <div style="display:flex;flex-direction:column;gap:12px"><p class="muted">Or open this link on your phone:</p><p style="word-break:break-all"><!--URL--></p>
     <button class="btn sec" id="here" type="button">Take the test on this screen</button>
@@ -9,8 +9,8 @@
 
 <div id="welcome" class="page" hidden><div class="col">
   <h1>Help us test a train booking app</h1>
-  <p>You will try a few short tasks in an early version of a booking app, and answer a question or two after each. About 5 minutes.</p>
-  <div class="card"><ol class="steps"><li>Read the task at the top of the screen.</li><li>Try it in the app below. Nothing is real: no booking is made and no payment is taken.</li><li>Tap <b>Done</b>, or <b>I can’t find it</b>. Both are useful answers.</li></ol>
+  <p>You will try a few short tasks on designs for a booking app, and answer a question or two after each. About 8 minutes.</p>
+  <div class="card"><ol class="steps"><li>Read the task at the top of the screen.</li><li>Try it on the screen below. These are pictures of designs: only some spots respond to taps, and some text is placeholder (like “XX%”).</li><li>Tap <b>Done</b>, or <b>I can’t find it</b>. Both are useful answers.</li></ol>
   <p class="muted">We are testing the design, not you. We do not ask for your name. Your answers are stored with a random code and read only by the project team. If you are signed in to Claude at work, the team may be able to see that you opened this page.</p></div>
   <div id="wHost" style="display:flex;flex-direction:column;gap:18px"></div>
   <button class="btn" id="begin" type="button">Start</button>
@@ -25,14 +25,15 @@
     <div class="row"><button id="skip" type="button">I can’t find it</button><button id="done" class="go" type="button">Done</button><button id="back" class="go" type="button" hidden>Back to questions</button></div>
     <span id="live" aria-live="polite" style="position:absolute;left:-9999px"></span>
   </div>
-  <div class="frame"><iframe id="proto" title="Booking app being tested"></iframe><div class="load" id="load">Loading the app…</div></div>
+  <div class="frame"><div id="shot" class="shot"><div class="pw"><img id="pic" alt="Design screen being tested"><span id="dot" class="dot" hidden></span></div><div id="extra" class="extra"></div></div>
+    <div id="opts" class="opts" hidden></div></div>
 </div>
 
 <div id="qs" class="page" hidden><div class="col">
   <h2 id="qTitle"></h2>
   <div id="qHost" style="display:flex;flex-direction:column;gap:22px"></div>
   <button class="btn" id="qNext" type="button">Next</button>
-  <button class="btn sec" id="peek" type="button">Look at the app again</button>
+  <button class="btn sec" id="peek" type="button">Look at the screen again</button>
 </div></div>
 
 <div id="partdone" class="page" hidden><div class="col">

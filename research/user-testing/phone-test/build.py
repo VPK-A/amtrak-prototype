@@ -1,4 +1,4 @@
-"""Builds the phone user test: out/index.html (the test page) and out/proto.html (the prototype plus the bridge).
+"""Builds the phone user test: out/index.html (the test page), out/img (the design screens) and out/test.html (local preview).
 Usage: python3 build.py [artifact-url]   (the URL is drawn as the QR code on wide screens)"""
 import os, sys, subprocess
 H = os.path.dirname(os.path.abspath(__file__)); r = lambda f: open(os.path.join(H, f)).read()
@@ -13,8 +13,7 @@ page = ('<title>Train booking test</title>\n<meta name="claude:search" content="
         '<meta name="claude:viewport-fit-sides" content="cover">\n<style>\n' + r('shell.css') + '@media (min-width:760px){#task{align-items:center}.bar,.frame{width:430px}}\n</style>\n'
         + body + '\n<script>\n' + r('tasks.js') + '\n' + r('app.js') + '\n</script>\n')
 open(os.path.join(H, 'out', 'index.html'), 'w').write(page)
-proto = open(os.path.join(H, '..', '..', '..', 'prototypes', 'sprint4', 'index.html')).read()
-i = proto.rfind('</body>'); assert i > 0
-proto = proto[:i] + '<script>' + r('bridge.js') + '</script>' + proto[i:]
-open(os.path.join(H, 'out', 'proto.html'), 'w').write(proto.replace('<title>Sprint 4 Exploration</title>', '<title>Train booking test</title>'))
-print(len(page), len(proto), 'AIza:', (page + proto).count('AIza'))
+import shutil
+shutil.copytree(os.path.join(H, 'img'), os.path.join(H, 'out', 'img'), dirs_exist_ok=True)
+open(os.path.join(H, 'out', 'test.html'), 'w').write('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + page + '</body></html>')
+print(len(page), 'AIza:', page.count('AIza'))

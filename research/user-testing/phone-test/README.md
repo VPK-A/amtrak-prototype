@@ -1,11 +1,13 @@
-# Phone user test (Sprint 5 and 6)
+# Phone user test (Sprint 5 and 6 designs)
 
-A self-guided test page that runs the built prototype in a frame, shows one task at a time and records success, time and answers.
+A self-guided test page that shows exported Figma design screens one task at a time and records success, taps, time and answers. Testers are split across the layout variants of each design.
 
-- `tasks.js`: the script (tasks, success checks, questions)
+- `tasks.js`: the script (tasks, variants, hotspots, questions)
 - `app.js`, `body.html`, `shell.css`: the test page
-- `bridge.js`: appended to the prototype build so the page can set up scenarios and observe state
-- `build.py [artifact-url]`: writes `out/index.html` and `out/proto.html` (not committed)
+- `img/`: the design screens, 390 px wide, exported from the Figma file (Sprint 5 screens, Sprint 6 screens, Trip Card Updates)
+- `build.py [artifact-url]`: writes `out/index.html`, `out/img/` and `out/test.html` for local preview (not committed)
 
-Artifact: https://claude.ai/artifact/MQBFm5yw9qoQqxyhUaimcs (publish `out/index.html` with `proto.html` as a supporting file).
+Hotspot rectangles in `tasks.js` are `[x, y, width, height]` in image pixels.
+
+Artifact: https://claude.ai/artifact/MQBFm5yw9qoQqxyhUaimcs (publish `out/index.html` with `img/` as supporting files).
 Plan and script: https://claude.ai/artifact/AyvVfDTk2f62KwA4ES3S2t
