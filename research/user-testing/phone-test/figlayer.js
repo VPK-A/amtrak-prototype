@@ -3,6 +3,7 @@
      FIG.alerts  chevron | more            (in the test; stacked and accordion are no longer tested)
      FIG.cx      inplace | bottom          (in the test; bottomTitle is no longer tested)
      FIG.fare    stacked | nested          (in the test; tiles is no longer tested)
+     FIG.disc    the discount wording; FIG.discMode  card (a line on each card) | banner (one message above the list)
      FIG.mark    button                    (in the test: Select and Selected buttons; bar, pill and none are no longer tested)
    The prototype's business rules are untouched: fares, room types and prices still come from its own functions. */
 (function () {
@@ -84,7 +85,13 @@
   SCR.handoff = function (r, ri) {
     var o = baseRes(r, ri); if (!o || typeof o.body !== 'string' || o.body.indexOf('s5-list') < 0) return o;
     var t = $h(o.body); alerts(t.content); offCards(t.content); o.body = t.innerHTML;
-    if (FIG.disc) o.body = o.body.split('<span>Discount will be applied to cart</span>').join('<span>' + FIG.disc + '</span>');
+    if (FIG.discMode === 'banner') {
+      // one message above the list in place of the line on each card
+      var had = false; t.content.querySelectorAll('.s5k__callout').forEach(function (c) { had = true; var w = c.parentNode; c.remove(); if (w && w.classList.contains('s5k__tags') && !w.textContent.trim()) w.remove(); });
+      var ls = t.content.querySelector('.s5-list');
+      if (had && ls) ls.insertAdjacentHTML('beforebegin', '<button class="fg-disc" type="button" data-a="info" data-topic="s5-disc" data-k="fg-disc">' + ic('discount', 'ads-icon--sm') + '<span class="fg-disc__t"><b>' + (FIG.disc || 'Discount will be applied in your cart') + '</b><span>Prices on this list are before discounts.</span></span></button>');
+      o.body = t.innerHTML;
+    } else if (FIG.disc) o.body = o.body.split('<span>Discount will be applied to cart</span>').join('<span>' + FIG.disc + '</span>');
     return o;
   };
 
@@ -195,5 +202,5 @@
     });
     return r;
   };
-  window.figSet = function (o) { Object.keys(o || {}).forEach(function (k) { FIG[k] = o[k]; }); FIG.alOpen = false; FIG.cf = null; carX = {}; };
+  window.figSet = function (o) { FIG.disc = ''; FIG.discMode = 'card'; Object.keys(o || {}).forEach(function (k) { FIG[k] = o[k]; }); FIG.alOpen = false; FIG.cf = null; carX = {}; };
 })();

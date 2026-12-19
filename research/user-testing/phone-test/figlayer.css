@@ -125,3 +125,8 @@
 .fig .s5-al .s5-al__ic .ads-icon,.fig .s5-al .s5-al__ic svg{width:16px;height:16px}
 .fig .s5k.fg-off .s5k__head,.fig .s5k.fg-off .s5k__head *:not(.s5k__status),.fig .s5k.fg-off .s5k__details *{color:#534b45}
 .fig .s5k.fg-off .s5k__head .s5k__status{font-size:13px}
+.fig .fg-disc{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 16px;text-align:left;font:inherit;background:#f1faeb;border:1px solid #24a148;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fig .fg-disc>.ads-icon{width:20px;height:20px;flex:none;color:#1d7e38}
+.fig .fg-disc__t{display:flex;flex-direction:column;gap:2px}
+.fig .fg-disc__t b{font-size:14px;line-height:20px;font-weight:600;color:#051231}
+.fig .fg-disc__t span{font-size:12px;line-height:16px;color:#534b45}

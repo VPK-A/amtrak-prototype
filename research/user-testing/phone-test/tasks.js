@@ -26,6 +26,13 @@ var FR = [
   { id: 'stacked', label: 'Rooms listed, fares further down, full scroll', fig: { fare: 'stacked' } },
   { id: 'nested', label: 'Fares inside the selected room', fig: { fare: 'nested' } }
 ];
+/* Discount language (NMA-764). A is the current design. B and C are low-effort builds: B changes only the wording of the
+   existing line to say where the savings show; C drops the per-card line for one fixed message above the list. */
+var DS = [
+  { id: 'card', label: 'On each card: “Senior discount will be applied +2”', fig: { disc: 'Senior discount will be applied +2', discMode: 'card' } },
+  { id: 'where', label: 'On each card, says where: “Senior discount +2: savings shown in your cart”', fig: { disc: 'Senior discount +2: savings shown in your cart', discMode: 'card' } },
+  { id: 'banner', label: 'One message above the list', fig: { disc: 'Senior discount +2 will be applied in your cart', discMode: 'banner' } }
+];
 var tp = function (s) { return s.top || {}; };
 var TASKS = [
   /* ---------- Results page ---------- */
@@ -51,12 +58,16 @@ var TASKS = [
   { id: 'R5b', part: 'R', stories: 'New story (from NMA-748, 1094, 755)', item: 'Canceled and sold-out: preferred position', kind: 'pick',
     ask: 'Here are two ways to list canceled and sold-out trains. Swipe sideways to see both.', options: [['A', 'cx-inplace.png'], ['B', 'cx-bottom.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which would you want?', opts: ['A: in the list at their scheduled time', 'B: at the bottom of the list', 'No preference'] }] },
-  { id: 'R6b', part: 'R', stories: 'NMA-764', item: 'Card labels: discount language', kind: 'look',
-    preset: { outcome: 'results', senior: 1, fig: { disc: 'Senior discount will be applied +2' } },
-    ask: 'Look at the train cards. Each card has a line about a discount.',
-    qs: [{ id: 'disc', type: 'choice', q: 'What does “Senior discount will be applied +2” mean?', correct: 0,
-        opts: ['A senior discount and 2 more discounts come off later; these prices do not include them yet', 'These prices already include the discounts', '2 more seniors can be added', 'Not sure'] },
-      { id: 'clear', type: 'ease', q: 'How clear was the discount line?', lo: 'Not clear', hi: 'Very clear' }] },
+  { id: 'R6c', part: 'R', stories: 'NMA-764', item: 'Discount language: will my discount be applied?', kind: 'look', vkey: 'ds', variants: DS, preset: { outcome: 'results', senior: 1 },
+    ask: 'You are booking for an adult and a senior, and you added a senior discount and 2 other discounts. Look at the list of trains.',
+    qs: [{ id: 'disc', type: 'choice', q: 'What will happen with your senior discount?', correct: 0,
+        opts: ['It comes off later, in my cart; these prices do not include it yet', 'These prices already include it', 'I need to enter a code to get it', 'Not sure'] },
+      { id: 'plus', type: 'choice', q: 'What does “+2” mean?', correct: 0, opts: ['2 more discounts also apply', '2 more travelers get the discount', '$2 off', 'Not sure'] },
+      { id: 'ease', type: 'ease', q: 'How confident are you that your discounts will be taken off before you pay?', lo: 'Not confident', hi: 'Very confident' }] },
+  { id: 'R6p', part: 'R', stories: 'NMA-764', item: 'Discount language: preferred design', kind: 'pick',
+    ask: 'Here are three ways to tell you about your discounts. Swipe sideways to see them all.', options: [['A', 'ds-card.png'], ['B', 'ds-where.png'], ['C', 'ds-banner.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2” on each train', 'B: “Senior discount +2: savings shown in your cart” on each train', 'C: one message above the list', 'No preference'] },
+      { id: 'why', type: 'text', q: 'Why? (optional)' }] },
   { id: 'R7', part: 'R', stories: 'NMA-1098', item: 'Prices explanation', kind: 'do', preset: { outcome: 'results' },
     ask: 'Find out how the prices on this list are worked out.',
     ok: function (s) { return s.info.indexOf('s5-pricing') >= 0; },
