@@ -91,7 +91,7 @@
   function endTask(gave) {
     var rec = R.tasks[cur.id]; rec.ms = Date.now() - tStart; rec.gave = !!gave;
     if (cur.kind !== 'do') rec.ok = null;
-    $('qTitle').textContent = 'Task ' + (idx + 1) + ' of ' + list.length; build($('qHost'), cur.qs, rec.a, $('qNext')); show('qs');
+    $('qTitle').textContent = 'Task ' + (idx + 1) + ' of ' + list.length; build($('qHost'), cur.qs.filter(function (q) { return !q.only || q.only.indexOf(rec.v) >= 0; }), rec.a, $('qNext')); show('qs');
   }
   $('done').onclick = function () { endTask(false); };
   $('skip').onclick = function () { endTask(true); };

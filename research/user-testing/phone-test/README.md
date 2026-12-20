@@ -2,7 +2,7 @@
 
 A self-guided test page that runs the working prototype in a frame, one task at a time, and records success, time and answers. A test-only layer restyles the prototype to match the Figma designs and adds the layout options being compared. Testers are split across the layout variants of each design.
 
-Scope: only the designs in the Figma section “User testing screens” (Sprint 5 and 6 file, node 3287:187992): service or station alerts (2 layouts), canceled and sold-out trains (2 positions), discount language (3 versions: the current line, a reworded line, one message above the list), prices explained, trip details, no trains match your filters, compare classes, Pass Rider pricing, and fare selection for Coach and private room (full scroll and side by side).
+Scope: only the designs in the Figma section “User testing screens” (Sprint 5 and 6 file, node 3287:187992): service or station alerts (2 layouts), canceled and sold-out trains (2 positions), discount language (3 versions: the current line, a general line on each card, one general message above the list), prices explained, trip details, no trains match your filters, compare classes, Pass Rider pricing, and fare selection for Coach and private room (full scroll and side by side).
 
 - `tasks.js`: the script (tasks, variants, presets, success checks, questions)
 - `app.js`, `body.html`, `shell.css`: the test page

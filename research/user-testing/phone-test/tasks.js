@@ -26,12 +26,13 @@ var FR = [
   { id: 'stacked', label: 'Rooms listed, fares further down, full scroll', fig: { fare: 'stacked' } },
   { id: 'nested', label: 'Fares inside the selected room', fig: { fare: 'nested' } }
 ];
-/* Discount language (NMA-764). A is the current design. B and C are low-effort builds: B changes only the wording of the
-   existing line to say where the savings show; C drops the per-card line for one fixed message above the list. */
+/* Discount language (NMA-764). A is the current design: it names the discount and counts the others, so it needs front-end logic.
+   B and C use general wording that is the same for everyone and is true with or without a discount, so no front-end logic:
+   B is one fixed line on each card; C is one fixed message above the list. */
 var DS = [
   { id: 'card', label: 'On each card: “Senior discount will be applied +2”', fig: { disc: 'Senior discount will be applied +2', discMode: 'card' } },
-  { id: 'where', label: 'On each card, says where: “Senior discount +2: savings shown in your cart”', fig: { disc: 'Senior discount +2: savings shown in your cart', discMode: 'card' } },
-  { id: 'banner', label: 'One message above the list', fig: { disc: 'Senior discount +2 will be applied in your cart', discMode: 'banner' } }
+  { id: 'general', label: 'On each card, general: “Your discounts are applied in your cart”', fig: { disc: 'Your discounts are applied in your cart', discMode: 'card' } },
+  { id: 'generalTop', label: 'One general message above the list', fig: { disc: 'Your discounts are applied in your cart', discMode: 'banner' } }
 ];
 var tp = function (s) { return s.top || {}; };
 var TASKS = [
@@ -62,11 +63,11 @@ var TASKS = [
     ask: 'You are booking for an adult and a senior, and you added a senior discount and 2 other discounts. Look at the list of trains.',
     qs: [{ id: 'disc', type: 'choice', q: 'What will happen with your senior discount?', correct: 0,
         opts: ['It comes off later, in my cart; these prices do not include it yet', 'These prices already include it', 'I need to enter a code to get it', 'Not sure'] },
-      { id: 'plus', type: 'choice', q: 'What does “+2” mean?', correct: 0, opts: ['2 more discounts also apply', '2 more travelers get the discount', '$2 off', 'Not sure'] },
+      { id: 'plus', only: ['card'], type: 'choice', q: 'What does “+2” mean?', correct: 0, opts: ['2 more discounts also apply', '2 more travelers get the discount', '$2 off', 'Not sure'] },
       { id: 'ease', type: 'ease', q: 'How confident are you that your discounts will be taken off before you pay?', lo: 'Not confident', hi: 'Very confident' }] },
-  { id: 'R6p', part: 'R', stories: 'NMA-764', item: 'Discount language: preferred design', kind: 'pick',
-    ask: 'Here are three ways to tell you about your discounts. Swipe sideways to see them all.', options: [['A', 'ds-card.png'], ['B', 'ds-where.png'], ['C', 'ds-banner.png']],
-    qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2” on each train', 'B: “Senior discount +2: savings shown in your cart” on each train', 'C: one message above the list', 'No preference'] },
+  { id: 'R6q', part: 'R', stories: 'NMA-764', item: 'Discount language: preferred design', kind: 'pick',
+    ask: 'Here are three ways to tell you about your discounts. Swipe sideways to see them all.', options: [['A', 'ds-card.png'], ['B', 'ds-general.png'], ['C', 'ds-top.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2” on each train', 'B: “Your discounts are applied in your cart” on each train', 'C: one message above the list, “Your discounts are applied in your cart”', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
   { id: 'R7', part: 'R', stories: 'NMA-1098', item: 'Prices explanation', kind: 'do', preset: { outcome: 'results' },
     ask: 'Find out how the prices on this list are worked out.',
