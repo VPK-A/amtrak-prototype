@@ -16,7 +16,7 @@
       pay: b.pay, dep: b.dep, ret: b.ret,
       sort: f.sort, filt: JSON.parse(JSON.stringify(f.filt || {})),
       dtab: f.dtab || '', cmp: f.cmpTab || '',
-      fig: window.FIG ? { alOpen: FIG.alOpen, cf: FIG.cf } : null,
+      fig: window.FIG ? { alOpen: FIG.alOpen, cf: FIG.cf, ui: JSON.parse(JSON.stringify(FIG.ui || {})) } : null,
       dlg: dlg ? dlg.innerText.replace(/\s+/g, ' ').slice(0, 80) : ''
     };
   }

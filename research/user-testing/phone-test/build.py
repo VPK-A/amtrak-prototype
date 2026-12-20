@@ -17,7 +17,7 @@ import shutil
 shutil.copytree(os.path.join(H, 'img'), os.path.join(H, 'out', 'img'), dirs_exist_ok=True)
 proto = open(os.path.join(H, '..', '..', '..', 'prototypes', 'sprint4', 'index.html')).read()
 i = proto.rfind('</body>'); assert i > 0
-proto = proto[:i] + '<style>' + r('figlayer.css') + '</style><script>' + r('figlayer.js') + '\n' + r('bridge.js') + '</script>' + proto[i:]
+proto = proto[:i] + '<style>' + r('figlayer.css') + r('figlayer2.css') + '</style><script>' + r('figlayer.js') + '\n' + r('figlayer2.js') + '\n' + r('bridge.js') + '</script>' + proto[i:]
 open(os.path.join(H, 'out', 'proto.html'), 'w').write(proto.replace('<title>Sprint 4 Exploration</title>', '<title>Train booking test</title>'))
 open(os.path.join(H, 'out', 'test.html'), 'w').write('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + page + '</body></html>')
 print(len(page), len(proto), 'AIza:', (page + proto).count('AIza'))

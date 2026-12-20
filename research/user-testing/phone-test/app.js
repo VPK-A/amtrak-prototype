@@ -65,7 +65,7 @@
   function onState(s) {
     var rec = R.tasks[cur.id]; if (!rec || rec.ok) return;
     if (location.protocol === 'file:') window.__s = s;
-    var hit = false; try { hit = !!(cur.ok && cur.ok(s, mem)); } catch (e) {}
+    var hit = false; try { hit = !!(cur.ok && cur.ok(s, mem, vdef && vdef.id)); } catch (e) {}
     if (hit) { rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = 'Recorded. Tap Done when you are ready.'; }
   }
 
@@ -78,7 +78,7 @@
     R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, a: {} }; if (vdef) R.tasks[cur.id].v = vdef.id;
     $('meta1').textContent = 'Part ' + (partI + 1) + ' · Task ' + (idx + 1) + ' of ' + list.length; $('meta2').textContent = 'Test ' + rid;
     $('bar').style.width = Math.round(idx / list.length * 100) + '%';
-    $('ask').textContent = cur.ask; $('live').textContent = '';
+    $('ask').textContent = (vdef && cur.vask && cur.vask[vdef.id]) || cur.ask; $('live').textContent = '';
     var passive = cur.kind !== 'do';
     $('skip').hidden = passive; $('done').className = 'go'; $('done').textContent = passive ? 'Answer questions' : 'Done';
     $('back').hidden = true; $('done').hidden = false;
@@ -102,7 +102,7 @@
     R.parts.push(R.order[partI]); partI++; save();
     if (partI >= R.order.length) return toFinal();
     var left = R.order.length - partI;
-    $('pdText').textContent = 'That was part ' + partI + ' of ' + R.order.length + '. ' + (left === 1 ? 'There is one more part, about 4 minutes.' : 'There are ' + left + ' more parts, about 4 minutes each.') + ' Every part helps.';
+    $('pdText').textContent = 'That was part ' + partI + ' of ' + R.order.length + '. ' + (left === 1 ? 'There is one more part, a few minutes.' : 'There are ' + left + ' more parts, a few minutes each.') + ' Every part helps.';
     show('partdone');
   };
   $('more').onclick = startPart;

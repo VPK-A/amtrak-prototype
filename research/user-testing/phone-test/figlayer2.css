@@ -1,0 +1,94 @@
+/* Styles for the design options added in figlayer2.js and the newer fare selection layouts (user test build only). */
+.fig .fg2-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:44px;padding:10px 16px;border:0;border-bottom:1px solid #ded7d2;background:#fff;font:inherit;font-size:13px;line-height:20px;font-weight:600;color:#051231;text-align:left;cursor:pointer}
+.fig .fg2-row>.ads-icon{width:12px;height:12px;flex:none}
+.fig .fg2-acc{background:#fff;border-top:1px solid #ded7d2}
+.fig .fg2-acc--price{border-top:0;margin-top:12px}
+.fig .fg2-acc__p{padding:0 16px 12px;background:#fff;border-bottom:1px solid #ded7d2}
+.fig .fg2-k{font-size:12px;line-height:18px;color:#534b45;margin:4px 0 0}
+.fig .fg2-v{font-size:13px;line-height:20px;color:#051231;margin:0}
+.fig .fg2-s5n{justify-content:flex-start}
+.fig .fg2-info p{margin:0 0 14px;font-size:15px;line-height:24px;color:#534b45}
+.fig .fg2-info p:last-child{margin-bottom:0}
+.fig .fg2-info .fg2-info__h{font-weight:600;margin-bottom:2px}
+.fig .fg2-nf{text-align:center;padding:28px 16px}
+.fig .fg2-nf__t{font-size:17px;line-height:24px;font-weight:600;color:#051231;margin:0}
+.fig .fg2-nf__b{font-size:13px;line-height:20px;color:#534b45;margin:4px 0 12px}
+.fig .fg2-nf__btn{width:100%}
+.fig .fg2-tabs{margin-bottom:12px}
+.fig .fg2-pr__h{font-size:13px;line-height:20px;font-weight:600;color:#051231;margin:12px 0 0}
+.fig .fg2-pr__p{font-size:13px;line-height:20px;color:#534b45;margin:0}
+.fig .fg2-pr__tb{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:13px;line-height:20px;color:#051231}
+.fig .fg2-pr__tb th,.fig .fg2-pr__tb td{padding:8px 8px 8px 0;border-bottom:1px solid #ded7d2;text-align:left;vertical-align:top;font-weight:400}
+.fig .fg2-pr__tb thead th{font-weight:600}
+.fig .fg2-pr__dl{margin:4px 0 0}
+.fig .fg2-pr__dl dt{font-size:12px;line-height:18px;color:#534b45;margin-top:6px}
+.fig .fg2-pr__dl dd{margin:0;font-size:13px;line-height:20px;color:#051231}
+.fig .fg2-cx__hint{font-size:13px;line-height:20px;color:#051231;margin:0 0 12px}
+.fig .fg2-cx .fg2-acc{margin-bottom:12px}
+.fig .fg2-cx__sel{display:flex;gap:16px;margin:0 0 12px}
+.fig .fg2-cx__f>span:first-child{display:block;font-size:14px;font-weight:600;color:#534b45;margin-bottom:4px}
+.fig .fg2-cx--ben .s5-cx__media{margin-top:12px}
+.fig .fg2-stack{display:flex;flex-direction:column;gap:16px}
+.fig .fg2-card{background:#fff;border:1px solid #ded7d2;border-radius:8px;padding:12px 16px}
+.fig .fg2-card__h{font-size:15px;line-height:20px;font-weight:600;color:#534b45;margin:0 0 8px}
+.fig .fg2-card__top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;font-size:12px;line-height:18px;color:#051231}
+.fig .fg2-card__p{font-size:13px;line-height:20px;margin:4px 0 0;color:#051231}
+.fig .fg2-ul{list-style:none;margin:0;padding:0}
+.fig .fg2-ul .s5-cx__li{display:flex;gap:6px;align-items:center;padding:4px 0;font-size:13px;line-height:16px;color:#051231;margin:0}
+.fig .fg2-ul .ads-icon{width:16px;height:16px;color:#064cb0;flex:none}
+.fig .fg2-note{display:flex;gap:10px;padding:12px;background:#ddedfc;border-top:4px solid #2a7de1;font-size:13px;line-height:20px;color:#051231}
+.fig .fg2-note>.ads-icon{width:16px;height:16px;color:#1166d7;flex:none;margin-top:2px}
+.fig .fg2-note b,.fig .fg2-note span span{display:block}
+.fig .fg2-photo{margin:0}
+.fig .fg2-photo img{width:100%;height:178px;object-fit:cover;border-radius:12px;display:block}
+.fig .fg2-photo figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;line-height:18px;color:#534b45}
+.fig .fg2-pg{display:inline-flex;align-items:center;gap:8px;border:1px solid #ded7d2;border-radius:4px;padding:2px 8px;background:#fff;flex:none}
+.fig .fg2-pg .ads-icon{width:10px;height:10px}
+.fig .fg2-td--acc{padding:0;overflow:hidden}
+.fig .fg2-td--acc .fg2-acc__p{padding:12px 16px}
+.fig .fg2-td .fg2-tabs{margin-bottom:0}
+.fig .fg2-route{margin-top:8px}
+.fig .fg2-stack--info{padding:4px 0 8px}
+.fig .fg-al__row2{border-top:1px solid #ded7d2}
+.fig .fg-al--cats,.fig .fg-al--modal{padding-bottom:0}
+.fig .fg-al__grp{padding:0 0 12px}
+/* fare selection: guided, expand a fare, tap a fare to compare, room first */
+.fig .fg-details>.fg2-row{border-bottom:0;border-top:1px solid #ded7d2}
+.fig .fg-step--open{display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:20px;font-weight:600;color:#051231}
+.fig .fg-step--open>.ads-icon{width:12px;height:12px}
+.fig .fg-h--end{justify-content:flex-end}
+.fig .fg-sum__dl{margin:0}
+.fig .fg-sum__dl dt{font-size:12px;line-height:18px;color:#534b45;margin-top:6px}
+.fig .fg-sum__dl dd{margin:0;font-size:13px;line-height:20px;color:#051231}
+.fig .fg-sec--tight{padding-bottom:12px}
+.fig .fg-xp__row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:44px;padding:10px 16px;border:0;border-top:1px solid #ded7d2;background:#fff;font:inherit;font-size:13px;line-height:20px;color:#534b45;text-align:left;cursor:pointer}
+.fig .fg-xp__n{flex:1}
+.fig .fg-xp__row.is-sel .fg-xp__n{font-weight:600;color:#051231}
+.fig .fg-xp__p{color:#051231}
+.fig .fg-xp__row>.ads-icon{width:12px;height:12px;flex:none}
+.fig .fg-xp__panel{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.fig .fg-xp__btn{width:100%;box-sizing:border-box;min-height:36px;padding:6px 12px;border:1px solid #064cb0;border-radius:4px;background:#fff;color:#064cb0;font:inherit;font-size:13px;line-height:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.fig .fg-xp__btn.is-on{background:#b9d9f8}
+.fig .fg-tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fig .fg-tl__t{border:1px solid #064cb0;border-radius:4px;background:#fff;padding:10px 2px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:2px;-webkit-tap-highlight-color:transparent}
+.fig .fg-tl__t.is-sel{background:#ddedfc}
+.fig .fg-tl__n{font-size:11px;line-height:14px;color:#534b45}
+.fig .fg-tl__p{font-size:17px;line-height:22px;color:#064cb0;font-weight:600}
+.fig .fg-tl__d{border:1px solid #ded7d2;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fig .fg-tl__h{font-size:15px;line-height:20px;font-weight:600;color:#534b45;margin:0}
+.fig .fg-tl__hint{font-size:13px;line-height:20px;color:#534b45;margin:0}
+.fig .fg-rc{border:1px solid #ded7d2;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.fig .fg-rc__n,.fig .fg-rd__n{font-size:15px;line-height:20px;font-weight:600;color:#534b45;margin:0}
+.fig .fg-rd__per{display:flex;justify-content:space-between;font-size:13px;line-height:20px;margin:0;color:#051231}
+.fig .fg-rd__p{font-size:13px;line-height:20px;margin:0;color:#051231}
+.fig .fg-foot{display:flex;flex-direction:column;gap:2px;width:100%}
+.fig .fg-foot__l{font-size:12px;line-height:18px;color:#534b45;margin:0}
+.fig .fg-foot__t{font-size:13px;line-height:20px;margin:0 0 10px;color:#051231}
+.fig .fg-foot__t b{margin-left:8px;font-weight:400}
+.fig .fg-foot .ads-btn{width:100%}
+.fig .fg-cmp{display:flex;flex-direction:column;gap:16px}
+.fig .fg-cmp__dl{display:grid;grid-template-columns:1fr auto;margin:0;font-size:13px;line-height:20px;color:#051231}
+.fig .fg-cmp__dl dd{margin:0}
+.fig .fg2-tabs .ads-tab{font-size:13px;line-height:20px}
+.fig .fg-al--cats .s5-al__x,.fig .fg-al--modal .s5-al__x{display:none}
+.fig .fg2-cx__f .ads-control select{font-size:14px}
