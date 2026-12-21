@@ -101,7 +101,7 @@
 /* results: alert layouts */
 .fig .fg-al .s5-al__t,.fig .fg-al .s5-al__b,.fig .fg-al .s5-al__l{font-size:13px;line-height:20px}
 .fig .fg-al--chevron,.fig .fg-al--more,.fig .fg-al--accordion{background:#fff;margin-left:-20px;margin-right:-20px;padding:0 20px;border-bottom:1px solid #ded7d2}
-.fig .fg-al--chevron .s5-al__x,.fig .fg-al--more .s5-al__x{display:none}
+.fig .fg-al--chevron .s5-al__x,.fig .fg-al--more .s5-al__x,.fig .fg-al--accordion .s5-al__x{display:none}
 .fig .fg-al__row{display:flex;justify-content:space-between;align-items:center;width:calc(100% + 40px);margin:0 -20px;height:44px;padding:0 20px;border:0;background:#fff;font:inherit;color:#051231;text-align:left}
 .fig .fg-al__t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:20px}
 .fig .fg-al__t .ads-icon{width:16px;height:16px;color:#1166d7}

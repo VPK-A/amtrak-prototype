@@ -6,16 +6,18 @@ Scope: only the designs in the Figma section “User testing screens” (Sprint 
 
 | Design | Versions in the test |
 | --- | --- |
-| Service or station alerts | 4: arrow below, “More service alerts” row, A alert categories, B all alerts in a popup |
-| Canceled and sold-out trains | 2: in the list at their time, at the bottom |
+| Service or station alerts | 3: V1 one alert open with an arrow below, V2 one alert open with a “More trip alerts” row, V3 all alerts closed behind a “Trip alerts” row |
+| Canceled and sold-out trains | 2: in the list at their time, at the bottom (preference question only; the look task R4 was removed from the script) |
 | Discount language | 3: the current line, and two general lines on each card |
 | Prices explained | 3: original, A price guide popup, B pricing details in the page |
 | No trains match your filters | 2: original, A “Clear all filters” button |
 | Pass Rider pricing | 3: original table, A by travel type, B by departure time |
-| Compare classes | 3: original, A benefits first, B compare by benefit |
-| Trip details | 6: original, A tabs with counts, B expandable sections, C trip at a glance, D connection by train, E onboard preview |
+| Compare classes | 2: original, A benefits first |
+| Trip details | 2: original, B expandable sections |
 | Fare selection, Coach | 5: full scroll, side by side, A guided steps, B expand a fare, C tap a fare to compare |
 | Fare selection, private room | 4: full scroll, fares inside the room, A guided steps, D choose a room, then a fare |
+
+Designs greyed out in the Figma section are not in the test: Compare classes B (compare by benefit) and Trip details C, D and E. Their code stays in the test layer, unused.
 
 Fare selection opens with only the class of service chosen: no room and no fare is selected, and Continue waits for a fare. This is a test-layer setting (`FIG.start = 'class'`); the prototype itself still opens with the lowest fare selected (NMA-1772).
 

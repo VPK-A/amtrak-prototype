@@ -1,6 +1,6 @@
 /* Figma layer for the user test (appended to the prototype build for the test only).
    Brings the prototype in line with the Figma section under test (“User testing screens”) and adds the layout options being compared. Settings come from the test page through the bridge:
-     FIG.alerts  chevron | more            (in the test; stacked and accordion are no longer tested)
+     FIG.alerts  chevron | more | accordion   (in the test: V1, V2 and the all-collapsed row; stacked, cats and modal are no longer tested)
      FIG.cx      inplace | bottom          (in the test; bottomTitle is no longer tested)
      FIG.fare    stacked | nested          (in the test; tiles is no longer tested)
      FIG.disc    the discount wording; FIG.discMode  card (a line on each card) | banner (one message above the list)
@@ -51,17 +51,17 @@
     if (v === 'stacked' || !n) return;
     var btn = function (cls, inner, label) { return '<button class="' + cls + '" type="button" data-a="fig-al" aria-expanded="' + open + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</button>'; };
     if (v === 'accordion') {
-      ul.insertAdjacentHTML('beforebegin', btn('fg-al__row', '<span class="fg-al__t">Service alerts (' + n + ')' + ic('info-circle', 'ads-icon--sm') + '</span>' + chev(open)));
+      ul.insertAdjacentHTML('beforebegin', btn('fg-al__row', '<span class="fg-al__t">Trip alerts (' + n + ')' + ic('info-circle', 'ads-icon--sm') + '</span>' + chev(open)));
       if (!open) ul.remove();
     } else if (v === 'chevron') {
-      ul.insertAdjacentHTML('beforebegin', '<p class="fg-al__h">Service alerts (' + n + ')</p>');
+      ul.insertAdjacentHTML('beforebegin', '<p class="fg-al__h">Trip alerts (' + n + ')</p>');
       if (!open) items.slice(1).forEach(function (li) { li.remove(); });
       if (n > 1) ul.insertAdjacentHTML('afterend', btn('fg-al__chev', chev(open), open ? 'Show fewer alerts' : 'Show all ' + n + ' alerts'));
     } else if (v === 'more') {
       if (n > 1) {
         var rest = document.createElement('ul'); rest.className = 'fg-al__rest s5-alerts__list';
         items.slice(1).forEach(function (li) { rest.appendChild(li); });
-        ul.insertAdjacentHTML('afterend', btn('fg-al__row fg-al__row--more', '<span class="fg-al__t">More service alerts (' + (n - 1) + ')</span>' + chev(open)));
+        ul.insertAdjacentHTML('afterend', btn('fg-al__row fg-al__row--more', '<span class="fg-al__t">More trip alerts (' + (n - 1) + ')</span>' + chev(open)));
         if (open) sec.appendChild(rest);
       }
     } else if (v === 'cats' || v === 'modal') {

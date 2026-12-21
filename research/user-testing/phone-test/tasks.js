@@ -6,6 +6,8 @@
    Scope: only the designs in the Figma section “User testing screens” (Sprint 5 and 6 file, node 3287:187992).
    Tasks whose screens or answer options changed have a new id (suffix b, c), so earlier answers are not mixed in.
    vask: { variantId: text } replaces the instruction for one variant; ok(state, memory, variantId) can check by variant.
+   Designs greyed out in the Figma section are not tested (Compare classes B, Trip details C, D and E).
+   The script doc is the source for which tasks and questions run: R4 (canceled, sold-out and delayed trains) and the F2 question were removed there, so they are removed here.
    Fare selection: every layout opens with only the class of service chosen (FIG.start 'class'); no room and no fare is selected. */
 var EASE = { id: 'ease', type: 'ease', q: 'How easy was that?' };
 var PARTS = [
@@ -13,10 +15,9 @@ var PARTS = [
   { id: 'F', name: 'Fare selection', sprint: 'Sprint 6 designs' }
 ];
 var AL = [
-  { id: 'chevron', label: 'One alert open, arrow below', fig: { alerts: 'chevron' } },
-  { id: 'more', label: 'One alert open, “More service alerts” row', fig: { alerts: 'more' } },
-  { id: 'cats', label: 'A: alert categories', fig: { alerts: 'cats' } },
-  { id: 'modal', label: 'B: all alerts in a popup', fig: { alerts: 'modal' } }
+  { id: 'chevron', label: 'V1: one alert open, arrow below', fig: { alerts: 'chevron' } },
+  { id: 'more', label: 'V2: one alert open, “More trip alerts” row', fig: { alerts: 'more' } },
+  { id: 'accordion', label: 'V3: all alerts closed behind a “Trip alerts” row', fig: { alerts: 'accordion' } }
 ];
 var CX = [
   { id: 'inplace', label: 'In the list at their time', fig: { cx: 'inplace' } },
@@ -38,16 +39,11 @@ var PR = [
 ];
 var CC = [
   { id: 'base', label: 'Original: photo first', fig: {} },
-  { id: 'benefits', label: 'A: benefits first', fig: { cc: 'benefits' } },
-  { id: 'bybenefit', label: 'B: compare by benefit', fig: { cc: 'bybenefit' } }
+  { id: 'benefits', label: 'A: benefits first', fig: { cc: 'benefits' } }
 ];
 var TD = [
   { id: 'base', label: 'Original: Route and Amenities tabs', fig: {} },
-  { id: 'tabs', label: 'A: tabs with counts', fig: { td: 'tabs' } },
-  { id: 'expand', label: 'B: expandable sections', fig: { td: 'expand' } },
-  { id: 'glance', label: 'C: trip at a glance', fig: { td: 'glance' } },
-  { id: 'connect', label: 'D: connection by train', fig: { td: 'connect' } },
-  { id: 'preview', label: 'E: onboard preview', fig: { td: 'preview' } }
+  { id: 'expand', label: 'B: expandable sections', fig: { td: 'expand' } }
 ];
 var FC = [
   { id: 'stacked', label: 'Fares in a list, full scroll', fig: { fare: 'stacked' } },
@@ -80,19 +76,11 @@ var TASKS = [
       { id: 'ease', type: 'ease', q: 'How easy was it to get to the list of trains?' }] },
   { id: 'R2', part: 'R', stories: 'NMA-760', item: 'Station alerts: reading one', kind: 'do', vkey: 'al', variants: AL, preset: {},
     ask: 'Something is affecting New York Penn Station (NYP) today. Find out what it is and open the full alert.',
-    vask: { modal: 'Something is affecting New York Penn Station (NYP) today. Find out what it is.' },
-    ok: function (s, m, v) { return v === 'modal' ? s.info[0] === 'fig-alerts' : s.info[0] === 's5-alert:2'; },
+    ok: function (s) { return s.info[0] === 's5-alert:2'; },
     qs: [{ id: 'what', type: 'choice', q: 'What is the problem at the station?', correct: 1, opts: ['Track work near the platforms', 'Some escalators are out of service', 'Shorter ticket office hours', 'I could not find it'] }, EASE] },
-  { id: 'R3c', part: 'R', stories: 'NMA-760', item: 'Station alerts: preferred layout', kind: 'pick',
-    ask: 'Here are four ways to show alerts. Swipe sideways to see them all.', options: [['A', 'al-chevron.png'], ['B', 'al-more.png'], ['C', 'al-cats.png'], ['D', 'al-modal.png']],
-    qs: [{ id: 'pick', type: 'choice', q: 'Which would you want when you are choosing a train?', opts: ['A: one alert open, arrow for more', 'B: one alert open, “More service alerts” row', 'C: one alert open, the rest grouped by type', 'D: one alert open, “View all 5 alerts” opens a list', 'No preference'] }] },
-  { id: 'R4', part: 'R', stories: 'New story (from NMA-748, 1094, 755)', item: 'Canceled, sold-out and delayed trains', kind: 'look', vkey: 'cx', variants: CX, preset: { outcome: 'results' },
-    ask: 'Scroll through the whole list. Find the 79 Carolinian, the 1440 Acela and the 93 Northeast Regional.',
-    qs: [{ id: 'cxl', type: 'choice', q: 'Can you book the 79 Carolinian?', correct: 1, opts: ['Yes', 'No, it is canceled', 'No, it is sold out', 'Not sure'] },
-      { id: 'sold', type: 'choice', q: 'Can you book the 1440 Acela?', correct: 2, opts: ['Yes', 'No, it is canceled', 'No, it is sold out', 'Not sure'] },
-      { id: 'cls', type: 'choice', q: 'On the 93 Northeast Regional, what can you still book?', correct: 1, opts: ['Coach', 'Business', 'Both', 'Neither', 'Not sure'] },
-      { id: 'delay', type: 'choice', q: 'When does the 93 Northeast Regional leave now?', correct: 1, opts: ['9:25 am', '9:50 am', 'It is canceled', 'Not sure'] },
-      { id: 'ease', type: 'ease', q: 'How easy was it to tell which trains you can book?' }] },
+  { id: 'R3d', part: 'R', stories: 'NMA-760', item: 'Station alerts: preferred layout', kind: 'pick',
+    ask: 'Here are three ways to show alerts. Swipe sideways to see them all.', options: [['A', 'al-chevron.png'], ['B', 'al-more.png'], ['C', 'al-collapsed.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which would you want when you are choosing a train?', opts: ['A: one alert open, arrow for more', 'B: one alert open, “More trip alerts” row', 'C: all alerts closed behind a “Trip alerts” row', 'No preference'] }] },
   { id: 'R5b', part: 'R', stories: 'New story (from NMA-748, 1094, 755)', item: 'Canceled and sold-out: preferred position', kind: 'pick',
     ask: 'Here are two ways to list canceled and sold-out trains. Swipe sideways to see both.', options: [['A', 'cx-inplace.png'], ['B', 'cx-bottom.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which would you want?', opts: ['A: in the list at their scheduled time', 'B: at the bottom of the list', 'No preference'] }] },
@@ -116,17 +104,14 @@ var TASKS = [
     qs: [{ id: 'pick', type: 'choice', q: 'Which explains the prices best?', opts: ['A: a popup with one explanation', 'B: a popup split into seats and rooms', 'C: details that open in the page', 'No preference'] }] },
   { id: 'R8b', part: 'R', stories: 'NMA-1093', item: 'Trip details: route and amenities', kind: 'do', vkey: 'td', variants: TD, preset: { outcome: 'results' },
     ask: 'Find out whether the 10:35 am train has a quiet car.',
-    vask: { connect: 'The 4:05 pm trip uses 2 trains. Find out whether both trains have a quiet car.' },
     ok: function (s, m, v) {
-      if (v === 'connect') return has(s, 'fig-svc:t2');
       var on = tp(s).s === 's5trip' && tp(s).trip === 't4';
-      return v === 'tabs' ? on && ui(s).tdTab === 'amen' : v === 'expand' ? on && !!ui(s).tdAmen : v === 'glance' || v === 'preview' ? on : on && !!s.dtab && s.dtab !== 'route';
+      return v === 'expand' ? on && !!ui(s).tdAmen : on && !!s.dtab && s.dtab !== 'route';
     },
-    qs: [{ id: 'quiet', only: ['base', 'tabs', 'expand', 'glance', 'preview'], type: 'choice', q: 'Does it have a quiet car?', correct: 0, opts: ['Yes', 'No', 'I could not find it'] },
-      { id: 'quiet2', only: ['connect'], type: 'choice', q: 'Which trains have a quiet car?', correct: 1, opts: ['Both trains', 'Only the first train', 'Only the second train', 'I could not find it'] }, EASE] },
-  { id: 'R8p', part: 'R', stories: 'NMA-1093', item: 'Trip details: preferred design', kind: 'pick',
-    ask: 'Here are six ways to show the details of a trip. Swipe sideways to see them all.', options: [['A', 'td-base.png'], ['B', 'td-tabs.png'], ['C', 'td-expand.png'], ['D', 'td-glance.png'], ['E', 'td-connect.png'], ['F', 'td-preview.png']],
-    qs: [{ id: 'pick', type: 'choice', q: 'Which would help you most when you are choosing a train?', opts: ['A: Route and Amenities tabs', 'B: tabs that show how many stops and amenities', 'C: sections that open and close', 'D: the route and what is on board on one page', 'E: one card for each train', 'F: a photo and what is on board', 'No preference'] },
+    qs: [{ id: 'quiet', type: 'choice', q: 'Does it have a quiet car?', correct: 0, opts: ['Yes', 'No', 'I could not find it'] }, EASE] },
+  { id: 'R8q', part: 'R', stories: 'NMA-1093', item: 'Trip details: preferred design', kind: 'pick',
+    ask: 'Here are two ways to show the details of a trip. Swipe sideways to see both.', options: [['A', 'td-base.png'], ['B', 'td-expand.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which would help you most when you are choosing a train?', opts: ['A: Route and Amenities tabs', 'B: sections that open and close', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
   { id: 'R10b', part: 'R', stories: 'NMA-758', item: 'Filters that match no trains', kind: 'do', vkey: 'nf', variants: NF, preset: { outcome: 'results', filt: { tod: ['night'] } },
     ask: 'Your filters left no trains. Get the trains back.',
@@ -137,12 +122,12 @@ var TASKS = [
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it clearer what to do next?', opts: ['A', 'B: with the “Clear all filters” button', 'No preference'] }] },
   { id: 'R11b', part: 'R', stories: 'NMA-756', item: 'Compare classes', kind: 'do', vkey: 'cc', variants: CC, preset: { outcome: 'results' },
     ask: 'You are thinking about a private room. Find out what every private room includes.',
-    ok: function (s, m, v) { if (!has(s, 's5-classes')) return false; return v === 'bybenefit' ? (ui(s).ccMode === 'class' ? s.cmp === 'Rooms' : ui(s).ccAcc != null) : s.cmp === 'Rooms'; },
+    ok: function (s) { return has(s, 's5-classes') && s.cmp === 'Rooms'; },
     qs: [{ id: 'incl', type: 'choice', q: 'What does every private room include?', correct: 0, opts: ['Meals, lounge access and a First Class attendant', 'Only a bed', 'A parking space', 'I could not find it'] },
       { id: 'help', type: 'ease', q: 'How well would this comparison help you choose a class?', lo: 'Not at all', hi: 'Very well' }, EASE] },
-  { id: 'R11p', part: 'R', stories: 'NMA-756', item: 'Compare classes: preferred design', kind: 'pick',
-    ask: 'Here are three ways to compare classes. Swipe sideways to see them all.', options: [['A', 'cc-base.png'], ['B', 'cc-benefits.png'], ['C', 'cc-bybenefit.png']],
-    qs: [{ id: 'pick', type: 'choice', q: 'Which would help you most to choose a class?', opts: ['A: photo first, then what is included', 'B: what is included first, then the photo', 'C: one benefit at a time across all classes', 'No preference'] }] },
+  { id: 'R11q', part: 'R', stories: 'NMA-756', item: 'Compare classes: preferred design', kind: 'pick',
+    ask: 'Here are two ways to compare classes. Swipe sideways to see both.', options: [['A', 'cc-base.png'], ['B', 'cc-benefits.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which would help you most to choose a class?', opts: ['A: photo first, then what is included', 'B: what is included first, then the photo', 'No preference'] }] },
   { id: 'R12b', part: 'R', stories: 'NMA-1140', item: 'Pass Rider pricing', only: 'pass', kind: 'look', vkey: 'pr', variants: PR, preset: { outcome: 'results', scenario: 'passrider', info: 's5-prpolicy' },
     ask: 'You are an employee booking with your pass. Read this explanation of Pass Rider pricing.',
     qs: [{ id: 'pr', type: 'choice', q: 'More than 1 hour before departure, what do you get in Coach?', correct: 0, opts: ['20% discount, fully refundable', 'A $10 fee, non-refundable', 'No discount', 'Not sure'] },
@@ -161,7 +146,7 @@ var TASKS = [
   { id: 'F2b', part: 'F', stories: 'NMA-1097', item: 'Compare fares', kind: 'do', vkey: 'fc', variants: FC, preset: { outcome: 'results', open: { trip: 't4', cls: 'Coach' } },
     ask: 'Find a comparison of all the fares.',
     ok: function (s) { return has(s, 's5-fares'); },
-    qs: [{ id: 'free', type: 'choice', q: 'Which fares can you cancel without a fee?', correct: 1, opts: ['Sale and Value', 'Flex and Flex+', 'All of them', 'Not sure'] }, EASE] },
+    qs: [EASE] },
   { id: 'F3c', part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
     ask: 'Here are five layouts for choosing a fare. Swipe sideways to see them all.', options: [['A', 'fc-stacked.png'], ['B', 'fc-nested.png'], ['C', 'fc-guided.png'], ['D', 'fc-expand.png'], ['E', 'fc-compare.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to compare fares and choose one?', opts: ['A: fares in a list', 'B: fares side by side, swipe for more', 'C: one step at a time', 'D: a row for each fare that opens', 'E: four fares in a row, tap for details', 'No preference'] },
