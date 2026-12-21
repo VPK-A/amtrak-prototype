@@ -59,7 +59,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { D().assist = Object.assign({}, D().assist, { cat: 'none', dis: [], needs: [] }); render(); }); ok(/Not added/.test(await ev(() => assistProfileValue(D()))) , 'Profile: an earlier “I do not need assistance” answer reads as Not added');
   // Employee pass
   await open('row-employee', 'passrider');
-  ok(await ev(() => ['ee-rel', 'ee-pass', 'ee-index'].every(id => document.querySelector(`#device label[for="${id}"] .ads-field__marker--required`))) && /Must be 9 digits\./.test(await pane()) && /Must be 3 digits\./.test(await pane()), 'Employee pass: required markers kept; helpers');
+  ok(await ev(() => ['ee-pass', 'ee-index'].every(id => document.querySelector(`#device label[for="${id}"] .ads-field__marker--required`))) && /Must be 9 digits\./.test(await pane()) && /Must be 3 digits\./.test(await pane()) && !/Relationship/.test(await pane()) && await ev(() => !document.querySelector('#device [data-f="rel"]')), 'Employee pass: required markers kept; helpers; no Relationship field');
   await axe('Employee pass');
   // My coupons: Current state (Figma CP.1) by default: no intro or add card
   await open('row-coupons');
