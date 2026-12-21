@@ -778,7 +778,7 @@ const ASSIST_COPY = {
   // NMA-628 AC1, BR1.2 (Profile): a small or medium service animal: the skill or task and the size, both required
   saSmTitle: 'Service animal', saSmQ: 'What skill or task does your service animal provide?', saSmPick: 'Enter the skill or task and choose a size to save.',
   // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
-  needsLegendProfile: 'Do you have any other needs?', animalProfile: 'Service animal',
+  needsLegendProfile: 'Do you have other needs?', animalProfile: 'Service animal',
   saLegend: 'Do you travel with a service animal?', saOpts: [['no', 'I don’t travel with a service animal'], ['yes', 'I travel with a service animal']],
   saTask: 'What is your service animal trained to do?', saTaskLarge: 'What is your large service animal trained to do?', saTaskHelp: 'For example, guiding, alerting or retrieving items.',
   saSizeLegend: 'Size of your service animal', saSizes: [['small', 'Small'], ['medium', 'Medium']],

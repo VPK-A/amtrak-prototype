@@ -55,7 +55,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Passenger discounts
   await open('row-disc'); ok(!/content pending/.test(await pane()) && /Passenger types and discount rules/.test(await pane()), 'Passenger discounts: descriptions as in the design; rules link');
   // Assistance requests
-  await open('row-assist'); ok(await ev(() => [...document.querySelectorAll('#device input[name$="-cat"]')].map(i => i.value).join()) === 'disability,station,none' && /I do not need assistance/.test(await pane()) && !/With nothing selected/.test(await pane()), 'Assistance requests: two types plus I do not need assistance (design update 14 Dec 2026), no empty-state line');
+  await open('row-assist'); ok(await ev(() => [...document.querySelectorAll('#device input[name$="-cat"]')].map(i => i.value).join()) === 'disability,station' && !/I do not need assistance/.test(await pane()) && !/With nothing selected/.test(await pane()), 'Assistance requests: two types, no “I do not need assistance” option in Profile, no empty-state line');
+  await ev(() => { D().assist = Object.assign({}, D().assist, { cat: 'none', dis: [], needs: [] }); render(); }); ok(/Not added/.test(await ev(() => assistProfileValue(D()))) , 'Profile: an earlier “I do not need assistance” answer reads as Not added');
   // Employee pass
   await open('row-employee', 'passrider');
   ok(await ev(() => ['ee-rel', 'ee-pass', 'ee-index'].every(id => document.querySelector(`#device label[for="${id}"] .ads-field__marker--required`))) && /Must be 9 digits\./.test(await pane()) && /Must be 3 digits\./.test(await pane()), 'Employee pass: required markers kept; helpers');

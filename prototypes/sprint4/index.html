@@ -7135,7 +7135,7 @@ const ASSIST_COPY = {
   // NMA-628 AC1, BR1.2 (Profile): a small or medium service animal: the skill or task and the size, both required
   saSmTitle: 'Service animal', saSmQ: 'What skill or task does your service animal provide?', saSmPick: 'Enter the skill or task and choose a size to save.',
   // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
-  needsLegendProfile: 'Do you have any other needs?', animalProfile: 'Service animal',
+  needsLegendProfile: 'Do you have other needs?', animalProfile: 'Service animal',
   saLegend: 'Do you travel with a service animal?', saOpts: [['no', 'I don’t travel with a service animal'], ['yes', 'I travel with a service animal']],
   saTask: 'What is your service animal trained to do?', saTaskLarge: 'What is your large service animal trained to do?', saTaskHelp: 'For example, guiding, alerting or retrieving items.',
   saSizeLegend: 'Size of your service animal', saSizes: [['small', 'Small'], ['medium', 'Medium']],
@@ -8796,7 +8796,7 @@ const assistWho = r => { const b = D().booking, key = (r && r.p && r.p.t) || fir
 // A "none" answer (I do not need assistance) stays chosen. In booking mode a small or medium service animal answered
 // earlier is kept aside (animalLater) for the second questionnaire in Traveler information.
 const toDraft = (m, mode) => {
-  const x = { cat: m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
+  const x = { cat: (mode !== 'booking' && m.cat === 'none') ? '' : m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
   if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { if (v1()) { x.needs = x.needs.filter(n => n !== 'animal'); } else { x.sa = 'yes'; x.saSize = x.animal; x.needs = x.needs.filter(n => n !== 'animal'); } x.animal = ''; }
   // Profile no longer offers the small or medium Service animal option (design change 2026-12-09): only Large service animal
   if (mode !== 'booking' && v1()) x.needs = x.needs.filter(n => n !== 'sa');
@@ -8936,7 +8936,7 @@ function needsBlock(r, x, idp, explain, e = {}) {
     if (!conflict && wcYes && k === 'seat' && bigAnimal(x)) { dis = true; why = bookingMode ? AC.seatBlockedLarge : AC.seatBlocked; }
     if (comp && k === 'seat' && !x.needs.includes('station')) { dis = true; why = AC.compSeatAfter; }
     // Booking (before search): only a large service animal is asked about; small and medium come later
-    if (k === 'animal') { l = AC.largeAnimal; s = pa ? 'A trained large service animal that needs more space. You’ll add small or medium service animals in Traveler information after you choose a fare.' : bookingMode ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
+    if (k === 'animal') { l = AC.largeAnimal; s = pa || bookingMode ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
     return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (ABOUT[k] ? `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>` : ''); // NMA-621 AC1, AC4: the same About links in booking and Profile
   }).join('');
   const help = locked ? AC.needsLocked : st ? (v1() ? 'Station assistance is included.' : AC.stationIncluded) : x.cat === 'disability' && wcYes ? AC.wcRule : '';
@@ -8990,8 +8990,9 @@ function companionWhy(b, key) {
 }
 // Type of help. branch (one-page form) is the follow-up for the chosen type, shown directly beneath it.
 function catBlock(r, x, idp, mode, e, branch) {
-  // "I do not need assistance" is back as the last option in booking and Profile (design update 14 Dec 2026), matching the AEM questionnaire and the story
-  const cats = mode === 'booking' ? ['disability', 'station', 'companion', 'none'] : ['disability', 'station', 'none'];
+  // "I do not need assistance" is the last option in booking (design update 14 Dec 2026, matching the AEM questionnaire).
+  // Profile has no such option (request 21 Dec 2026): a member with nothing to save leaves the row as Not added, and Clear removes saved answers.
+  const cats = mode === 'booking' ? ['disability', 'station', 'companion', 'none'] : ['disability', 'station'];
   const b = D().booking, who = assistWho(r), open = mode === 'booking' && companionOpen(b, who.key);
   const opts = cats.map(k => {
     const sel = x.cat === k, off = k === 'companion' && !open && !sel;
@@ -9000,7 +9001,7 @@ function catBlock(r, x, idp, mode, e, branch) {
     // Figma 3486:197156: the chosen type sits in a card, with its follow-up questions indented inside it
     return sel ? `<div class="assist-opt is-selected">${opt}${branch ? `<div class="assist-branch">${branch}</div>` : ''}</div>` : `<div class="assist-opt">${opt}</div>`;
   }).join('');
-  const legend = mode === 'booking' ? (v1() ? `${AC.typeLegend}<span class="ads-sr-only"> for ${esc(who.label)}</span>` : `${esc(who.label)} needs`) : AC.profileTypeLegend;
+  const legend = mode === 'booking' ? (v1() ? `${AC.typeLegend}<span class="ads-sr-only"> for ${esc(who.label)}</span>` : `${esc(who.label)} needs`) : v1() ? AC.typeLegend : AC.profileTypeLegend; // Figma PA.2–PA.11 (346:125630): “Type of assistance”
   return `<fieldset class="ads-fieldset" ${e.cat ? `aria-describedby="${idp}-cat-err"` : ''}><legend class="ads-field-label">${legend}</legend><div class="ads-fieldset__options">${opts}</div>${e.cat ? `<p class="ads-helper ads-helper--error" id="${idp}-cat-err">${ic('alert-diamond')}<span>${e.cat}</span></p>` : ''}</fieldset>${mode === 'booking' ? q(9) : ''}`;
 }
 function disBlock(r, x, idp, e) {
@@ -9176,7 +9177,7 @@ SCR.inbox = () => ({ title: 'Notification inbox', kind: 'root', banner: false, b
 // B. Profile
 // =====================================================================
 const PFIELDS = { mi: 'Middle initial', phone: 'Phone', address: 'Billing address', dob: 'Date of birth' };
-const assistProfileValue = d => d.assist.cat === 'disability' ? 'I have a disability' : d.assist.cat === 'station' ? 'Station assistance' : d.assist.cat === 'none' ? 'I do not need assistance' : 'Not added';
+const assistProfileValue = d => d.assist.cat === 'disability' ? 'I have a disability' : d.assist.cat === 'station' ? 'Station assistance' : 'Not added'; // Profile has no “I do not need assistance” option; an earlier “none” reads as Not added
 function profileRows(r, ri, opts = {}) {
   const d = D(), p = d.profile, cur = opts.current;
   const helper = t => v2() ? `<span class="rowhint">${t}</span>` : '';
@@ -9442,7 +9443,7 @@ SCR['assist-profile'] = (r, ri) => {
   if (!r.u.d || r.u.d.cat === undefined) { r.u.d = toDraft(saved); r.u.mode = 'profile'; }
   const form = `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa' })}${r.u.d.cat ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-clear-draft">Clear selection</button>` : ''}${pwdPreview(fromDraft(r.u.d))}`;
   if (v3() && IPAD()) return { title: 'Assistance', kind: 'push', wide: true, body: `<div class="split2"><div class="split2__main">${assistSummaryCard(saved, { title: 'Saved now' })}</div><div class="split2__side"><div class="edpane">${form}</div></div></div>`, foot: `<div class="wizfoot"><button class="ads-btn ads-btn--secondary" type="button" data-a="assist-p-cancel">Cancel</button>${busyBtn(r, 'Save', 'Saving', 'data-a="assist-save"')}</div>` };
-  if (v1()) { const sh = edShell(r, 'Assistance requests', `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa', head: '<h3 class="assist-who">Traveler 1</h3>' })}<div class="ads-sr-only">${pwdPreview(fromDraft(r.u.d))}</div>`, 'assist-save'); sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft">Clear</button>`; return sh; } // Figma PA.1: Save, then a secondary Clear
+  if (v1()) { const sh = edShell(r, 'Assistance requests', `${netAlert(r)}${assistForm(r, ri, { mode: 'profile', idp: 'pa', head: `<h3 class="assist-who">${esc(prMeName(D()))}</h3>` })}<div class="ads-sr-only">${pwdPreview(fromDraft(r.u.d))}</div>`, 'assist-save'); sh.foot += `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="assist-clear-draft">Clear</button>`; return sh; } // Figma PA.1: Save, then a secondary Clear
   return { title: 'Assistance', kind: saved.cat ? 'editor' : 'push', cancelA: 'assist-p-cancel', save: saved.cat ? { a: 'assist-save', busy: !!r.u.busy } : null, body: form, foot: busyBtn(r, 'Save', 'Saving', 'data-a="assist-save"') };
 };
 // Profile (Figma PA.2): choosing the wheelchair answer that is already selected reopens its mobility questions to change them
