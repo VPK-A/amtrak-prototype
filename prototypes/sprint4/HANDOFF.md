@@ -194,9 +194,19 @@ The prototype controls open from the round button on the right edge of the page.
 - **Controls** for Results concept, Discount pricing, Points balance, Superliner levels and Points on Fare Finder are hidden.
 - **Trip cards** leave out the Sale badge (NMA-755 AC1) and the self-transfer flag (NMA-1094 AC10).
 - Turning the switch on moves any version that is on a hidden scenario or outcome to the default member and "Trains found".
-- Still shown, though the revised scope moves them: Trip details (NMA-1093), discounts and codes on results (NMA-764, NMA-1098), round-trip results (NMA-1814), guest points (NMA-761 AC5), "no results for the filters" (NMA-758 BR1) and the server error network state (NMA-759 AC3).
+- **Trip details** (NMA-1093): the trip card header has no Details link and is not a button, so Trip details does not open.
+- **Discounts and codes on results** (NMA-764, NMA-1098, NMA-761 AC3): no discount line or "Your discounts" on the cards, no discounted prices, and no promo code notes; the price note reads "One-way price per traveler." without "Discounts applied later."
+- **Guest Pay with points** (NMA-761 AC5): a guest's results have no Pay with points switch and show dollars, even if points was on in the Fare Finder. Members keep the switch.
+- **No results for the filters** (NMA-758 BR1): filters that match nothing show a "Design moved to Sprint 6" placeholder with Clear filters.
+- Still shown, though the revised scope moves them: round-trip results (NMA-1814) and the server error network state (NMA-759 AC3).
 
 These are prototype review settings, not business rules. Code: `s5rev()`, `s5RevMenus()` and `s5RevApply()` in `results.js`, the switch in `src.html` and `core.js`.
+
+## My coupons, MVP (Figma NEW_Sprint-4 node 2:6668, CP.1 to CP.5)
+
+The current state of My coupons (Prototype controls, My coupons: Current state) follows the CP frames: Back and the title, *Your coupons* as one bordered list, *Used and expired* as an accordion inside the content column (a bordered card when open), and the *Coupon details* dialog. It is a read-only list, so there is no action footer; the future state (add a coupon) keeps *Apply*. An empty list is a tall white container that reads *None applicable*.
+
+Kept although the frames do not show it: the *Coupon terms and conditions* link at the end of the list and *Terms and conditions* in the details dialog (NMA-697 BR3). The sample codes and dates are the prototype's own, so that "available" coupons are not past their expiry on the prototype's date.
 
 ## Sources
 

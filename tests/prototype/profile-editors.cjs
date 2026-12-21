@@ -21,7 +21,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   for (const [k, title, sc, close] of [['row-mi', 'Middle initial'], ['row-phone', 'Phone'], ['row-address', 'Billing address'], ['row-dob', 'Date of birth'], ['row-disc', 'Passenger discounts'], ['row-assist', 'Assistance requests'], ['row-employee', 'Employee pass', 'passrider'], ['row-coupons', 'My coupons', 'returning', false]]) { // My coupons current state (Figma CP.1) has a Close
     await open(k, sc);
     const s = await shell();
-    ok(s.title === title && s.iconBack && s.close === (close !== false) && s.save === (title === 'My coupons' ? 'Apply' : 'Save') && !s.cancel && !s.grabber, `${title}: chevron Back, title, ${close === false ? 'no close' : 'close'}, ${title === 'My coupons' ? 'Apply' : 'Save'} in the footer (Figma CP.1), no grabber (${JSON.stringify(s)})`);
+    ok(s.title === title && s.iconBack && s.close === (close !== false) && (title === 'My coupons' ? !s.save : s.save === 'Save') && !s.cancel && !s.grabber, `${title}: chevron Back, title, ${close === false ? 'no close' : 'close'}, ${title === 'My coupons' ? 'no action footer (Figma CP.1, MVP read-only list)' : 'Save in the footer'}, no grabber (${JSON.stringify(s)})`);
     if (k !== 'row-coupons') { await p.click(D_ + '.pane__foot [data-a]'); await w(500); ok(await top() === 'profile', `${title}: Save with nothing changed returns to Profile`); }
   }
   // Middle initial: no marker, helper
@@ -63,19 +63,23 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // My coupons: Current state (Figma CP.1) by default: no intro or add card
   await open('row-coupons');
   ok(!/Coupons sent to you by email/.test(await pane()) && await p.locator(D_ + '#cpn-in').count() === 0 && await ev(() => document.querySelector('#device #cpn-av').textContent) === 'Your coupons' && !/Available/.test(await pane()) && /Used and expired/.test(await pane()), 'My coupons current state: no intro or add card; Your coupons and Used and expired');
+  ok(await p.locator(D_ + '.pane--cpn-mvp').count() === 1 && await p.locator(D_ + '.pane--cpn [data-a="coupons-save"]').count() === 0, 'My coupons MVP: read-only, no Apply (Figma NEW_Sprint-4 2:6668)');
+  await ev(() => { window.__cp = D().coupons; D().coupons = []; render(); }); await w(200);
+  ok(await ev(() => (document.querySelector('#device .cpl-none') || {}).textContent) === 'None applicable', 'My coupons MVP: an empty list reads None applicable (Figma CP.5)');
+  await ev(() => { D().coupons = window.__cp; render(); });
   // Future state (reviewer control): intro and the add card
   await ev(() => { TB.cpn = 'future'; });
   await open('row-coupons');
   ok(/Coupons sent to you by email can be added here and used by anyone you share them with\./.test(await pane()) && await ev(() => document.querySelector('#device #cpn-in').placeholder) === 'Apply code' && await p.locator(D_ + '.cpn-addcard [data-a="code-info"]').count() === 1 && /Coupon codes should be 14 characters long\./.test(await pane()), 'My coupons: intro, add card with info, field and helper');
   const rows = await ev(() => [...document.querySelectorAll('#device .cpl-list[aria-label="Your coupons"] .cpl')].map(r => r.innerText.replace(/\n/g, ' | ')));
-  ok(rows.length === 3 && /Fall Northeast sale \| Code: 60310045672211 \| Expires: \d\d\/\d\d\/\d{4} \| 20% off Northeast Regional Coach\./.test(rows[0]) && await p.locator(D_ + '.cpl-list[aria-label="Your coupons"] .cpl__info').count() === 3, `Your coupons: name, code, expiry, benefit, info (${rows[0]})`);
+  ok(rows.length === 5 && /Fall Northeast sale \| Code: 60310045672211 \| Expires: \d\d\/\d\d\/\d{4} \| 20% off Northeast Regional Coach\./.test(rows[0]) && await p.locator(D_ + '.cpl-list[aria-label="Your coupons"] .cpl__info').count() === 5, `Your coupons: name, code, expiry, benefit, info (${rows[0]})`);
   ok(await ev(() => document.querySelector('#device #cpn-past-h').getAttribute('aria-expanded')) === 'false' && await p.locator(D_ + '#cpn-past-panel[hidden]').count() === 1, 'Used and expired starts collapsed');
   await p.click(D_ + '#cpn-past-h'); await w(300);
   ok(await ev(() => document.querySelector('#device #cpn-past-h').getAttribute('aria-expanded')) === 'true' && await p.locator(D_ + '#cpn-past-panel .cpl').count() >= 1, 'Used and expired expands');
   await p.click(D_ + '.cpl__info >> nth=0'); await w(400); ok(await ev(() => !!nav().info), 'the info button opens coupon details'); await ev(() => A['info-close']()); await w(300);
   // Every saved coupon (available, used or expired) is a 14-character coupon code; its details say Type: Coupon code
   const det = await ev(async () => { const out = []; for (const c of [...D().coupons, ...(D().couponsPast || [])]) { openInfo('coupon:' + c.code); await new Promise(r => setTimeout(r, 50)); const dl = document.querySelector('.info-sheet .cpn-dl'); const get = l => { const dt = [...dl.querySelectorAll('dt')].find(x => x.textContent === l); return dt ? dt.nextElementSibling.textContent : ''; }; out.push({ type: get('Type'), code: get('Code') }); A['info-close'](); await new Promise(r => setTimeout(r, 50)); } return out; });
-  ok(det.length === 5 && det.every(x => x.type === 'Coupon code' && /^[A-Z0-9]{14}$/.test(x.code)), `coupon details: Type is Coupon code and the code is 14 characters for every saved coupon (${JSON.stringify(det)})`);
+  ok(det.length === 7 && det.every(x => x.type === 'Coupon code' && /^[A-Z0-9]{14}$/.test(x.code)), `coupon details: Type is Coupon code and the code is 14 characters for every saved coupon (${JSON.stringify(det)})`);
   for (const bad of ['ab', 'HALF']) { await p.fill(D_ + '#cpn-in', bad); await w(100); await p.click(D_ + '[data-a="coupon-add"]'); await w(300);
     ok(/Coupon codes should be 14 characters long/.test(await ev(() => document.querySelector('#device #cpn-in-h').textContent)) && await ev(() => document.querySelector('#device #cpn-in').getAttribute('aria-invalid')) === 'true' && await ev(() => !D().coupons.some(c => c.code === 'HALF')), `${bad}: not 14 characters, inline error, not added`); }
   await p.fill(D_ + '#cpn-in', '60111122223333'); await w(100); await p.click(D_ + '.pane__foot [data-a="coupons-save"]'); await w(1500);
