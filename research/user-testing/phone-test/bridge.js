@@ -14,6 +14,7 @@
       info: n.info ? n.info.stack.slice() : [],
       sel: d.s5sel ? JSON.parse(JSON.stringify(d.s5sel)) : null,
       pay: b.pay, dep: b.dep, ret: b.ret,
+      disc: b.disc || '', pax: JSON.parse(JSON.stringify(b.pax || {})),
       sort: f.sort, filt: JSON.parse(JSON.stringify(f.filt || {})),
       dtab: f.dtab || '', cmp: f.cmpTab || '',
       fig: window.FIG ? { alOpen: FIG.alOpen, cf: FIG.cf, ui: JSON.parse(JSON.stringify(FIG.ui || {})) } : null,
@@ -37,10 +38,13 @@
     b.from = p.from || 'NYP'; b.to = p.to || 'BOS'; b.dep = p.dep || '2033-10-12';
     if (p.ret) { b.trip = 'rt'; b.ret = p.ret; }
     if (p.senior) b.pax.senior = p.senior;
+    if (p.pax) Object.assign(b.pax, p.pax);
+    if (p.disc) b.disc = p.disc;
     s5().outcome = p.outcome || 'alerts';
     if (p.filt) s5().filt = Object.assign(s5NoFilt(), p.filt);
     render(); last = '';
     var done = function () { last = ''; parent.postMessage({ ut: 1, type: 'set' }, '*'); post(); };
+    if (window.figToast) figToast();
     if (p.auto === false) return done();
     var until = function (sel, then, n) { var el = document.querySelector(sel); if (el) return then(el); if ((n || 0) > 40) return done(); setTimeout(function () { until(sel, then, (n || 0) + 1); }, 100); };
     until('#device [data-a="find-trains"]', function (el) {

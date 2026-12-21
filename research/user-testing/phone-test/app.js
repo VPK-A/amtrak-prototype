@@ -101,8 +101,10 @@
     idx++; if (idx < list.length) return runTask();
     R.parts.push(R.order[partI]); partI++; save();
     if (partI >= R.order.length) return toFinal();
-    var left = R.order.length - partI;
-    $('pdText').textContent = 'That was part ' + partI + ' of ' + R.order.length + '. ' + (left === 1 ? 'There is one more part, a few minutes.' : 'There are ' + left + ' more parts, a few minutes each.') + ' Every part helps.';
+    var left = R.order.length - partI, nx = PARTS.filter(function (p) { return p.id === R.order[partI]; })[0];
+    if (nx && nx.optional) { $('pdText').textContent = 'That was the main test. There is one optional part about ' + nx.name.toLowerCase() + ', about ' + nx.mins + ' minutes. It is fine to finish now.'; return show('partdone'); }
+    left = R.order.slice(partI).filter(function (id) { return !PARTS.some(function (p) { return p.id === id && p.optional; }); }).length;
+    $('pdText').textContent = 'That was part ' + partI + ' of ' + PARTS.filter(function (p) { return !p.optional; }).length + '. ' + (left === 1 ? 'There is one more part, a few minutes.' : 'There are ' + left + ' more parts, a few minutes each.') + ' Every part helps.';
     show('partdone');
   };
   $('more').onclick = startPart;
@@ -120,14 +122,14 @@
   var who = {};
   build($('wHost'), [
     { id: 'role', type: 'choice', q: 'Which best describes you?', opts: ['I ride Amtrak', 'I work for Amtrak', 'I am on the project team', 'None of these'] },
-    { id: 'freq', type: 'choice', q: 'How often do you take a train trip between cities?', opts: ['A few times a month or more', 'A few times a year', 'Rarely or never'] },
-    { id: 'pass', type: 'choice', q: 'Do you book employee pass travel (Pass Rider)?', opts: ['Yes', 'No'] }
+    { id: 'freq', type: 'choice', q: 'How often do you take a train trip between cities?', opts: ['A few times a month or more', 'A few times a year', 'Rarely or never'] }
   ], who, $('begin'));
   $('begin').onclick = function () {
-    R.role = ['rider', 'employee', 'team', 'other'][who.role]; R.freq = ['often', 'sometimes', 'rarely'][who.freq]; R.pass = who.pass === 0;
+    R.role = ['rider', 'employee', 'team', 'other'][who.role]; R.freq = ['often', 'sometimes', 'rarely'][who.freq]; R.pass = false;
     R.dev = window.innerWidth < 760 ? 'phone' : 'wide'; R.t0 = Date.now();
     var n = 0; for (var i = 0; i < rid.length; i++) n += rid.charCodeAt(i);
-    var ids = PARTS.map(function (p) { return p.id; }), k = n % ids.length; R.order = ids.slice(k).concat(ids.slice(0, k));
+    var main = PARTS.filter(function (p) { return !p.optional; }).map(function (p) { return p.id; }), k = n % main.length;
+    R.order = main.slice(k).concat(main.slice(0, k), PARTS.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }));
     partI = 0; startPart();
   };
   $('here').onclick = function () { show('welcome'); };

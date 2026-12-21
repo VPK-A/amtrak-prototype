@@ -2,7 +2,7 @@
    Brings the prototype in line with the Figma section under test (“User testing screens”) and adds the layout options being compared. Settings come from the test page through the bridge:
      FIG.alerts  chevron | more | accordion   (in the test: V1, V2 and the all-collapsed row; stacked, cats and modal are no longer tested)
      FIG.cx      inplace | bottom          (in the test; bottomTitle is no longer tested)
-     FIG.fare    stacked | nested          (in the test; tiles is no longer tested)
+     FIG.fare    stacked | nested | aitac  (in the test: full scroll, fares side by side, and the stepped Aitac reference)
      FIG.disc    the discount wording; FIG.discMode  card (a line on each card) | banner (one message above the list)
      FIG.mark    button                    (in the test: Select and Selected buttons; bar, pill and none are no longer tested)
    The prototype's business rules are untouched: fares, room types and prices still come from its own functions. */
@@ -32,6 +32,7 @@
       mk(two, { id: 't8', num: '105 + 66', name: 'Carolinian and Northeast Regional, 2 trains', segNames: ['Carolinian', 'Northeast Regional'], dep: H(17, 40), dur: 21 * 60 + 5, layover: 600, cls: { Coach: 23, Business: 63 }, left: { Coach: 3, Business: 3 } })
     ];
     if (FIG.newTrain) list[2].isNew = true;
+    if (FIG.selfT) list[6].self = true; // Trip details: Self-transfer (the 4:05 pm trip)
     list.forEach(function (t) {
       t.routes = Array.from(new Set(t.segNames || [t.name])); t.arr = t.dep + t.dur; t.days = Math.floor((t.arr + t.delay) / 1440);
       var open = Object.keys(t.cls).filter(function (k) { return t.cls[k] != null; });
@@ -168,7 +169,7 @@
     var fs = s5FareSet(b, tr, res, cls, null, rtype || rdef), fares = fs.fares, pick = r.u.fare && (!room || rtype) && fares.some(function (f) { return f[0] === r.u.fare; }) ? r.u.fare : (startCls ? null : fares[0][0]);
     FIG._fares = fares; FIG._cls = cls;
     var L = FIG.fare; if ((L === 'roomfirst' && !room) || ((L === 'expand' || L === 'compare') && room)) L = 'stacked';
-    var NEW = ['guided', 'expand', 'compare', 'roomfirst'].indexOf(L) >= 0;
+    var NEW = ['guided', 'expand', 'compare', 'roomfirst', 'aitac'].indexOf(L) >= 0, inStep = false;
     var keys = S5_CLASS_ORDER.filter(function (k) { return k in tr.cls; }), ci = keys.indexOf(cls);
     var card = s6TripCard(b, tr, res).replace(/<p class="s6-who">[\s\S]*$/, '');
     var classes = '<div class="fg-sec fg-sec--cls">' + head(NEW ? 'Choose a class' : 'Choose class of service', lnk('s5-classes', 'Compare classes')) + s6ClassBtns(b, tr, res, cls, false) + '</div>';
@@ -201,7 +202,26 @@
     var cmpF = lnk('s5-fares', 'Compare fares'), rname = rtype ? S5_ROOM_TYPES[rtype].name : '', cname = s5ClsName(cls);
     var total = pick ? (function (f) { var v = f[2] != null ? f[2] : f[1]; return room ? v : v * pax; })(fOf(pick)) : 0;
     var roomsLink = function (t) { return '<button class="ads-link linkbtn fg-lnk" type="button" data-a="fig-rooms">' + t + '</button>'; };
-    if (L === 'guided') {
+    if (L === 'aitac') {
+      // Aitac reference: the class or room is a card with its amenities; "Select a fare" opens the fares as a second step, each with its fare policy
+      inStep = ui.af === 'fare' && (!room || !!rtype);
+      var amenOf = function (k, items) { var op = ui.am === k; return X.accRow('am', 'Amenities', op, 'fg-ac__acc', k) + (op ? '<ul class="fg-bl fg-ac__am">' + items.map(function (t) { return row(t); }).join('') + '</ul>' : ''); };
+      var fbtn = function (attrs, s, off) { return '<button class="fg-ac__btn' + (s ? ' is-on' : '') + '" type="button" data-a="fig-af"' + attrs + (off ? ' disabled' : '') + '>' + (off ? 'Sold out' : (s ? pick + ' selected · Change fare' : 'Select a fare') + ic('chevron-right', 'ads-icon--sm')) + '</button>'; };
+      classes = '<div class="fg-sec fg-sec--cls">' + head('Class for ' + who, lnk('s5-classes', 'Compare classes')) + s6ClassBtns(b, tr, res, cls, false) + '</div>';
+      if (!inStep) {
+        if (!room) body = '<div class="fg-ac' + (pick ? ' is-sel' : '') + '"><p class="fg-ac__top"><b class="fg-fare__n">' + cname + '</b><b class="fg-fare__p">' + (pick ? price(fOf(pick)) : 'From ' + price(fares[0])) + '</b></p><ul class="fg-bl fg-bl--room">' + row(pax + ' ' + cname + ' seat' + (pax > 1 ? 's' : ''), 'people') + row(tr.unreserved ? 'Unreserved seating' : 'Reserved seating') + '</ul>' + amenOf(cls, S5_CLASS_INFO[cls]) + fbtn('', !!pick) + '</div>';
+        else body = rtypes.map(function (x) {
+          var k = x.k, s = k === rtype && !!pick, T = S5_ROOM_TYPES[k];
+          return '<div class="fg-ac' + (s ? ' is-sel' : '') + '"><p class="fg-ac__top"><b class="fg-fare__n">' + T.name + '</b><b class="fg-fare__p">' + (s ? price(fOf(pick)) : 'From ' + rprice(k)) + '</b></p><ul class="fg-bl fg-bl--room">' + row('1 ' + T.name + ' for ' + who, 'people') + row(T.cap.replace(/^Up to/, 'Sleeps') + ' · ' + T.feats[T.feats.length - 1], 'bedroom') + '</ul>' + amenOf(k, S5_CLASS_INFO.Rooms) + fbtn(' data-rt="' + k + '"', s, x.sold) + '</div>';
+        }).join('');
+      } else body = fares.map(function (f) {
+        var n = f[0], s = n === pick, F = S5_FT[n], op = ui.fp === n, pct = (F.cancel.match(/(\d+)%/) || [])[1];
+        return '<div class="fg-ac' + (s ? ' is-sel' : '') + '"><p class="fg-ac__top"><b class="fg-fare__n">' + n + '</b><b class="fg-fare__p">' + price(f) + '</b></p><ul class="fg-bl fg-bl--room">' + row(pct ? 'No changes · ' + pct + '% cancellation fee' : 'Free changes · Fully refundable') + row(bagTxt(n), 'luggage', 'fg-b--h') + '</ul>'
+          + X.accRow('fp', 'Fare policy', op, 'fg-ac__acc', n) + (op ? '<div class="fg-ac__pol"><p>' + F.cancel + '. ' + F.changes + '.</p><ul class="fg-bl fg-bl--room">' + row(room ? '1 ' + rname + ' for ' + who : '1 reserved ' + cname + ' seat', 'people') + '</ul><p>Carry-on allowance applies per traveler.</p></div>' : '')
+          + '<button class="fg-ac__btn' + (s ? ' is-on' : '') + '" type="button" data-a="s5-pick" data-v="' + n + '" aria-pressed="' + s + '">' + (s ? n + ' selected' : 'Select ' + n) + '</button></div>';
+      }).join('');
+      body = '<div class="fg-acs">' + body + '</div>';
+    } else if (L === 'guided') {
       // one step open at a time: room (private rooms only), fare, then the trip total; a finished step is a row that reopens it
       var step = room ? (!rtype ? 'room' : !pick ? 'fare' : 'sum') : (!pick ? 'fare' : 'sum');
       if (ui.g === 'room' && room) step = 'room'; else if (ui.g === 'fare' && (!room || rtype)) step = 'fare';
@@ -240,14 +260,15 @@
           + '<button class="fg2-row fg-step" type="button" data-a="fig-ui" data-k="dv" data-v=""><span class="fg2-row__l">Other room types</span>' + ic('chevron-down', 'ads-icon--sm') + '</button>';
       } else body = '<div class="fg-sec">' + rnote + '<div class="fg-fares">' + rtypes.map(function (x) { var k = x.k; return '<div class="fg-rc"><p class="fg-rc__n">' + S5_ROOM_TYPES[k].name + '</p>' + roomBullets(k) + perRoom(k) + '<button class="fg-xp__btn" type="button" data-a="fig-ui" data-k="dv" data-v="' + k + '" aria-label="View room: ' + S5_ROOM_TYPES[k].name + '">View room</button></div>'; }).join('') + '</div></div>';
     }
-    if (startCls || NEW) {
+    if (inStep) o.foot = '';
+    else if (startCls || NEW) {
       // the footer names what is chosen so far; Continue waits for a fare
       var cont = pick ? (String(o.foot || '').match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/) || [''])[0] : '';
       o.foot = '<div class="fg-foot"><p class="fg-foot__l">' + who + ' · ' + (room ? (rtype ? '1 ' + rname : 'Private room') : cname) + (pick ? ' · ' + pick + ' fare' : '') + '</p><p class="fg-foot__t">' + (pick ? 'One-way total<b>' + usd(total) + '</b>' : room && !rtype ? 'Choose a room to continue' : 'Choose a fare to continue') + '</p>'
         + (cont || '<button class="ads-btn" type="button" disabled>Continue</button>') + '</div>';
     }
-    o.title = 'Fare selection'; o.titleSub = ''; o.titleBtn = null; o.cls = (o.cls || '') + ' pane--fig';
-    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + (FIG.mark === 'button' ? ' fg--btn' : '') + '">' + card + (!room && L === 'nested' ? note : '') + '<div class="fg-details">' + classes + body + '</div></div>';
+    o.title = inStep ? (room ? rname : cname) : 'Fare selection'; o.titleSub = ''; o.titleBtn = null; o.cls = (o.cls || '') + ' pane--fig';
+    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + (FIG.mark === 'button' ? ' fg--btn' : '') + '">' + (inStep ? '' : card) + (!room && L === 'nested' ? note : '') + '<div class="fg-details">' + classes + body + '</div></div>';
     return o;
   };
   function bagTxt(n) { var f = S5_FT[n]; return f.checked ? '1 personal item, ' + f.carry + ' carry-on' + (f.carry > 1 ? 's' : '') + ' and ' + f.checked + ' checked bag' + (f.checked > 1 ? 's' : '') : '1 personal item and ' + f.carry + ' carry-on' + (f.carry > 1 ? 's' : ''); }
@@ -260,7 +281,10 @@
       + card('Baggage per traveler', grp(bagTxt)) + card('Guest Rewards', '<p class="fg2-v">Earn points with ' + (names.length === 4 ? 'all four' : 'all') + ' fares.</p>' + infoLink('s5-refund', 'View all fare policies', 'push')) + '</div>';
   }
   A['fig-rt-clear'] = function (t, ri) { var r = sheet().stack[+ri]; r.u.rtype = null; r.u.fare = null; if (FIG.ui) FIG.ui.dv = ''; pendingFocus = '[data-a="fig-ui"][data-k="dv"]'; render(); };
-  ['s5-pick', 's5-rtype'].forEach(function (k) { var base = A[k]; A[k] = function () { if (FIG.ui) { FIG.ui.g = ''; if (k === 's5-rtype') FIG.ui.dv = ''; } return base.apply(this, arguments); }; });
+  ['s5-pick', 's5-rtype'].forEach(function (k) { var base = A[k]; A[k] = function () { if (FIG.ui) { FIG.ui.g = ''; if (k === 's5-pick') FIG.ui.af = ''; if (k === 's5-rtype') FIG.ui.dv = ''; } return base.apply(this, arguments); }; });
+  A['fig-af'] = function (t, ri) { var r = sheet().stack[+ri]; if (t.dataset.rt && r.u.rtype !== t.dataset.rt) { r.u.rtype = t.dataset.rt; r.u.fare = null; } FIG.ui.af = 'fare'; FIG.ui.fp = ''; pendingFocus = 'title'; render(); };
+  var baseBack = A.back;
+  A.back = function (t, ri) { var sh = sheet(), r = sh && sh.stack[+ri]; if (FIG.fare === 'aitac' && FIG.ui && FIG.ui.af === 'fare' && r && r.s === 's5fare') { FIG.ui.af = ''; pendingFocus = 'title'; render(); return; } return baseBack.apply(this, arguments); };
   A['fig-rooms'] = function () { s5().cmpTab = 'Rooms'; openInfo('s5-classes', '[data-a="fig-rooms"]'); };
 
   /* Compare fares (Figma: one fare per tab, what it includes and what it does not) */

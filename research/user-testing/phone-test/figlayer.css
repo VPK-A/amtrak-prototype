@@ -130,3 +130,18 @@
 .fig .fg-disc__t{display:flex;flex-direction:column;gap:2px}
 .fig .fg-disc__t b{font-size:14px;line-height:20px;font-weight:600;color:#051231}
 .fig .fg-disc__t span{font-size:12px;line-height:16px;color:#534b45}
+
+/* Aitac reference: class, room and fare cards with an accordion and one button */
+.fig .fg-acs{display:flex;flex-direction:column;gap:8px;padding:8px 0 16px}
+.fig .fg-ac{border:1px solid #897f78;border-radius:4px;background:#fff;padding:16px}
+.fig .fg-ac.is-sel{background:#ddedfc;border-color:#064cb0}
+.fig .fg-ac__top{display:flex;align-items:center;margin:0 0 8px}
+.fig .fg-ac .fg-bl .fg-b{font-size:13px;line-height:18px}
+.fig .fg-ac__acc{width:100%;margin-top:12px;padding:10px 0;border:0;background:none;font-size:13px;font-weight:600;color:#051231}
+.fig .fg-ac__am,.fig .fg-ac__pol{margin:0 0 4px;font-size:13px;line-height:18px;color:#3d3833}
+.fig .fg-ac__pol p{margin:0 0 8px}
+.fig .fg-ac__btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;height:36px;box-sizing:border-box;border:1px solid #064cb0;border-radius:4px;font:600 13px/1 inherit;font-family:inherit;color:#064cb0;background:#fff;cursor:pointer}
+.fig .fg-ac__btn.is-on{background:#b9d9f8}
+.fig .fg-ac__btn[disabled]{border-color:#b8b0aa;color:#6b635c;background:#f1eeeb;cursor:default}
+.fig .fg-ac__btn .ads-icon{width:16px;height:16px}
+.fig .fg-ac .fg2-row.fg-ac__acc{min-height:0;padding:10px 0;border:0;background:none}
