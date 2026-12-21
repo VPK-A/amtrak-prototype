@@ -41,10 +41,12 @@ var TO = [
   { id: 'bottom', label: 'Above the drawer', fig: { toast: { msg: OFFLINE, kind: 'error', pos: 'bottom' } } },
   { id: 'top', label: 'Under the header', fig: { toast: { msg: OFFLINE, kind: 'error', pos: 'top' } } }
 ];
-/* Discount exploration. The scenario is one adult with a Military discount (10% off, as in the mini cart designs), so the
-   named wording reads “Military discount will be applied”; the other two are the general wordings from the Figma section. */
+/* Discount exploration. The scenario is the one on the Figma traveler screen: 2 adults, 1 senior and 1 child, with a Disability
+   discount on Traveler 1. That gives a senior discount and 2 others (disability, child fare), so the named wording is
+   “Senior discount will be applied +2”; the other two are the general wordings from the Figma section. */
+var DPAX = { adult: 2, senior: 1, child: 1 };
 var DS = [
-  { id: 'named', label: 'Named: “Military discount will be applied”', fig: { disc: 'Military discount will be applied', discMode: 'card' } },
+  { id: 'named', label: 'Named: “Senior discount will be applied +2”', fig: { disc: 'Senior discount will be applied +2', discMode: 'card' } },
   { id: 'general', label: 'General: “Your discounts will be applied in your cart”', fig: { disc: 'Your discounts will be applied in your cart', discMode: 'card' } },
   { id: 'savings', label: 'General: “Savings will be applied in your cart”', fig: { disc: 'Savings will be applied in your cart', discMode: 'card' } }
 ];
@@ -131,34 +133,36 @@ var TASKS = [
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
 
   /* ---------- Discount exploration (optional part) ---------- */
-  { id: 'D1', part: 'D', stories: 'Discount exploration', item: 'Setting up a discount on the traveler screen', kind: 'do', preset: { auto: false },
-    ask: 'You are an active military member traveling alone. Before you search, add your Military discount and save it.',
-    ok: function (s) { return s.disc === 'military' && s.stack.length <= 1; },
-    qs: [{ id: 'next', type: 'choice', q: 'Where do you expect to see your discount next?', opts: ['On the prices in the list of trains', 'When I choose a fare', 'In my cart, before I pay', 'Not sure'] },
-      { id: 'set', type: 'ease', q: 'How confident are you that your discount is set for this trip?', lo: 'Not confident', hi: 'Very confident' }, EASE] },
-  { id: 'D2', part: 'D', stories: 'NMA-764', item: 'Card labels: will my discount be applied?', kind: 'look', vkey: 'ds', variants: DS, preset: { outcome: 'results', disc: 'military' },
-    ask: 'You added your Military discount and searched. Look at the list of trains.',
-    qs: [{ id: 'disc', type: 'choice', q: 'What will happen with your Military discount?', correct: 0,
+  { id: 'D1s', part: 'D', stories: 'Discount exploration', item: 'Setting up a discount on the traveler screen', kind: 'do', preset: { auto: false, disc: 'pwd', pax: { adult: 2, child: 1 } },
+    ask: 'You are booking for 2 adults and a child, and one adult has a disability discount. Your mother, who is 70, is joining. Add her to the trip and save.',
+    ok: function (s) { return !!s.pax && s.pax.senior === 1 && s.pax.adult === 2 && s.stack.length <= 1; },
+    qs: [{ id: 'auto', type: 'choice', q: 'Does your mother get a discount?', correct: 0, opts: ['Yes, a senior discount, without doing anything more', 'Only if I add a code', 'No', 'Not sure'] },
+      { id: 'next', type: 'choice', q: 'Where do you expect to see your discounts next?', opts: ['On the prices in the list of trains', 'When I choose a fare', 'In my cart, before I pay', 'Not sure'] },
+      { id: 'set', type: 'ease', q: 'How confident are you that your discounts are set for this trip?', lo: 'Not confident', hi: 'Very confident' }, EASE] },
+  { id: 'D2s', part: 'D', stories: 'NMA-764', item: 'Card labels: will my discount be applied?', kind: 'look', vkey: 'ds', variants: DS, preset: { outcome: 'results', disc: 'pwd', pax: DPAX },
+    ask: 'You are booking for 2 adults, a senior and a child. Your trip has a senior discount and 2 other discounts. Look at the list of trains.',
+    qs: [{ id: 'disc', type: 'choice', q: 'What will happen with your senior discount?', correct: 0,
         opts: ['It comes off later, in my cart; these prices do not include it yet', 'These prices already include it', 'I need to enter a code to get it', 'Not sure'] },
-      { id: 'ease', type: 'ease', q: 'How confident are you that your discount will be taken off before you pay?', lo: 'Not confident', hi: 'Very confident' }] },
-  { id: 'D3', part: 'D', stories: 'NMA-764', item: 'Card labels: preferred wording', kind: 'pick',
+      { id: 'plus', only: ['named'], type: 'choice', q: 'What does “+2” mean?', correct: 0, opts: ['2 more discounts also apply', '2 more travelers get the discount', '$2 off', 'Not sure'] },
+      { id: 'ease', type: 'ease', q: 'How confident are you that your discounts will be taken off before you pay?', lo: 'Not confident', hi: 'Very confident' }] },
+  { id: 'D3s', part: 'D', stories: 'NMA-764', item: 'Card labels: preferred wording', kind: 'pick',
     ask: 'Here are three ways to word the discount line on each train. Swipe sideways to see them all.', options: [['A', 'dx-named.png'], ['B', 'dx-general.png'], ['C', 'dx-savings.png']],
-    qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discount will be applied?', opts: ['A: “Military discount will be applied”', 'B: “Your discounts will be applied in your cart”', 'C: “Savings will be applied in your cart”', 'No preference'] },
+    qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2”', 'B: “Your discounts will be applied in your cart”', 'C: “Savings will be applied in your cart”', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
-  { id: 'D4', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: finding the savings', kind: 'do', vkey: 'mc', variants: MC, preset: { outcome: 'results', disc: 'military', open: { trip: 't4', cls: 'Coach' } },
-    ask: 'You chose Coach on the 10:35 am train. Choose the Sale fare, then find out how much your Military discount saves you.',
+  { id: 'D4s', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: finding the savings', kind: 'do', vkey: 'mc', variants: MC, preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't4', cls: 'Coach' } },
+    ask: 'You chose Coach on the 10:35 am train for your 4 travelers. Choose the Sale fare, then find out how much your discounts save you.',
     ok: function (s, m, v) { return tp(s).s === 's5fare' && tp(s).fare === 'Sale' && (v !== 'breakdown' || !!ui(s).mc); },
-    qs: [{ id: 'pay', type: 'choice', q: 'What will you pay for the Sale fare?', correct: 1, opts: ['$35.00', '$31.50', '$3.50', 'Not sure'] },
-      { id: 'save', type: 'choice', q: 'How much does your discount save you?', correct: 0, opts: ['$3.50', '$10.00', '$31.50', 'Not sure'] },
-      { id: 'why', type: 'choice', q: 'Could you tell which discount gave you the savings?', opts: ['Yes', 'No', 'Not sure'] }, EASE] },
-  { id: 'D5', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: how much breakdown to show', kind: 'pick',
+    qs: [{ id: 'pay', type: 'choice', q: 'What will you pay for the Sale fare, for everyone?', correct: 1, opts: ['$140.00', '$115.50', '$24.50', 'Not sure'] },
+      { id: 'save', type: 'choice', q: 'How much do your discounts save you?', correct: 0, opts: ['$24.50', '$35.00', '$115.50', 'Not sure'] },
+      { id: 'why', type: 'choice', q: 'Could you tell which discounts gave you the savings?', opts: ['Yes', 'No', 'Not sure'] }, EASE] },
+  { id: 'D5s', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: how much breakdown to show', kind: 'pick',
     ask: 'Here are three ways the bottom of the screen can show your savings. Swipe sideways to see them all.', options: [['A', 'mc-inline.png'], ['B', 'mc-closed.png'], ['C', 'mc-open.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'How much detail about your savings do you want here?', opts: ['A: the old and new price only', 'B: a “Savings applied” row I can open', 'C: the full breakdown, already open', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
-  { id: 'D6', part: 'D', stories: 'Discount exploration', item: 'Sale tag and discounts across the flow', kind: 'look', preset: { outcome: 'results', disc: 'military', open: { trip: 't4', cls: 'Coach' }, fig: { fare: 'nested', mc: 'inline' } },
+  { id: 'D6s', part: 'D', stories: 'Discount exploration', item: 'Sale tag and discounts across the flow', kind: 'look', preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't4', cls: 'Coach' }, fig: { fare: 'nested', mc: 'inline' } },
     ask: 'Look at the green “Sale” tag on Coach near the top of this screen.',
-    qs: [{ id: 'sale', type: 'choice', q: 'What does the “Sale” tag tell you?', correct: 0, opts: ['A lower-priced Sale fare is available in this class', 'My Military discount has been applied', 'Only a few seats are left', 'Not sure'] },
+    qs: [{ id: 'sale', type: 'choice', q: 'What does the “Sale” tag tell you?', correct: 0, opts: ['A lower-priced Sale fare is available in this class', 'My discounts have been applied', 'Only a few seats are left', 'Not sure'] },
       { id: 'clear', type: 'ease', q: 'How clear is the “Sale” tag?', lo: 'Confusing', hi: 'Clear' },
-      { id: 'flow', type: 'choice', q: 'Where should your discount show?', opts: ['Everywhere a price appears: train list, fares and cart', 'From fare selection onward', 'Only in the cart', 'No preference'] },
+      { id: 'flow', type: 'choice', q: 'Where should your discounts show?', opts: ['Everywhere a price appears: train list, fares and cart', 'From fare selection onward', 'Only in the cart', 'No preference'] },
       { id: 'why', type: 'text', q: 'Anything about discounts that was unclear? (optional)' }] }
 ];
