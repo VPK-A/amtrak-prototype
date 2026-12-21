@@ -11,3 +11,9 @@ shows the agent a screenshot and a list of what can be tapped, takes one action 
 These are not people. The agents almost never fail a task and agree with each other far more than people do.
 Use the results as a dry run of the script and a source of hunches, not as evidence for a design decision.
 Simulated answers are kept out of the real test's response store.
+
+## 15-tester sample
+
+`python3 sample.py tasks.json <results folder> 15 <out folder>` picks 15 of the 60 that keep the full run's mix of how often they ride,
+comfort with apps and pass riders, with every version of every task tried by at least one. The chosen testers are in
+`results-15/chosen.json`; run `aggregate.py` on the out folder to get `results-15/`.

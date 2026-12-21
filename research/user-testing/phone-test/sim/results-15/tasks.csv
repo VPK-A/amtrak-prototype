@@ -1,0 +1,45 @@
+task,item,part,stories,kind,version,testers,success_pct,gave_up_pct,median_steps,right_answer_pct,ease_avg
+R1,Station alerts: first impression,Results page,NMA-760,Look,"One alert open, arrow below",4,,,,100.0,3.25
+R1,Station alerts: first impression,Results page,NMA-760,Look,"One alert open, “More service alerts” row",4,,,,100.0,3.5
+R1,Station alerts: first impression,Results page,NMA-760,Look,A: alert categories,3,,,,83.3,3
+R1,Station alerts: first impression,Results page,NMA-760,Look,B: all alerts in a popup,4,,,,100.0,3.25
+R2,Station alerts: reading one,Results page,NMA-760,Do,"One alert open, arrow below",4,100.0,0.0,2.0,100.0,4
+R2,Station alerts: reading one,Results page,NMA-760,Do,"One alert open, “More service alerts” row",4,100.0,0.0,2.0,100.0,4
+R2,Station alerts: reading one,Results page,NMA-760,Do,A: alert categories,3,100.0,0.0,2,100.0,4
+R2,Station alerts: reading one,Results page,NMA-760,Do,B: all alerts in a popup,4,100.0,0.0,1.0,100.0,5
+R4,"Canceled, sold-out and delayed trains",Results page,"New story (from NMA-748, 1094, 755)",Look,In the list at their time,7,,,,89.3,4
+R4,"Canceled, sold-out and delayed trains",Results page,"New story (from NMA-748, 1094, 755)",Look,At the bottom of the list,8,,,,90.6,3.88
+R6c,Discount language: will my discount be applied?,Results page,NMA-764,Look,On each card: “Senior discount will be applied +2”,4,,,,100.0,3.5
+R6c,Discount language: will my discount be applied?,Results page,NMA-764,Look,"On each card, general: “Your discounts are applied in your cart”",6,,,,100.0,4
+R6c,Discount language: will my discount be applied?,Results page,NMA-764,Look,"On each card, general: “Savings will be applied in your cart”",5,,,,100.0,4
+R7b,Prices explanation,Results page,NMA-1098,Do,Original: info button and popup,5,100.0,0.0,1,100.0,3.8
+R7b,Prices explanation,Results page,NMA-1098,Do,A: price guide popup,5,100.0,0.0,1,100.0,4.2
+R7b,Prices explanation,Results page,NMA-1098,Do,B: pricing details in the page,5,100.0,0.0,1,100.0,4
+R8b,Trip details: route and amenities,Results page,NMA-1093,Do,Original: Route and Amenities tabs,4,100.0,0.0,2.0,100.0,3.75
+R8b,Trip details: route and amenities,Results page,NMA-1093,Do,A: tabs with counts,2,100.0,0.0,2.0,100.0,4
+R8b,Trip details: route and amenities,Results page,NMA-1093,Do,B: expandable sections,3,100.0,0.0,3,66.7,3
+R8b,Trip details: route and amenities,Results page,NMA-1093,Do,C: trip at a glance,1,100.0,0.0,1,100.0,5
+R8b,Trip details: route and amenities,Results page,NMA-1093,Do,D: connection by train,2,100.0,0.0,4.0,100.0,4
+R8b,Trip details: route and amenities,Results page,NMA-1093,Do,E: onboard preview,3,100.0,0.0,1,100.0,4.67
+R10b,Filters that match no trains,Results page,NMA-758,Do,Original,10,100.0,0.0,1.0,,5
+R10b,Filters that match no trains,Results page,NMA-758,Do,A: “Clear all filters” button,5,100.0,0.0,1,,5
+R11b,Compare classes,Results page,NMA-756,Do,Original: photo first,5,60.0,40.0,3,60.0,3
+R11b,Compare classes,Results page,NMA-756,Do,A: benefits first,3,100.0,0.0,2,100.0,3.67
+R11b,Compare classes,Results page,NMA-756,Do,B: compare by benefit,7,100.0,0.0,7,100.0,2.86
+R12b,Pass Rider pricing,Results page,NMA-1140,Look,Original table,1,,,,100.0,3
+R12b,Pass Rider pricing,Results page,NMA-1140,Look,A: by travel type,1,,,,100.0,4
+R12b,Pass Rider pricing,Results page,NMA-1140,Look,B: by departure time,1,,,,100.0,4
+F1c,"Fare selection, Coach: choosing a fare",Fare selection,"NMA-1772, 1713, 1714",Do,"Fares in a list, full scroll",3,100.0,0.0,2,66.7,4
+F1c,"Fare selection, Coach: choosing a fare",Fare selection,"NMA-1772, 1713, 1714",Do,"Fares side by side, swipe for more",3,100.0,0.0,1,66.7,4
+F1c,"Fare selection, Coach: choosing a fare",Fare selection,"NMA-1772, 1713, 1714",Do,A: guided steps,3,100.0,0.0,2,66.7,4
+F1c,"Fare selection, Coach: choosing a fare",Fare selection,"NMA-1772, 1713, 1714",Do,B: expand a fare,3,100.0,0.0,2,100.0,4
+F1c,"Fare selection, Coach: choosing a fare",Fare selection,"NMA-1772, 1713, 1714",Do,C: tap a fare to compare,3,100.0,0.0,1,100.0,4.67
+F2b,Compare fares,Fare selection,NMA-1097,Do,"Fares in a list, full scroll",3,100.0,0.0,1,0.0,3
+F2b,Compare fares,Fare selection,NMA-1097,Do,"Fares side by side, swipe for more",3,100.0,0.0,1,0.0,3
+F2b,Compare fares,Fare selection,NMA-1097,Do,A: guided steps,3,100.0,0.0,1,0.0,3
+F2b,Compare fares,Fare selection,NMA-1097,Do,B: expand a fare,3,100.0,0.0,1,0.0,3
+F2b,Compare fares,Fare selection,NMA-1097,Do,C: tap a fare to compare,3,100.0,0.0,1,100.0,5
+F4c,"Fare selection, private room: choosing a room and a fare",Fare selection,"NMA-1715, 1717",Do,"Rooms listed, fares further down, full scroll",5,100.0,0.0,5,100.0,3
+F4c,"Fare selection, private room: choosing a room and a fare",Fare selection,"NMA-1715, 1717",Do,Fares inside the selected room,4,100.0,0.0,3.0,100.0,4
+F4c,"Fare selection, private room: choosing a room and a fare",Fare selection,"NMA-1715, 1717",Do,A: guided steps,4,100.0,0.0,3.0,100.0,3.75
+F4c,"Fare selection, private room: choosing a room and a fare",Fare selection,"NMA-1715, 1717",Do,"D: choose a room, then a fare",2,100.0,0.0,4.0,100.0,3.5
