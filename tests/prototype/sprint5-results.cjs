@@ -428,7 +428,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { nav().info = null; render(); });
   ok(await ev(() => { const l = s5Trips(D().booking, 'dep').list, by = k => [...l].sort(S5_SORTS[k][1]); return by('dep').every((t, i, a) => !i || a[i - 1].dep < t.dep || (a[i - 1].dep === t.dep && a[i - 1].arr <= t.arr)) && by('fare').every((t, i, a) => !i || a[i - 1].first <= t.first); }), 'NMA-758: departure ties sort by arrival; lowest fare uses the first available class');
   await open('returning', "b.trip = 'rt'; b.ret = '2026-11-08'; s5().outcome = 'nodate-both'"); await find();
-  ok(/No trains on your dates/.test(await txt()) && /return on/.test(await txt()), 'NMA-759 BR#1.2: both dates unavailable, with the next dates for each');
+  ok(/No trains on your dates/.test(await txt()) && /return on/.test(await txt()) && await p.locator('#device .ads-btn', { hasText: /^See next available trains$/ }).count() === 1, 'NMA-759 BR#1.2: both dates unavailable, with the next dates for each');
   await ev(() => { nav().dialog = null; render(); });
   await open('returning', "s5().outcome = 'alerts'"); await find();
   ok(/Station alert · PHL/.test(await txt()), 'NMA-760 AC#2: the transfer station has its alert');

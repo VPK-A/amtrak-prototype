@@ -13468,7 +13468,7 @@ function s5Go(ri) {
   if (o === 'nodate-both' && rt) {
     ref('759'); const nd = addDays(b.dep, 2), nr = addDays(b.ret < nd ? nd : b.ret, 2);
     dialog({ title: 'No trains on your dates', body: `This route doesn’t run on ${fmtShort(b.dep)} or ${fmtShort(b.ret)}. The next trains leave on ${fmtShort(nd)} and return on ${fmtShort(nr)}.`, returnFocus: back,
-      actions: [[`See trains on ${fmtShort(nd)} and ${fmtShort(nr)}`, 'primary', () => { b.dep = nd; b.ret = nr; go(); }], ['Change my search', 'secondary', null]] });
+      actions: [['See next available trains', 'primary', () => { b.dep = nd; b.ret = nr; go(); }], ['Change my search', 'secondary', null]] });
     return;
   }
   if (o === 'nodate' || o === 'nodate-both' || (o === 'nodate-ret' && rt)) {
