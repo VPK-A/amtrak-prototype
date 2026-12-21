@@ -562,10 +562,13 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .psheet .pane--ed .assistform:has(input[name="pa-cat"]) .assist-branch .ads-helper.assist-note { margin-top: -1px; color: var(--ads-content-text-secondary); }
 /* Employee pass (master gallery ED.17 to ED.19): tighter field rhythm; "Saved pass" labels the status card from above */
 .ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-pass) { margin-top: -9px; }
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-pass):first-child { margin-top: 0; } /* ED.17, ED.19: no field above it */
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-alert + .ads-field:has(#ee-pass) { margin-top: -4px; } /* ED.20: 20px below the alert */
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-pass) > .ads-field__label { margin-bottom: -5px; } /* label sits 9px above the input, as in ED.17 */
 .ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-index) { margin-top: -8px; }
-.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status { position: relative; margin-top: 26px; margin-bottom: 0; padding-top: 10px; padding-bottom: 2px; }
-.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status > .ads-summary__title { position: absolute; left: 0; top: -26px; font-size: 15px; line-height: 22px; }
-.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status .cpn-dl { row-gap: 9px; }
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status { position: relative; margin-top: 25px; margin-bottom: 0; padding: 11px 16px 10px; }
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status > .ads-summary__title { position: absolute; left: -1px; top: -26px; font-size: var(--ads-type-field-label-size); line-height: 22px; font-weight: var(--ads-type-field-label-weight); color: var(--ads-content-text-secondary); } /* ED.18: styled as a field label */
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status .cpn-dl { row-gap: 9px; column-gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } /* ED.18: two equal 158px columns */
 /* Passenger discounts, membership ID (master gallery DS.3) */
 .ds-next.device.device--m .psheet .pane--ed .condfield:has(#rpa-id) { margin-top: -7px; }
 .ds-next.device.device--m .psheet .pane--ed .condfield:has(#rpa-id) .ads-field__label { gap: 4px; }

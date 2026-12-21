@@ -9,12 +9,12 @@
 PFIELDS.employee = 'Employee pass'; // Figma 3430:140680
 const EMP_REL = { employee: 'Employee', retiree: 'Retiree', spouse: 'Spouse of an employee', dependent: 'Dependent of an employee' };
 const PASS_RE = /^[0-9]{9}$/, INDEX_RE = /^[0-9]{3}$/; // NMA-20 BR4 field rules
-const empSummary = e => e ? `${EMP_REL[e.rel]} Pass ${e.pass.slice(0, 3)}•••${e.pass.slice(-2)}` : 'Not added'; // Figma PF.3: one line; the Pass Rider status is in the editor's Saved pass card
+const empSummary = e => e ? `${e.pass.slice(0, 3)}•••${e.pass.slice(-2)}` : 'Not added'; // the pass number only, never the relationship (21 December 2026) // Figma PF.3: one line; the Pass Rider status is in the editor's Saved pass card
 // Status of the saved pass: what the pass record allows (NMA-1016, 1018) and, for dependents, the age rule (NMA-1017 AC4)
 function empStatus(d) {
   const e = d.employee, p = d.passrider; if (!e || !p) return '';
   const can = prCanStart(d), rows = [['Pass Rider booking', can.ok ? 'On' : 'Not available']];
-  if (p.role === 'employee') { rows.push(['Business Pass', p.business ? 'Active: Business or Leisure travel' : 'Not on your pass: Leisure travel only']); rows.push(['Remaining passes', v1() ? `${p.compLeft} of 16 passes left this year` : `${p.compLeft} of 16 one-way passes`]); rows.push(['Renewal', `New passes are issued ${fmtExp(p.renews || PASS_RENEWS)}`]); }
+  if (p.role === 'employee') { rows.push(['Business Pass', p.business ? 'Active: Business or Leisure travel' : 'Not on your pass: Leisure travel only']); rows.push(['Remaining passes', v1() ? `${p.compLeft} of 16 passes left this\u00a0year` : `${p.compLeft} of 16 one-way passes`]); rows.push(['Renewal', `New passes are issued ${fmtExp(p.renews || PASS_RENEWS)}`]); }
   else rows.push(['Travel type', 'Leisure only']);
   if (p.role === 'dependent' && !can.ok) rows.push(['Booking on your own', can.text]);
   return `<div class="ads-summary emp-status" role="status"><p class="ads-summary__title">Saved pass</p><dl class="cpn-dl cpn-dl--end">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
@@ -24,13 +24,12 @@ function empStatus(d) {
 EDITORS.employee = (r, ri, inline) => {
   const d = D(), cur = d.employee; ref('20');
   if (!r.u.d) r.u.d = { rel: cur ? cur.rel : (d.passrider && d.passrider.role) || 'employee', pass: cur ? cur.pass : '', index: cur ? cur.index : '' };
-  const x = r.u.d, e = r.u.err || {}, idp = inline ? 'ie' : 'ee', primary = x.rel !== 'employee' && x.rel !== 'retiree';
+  const x = r.u.d, e = r.u.err || {}, idp = inline ? 'ie' : 'ee';
   prov('NMA-623 identifies Pass Riders by SAP ID and Index number; NMA-20 by Pass number and Personal index number. The prototype uses NMA-20’s fields (Q16).');
   let body = `${intro('Employees, retirees, spouses and dependents can save pass details to book with Pass Rider benefits.')}${netAlert(r)}${v1() && e.match ? alertBox('error', 'We couldn’t match these pass details', e.match, '', true).replace('data-a="alert-close"', 'data-a="emp-match-close"') : ''}${empStatus(d)}`; // master gallery ED.20: the alert opens the screen
   // No Relationship field in any state (design decision, 21 December 2026): the relationship comes from the pass record, never from the customer.
-  body += fieldHtml({ id: `${idp}-pass`, f: 'pass', label: primary ? 'Employee’s Pass number' : 'Pass number', value: x.pass, req: true, inputmode: 'numeric', digits: 9, max: 9, placeholder: v1() ? '' : '123456789', help: primary ? 'The primary pass holder’s number. Must be 9 digits.' : 'Must be 9 digits.', err: e.pass });
+  body += fieldHtml({ id: `${idp}-pass`, f: 'pass', label: 'Pass number', value: x.pass, req: true, inputmode: 'numeric', digits: 9, max: 9, placeholder: v1() ? '' : '123456789', help: 'Must be 9 digits.', err: e.pass });
   body += fieldHtml({ id: `${idp}-index`, f: 'index', label: 'Personal index number', value: x.index, req: true, inputmode: 'numeric', digits: 3, max: 3, placeholder: v1() ? '' : '123', help: 'Must be 3 digits.', err: e.index });
-  if (x.rel === 'dependent') body += `<p class="ads-helper">Dependents 16 or older can book Pass Rider travel on their own.</p>`;
   if (e.match && !v1()) body += alertBox('error', 'We couldn’t match these pass details', e.match);
   const unchanged = cur ? (x.pass === cur.pass && x.index === cur.index) : !x.pass && !x.index;
   tip('Employee pass: any 9-digit Pass number and 3-digit Index save. 999999999 shows the “doesn’t belong to you” error (NMA-20 BR4 AC3). Scenario › Pass Rider employee, pass removed shows details the backend removed (BR4 AC4).');
