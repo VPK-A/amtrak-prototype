@@ -344,7 +344,7 @@ function stationSearch(r, ri, field, inline) {
   if (focus && r.u.kb) { const at = sq.lastIndexOf('</div>'); sq = sq.slice(0, at) + '<button class="ads-btn ads-btn--tertiary ss-cancel" type="button" data-a="ss-cancel">Cancel</button>' + sq.slice(at); }
   if (focus) snote('iOS build: VoiceOver’s escape gesture (two-finger scrub) and Esc on a hardware keyboard end search, like Cancel. The card folds when the field has focus, so it also works with a hardware keyboard and no on-screen keyboard.');
   const tgc = selTarget(r.p.ctx || 'ff'), clearSt = v1() && grp && (tgc.from || tgc.to) && !(focus && r.u.kb) ? `<div class="ss-clearst"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="ss-clear-stations">Clear stations</button></div>` : ''; // master gallery ST.6: shown once a station is chosen; it goes with the From/To card, so it folds away with it while searching
-  let h = stick + '<!--why-->' + `<div class="ss-top"><p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>${(sameErr ? grp.replace('ads-stationgroup ss-group', 'ads-stationgroup ss-group ss-group--error') : grp) + sameErr + clearSt + sq}`;
+  let h = stick + '<!--why-->' + `<div class="ss-top"><p class="ads-sr-only" role="status">${esc(r.u.selLive || '')}</p>${(sameErr ? grp.replace('ads-stationgroup ss-group', `ads-stationgroup ss-group ss-group--error ss-group--error-${field === 'to' ? 'to' : 'from'}`) : grp) + sameErr + clearSt + sq}`;
   const PANEL = '<div id="ss-panel" role="tabpanel" aria-labelledby="ss-tab-list" class="ss-listpanel">';
   if (qv.trim()) h += '</div>' + PANEL; // the top block ends with the search field while results show
   r.u.fullFoot = false;
