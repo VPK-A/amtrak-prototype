@@ -222,8 +222,29 @@ const S5_UNRESERVED = ['SAC', 'EMY', 'OKJ']; // Capitol Corridor stations in the
 // Mock back end: the same search always returns the same trips. Times, durations and fares come "from the back end".
 // Sprint 5 review (prototype control): Sprint 6 designs are held back so a review sees Sprint 5 scope only
 const s5rev = () => !!TB.s5rev;
-// Turning it on while Accommodations is open returns to the results
-function s5RevApply() { if (!s5rev()) return; const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum'].includes(x.s)); if (i > 0) sh.stack.length = i; }
+// What the Sprint 5 revised scope moves to Sprint 6, as prototype controls: Pass Rider and TripLink travelers
+// (NMA-1140, NMA-1096, NMA-761 AC4), border crossing (NMA-1095), every train sold out (NMA-748 AC5), service and
+// station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
+const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
+const S5REV_OUTCOME_OUT = ['border', 'soldout', 'alerts', 'hold'];
+const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'];
+// Review settings only: limits the menus in the prototype controls; no business rule changes
+function s5RevMenus() {
+  const on = s5rev(), opt = (id, out) => { const s = $('#' + id); if (s) [...s.options].forEach(o => { o.hidden = o.disabled = on && out(o.value); }); };
+  opt('tbScenario', S5REV_SC_OUT); opt('tbS5', k => S5REV_OUTCOME_OUT.includes(k));
+  S5REV_CTL_OUT.forEach(id => { const g = $('#' + id) && $('#' + id).closest('.ctl__group'); if (g) g.hidden = on; });
+}
+// Turning it on returns to the results if Accommodations is open, and moves any version that is on a Sprint 6
+// scenario or search outcome to the default member and "Trains found"
+function s5RevApply() {
+  s5RevMenus(); if (!s5rev()) return;
+  let moved = false;
+  Object.keys(VS).forEach(n => { const v = VS[n]; if (!v) return;
+    if (S5REV_SC_OUT(v.sc)) { VS[n] = Object.assign(makeVS('new'), { net: v.net, entry: v.entry, token: v.token }); if (+n === +TB.v) moved = true; }
+    else if (v.s5 && S5REV_OUTCOME_OUT.includes(v.s5.outcome)) v.s5.outcome = 'results'; });
+  if (moved) { goLoc('tab:book'); return; }
+  const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum'].includes(x.s)); if (i > 0) sh.stack.length = i;
+}
 function s5Trips(b, leg) {
   const from = leg === 'ret' ? b.to : b.from, to = leg === 'ret' ? b.from : b.to, date = leg === 'ret' ? b.ret : b.dep;
   const h = s5hash([from, to].sort().join('')), base = 150 + h % 180, fare = 29 + h % 60, out = s5().outcome, via = ST[['PHL', 'NYP', 'WAS', 'CHI', 'ALB'].find(c => c !== from && c !== to && ST[c])];
@@ -418,13 +439,13 @@ function s5Parts(t, r, b, ctx) {
   const badge = canceled ? `<span class="ads-badge ads-badge--error">Canceled</span>` : delayed ? `<span class="ads-badge ads-badge--warning">Delayed ${t.delay} min</span>` : '';
   // NMA-755: every tied option gets the badge; none on canceled or fully sold-out trips; Sale when any open class has a sale fare
   const onSale = !canceled && ctx.sale && t.sale.some(k => t.cls[k] != null);
-  const tags = !canceled && t.low !== Infinity ? [ctx.tags && ctx.low != null && t.low === ctx.low ? ['Lowest fare', 'success'] : null, ctx.tags && t.dur === ctx.fast ? ['Fastest trip', 'success'] : null, onSale ? ['Sale', 'info'] : null, t.isNew ? ['New train', 'neutral'] : null].filter(Boolean).map(([x, k]) => `<span class="ads-badge${k === 'neutral' ? '' : ` ads-badge--${k}`}">${x}</span>`).join('') : '';
+  const tags = !canceled && t.low !== Infinity ? [ctx.tags && ctx.low != null && t.low === ctx.low ? ['Lowest fare', 'success'] : null, ctx.tags && t.dur === ctx.fast ? ['Fastest trip', 'success'] : null, onSale && !s5rev() ? ['Sale', 'info'] : null, t.isNew ? ['New train', 'neutral'] : null].filter(Boolean).map(([x, k]) => `<span class="ads-badge${k === 'neutral' ? '' : ` ads-badge--${k}`}">${x}</span>`).join('') : '';
   // Delayed: the scheduled time is struck through, with the updated time beside it (NMA-1094)
   const tm = (m) => delayed ? `<span class="s5-t"><s class="s5-was"><span class="ads-sr-only">Scheduled </span>${s5time(m)}</s> <b class="s5-now"><span class="ads-sr-only">Now </span>${s5time(m + t.delay)}</b></span>` : `<span class="s5-t"><b>${s5time(m)}</b></span>`;
   const day = t.days ? ` <span class="s5-day">${fmtShort(addDays(r.date, t.days))} <span class="s5-day__n">+${t.days} day${t.days > 1 ? 's' : ''}</span></span>` : '';
   const times = `<span class="s5-trip__times">${tm(t.dep)}<span class="s5-arrow" aria-hidden="true">→</span><span class="ads-sr-only">to</span>${tm(t.arr)}${day}</span>`;
   const meta = [s5dur(t.dur), t.segs === 1 ? 'Direct' : `${t.segs} segments`, ...(t.segs > 1 ? s5Segs(t, r).filter(x => x.layover).map(x => `${s5dur(x.layover)} layover in ${esc(x.to.city)}`) : [])].filter(Boolean).join(' · ');
-  const flags = [t.days ? `<span class="s5-flag">${ic('overnight', 'ads-icon--sm')}Overnight</span>` : '', t.self ? `<span class="s5-flag">${ic('walk', 'ads-icon--sm')}Self-transfer: change stations in ${esc(t.via.city)}</span>` : '', t.border ? `<span class="s5-flag">${ic('passport-check', 'ads-icon--sm')}Crosses the border</span>` : '', t.noWc ? `<span class="s5-flag">${ic('wheelchair-space', 'ads-icon--sm')}No wheelchair space left in ${t.noWc}</span>` : ''].join('');
+  const flags = [t.days ? `<span class="s5-flag">${ic('overnight', 'ads-icon--sm')}Overnight</span>` : '', t.self && !s5rev() ? `<span class="s5-flag">${ic('walk', 'ads-icon--sm')}Self-transfer: change stations in ${esc(t.via.city)}</span>` : '', t.border ? `<span class="s5-flag">${ic('passport-check', 'ads-icon--sm')}Crosses the border</span>` : '', t.noWc ? `<span class="s5-flag">${ic('wheelchair-space', 'ads-icon--sm')}No wheelchair space left in ${t.noWc}</span>` : ''].join('');
   const disc = !canceled && ctx.disc && t.low !== Infinity ? `<p class="ads-helper ads-helper--success s5-disc">${ic('discount', 'ads-icon--sm')}<span>${s5Disc(b) && t.segs >= 1 ? `Price includes ${esc(s5Disc(b).label)} ${s5tag('Discount pricing')}` : `${esc(ctx.disc)} ${ctx.discN > 1 ? 'apply' : 'applies'}`}</span> <button class="ads-icon-btn ads-icon-btn--sm s5-disc__i" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="About your discounts">${ic('info-circle', 'ads-icon--sm')}</button></p>` : '';
   const name = `<span class="s5-trip__svc"><span><b>${esc(t.name)}</b> ${t.num}<span class="ads-sr-only">, ${svc[1]}</span></span></span>`;
   const details = `<button class="ads-link ads-link--sm linkbtn s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="Details for ${esc(t.name)} ${t.num}">Details${ic('info-circle', 'ads-icon--sm')}</button>`;

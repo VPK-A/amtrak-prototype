@@ -189,8 +189,14 @@ The prototype controls open from the round button on the right edge of the page.
 - **Compare classes** opens as a centered dialog with a "Design moved to Sprint 6" placeholder in place of the class comparison.
 - **Search results** leave out canceled trips and trips with every class sold out. The "Every train sold out" search outcome keeps its trips, because that state is what the outcome shows. A trip with one sold-out class and one bookable class stays.
 - **Class buttons** on the trip cards and in Trip details stay as designed but do not open Accommodations; a message says it is part of Sprint 6. Turning the switch on while Accommodations is open returns to the results.
+- **Scenario** lists only Sprint 5 travelers: the TripLink and Pass Rider scenarios are hidden (NMA-1140, the corporate traveler in NMA-1096, NMA-761 AC4).
+- **Search outcome** hides "Trip crosses the U.S.–Canada border" (NMA-1095), "Every train sold out" (NMA-748 AC5), "Trains found, with service and station alerts" (NMA-760) and the fare hold.
+- **Controls** for Results concept, Discount pricing, Points balance, Superliner levels and Points on Fare Finder are hidden.
+- **Trip cards** leave out the Sale badge (NMA-755 AC1) and the self-transfer flag (NMA-1094 AC10).
+- Turning the switch on moves any version that is on a hidden scenario or outcome to the default member and "Trains found".
+- Still shown, though the revised scope moves them: Trip details (NMA-1093), discounts and codes on results (NMA-764, NMA-1098), round-trip results (NMA-1814), guest points (NMA-761 AC5), "no results for the filters" (NMA-758 BR1) and the server error network state (NMA-759 AC3).
 
-These are prototype review settings, not business rules. Code: `s5rev()` in `results.js`, the switch in `src.html` and `core.js`.
+These are prototype review settings, not business rules. Code: `s5rev()`, `s5RevMenus()` and `s5RevApply()` in `results.js`, the switch in `src.html` and `core.js`.
 
 ## Sources
 

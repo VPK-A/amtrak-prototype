@@ -586,6 +586,16 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/>s5fare/.test(await stack()), 'Sprint 5 review off: a class button opens Accommodations');
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
   ok(await stack() === 'ff>handoff', 'Turning Sprint 5 review on while Accommodations is open returns to the results');
+  // Sprint 5 revised scope: Sprint 6 scenarios, outcomes and controls are hidden while the switch is on
+  const revShown = id => ev(i => [...document.querySelector("#" + i).options].filter(o => !o.hidden && !o.disabled).map(o => o.value).join(','), id);
+  ok(!/triplink|passrider/.test(await revShown('tbScenario')) && /returning/.test(await revShown('tbScenario')) && /guest/.test(await revShown('tbScenario')), 'Sprint 5 review on: TripLink and Pass Rider scenarios are hidden');
+  ok(await revShown('tbS5') === 'results,single,nodate,nodate-ret,nodate-both,noroute', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
+  ok(await ev(() => ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'].every(i => document.querySelector('#' + i).closest('.ctl__group').hidden)), 'Sprint 5 review on: Sprint 6 and moved-design controls are hidden');
+  ok(await ev(() => { const x = document.querySelector('#device .pane:last-child').innerText; return !/Self-transfer/.test(x) && ![...document.querySelectorAll('#device .pane:last-child .ads-badge')].some(b => b.textContent.trim() === 'Sale'); }), 'Sprint 5 review on: no Sale badge or self-transfer flag on the cards');
+  await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(300);
+  ok(/passrider/.test(await revShown('tbScenario')) && /alerts/.test(await revShown('tbS5')) && await ev(() => !document.querySelector('#tbS5c').closest('.ctl__group').hidden), 'Sprint 5 review off: every scenario, outcome and control is back');
+  await ev(() => { s5().outcome = 'alerts'; VS[2] = makeVS('passrider'); render(); const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
+  ok(await ev(() => s5().outcome === 'results' && VS[2].sc === 'new' && document.querySelector('#tbS5').value === 'results'), 'Turning Sprint 5 review on moves a Sprint 6 outcome or scenario to the Sprint 5 default');
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });
   ok(!errs.length, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);

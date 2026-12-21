@@ -659,6 +659,7 @@ function wireToolbar() {
   $('#tbToken').addEventListener('change', e => { V().token = e.target.value; render(); });
   if ($('#tbCpn')) $('#tbCpn').addEventListener('change', e => { TB.cpn = e.target.value; render(); });
   $('#tbScenario').innerHTML = SCENARIOS.filter(([k]) => !['mi', 'intl', 'unverified'].includes(k)).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+  if (typeof s5RevMenus === 'function') s5RevMenus(); // Sprint 5 review kept from the last visit: limit the menus
 }
 
 // ---------- Select menu ----------
