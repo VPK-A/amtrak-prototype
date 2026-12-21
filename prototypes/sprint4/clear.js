@@ -107,7 +107,7 @@ const fmtExp = s => parse(s).toLocaleDateString('en-US', { month: 'short', day: 
 // Shared Fare Finder rules
 // Reviewer flags for unresolved rules that affect the Fare Finder (shown in Screen notes, never in the app)
 function ffFlags(b) { const d = D(); if (b.trip === 'rt') q(25); if (intentOf(b) === 'pr') q(13); }
-const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. For Auto Train, contact an agent or choose Leisure.' : 'You can bring family and, if you have enough <span class="pr-tabs__nb">passes, companions.</span>';
+const prTypeHelp = b => b.prType === 'business' ? 'Business travel is for you only. For Auto Train, contact an agent or choose Leisure.' : 'You can bring family, and if you have enough <span class="pr-tabs__nb">passes, companions.</span>';
 const prLeisureWhy = d => d.passrider.role === 'employee' ? 'Business travel needs an active Business Pass.' : 'Business travel is for employees with a Business Pass.';
 function travErr(r, b) {
   const tp = travelerProblems(b), ap = assistProblems(b), am = assistMissing(b);
@@ -274,7 +274,7 @@ function travelersClear(r, ri, std, aHost = 'travelers') {
     else {
       const probs = prProblems(b); ok = !probs.length; why = probs.join(' ');
       const compMax = prCompMax(b, d);
-      const comp = prCanComp(d) ? counter('comp', 'Companions', `${left} of 16 passes left this year.`, f.comp, f.comp > 0, f.comp < compMax && room, 'pr', left ? '' : 'No companion passes left this year.') : '';
+      const comp = prCanComp(d) ? counter('comp', 'Companions', `${left} of 16 passes left this year`, f.comp, f.comp > 0, f.comp < compMax && room, 'pr', left ? '' : 'No companion passes left this year.') : '';
       panel = `${!room ? `<div class="ads-alert ads-alert--warning trav-limit" role="status" id="prr-limit">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">You can book up to 8 seats in the app. Call <a class="ads-link" href="tel:18008727245">1-800-USA-RAIL</a> to make reservations for 9 to 14 travelers. For 15 or more, complete a Group Travel Request on <a class="ads-link" href="https://www.amtrak.com" target="_blank" rel="noopener">Amtrak.com</a>.</p></div></div>` : ''}<h4 class="ffc-h pr-onpass" aria-hidden="true">Travelers on your pass</h4><div class="ffc-counts ffc-counts--riders pr-card"><fieldset class="ffc-riders"><legend class="ads-sr-only">Travelers on your pass</legend>${riderCheck('me', `${prMeName(d)} (you)`, '', prMe(b), prMe(b) || room)}${prPeople(d).map(p => riderCheck(p.id, p.name, '', !!picked[p.id], !!picked[p.id] || room)).join('')}</fieldset>${comp}</div>
         ${probs.length ? `<div class="ffc-problems${probs[0] === PR_CHILD_SELF ? ' ffc-problems--self' : ''}" role="alert" id="pr-problems" tabindex="-1">${probs.map(x => `<p class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(prMsg(x))}</span></p>`).join('')}</div>` : ''}`; // master gallery TR.26 wording
       soft = probs.length === 1 && probs[0] === PR_CHILD_SELF; // Figma TR.26: Save stays enabled; pressing it points back to the error
