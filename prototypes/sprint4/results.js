@@ -44,6 +44,7 @@ const S5_DISC_RULES = { military: 'For active-duty U.S. military personnel, thei
 // Rates by class in the traveler-type discount modes (passenger type matrix)
 const S5_RULE_TEXT = { childfare: 'Ages 2 to 12, traveling with an adult. 50% off Coach and Acela Business, 10% off Business and Acela First, and 5% off the price of one private room.', infantchild: 'An infant in their own seat pays the child fare: 50% off Coach and Acela Business, 10% off Business and Acela First, and 5% off the price of one private room.', senior: 'Ages 65 and over. 10% off Coach, Business and Acela First, and 5% off the price of one private room.', infant: 'Under 2, on the lap of an adult: free in Coach, Business and First. A room’s price doesn’t change.', military: 'For active-duty U.S. military personnel, their spouses and dependents. 10% off seats (sample rate). Not applied to private rooms. Bring a valid military ID.', rpa: 'For Rail Passenger Association members. 10% off seats (sample rate). Not applied to private rooms.', pwd: 'For travelers with a disability. 10% off seats (sample rate). Not applied to private rooms.', companion: 'For one companion of a traveler with a disability. 10% off seats (sample rate). Not applied to private rooms.' };
 function s5DiscList(b, pts) {
+  if (s5rev()) return []; // Sprint 5 review: discounts and codes on results are Sprint 6
   const it = intentOf(b);
   if (it === 'corporate') return [['Corporate fare', 'Your company’s negotiated fare is applied to every class on this trip. Other discounts and codes aren’t used.']];
   if (!['standard', 'personal'].includes(it)) return []; // Pass Rider: NMA-1140 shows retail fares; NMA-764 AC3 is an open conflict
@@ -59,6 +60,7 @@ INFO['s5-disc'] = { title: 'Your discounts', body: () => {
   return `${list.length ? `<dl class="cpn-dl">${list.map(([l, r]) => `<dt>${esc(l)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>` : '<p>No discounts apply to this search.</p>'}<p class="ads-body-small">Discounts apply to eligible travelers, trains and classes. Canceled and sold-out trips don’t show a discount.</p><p class="info-draft">Sample rules. Eligibility and descriptions come from the back end.</p>${snote('NMA-764 (Ready for Design): the trip card names each discount that applies, including more than one at a time, on every segment. Open conflict: NMA-1098 says seat prices are shown before discounts, and NMA-1140 says Pass Rider leisure shows retail fares while NMA-764 AC3 asks to show the Pass Rider discount as applied.')}`;
 } };
 function s5Disc(b) {
+  if (s5rev()) return null;
   if (s5dm() !== 'strike' || !['standard', 'personal'].includes(intentOf(b)) || travelerCount(b) !== 1) return null;
   const pts = b.pay === 'points';
   if (b.code && b.codeState !== 'ineligible' && !pts) {
@@ -80,7 +82,7 @@ const s5Strike = (b, p, cls) => { const n = s5Net(b, p, cls); return n !== p ? `
 // seats and nothing on rooms (to confirm). Rooms: each eligible traveler takes their rate off ONE room's price, not the
 // party total (1 adult + 1 child in a $1,794 Bedroom: 5% = $89.70 off; 2 adults + 2 children in a $1,794 Family Room:
 // 2 × 5% = $179.40 off). Lap infants don't change a room's price. Promo codes and coupons aren't part of this mode.
-const s5Rules = b => ['rules', 'rooms', 'summary'].includes(s5dm()) && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
+const s5Rules = b => !s5rev() && ['rules', 'rooms', 'summary'].includes(s5dm()) && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
 // The discount one traveler gets in a class: their traveler-type rate (Child, Senior, lap infant, Youth on Cascades) or
 // the discount chosen for them (Military, RPA, PWD, Companion), whichever is higher. They don't add together.
 function s5RuleOf(b, t, cls, tr) {
@@ -124,7 +126,7 @@ const s5R2 = v => Math.round(v * 100) / 100;
 // discounted price, dollars off the trip, or the lowest-priced paying traveler free. A code limited to a class or train
 // gives nothing elsewhere; a code the mock back end has no rule for is “applied in your cart”. Never in points.
 function s5CodeFor(b, tr, cls, net, paxNets) {
-  const c = b.code; if (!c || b.codeState === 'ineligible' || b.pay === 'points') return null;
+  const c = b.code; if (!c || s5rev() || b.codeState === 'ineligible' || b.pay === 'points') return null;
   const nm = c.name || `Code ${c.code || b.codeText}`;
   if (c.pct == null && c.off == null && !c.companion) return { amt: 0, note: `${nm} is applied in your cart. It isn’t included here.` };
   const badCls = c.cls && !c.cls.includes(cls), badTrain = c.train && !new RegExp(c.train).test((tr && tr.name) || '');
@@ -134,7 +136,7 @@ function s5CodeFor(b, tr, cls, net, paxNets) {
   const amt = c.pct ? net * c.pct / 100 : c.off ? Math.min(c.off, net) : paying[0];
   return { amt: s5R2(amt), label: `${nm}: ${c.benefit}` };
 }
-const s5CodeNote = (b, tr, cls, unit, rooms) => { const c = b.code; if (!c || b.codeState === 'ineligible' || b.pay === 'points') return ''; const note = unit == null ? `${c.name || `Code ${c.code || b.codeText}`} is applied in your cart. It isn’t included here.` : (s5RuleTotal(b, tr, cls, unit, rooms).code || {}).note; return note ? `<p class="s5-brk__note">${esc(note)}</p>` : ''; };
+const s5CodeNote = (b, tr, cls, unit, rooms) => { const c = b.code; if (!c || s5rev() || b.codeState === 'ineligible' || b.pay === 'points') return ''; const note = unit == null ? `${c.name || `Code ${c.code || b.codeText}`} is applied in your cart. It isn’t included here.` : (s5RuleTotal(b, tr, cls, unit, rooms).code || {}).note; return note ? `<p class="s5-brk__note">${esc(note)}</p>` : ''; };
 // One fare for the whole party: unit is one seat's or one room's price. Full and discounted totals; the code comes last.
 function s5RuleTotal(b, tr, cls, unit, rooms) {
   const pax = paxList(b), room = cls === 'Rooms', full = room ? unit * rooms : unit * pax.length;
@@ -383,7 +385,7 @@ A['s5-sortby-open'] = () => openInfo('s5-sortby', '[data-a="s5-sortby-open"]');
 A['s5-sortpick'] = t => { s5().sort = t.dataset.v; nav().info = null; pendingFocus = '[data-a="s5-sortby-open"]'; render(); };
 A['s5-chip'] = t => { const f = s5().filt, g = t.dataset.g; f[g] = f[g].filter(x => x !== t.dataset.v); pendingFocus = '[data-a="s5-filt-open"]'; render(); };
 // Pay with: Cash or Points (Figma segmented control; replaces the footer switch on the two concepts)
-A['s5-pay'] = t => { const b = D().booking, on = t.dataset.v === 'points'; if ((b.pay === 'points') === on) return; b.pay = on ? 'points' : 'cash'; if (on && b.code) toast('Prices are in points. Your promo code isn’t used with points.', 'info'); pendingFocus = `[data-a="s5-pay"][data-v="${t.dataset.v}"]`; render(); };
+A['s5-pay'] = t => { const b = D().booking, on = t.dataset.v === 'points'; if ((b.pay === 'points') === on) return; b.pay = on ? 'points' : 'cash'; if (on && b.code && !s5rev()) toast('Prices are in points. Your promo code isn’t used with points.', 'info'); pendingFocus = `[data-a="s5-pay"][data-v="${t.dataset.v}"]`; render(); };
 A['s5-sf-open'] = () => { s5().draft = null; openInfo('s5-sort', '[data-a="s5-sf-open"]'); };
 A['s5-sf'] = t => { const d = s5().draft, g = t.dataset.g, v = t.dataset.v; if (g === 'sort') d.sort = v; else d.f[g] = d.f[g].includes(v) ? d.f[g].filter(x => x !== v) : [...d.f[g], v]; pendingFocus = `#${t.id}`; render(); };
 A['s5-sf-save'] = () => { const st = s5(), d = st.draft; st.sort = d.sort; st.filt = d.f; st.draft = null; nav().info = null; pendingFocus = '[data-a="s5-sf-open"]'; render(); };
@@ -448,7 +450,7 @@ function s5Parts(t, r, b, ctx) {
   const flags = [t.days ? `<span class="s5-flag">${ic('overnight', 'ads-icon--sm')}Overnight</span>` : '', t.self && !s5rev() ? `<span class="s5-flag">${ic('walk', 'ads-icon--sm')}Self-transfer: change stations in ${esc(t.via.city)}</span>` : '', t.border ? `<span class="s5-flag">${ic('passport-check', 'ads-icon--sm')}Crosses the border</span>` : '', t.noWc ? `<span class="s5-flag">${ic('wheelchair-space', 'ads-icon--sm')}No wheelchair space left in ${t.noWc}</span>` : ''].join('');
   const disc = !canceled && ctx.disc && t.low !== Infinity ? `<p class="ads-helper ads-helper--success s5-disc">${ic('discount', 'ads-icon--sm')}<span>${s5Disc(b) && t.segs >= 1 ? `Price includes ${esc(s5Disc(b).label)} ${s5tag('Discount pricing')}` : `${esc(ctx.disc)} ${ctx.discN > 1 ? 'apply' : 'applies'}`}</span> <button class="ads-icon-btn ads-icon-btn--sm s5-disc__i" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="About your discounts">${ic('info-circle', 'ads-icon--sm')}</button></p>` : '';
   const name = `<span class="s5-trip__svc"><span><b>${esc(t.name)}</b> ${t.num}<span class="ads-sr-only">, ${svc[1]}</span></span></span>`;
-  const details = `<button class="ads-link ads-link--sm linkbtn s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="Details for ${esc(t.name)} ${t.num}">Details${ic('info-circle', 'ads-icon--sm')}</button>`;
+  const details = s5rev() ? '' : `<button class="ads-link ads-link--sm linkbtn s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="Details for ${esc(t.name)} ${t.num}">Details${ic('info-circle', 'ads-icon--sm')}</button>`;
   // The lowest price on the trip leads the card: the cheapest open seat class per traveler, or a room total
   const open = S5_CLASS_ORDER.filter(k => k in t.cls && t.cls[k] != null);
   let from;
@@ -614,7 +616,7 @@ function s5C2Card(t, r, b, ctx, x) {
   const newOk = t.isNew && !soldOut && !x.canceled;
   const names = `${exp && newOk ? '<span class="s5k__new">New train</span>' : ''}${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">${plusTxt}</span>` : ''}${!exp && newOk ? '<span class="s5k__new">New train</span>' : ''}`, sr = `${n0} ${esc(nm0)}${multi ? (exp ? ` and ${t.segs - 1} more service${t.segs > 2 ? 's' : ''}` : ` ${plusTxt}`) : ''}, ${svc[1]}`;
   // Concept 1: the header opens the trip details page. Concept 2: it opens the trip details sheet.
-  const head = exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}">${names}<span class="ads-sr-only">, ${svc[1]}. </span><span class="s5k__details"><span class="s5k__dt"><span class="ads-sr-only">Trip </span>Details</span>${ic('chevron-right', 'ads-icon--sm')}</span></button>`
+  const head = s5rev() ? `<div class="s5k__head s5k__head--page s5k__head--rev">${names}<span class="ads-sr-only">, ${svc[1]}</span></div>` : exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}">${names}<span class="ads-sr-only">, ${svc[1]}. </span><span class="s5k__details"><span class="s5k__dt"><span class="ads-sr-only">Trip </span>Details</span>${ic('chevron-right', 'ads-icon--sm')}</span></button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
   // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
   // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
@@ -637,13 +639,13 @@ function s5C2Card(t, r, b, ctx, x) {
 function s5FigCard(t, r, b, ctx) {
   const x = s5Parts(t, r, b, ctx), v = s5v();
   if (v === 'f1' || v === 'f2') return s5C2Card(t, r, b, ctx, x);
-  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && s5().fopen === t.id;
+  const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', open = v === 'f1' && !s5rev() && s5().fopen === t.id;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const label = v === 'f1' ? `<b>${n0} ${esc(nm0)}</b>${multi ? ' <span class="s5f__plus">+ additional service</span>' : ''}` : `<b>${esc(nm0)} ${n0}${multi ? ' +' : ''}</b>`;
   const sr = `<span class="ads-sr-only">, ${svc[1]}${multi ? `, ${esc(t.name)} ${t.num}` : ''}</span>`;
-  const info = `<button class="ads-icon-btn ads-icon-btn--sm s5-details s5f__info" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="Details for ${esc(t.name)} ${t.num}">${ic('info-circle', 'ads-icon--sm')}</button>`;
+  const info = s5rev() ? '' : `<button class="ads-icon-btn ads-icon-btn--sm s5-details s5f__info" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="Details for ${esc(t.name)} ${t.num}">${ic('info-circle', 'ads-icon--sm')}</button>`;
   const status = x.canceled ? '<span class="s5f__canceled">Canceled</span>' : '';
-  const head = v === 'f1'
+  const head = v === 'f1' && s5rev() ? `<div class="s5f__head s5f__head--btn s5f__head--rev">${ic(svc[0])}<span class="s5f__name">${label}${sr}</span></div>` : v === 'f1'
     ? `<button class="s5f__head s5f__head--btn" type="button" data-a="s5f-open" data-trip="${t.id}" aria-expanded="${open}" aria-controls="s5f-more-${t.id}">${ic(svc[0])}<span class="s5f__name">${label}${sr}</span>${ic(open ? 'chevron-up' : 'chevron-down', 'ads-icon--sm s5f__chev')}</button>`
     : `<div class="s5f__head">${v === 'f2' ? ic(/Northeast Regional/.test(nm0) ? 'route-northeast-regional' : svc[0], 'ads-icon--sm') : ''}<span class="s5f__name">${label}${sr}</span>${info}${status}</div>`;
   const attrs = v === 'f1' ? '' : `<p class="s5f__attrs"><span>${ic(svc[0], 'ads-icon--sm')}${t.svc === 'bus' ? 'Bus service' : t.svc === 'mixed' ? 'Train &amp; bus service' : 'Train service'}</span><span>${ic(multi ? 'trip-multisegment' : 'trip-one-way', 'ads-icon--sm')}${multi ? 'Multi-segment trip' : 'Direct trip'}</span>${x.disc ? x.disc.replace(/^<p class="[^"]*">/, '<span class="s5-disc s5f__attrd">').replace(/<\/p>$/, '</span>') : ''}</p>`;
@@ -711,6 +713,7 @@ A['s5-alert'] = t => openInfo(`s5-alert:${t.dataset.i}`, `[data-a="s5-alert"][da
 
 // ---------- Results screen ----------
 SCR.handoff = (r, ri) => {
+  if (s5rev() && !D().signedIn && D().booking.pay === 'points') D().booking.pay = 'cash'; // Sprint 5 review: a guest's results are in dollars
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), all = s5Sorted(res.list), list = s5Filtered(all, s5().filt), nf = s5FiltCount(s5().filt), it = intentOf(b), rt = b.trip === 'rt';
   ref('748', '1094', '1096', '759', '1098', '1095', '755', '761', '758', '762', '760', '1093', '1140', '764', '975', '1109', '756');
   const open = all.filter(t => t.status !== 'canceled' && t.low !== Infinity);
@@ -773,6 +776,7 @@ SCR.handoff = (r, ri) => {
   if (sd && !all.length) trips = `<div class="s5-nofilt s5-noret" role="status"><p class="ads-body"><b>No return trains after your departure arrives</b></p><p class="ads-body-small">${sdOut} arrives in ${esc(ST[res.to].city)} at ${sdArr}${sd.out.days ? ' the next day' : ''}. A same-day return has to leave at least ${S5_RT_BUFFER} minutes later, and no train on ${fmtShort(res.date)} does.</p><div class="s5-noret__acts"><button class="ads-btn ads-btn--primary ads-btn--sm" type="button" data-a="s5-outagain">Choose another departure</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-edit">Change return date</button></div></div>`;
   if (!list.length && all.length) {
     const fk = JSON.stringify(s5().filt);
+    if (s5rev()) trips = `<div class="s5-moved s5-moved--list" role="status">${ic('calendar')}<p class="s5-moved__t">Design moved to Sprint 6</p><button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-sf-reset">Clear filters</button></div>`; else
     if (figV === 'f1') trips = `<div class="s5-empty" role="status"><p class="s5-empty__t">No trains match your filters</p><p class="s5-empty__b">Try fewer filters to see more trains.</p><button class="ads-link ads-link--sm linkbtn s5-empty__l" type="button" data-a="s5-sf-reset">Clear filters</button></div>`;
     else trips = `<div class="s5-nofilt" role="status"><p class="ads-body"><b>No trains match your filters</b></p><p class="ads-body-small">Try fewer filters to see more trains.</p><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-sf-reset">Clear filters</button></div>`;
   }
@@ -782,7 +786,7 @@ SCR.handoff = (r, ri) => {
   let trail = '', figTools = '';
   if (figV) {
     const many = all.length > 1, f = s5().filt, sortK = s5().sort;
-    const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : figV === 'f1' ? 'One-way price per traveler. Discounts applied later.' : 'Seat prices are per traveler, one way';
+    const noteTxt = pts ? `Prices in points, per traveler, one way${s5Disc(b) ? `, with ${esc(s5Disc(b).label)}` : ''}` : s5Disc(b) ? `Seat prices include ${esc(s5Disc(b).label)}, one way` : it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : figV === 'f1' ? (s5rev() ? 'One-way price per traveler.' : 'One-way price per traveler. Discounts applied later.') : 'Seat prices are per traveler, one way';
     const noteBtn = `<button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${it === 'pr' ? 's5-prpolicy' : 's5-pricing'}" aria-label="${it === 'pr' ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button>`;
     const note = `<p class="s5n"><span class="s5n__t">${noteTxt}${noteBtn}</span><span class="s5n__n" role="status">${list.length} result${list.length === 1 ? '' : 's'}</span></p>`;
     const member = D().signedIn, paySub = b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : `${S5_PTS_SIGNIN} after you choose a fare to use points.`;
@@ -1121,7 +1125,7 @@ SCR.s5sum = (r, ri) => {
 // Results drawer (proposed, NMA-761 and NMA-1109): Pay with points on Departure and Return, and on a round trip the
 // cost of each leg and the trip total as it builds. Built from the existing Pay with points row and Summary list.
 // =====================================================================
-const s5PtsOk = b => ['standard', 'personal'].includes(intentOf(b));
+const s5PtsOk = b => ['standard', 'personal'].includes(intentOf(b)) && !(s5rev() && !D().signedIn); // Sprint 5 review: guests and points are Sprint 6
 function s5LegCost(b, leg, s, full) {
   s = s || (D().s5sel || {})[leg]; if (!s) return null;
   const res = s5Trips(b, leg), tr = res.list.find(x => x.id === s.trip); if (!tr || tr.cls[s.cls] == null) return null;
@@ -1139,7 +1143,7 @@ const s5Money = (b, v) => intentOf(b) === 'pr' ? 'Pass Rider fare' : v == null ?
 // pending: the fare being chosen on the Choose a fare screen (its leg and cost), so the total shows before Continue
 function s5Drawer(b, leg, pending, noToggle) {
   const rt = b.trip === 'rt', pts = s5PtsOk(b), member = D().signedIn;
-  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in to see prices in points.', subHtml: !member && !(b.code && b.pay !== 'points') ? `${S5_PTS_SIGNIN} to see prices in points.` : '', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
+  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' && !s5rev() ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in to see prices in points.', subHtml: !member && !(b.code && b.pay !== 'points' && !s5rev()) ? `${S5_PTS_SIGNIN} to see prices in points.` : '', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
   // Results show no sign-in prompt for guests (design call, Dec 8, 2026). This sets aside NMA-975 AC1 (sign in from results);
   // the sign-in flow itself is unchanged and still reachable from the rest of the app.
   const signin = '';

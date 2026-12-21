@@ -596,6 +596,19 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/passrider/.test(await revShown('tbScenario')) && /alerts/.test(await revShown('tbS5')) && await ev(() => !document.querySelector('#tbS5c').closest('.ctl__group').hidden), 'Sprint 5 review off: every scenario, outcome and control is back');
   await ev(() => { s5().outcome = 'alerts'; VS[2] = makeVS('passrider'); render(); const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
   ok(await ev(() => s5().outcome === 'results' && VS[2].sc === 'new' && document.querySelector('#tbS5').value === 'results'), 'Turning Sprint 5 review on moves a Sprint 6 outcome or scenario to the Sprint 5 default');
+  // Trip details, discounts and codes, guest points and "no results for the filters" are held back too
+  const revOn = () => ev(() => { TB.s5rev = true; });
+  await ev(() => { TB.s5vNext = 'f1'; }); await open('rpa', "D().booking.code = { code: 'SAVE10', name: 'Fall sale', benefit: '10% off', kind: 'Promo code' }"); await revOn(); await find();
+  ok(await p.locator(D_ + '.pane:last-child .s5f__head--rev, ' + D_ + '.pane:last-child .s5k__head--rev').count() > 0 && await p.locator(D_ + '.pane:last-child button.s5f__head--btn, ' + D_ + '.pane:last-child [data-a="s5-trip-open"], ' + D_ + '.pane:last-child .s5-details, ' + D_ + '.pane:last-child .s5f__more').count() === 0, 'Sprint 5 review on: trip cards do not open Trip details');
+  ok(await p.locator(D_ + '.pane:last-child .s5-disc, ' + D_ + '.pane:last-child [data-topic="s5-disc"], ' + D_ + '.pane:last-child .s5-strike').count() === 0 && !/SAVE10|Fall sale|Rail Passenger/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: no discounts or codes on results');
+  ok(await p.locator(D_ + '.pane:last-child #s5-points').count() === 1, 'Sprint 5 review on: a member keeps Pay with points');
+  await ev(() => { s5().filt = { tod: ['night'], route: ['direct'], cls: ['Rooms'], add: [] }; render(); }); await w(300);
+  ok(await p.locator(D_ + '.pane:last-child .s5-moved--list').count() === 1 && await p.locator(D_ + '.pane:last-child [data-a="s5-sf-reset"]').count() >= 1 && !/No trains match your filters/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: filters with no matches show the "Design moved to Sprint 6" placeholder');
+  await ev(() => { TB.s5vNext = null; TB.s5v = 'f1'; s5().filt = { tod: [], route: [], cls: [], add: [] }; render(); }); await w(300);
+  ok(await p.locator(D_ + '.pane:last-child .s5k__head--rev').count() > 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-trip-open"], ' + D_ + '.pane:last-child .s5k__details').count() === 0 && !/Discounts applied later/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: the current card has no Details link and the price note does not mention discounts');
+  await open('guest', "D().booking.pay = 'points'"); await revOn(); await find();
+  ok(await p.locator(D_ + '.pane:last-child #s5-points').count() === 0 && await ev(() => D().booking.pay === 'cash' && !/ pts/.test(document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: a guest has no Pay with points and sees dollars');
+  await ev(() => { TB.s5vNext = null; });
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });
   ok(!errs.length, `no page errors (${errs.join(' | ')})`);
   console.log(`${res.filter(r => r[0]).length}/${res.length} passed`);
