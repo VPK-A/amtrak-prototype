@@ -1,14 +1,14 @@
 task,item,part,option,count,testers,pct
 R3c,Station alerts: preferred layout,R,"A: one alert open, arrow for more",0,15,0.0
-R3c,Station alerts: preferred layout,R,"B: one alert open, “More service alerts” row",3,15,20.0
-R3c,Station alerts: preferred layout,R,"C: one alert open, the rest grouped by type",2,15,13.3
-R3c,Station alerts: preferred layout,R,"D: one alert open, “View all 5 alerts” opens a list",10,15,66.7
+R3c,Station alerts: preferred layout,R,"B: one alert open, “More service alerts” row",2,15,13.3
+R3c,Station alerts: preferred layout,R,"C: one alert open, the rest grouped by type",1,15,6.7
+R3c,Station alerts: preferred layout,R,"D: one alert open, “View all 5 alerts” opens a list",12,15,80.0
 R3c,Station alerts: preferred layout,R,No preference,0,15,0.0
-R5b,Canceled and sold-out: preferred position,R,A: in the list at their scheduled time,1,15,6.7
-R5b,Canceled and sold-out: preferred position,R,B: at the bottom of the list,14,15,93.3
+R5b,Canceled and sold-out: preferred position,R,A: in the list at their scheduled time,0,15,0.0
+R5b,Canceled and sold-out: preferred position,R,B: at the bottom of the list,15,15,100.0
 R5b,Canceled and sold-out: preferred position,R,No preference,0,15,0.0
-R6r,Discount language: preferred design,R,A: “Senior discount will be applied +2” on each train,8,15,53.3
-R6r,Discount language: preferred design,R,B: “Your discounts are applied in your cart” on each train,7,15,46.7
+R6r,Discount language: preferred design,R,A: “Senior discount will be applied +2” on each train,9,15,60.0
+R6r,Discount language: preferred design,R,B: “Your discounts are applied in your cart” on each train,6,15,40.0
 R6r,Discount language: preferred design,R,C: “Savings will be applied in your cart” on each train,0,15,0.0
 R6r,Discount language: preferred design,R,No preference,0,15,0.0
 R7p,Prices explanation: preferred design,R,A: a popup with one explanation,0,15,0.0
@@ -26,21 +26,17 @@ R10p,Filters that match no trains: preferred design,R,A,0,15,0.0
 R10p,Filters that match no trains: preferred design,R,B: with the “Clear all filters” button,15,15,100.0
 R10p,Filters that match no trains: preferred design,R,No preference,0,15,0.0
 R11p,Compare classes: preferred design,R,"A: photo first, then what is included",0,15,0.0
-R11p,Compare classes: preferred design,R,"B: what is included first, then the photo",11,15,73.3
-R11p,Compare classes: preferred design,R,C: one benefit at a time across all classes,4,15,26.7
+R11p,Compare classes: preferred design,R,"B: what is included first, then the photo",10,15,66.7
+R11p,Compare classes: preferred design,R,C: one benefit at a time across all classes,5,15,33.3
 R11p,Compare classes: preferred design,R,No preference,0,15,0.0
-R12p,Pass Rider pricing: preferred design,R,A: one table,0,3,0.0
-R12p,Pass Rider pricing: preferred design,R,B: tabs for leisure and business travel,2,3,66.7
-R12p,Pass Rider pricing: preferred design,R,C: tabs for over 1 hour and 1 hour or less,1,3,33.3
-R12p,Pass Rider pricing: preferred design,R,No preference,0,3,0.0
-F3c,"Fare selection, Coach: preferred layout",F,A: fares in a list,6,15,40.0
+F3c,"Fare selection, Coach: preferred layout",F,A: fares in a list,4,15,26.7
 F3c,"Fare selection, Coach: preferred layout",F,"B: fares side by side, swipe for more",0,15,0.0
 F3c,"Fare selection, Coach: preferred layout",F,C: one step at a time,0,15,0.0
-F3c,"Fare selection, Coach: preferred layout",F,D: a row for each fare that opens,0,15,0.0
-F3c,"Fare selection, Coach: preferred layout",F,"E: four fares in a row, tap for details",9,15,60.0
+F3c,"Fare selection, Coach: preferred layout",F,D: a row for each fare that opens,1,15,6.7
+F3c,"Fare selection, Coach: preferred layout",F,"E: four fares in a row, tap for details",10,15,66.7
 F3c,"Fare selection, Coach: preferred layout",F,No preference,0,15,0.0
 F5c,"Fare selection, private room: preferred layout",F,"A: rooms listed, fares further down",2,15,13.3
-F5c,"Fare selection, private room: preferred layout",F,B: fares inside the selected room,5,15,33.3
-F5c,"Fare selection, private room: preferred layout",F,C: one step at a time,5,15,33.3
-F5c,"Fare selection, private room: preferred layout",F,"D: view a room, select it, then see its fares",3,15,20.0
+F5c,"Fare selection, private room: preferred layout",F,B: fares inside the selected room,3,15,20.0
+F5c,"Fare selection, private room: preferred layout",F,C: one step at a time,4,15,26.7
+F5c,"Fare selection, private room: preferred layout",F,"D: view a room, select it, then see its fares",6,15,40.0
 F5c,"Fare selection, private room: preferred layout",F,No preference,0,15,0.0

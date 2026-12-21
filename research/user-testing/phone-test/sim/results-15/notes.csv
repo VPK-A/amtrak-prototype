@@ -1,355 +1,346 @@
 tester,task,item,context,note
 8,R1,Station alerts: first impression,B: all alerts in a popup,"The yellow weather delay box at the top was easy to spot and said view all 5 alerts. It pushes the trains down the page, though, so I had to scroll to see more than two."
-9,R1,Station alerts: first impression,B: all alerts in a popup,The yellow alert box about weather delays was hard to miss and it said view all 5 alerts. The alert and the points toggle push the trains down a bit before you get to the list.
+12,R1,Station alerts: first impression,"One alert open, “More service alerts” row","Weather alert banner up top plus a 4 more alerts line, so five. The banner pushes the trains down a bit, but I just scrolled past it."
 15,R1,Station alerts: first impression,"One alert open, arrow below","There was a yellow box about weather delays and it said 5 alerts, but I only saw the one. The alerts take up a lot of room before you get to the trains, and the small print is hard for my eyes."
-17,R1,Station alerts: first impression,"One alert open, “More service alerts” row","The weather alert banner and the delayed trains were obvious, and I saw a link for four more alerts, so five total. But I had to scroll past all that before reaching trains, and I saw nothing about accessible boarding."
-21,R1,Station alerts: first impression,"One alert open, arrow below","The yellow weather alert box and the Delayed times in orange were easy to spot, and the header said 5 alerts, though only one showed. The alert box pushes the trains down the page, so I had to scroll to compare them."
-27,R1,Station alerts: first impression,"One alert open, arrow below","I saw the weather alert and the Delayed times in orange, and the header said 5 alerts. The alert box took up a lot of room before I got to the trains though."
-28,R1,Station alerts: first impression,B: all alerts in a popup,The yellow box at the top says weather may delay trains and there is a link to view all 5 alerts. I also saw Delayed and Cancelled on some trains. The list itself is easy to scroll.
-29,R1,Station alerts: first impression,"One alert open, “More service alerts” row","The yellow weather alert box was hard to miss, and there was a link for 4 more alerts under it. The alerts took up space above the trains but I could scroll past them easily."
-33,R1,Station alerts: first impression,"One alert open, “More service alerts” row","The yellow weather box and the Delayed times were obvious, but there is a lot of stuff above the trains before I get to the list. I want to see the Acela and first class, not scroll past alerts."
-34,R1,Station alerts: first impression,A: alert categories,The yellow weather banner caught my eye and I saw station alerts (3) and a service notice (1) folded up below it. It pushed the trains down the page so I had to scroll a bit to get to the list.
-40,R1,Station alerts: first impression,"One alert open, arrow below",Saw the yellow weather alert box and the delayed times in orange. The alerts header said 5 but I only read the first one.
-41,R1,Station alerts: first impression,"One alert open, “More service alerts” row","I saw the yellow box about weather and trains delayed, it is easy to see. The list of trains was easy to find, but I am not sure what the number 4 for more alerts means."
+16,R1,Station alerts: first impression,"One alert open, “More service alerts” row","The yellow weather alert is right at the top, with a line for 4 more alerts, so I took it as 5 in all. The trains list starts right below, with delayed and cancelled trains marked."
+18,R1,Station alerts: first impression,B: all alerts in a popup,"The yellow weather box and the View all 5 alerts link caught my eye. It pushes the trains down a bit and the text is small, but I got to the list okay."
+20,R1,Station alerts: first impression,"One alert open, arrow below","The yellow weather alert and delayed times were obvious. The header said 5 alerts but only one was showing, and the alerts box pushes the trains down a bit."
+36,R1,Station alerts: first impression,B: all alerts in a popup,"The yellow box at the top said weather may delay trains and there are 5 alerts, and I saw Delayed and Cancelled on some trains. That is what I care about most, though I would want it clearer which trains are running."
 42,R1,Station alerts: first impression,B: all alerts in a popup,"The yellow weather banner and the Delayed train caught my eye, and the link said view all 5 alerts. The banner and points toggle push the trains down, so I had to scroll to see more than two."
+48,R1,Station alerts: first impression,A: alert categories,"Weather warning in yellow, plus the station alerts and passenger notices folded up, so I added them up to five. A lot of stuff stacked above the trains before I got to the list."
 50,R1,Station alerts: first impression,A: alert categories,"The yellow weather banner was obvious, plus two collapsed sections with counts. All that stacked on top pushes the actual trains down, which is annoying when I just want to pick one."
-51,R1,Station alerts: first impression,A: alert categories,"The yellow weather box and the orange Delayed times caught my eye right away, which I like. But there is a lot of stuff stacked on top before the trains start, and I had to scroll to get to them."
+55,R1,Station alerts: first impression,"One alert open, arrow below","I saw the weather warning and the Delayed trains in orange. The alerts header said 5 but I only read one, and I had to scroll past a lot before the trains."
+57,R1,Station alerts: first impression,"One alert open, arrow below","Saw the yellow weather alert and the Service alerts (5) header, plus delayed on the first train. Alert box pushes the trains down a bit, and I never saw anything about bikes."
+58,R1,Station alerts: first impression,"One alert open, “More service alerts” row","The yellow weather alert is easy to see, and the line below says 4 more alerts, so I took that as 5 in all. The delayed times in orange caught my eye, too. The alerts push the trains down the screen a bit."
+59,R1,Station alerts: first impression,A: alert categories,"The yellow weather banner was clear enough, but then there are two more collapsed alert rows stacked above the trains. It is a lot of clutter to push past before I see a single train."
+60,R1,Station alerts: first impression,B: all alerts in a popup,"The yellow banner about weather delays and the View all 5 alerts link were hard to miss. The trains list was a bit busy with Delayed, Sold out and Cancelled labels, and I was not sure what the Business from price meant."
 8,R2,Station alerts: reading one,B: all alerts in a popup,"One tap on View all alerts and the list was labeled by station, so New York Penn was easy to find."
-9,R2,Station alerts: reading one,B: all alerts in a popup,"Tapping view all alerts brought up a clear list with the station names in bold, so I found the New York Penn one right away."
+12,R2,Station alerts: reading one,"One alert open, “More service alerts” row","Had to expand the more alerts line to find the NYP one, but the labels made it quick once open."
 15,R2,Station alerts: reading one,"One alert open, arrow below","Once I tapped the little arrow to show all the alerts, the one marked NYP was easy to spot. The words are small, but the full message was clear."
-17,R2,Station alerts: reading one,"One alert open, “More service alerts” row","Expanding the more alerts list and spotting the NYP one was quick. The full alert gave useful elevator directions, which is what I look for."
-21,R2,Station alerts: reading one,"One alert open, arrow below",Expanding the alerts and spotting the one labeled NYP was quick. The alert labels made it clear which station each was for.
-27,R2,Station alerts: reading one,"One alert open, arrow below",Tapping the alerts count opened the list and the NYP one was labeled clearly. Pretty quick once I saw the Show all alerts button.
-28,R2,Station alerts: reading one,B: all alerts in a popup,"The alerts link was right at the top and each station had its own heading, so I found New York Penn easily. Escalators out, use the elevators."
-29,R2,Station alerts: reading one,"One alert open, “More service alerts” row","I saw the NYP alert in the expanded list of more alerts and tapped Read more to get the full text about escalators being out of service. I had to expand the collapsed list first, which was not obvious, but the NYP label made it easy to spot."
-33,R2,Station alerts: reading one,"One alert open, “More service alerts” row","Opened the more alerts, saw the one for Penn Station and tapped it. Pretty quick, though the alerts list was long and the first one I saw was just about weather."
-34,R2,Station alerts: reading one,A: alert categories,Station alerts listed each station by name so I found New York Penn fast. Read more gave the full details about using the elevators.
-40,R2,Station alerts: reading one,"One alert open, arrow below","Tapped the show all alerts arrow, found the NYP one and opened it. Took a couple of taps."
-41,R2,Station alerts: reading one,"One alert open, “More service alerts” row","I tapped the more alerts and found the one that says NYP, escalators not working. It was easy, but the words are many for me to read."
+16,R2,Station alerts: reading one,"One alert open, “More service alerts” row","The alerts were hidden under a More line, but each one was labelled with its station so NYP was easy to spot. The full alert told me to use the elevators, which matters with my gear."
+18,R2,Station alerts: reading one,B: all alerts in a popup,"The View all alerts link was clear, and the list had station names in bold with the problem right under each, so I found New York Penn fast."
+20,R2,Station alerts: reading one,"One alert open, arrow below","Opened the alerts list, spotted the NYP one and tapped Read more. Labels made it obvious."
+36,R2,Station alerts: reading one,B: all alerts in a popup,I tapped the link that said view all 5 alerts and the New York Penn Station one was listed with the escalators. It took a little reading since each station had its own paragraph.
 42,R2,Station alerts: reading one,B: all alerts in a popup,"The View all 5 alerts link was obvious and each alert had its station name as a heading, so the NYP one was easy to spot."
+48,R2,Station alerts: reading one,A: alert categories,"Opened Station alerts, found the New York Penn one and tapped Read more. Fine, though the alert date said Oct 20 while my trip is 10/12, which looked odd."
 50,R2,Station alerts: reading one,A: alert categories,"Station alerts section was easy to spot and NYP was listed by name, so two taps got me the full text. Wish it showed the date more clearly."
-51,R2,Station alerts: reading one,A: alert categories,"I saw the Station alerts line and opened it, and the New York one said the escalators are out. A bit of tapping to get there, but it was clear once I did."
+55,R2,Station alerts: reading one,"One alert open, arrow below",Once I opened the full list I could see the one marked NYP and tapped it. I would not have found it with only the first alert showing.
+57,R2,Station alerts: reading one,"One alert open, arrow below","Had to expand the alerts list first, since only the weather one shows by default, but then the NYP one was labeled clearly and opened fine."
+58,R2,Station alerts: reading one,"One alert open, “More service alerts” row","The alerts were labelled by station, so the NYP one was easy to spot. Opening it showed the elevators and where to go."
+59,R2,Station alerts: reading one,A: alert categories,"Opening the Station alerts row showed three, and the New York one was easy to spot. The alert opened cleanly, though I had to dig through a collapsed list first."
+60,R2,Station alerts: reading one,B: all alerts in a popup,"The alerts link was right at the top and each alert had the station name as a heading, so I found the NYP one fast."
 8,R3c,Station alerts: preferred layout,,"D takes the least room so I see trains sooner, and View all 5 alerts is clear about what I get. The others add extra rows that push the trains down."
-9,R3c,Station alerts: preferred layout,,"D keeps the alert short and gets me to the trains fast, and View all 5 alerts is clear about what I will get. The others add extra rows or small arrows I would not bother with."
+12,R3c,Station alerts: preferred layout,,"D keeps the trains high on the screen and View all 5 alerts says exactly what I get. B is okay too, but D is cleanest."
 15,R3c,Station alerts: preferred layout,,"I like the one with words that say there are more alerts, with a number. A little arrow by itself I might not notice, and the others seem like more to read."
-17,R3c,Station alerts: preferred layout,,"I like that station alerts are grouped on their own, since escalator or elevator outages at a station are the ones that affect me. The count per group tells me what is waiting before I tap."
-21,R3c,Station alerts: preferred layout,,"Grouping by type (station alerts, passenger notices) lets me see what kinds of alerts exist and open only the ones I care about, and it takes little space. The tiny chevron in A is easy to miss."
-27,R3c,Station alerts: preferred layout,,"D is the cleanest and gets me to trains fastest. The View all 5 alerts link is plain, and I know it opens a list."
-28,R3c,Station alerts: preferred layout,,"View all 5 alerts is plain words, tells me how many there are, and keeps the train list short. The little arrow in A is easy to miss."
-29,R3c,Station alerts: preferred layout,,"B has a clear More service alerts row that tells me exactly how many are hidden, which is easier to notice than a small arrow. D is cleaner but I would worry about opening a separate list."
-33,R3c,Station alerts: preferred layout,,"D is the cleanest, one alert and then straight to the trains, and View all 5 alerts tells me exactly what I get. The others push the trains down."
-34,R3c,Station alerts: preferred layout,,"D tells me straight out there are 5 alerts and gives me one clear link to see them all, and it keeps the train list close to the top. The little arrow in A is easy to miss."
-40,R3c,Station alerts: preferred layout,,A plain More service alerts row is clear and keeps the trains close to the top. I just want to get to the trains.
-41,R3c,Station alerts: preferred layout,,"D says View all 5 alerts, it is clear with words and I know how many. The little arrow in A I might not see."
+16,R3c,Station alerts: preferred layout,,"D is compact and says how many alerts there are, so I can get to the trains fast. I can open the full list when I want it. The little chevron in A is easy to miss."
+18,R3c,Station alerts: preferred layout,,"D says View all 5 alerts in words, so I know exactly what it does and how many there are. A is just a tiny arrow, which I would miss."
+20,R3c,Station alerts: preferred layout,,"D keeps the alert short so trains stay near the top, and View all 5 alerts is a clear link. The tiny arrow in A is easy to miss."
+36,R3c,Station alerts: preferred layout,,"The one that says View all 5 alerts in plain words is the clearest to me, and it keeps the train list from getting pushed down. A tiny arrow I might not notice."
 42,R3c,Station alerts: preferred layout,,"D is the most compact, so more trains show up right away, and it tells me exactly how many alerts there are. I only want the full list when I choose to open it."
+48,R3c,Station alerts: preferred layout,,D tells me up front there are 5 alerts and keeps the train list close to the top. I do not want a stack of folded sections in my way every time I search.
 50,R3c,Station alerts: preferred layout,,"D keeps the screen short so I get to trains fast, and View all 5 alerts is a clear link when I want the rest."
-51,R3c,Station alerts: preferred layout,,"I like the one that says View all 5 alerts in plain words, so I know exactly how many there are. The little arrow in the first one is easy to miss."
+55,R3c,Station alerts: preferred layout,,"The words View all 5 alerts in blue are plain, I know it is something to tap. The little arrow in A is easy to miss, and the grouped ones in C make me think too much."
+57,R3c,Station alerts: preferred layout,,"B is compact and tells me up front there are 4 more alerts, so I can skip them and get to trains. D is clean too but the link is easy to miss."
+58,R3c,Station alerts: preferred layout,,"I like being told the alerts are for NYP to BOS, then seeing station alerts and passenger notices as separate groups with counts. I can tell what is relevant before I commit, without opening one long list."
+59,R3c,Station alerts: preferred layout,,"D is the cleanest: one alert, one plain link saying how many there are, and the trains start right away. The others leave extra rows or tiny arrows cluttering the top."
+60,R3c,Station alerts: preferred layout,,"D keeps the top compact and the View all 5 alerts link tells me exactly what I get. The tiny arrow in A was easy to miss, and C adds extra rows pushing the trains down."
 8,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"Cancelled and Sold out labels were easy to read, and the crossed-out time with Delayed was clear. I had to scroll a lot to find them."
-9,R4,"Canceled, sold-out and delayed trains",In the list at their time,"The Cancelled and Sold out labels were easy to spot and greyed the train out. The delay was a bit confusing since the old time is crossed out and the new time shows 9:50, though I got it."
+12,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out labels were clear, and the delayed time had the old one crossed out. Business only on the 93. Struck-through times are small, so a skim could trip you up."
 15,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"Cancelled and Sold out were written right on those trains, so that was clear. The delayed train with two times, one crossed out, took me a moment, but I figured the crossed out one was the old time."
-17,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out labels were clear, and the struck-through times with the Delayed label made the new departure obvious. I had to scroll a fair way to find the three trains."
-21,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"Cancelled and Sold out labels were clear, and greyed Coach on the 93 made it obvious only Business was open. The crossed-out 9:25 with bold 9:50 took a second to read, since I wondered which one was the real time."
-27,R4,"Canceled, sold-out and delayed trains",In the list at their time,The Cancelled and Sold out labels were clear. The crossed-out old time next to the bold new time with Delayed in orange made sense.
-28,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"Cancelled and Sold out were written right on the trains, and the delayed one had the old time crossed out. Easy enough once you read the small print."
-29,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out labels were clear, and the crossed-out 9:25 with the bold 9:50 made the delay easy to read. The greyed Coach box with Sold out versus the blue Business box was a helpful contrast."
-33,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"Cancelled and sold out were clear enough. I never saw a 1440 Acela, only a 2165, so I cannot say. The crossed-out delay times were confusing, I just went with the big time."
-34,R4,"Canceled, sold-out and delayed trains",In the list at their time,"The Cancelled and Sold out labels were easy to spot, and the old time was crossed out with the new 9:25 in orange. I wish the delay wording were bigger."
-40,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Cancelled and sold out labels were easy to spot. The delayed one had two times and I just went with the big bold 9:50.
-41,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"The words Cancelled and Sold out are clear. The delayed train with two times was a little confusing, I think the big one is the real time."
+16,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out tags were clear on the trains. The delayed train shows the old time crossed out, so I read the new time as 9:25 am. Wait, that could be the other way round, but I took the crossed out 9:25 as the real one."
+18,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"The words Cancelled, Sold out and Delayed were clear, and the greyed boxes helped. The crossed-out old time is small, so I had to look twice to be sure the new time was 9:50."
+20,R4,"Canceled, sold-out and delayed trains",In the list at their time,Cancelled and Sold out labels were clear and the greyed out buttons helped. The struck-through 9:25 vs 9:50 was a bit fiddly but I got it.
+36,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"The words Cancelled and Sold out were easy to see. The delayed one had two times, one crossed out, and I took the crossed-out 9:25 to be the old time, so it leaves at 9:50. That could confuse some people."
 42,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out tags were clear, and the crossed-out time with Delayed made the new time easy to read. Greyed-out Coach showing Sold out on the 93 was obvious."
+48,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out labels were clear, and the old crossed-out time next to the new delayed time made sense. I had to scroll a fair bit to find each one."
 50,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"Cancelled and Sold out labels were clear and the greyed cards helped. The delayed times were a little odd, since the crossed-out 9:25 is earlier than 9:50, but I went with the big time."
-51,R4,"Canceled, sold-out and delayed trains",In the list at their time,"The words Cancelled and Sold out were easy to read, and the crossed-out old time with Delayed in orange made sense. The grayed boxes took me a second to understand."
+55,R4,"Canceled, sold-out and delayed trains",In the list at their time,"The Cancelled and Sold out words were clear. The delay times were a little confusing with one crossed out, but I took the big one as the new time."
+57,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out tags were clear and the greyed Coach button on the 93 made sense. The delay times with a strikethrough were a little confusing, but I read 9:50 as the new time."
+58,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out were labelled clearly on the trains. The delayed train shows the old time crossed out and the new time in bold, so that was fine. Coach sold out and Business open on the 93 took a second look."
+59,R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"The Cancelled and Sold out labels were plain, and the greyed Coach box made it clear only Business was left. The crossed-out 9:25 next to 9:50 took a second to read, but I worked it out."
+60,R4,"Canceled, sold-out and delayed trains",In the list at their time,"Cancelled and Sold out labels were clear and the greyed-out boxes helped. The delayed one with the crossed-out 9:25 and a bigger 9:50 confused me a bit, I assumed 9:50 is the new time."
 8,R5b,Canceled and sold-out: preferred position,,"I want to see trains I can actually book first, and not scroll past dead ones. Cancelled ones at the bottom are fine."
-9,R5b,Canceled and sold-out: preferred position,,"I want to see trains I can actually book first, so I would rather the canceled and sold-out ones were pushed to the bottom out of my way."
+12,R5b,Canceled and sold-out: preferred position,,"I know the timetable, so dead trains in the middle just slow me down. Put them at the bottom, bookable trains first."
 15,R5b,Canceled and sold-out: preferred position,,I would rather have the trains I can actually take first and the cancelled ones tucked at the bottom. Less to wade through.
-17,R5b,Canceled and sold-out: preferred position,,I want to scan bookable trains without wading through ones I cannot take. Putting canceled and sold-out trains at the bottom saves scrolling.
-21,R5b,Canceled and sold-out: preferred position,,"I want to compare trains I can actually take, so pushing cancelled and sold-out ones to the bottom saves scrolling past them. I would still like to know they exist, and the bottom list does that."
-27,R5b,Canceled and sold-out: preferred position,,"I want to see trains I can actually book first, so B. Cancelled ones mixed in the list just slow me down when I am scrolling."
-28,R5b,Canceled and sold-out: preferred position,,I want the trains I can actually ride up top and the dead ones out of my way at the bottom. Cancelled ones in the middle make me read around them.
-29,R5b,Canceled and sold-out: preferred position,,"I want to scroll through trains I can actually book, so putting canceled ones at the bottom keeps the list clean. In the middle they slow me down, though I would still want them listed somewhere."
-33,R5b,Canceled and sold-out: preferred position,,"Put the dead ones at the bottom. I only care about trains I can actually take, do not make me scroll past a cancelled one."
-34,R5b,Canceled and sold-out: preferred position,,"I want to see the trains I can actually book first, and not scroll past ones that are gone. Put the cancelled ones at the bottom."
-40,R5b,Canceled and sold-out: preferred position,,"I want bookable trains first, canceled ones at the bottom out of my way."
-41,R5b,Canceled and sold-out: preferred position,,"I prefer B, the trains I can take are first and the cancelled ones are not in my way at the bottom."
+16,R5b,Canceled and sold-out: preferred position,,"B keeps the trains I can actually book together, so I do not waste time on dead ones. I would check the bottom if my train is missing."
+18,R5b,Canceled and sold-out: preferred position,,"I want the trains I can actually book first, so I do not have to scroll past ones I cannot take. Putting the canceled ones at the bottom is less clutter for me."
+20,R5b,Canceled and sold-out: preferred position,,"I only care about trains I can actually book, so dump the dead ones at the bottom and keep the bookable ones up top."
+36,R5b,Canceled and sold-out: preferred position,,"I would rather have the trains I can actually take first and the cancelled ones out of my way at the bottom. But I do want to see that they are there, so I know a train was cancelled."
 42,R5b,Canceled and sold-out: preferred position,,B pushes the unavailable trains out of my way so I only scan trains I can book. I do not want to scroll past dead options.
+48,R5b,Canceled and sold-out: preferred position,,"Put the cancelled and sold-out ones at the bottom. I am looking for a train I can actually take, and I do not want to wade through dead ones."
 50,R5b,Canceled and sold-out: preferred position,,"I only care about trains I can take, so cancelled ones at the bottom keeps them out of my way."
-51,R5b,Canceled and sold-out: preferred position,,"I want to see the cancelled train right where it would have left, so I know it was there and is not running. Having to scroll to the bottom to find it would be easy to miss."
+55,R5b,Canceled and sold-out: preferred position,,"I want to see trains I can actually book first, and not have to look past cancelled ones. Putting them at the bottom is less clutter for me."
+57,R5b,Canceled and sold-out: preferred position,,"I want to see trains I can actually ride first, and dead ones out of the way at the bottom. Less scrolling past cancelled stuff."
+58,R5b,Canceled and sold-out: preferred position,,"I want the trains I can actually book at the top. Cancelled ones in the middle get in my way when I scroll, and I only need to know about them if I am looking for that train."
+59,R5b,Canceled and sold-out: preferred position,,I want to see trains I can actually book first; the dead ones in the middle are just clutter. Tucked at the bottom they are still there if I wonder where a train went.
+60,R5b,Canceled and sold-out: preferred position,,"I only care about trains I can actually book, so B gets the dead ones out of my way and I do not have to scroll past them."
 8,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",The green Savings will be applied in your cart line and the note about discounts applied later made it clear. I would still check the cart total before paying.
-9,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"The line about prices with discounts applied later made it clear they are not in these prices yet. The green line says it will be applied, so I feel fairly confident, and +2 looks like the other two discounts."
+12,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”","Green line said savings applied in your cart and the note says discounts applied later. Fairly confident, but I will check the cart."
 15,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line said my discounts are applied in the cart, so I understood the price shown is before the discount. I would still want to see it with my own eyes at the end."
-17,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The note on each train said my discounts are applied in the cart, so I know these prices are before discounts. I would still check the cart total before paying."
-21,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",The Savings will be applied in your cart line and the note that discounts apply later told me prices are before discounts. I would still want to check the cart total before paying.
-27,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","It says my discounts are applied in the cart, so these prices are before discounts. Fairly confident, but I would want to see the final number before paying."
-28,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”","The green line says savings will be applied in your cart and the prices say discounts applied later, so I take it they come off at the cart. I would still check the cart before paying."
-29,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”","The note under each train said savings would be applied in the cart, and the header said discounts are applied later. I am fairly confident, but I will only believe it once I see the cart total."
-33,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line says discounts are applied in the cart, and the top says discounts come later. Fine, I will see it before I pay."
-34,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line on each train said my discounts are applied in the cart, and the top said discounts applied later. I will still check the cart to make sure."
-40,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"Green line said discount will be applied, plus the header said discounts applied later. The +2 I assumed was two more discounts."
-41,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"The green words say senior discount will be applied, and the gray line says discounts applied later, so I think it comes later. The +2 I guess is the other discounts, but I am not completely sure."
+16,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”","Each train says savings will be applied in your cart, and the page says discounts are applied later, so I figured the prices were before discounts. I will believe it once I see the cart."
+18,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","It said your discounts are applied in your cart on each train, so I understood they come off later. I would still want to see the real total before paying."
+20,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"Green line says the senior discount will be applied and the prices note says discounts come later. +2 I took as two more discounts. Fairly confident, though I would check the cart."
+36,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line said my discounts are applied in my cart, so I think the price comes off later. I would still want to see the real total before paying, since the prices shown do not seem to include it."
 42,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",The green Savings will be applied in your cart line on each train and the note about discounts applied later told me they come off at the cart. I would still check the cart before paying.
+48,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"The line at the top says Discounts applied later, so I read that as coming off in the cart. The +2 was small and I only guess it means two more discounts, so I would still check the total before paying."
 50,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"The header line said discounts are applied later, and the green line says it will be applied, so I assume it comes off in the cart. The +2 I guessed means two more discounts, but it was not spelled out."
-51,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line says my discounts are applied in my cart, so I figure the price comes down later. I would still want to see the real total before paying."
+55,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line said my discounts are applied in the cart, and the top said discounts applied later, so I understood it comes off later. I would still want to see it in the cart before I pay."
+57,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"Green line says the senior discount will be applied, plus the note about prices and discounts applied later. I figure +2 is the other two discounts, though it is a tiny label."
+58,R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”","The green line on each train said my discounts are applied in the cart, and the note up top said discounts are applied later. I would still want to see the final total in the cart before I trust it."
+59,R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,"The green line said the discount will be applied and the page said discounts are applied later, so I took it that the cart takes it off. I guessed the +2 meant my other two discounts, but it is not obvious."
+60,R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",The green Savings will be applied in your cart line and the note about discounts applied later made it clear. I would still want to see the real total before paying.
 8,R6r,Discount language: preferred design,,"A tells me exactly which discounts, so I trust it most. B and C are vague about what is being applied."
 8,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount and the +2 others, so I know mine is counted."
-9,R6r,Discount language: preferred design,,"B is clearest about where and when the discounts show up. A names the senior one, but the +2 is vague."
-9,R6r,Discount language: preferred design,Why? (optional),"It says plainly that my discounts are applied in the cart, so I know when it happens."
+12,R6r,Discount language: preferred design,,"A is specific, which is what I trust."
+12,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount and the +2, so I know mine is in there. B and C are vague."
 15,R6r,Discount language: preferred design,,"I like that it names the senior discount, though I am not sure what the plus 2 means. The others are vaguer and could be about anything."
 15,R6r,Discount language: preferred design,Why? (optional),"It says Senior discount by name, so I know mine is in there."
-17,R6r,Discount language: preferred design,,Naming the actual discount reassures me more than a general message. The plus 2 is a bit cryptic though.
-17,R6r,Discount language: preferred design,Why? (optional),"It names my senior discount and shows I have two more, so I know the app registered what I entered."
-21,R6r,Discount language: preferred design,,"A is specific to what I chose. B and C feel generic, and C says savings, which could mean anything."
-21,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount I added and shows +2 for the others, so I can see it is really mine."
-27,R6r,Discount language: preferred design,,"A names the senior discount but not when it applies, and +2 is vague. B is plain and tells me when."
-27,R6r,Discount language: preferred design,Why? (optional),"It says where it happens, in the cart, and it says discounts plural so it covers all of them."
-28,R6r,Discount language: preferred design,,"A names the senior one but the +2 is vague. Savings sounds like a sale, not my discounts."
-28,R6r,Discount language: preferred design,Why? (optional),"It says discounts, plural, and says where they happen, in your cart. Plain words."
-29,R6r,Discount language: preferred design,,"A tells me exactly which discount is on, which is reassuring when I am unsure of the pass rules. The cart wording in B and C is generic."
-29,R6r,Discount language: preferred design,Why? (optional),"It names my senior discount specifically and shows there are 2 more, so I know the right ones are counted. The others are vague about which discounts."
-33,R6r,Discount language: preferred design,,A tells me specifically what I will get. The other two are vague.
-33,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount and says there are 2 more, so I know it is really tracking mine."
-34,R6r,Discount language: preferred design,,"A says exactly which discount I get. The other two are vague, and I like to see my senior discount by name."
-34,R6r,Discount language: preferred design,Why? (optional),"It names my senior discount and says there are 2 more, so I know it is really mine."
-40,R6r,Discount language: preferred design,,"Simple wording, no guessing."
-40,R6r,Discount language: preferred design,Why? (optional),"Tells me plainly where it happens, in the cart, no confusing +2."
-41,R6r,Discount language: preferred design,,B is easiest for me to read: discounts and cart are words I know. A has the plus 2 that I do not understand.
-41,R6r,Discount language: preferred design,Why? (optional),"It says cart, so I know when. Simple words."
+16,R6r,Discount language: preferred design,,A is specific to what I entered. B and C are vague and read like generic marketing.
+16,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount I added and shows there are 2 more, so I know mine is counted."
+18,R6r,Discount language: preferred design,,"A tells me exactly which discount, plus the +2 for the others. B and C are vague about what is being applied."
+18,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount and says it will be applied, so I know mine is counted."
+20,R6r,Discount language: preferred design,,"B tells me where and when, in the cart. A names the discount but not when; C sounds like marketing."
+20,R6r,Discount language: preferred design,Why? (optional),"It says where it happens, in your cart, and covers all my discounts."
+36,R6r,Discount language: preferred design,,"Seeing the word Senior makes me feel it knows about me. The ones that just say discounts or savings are vaguer, and I would wonder which ones."
+36,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount, so I know mine is counted."
 42,R6r,Discount language: preferred design,,"A names only the senior discount and the +2 is cryptic. C says savings, which is vague. B is plain and covers everything I added."
 42,R6r,Discount language: preferred design,Why? (optional),"It says discounts, plural, and says where they get applied. I booked several discounts so it matches what I added."
+48,R6r,Discount language: preferred design,,"A names senior but that +2 is cryptic, and C says savings which is vague. B tells me what and where."
+48,R6r,Discount language: preferred design,Why? (optional),"It says discounts, plural, and says where: in your cart. No guessing."
 50,R6r,Discount language: preferred design,,B is plain and tells me exactly when the discounts happen. A names my senior discount but the +2 is vague.
 50,R6r,Discount language: preferred design,Why? (optional),It says where and when: in your cart. No guessing what +2 means.
-51,R6r,Discount language: preferred design,,The one that names the senior discount is the one I trust. The plus 2 is a little puzzling but the others are too general.
-51,R6r,Discount language: preferred design,Why? (optional),"It says Senior discount by name, so I know mine is counted."
+55,R6r,Discount language: preferred design,,I like that it says which discount it is. The general ones just say discounts and I would wonder if mine is in there.
+55,R6r,Discount language: preferred design,Why? (optional),"It names the actual discount and says there are more with the plus 2, so I know mine is counted."
+57,R6r,Discount language: preferred design,,"B is plain and clear. A names the senior discount but the +2 is vague, and C says savings which sounds like a promo."
+57,R6r,Discount language: preferred design,Why? (optional),"It says where it happens, in your cart, and covers all my discounts without a confusing +2."
+58,R6r,Discount language: preferred design,,The generic wording could apply to anyone. Naming the senior discount makes me believe it is mine.
+58,R6r,Discount language: preferred design,Why? (optional),"It names my senior discount and says there are 2 more, so it feels specific to me."
+59,R6r,Discount language: preferred design,,"B reads like plain English and tells me when. A names the senior discount but the +2 puzzles me, and C says savings, which is vaguer than discounts."
+59,R6r,Discount language: preferred design,Why? (optional),"It says plainly where it happens, in your cart. No cryptic +2."
+60,R6r,Discount language: preferred design,,"A feels personal and specific. B and C are vague, I would wonder which discounts they mean."
+60,R6r,Discount language: preferred design,Why? (optional),"It names the senior discount specifically and shows there are 2 more, so I know it is really mine."
 8,R7b,Prices explanation,A: price guide popup,"The little info icon explained it: seats are per traveler, rooms are per room. Short and clear, though I only noticed the icon because I was looking for it."
-9,R7b,Prices explanation,Original: info button and popup,"The little info icon next to the price line opened a short explanation. Seats are per traveler and rooms are one total price, so two seats is $70 and the room stays $346."
+12,R7b,Prices explanation,B: pricing details in the page,"The expandable row was easy to spot and the text was short: seats per traveler, rooms per room."
 15,R7b,Prices explanation,B: pricing details in the page,"The little box said seats are per person and rooms are one price for everyone in the room, so I worked it out from that. It was easy enough once I found the line that opens it."
-17,R7b,Prices explanation,Original: info button and popup,"The info icon next to the price note explained it plainly: seats are per traveler, rooms are a total for what the travelers need. It was a little wordy but clear."
-21,R7b,Prices explanation,A: price guide popup,"The info icon opened a short sheet that said seats are per traveler and rooms are per room, covering everyone. The wording was clear, though I would not have found it without the small icon."
-27,R7b,Prices explanation,B: pricing details in the page,"Seats are per traveler so two is double, and rooms are one total for everyone. The explanation was short and easy to find."
-28,R7b,Prices explanation,A: price guide popup,"Seats are per traveler so two is double, and a room is one price for everyone in it. The little info icon explained it well, I just had to know to tap it."
-29,R7b,Prices explanation,Original: info button and popup,"The info icon next to the price line opened a short explanation: seats are per traveler, rooms are the total for the rooms needed. It was easy to find, though a bit wordy."
-33,R7b,Prices explanation,B: pricing details in the page,"Found the how prices work line right away. Seats are per person, rooms are one price for the room, easy enough once I read it."
-34,R7b,Prices explanation,B: pricing details in the page,"The How seat and room prices work line was easy to find and open. Seats are per person and rooms are for the whole room, so the room stays the same."
-40,R7b,Prices explanation,A: price guide popup,Tapped the little info icon and it said per traveler for seats and per room for rooms. Short and clear.
-41,R7b,Prices explanation,Original: info button and popup,"Seat is per traveler so two is 70, that I understand. The room part I read but the words are long, I think the room is one price for everybody."
+16,R7b,Prices explanation,A: price guide popup,"The little info icon explained it fast: seats are per traveler, rooms are per room for everyone in it."
+18,R7b,Prices explanation,B: pricing details in the page,"The How seat and room prices work row was labeled in words, so I tapped it right away. Seats per traveler and rooms per room makes sense once you read it, but it is a lot of small text."
+20,R7b,Prices explanation,Original: info button and popup,"The little info icon explained it: seats are per traveler, rooms are a total. A bit wordy but clear enough."
+36,R7b,Prices explanation,Original: info button and popup,"I found the little i next to the price line and it explained seats are per traveler and rooms are one total. It was a lot of small words to read, but I understood it."
 42,R7b,Prices explanation,A: price guide popup,"The info icon next to the price line opened a short, clear explanation: seats are per traveler, rooms are per room for everyone."
+48,R7b,Prices explanation,A: price guide popup,"The little info icon explained it: seats are per person, rooms are per room. Short and clear, though the line on the screen itself said before seat discounts, which is a different wording."
 50,R7b,Prices explanation,Original: info button and popup,"The little info icon next to the price line opened a clear explainer. Seats are per traveler, rooms are a total for the room, so I could work it out."
-51,R7b,Prices explanation,B: pricing details in the page,"The little explanation said seats are per traveler and rooms are per room, so I worked it out from that. It was easy to open, though I would not have known to look for it without the task."
+55,R7b,Prices explanation,A: price guide popup,"The little info icon explained it: seats are per person, rooms are per room. Short and clear, though I only found it because I noticed the small circle."
+57,R7b,Prices explanation,Original: info button and popup,"The info icon next to the price line explained it quickly. Seats are per traveler so 2 is $70, and rooms are the total for the room so $346."
+58,R7b,Prices explanation,Original: info button and popup,"The info icon gave a short explanation. Seats are per traveler and rooms are one total for the room, so I worked it out from that. It is a bit wordy for a phone."
+59,R7b,Prices explanation,B: pricing details in the page,"The little How seat and room prices work heading opened up and spelled it out: seats per traveler, rooms per room. Easy once I saw the heading, though it is a small line and I might have missed it."
+60,R7b,Prices explanation,B: pricing details in the page,The expandable How seat and room prices work was easy to find and the per traveler versus per room explanation made sense.
 8,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms, which is exactly what I need for five people. A is a wall of text."
-9,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms, so I can read it in a few seconds. A is a wall of text and C pushes the trains down the page."
+12,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms, easy to skim. A is a wall of text. C works but pushes the trains down."
 15,R7p,Prices explanation: preferred design,,"The one split into seats and rooms was short and clear, in bigger print. The first was too much to read, and the one in the page was small."
-17,R7p,Prices explanation: preferred design,,"The split into seats and rooms is short and easy to scan, and it keeps the list behind it visible. The first popup is a wall of text."
-21,R7p,Prices explanation: preferred design,,Splitting seats and rooms into two short labeled parts is the easiest to scan. A is a wall of text and C pushes the trains down the page.
-27,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms, so I find my answer quickly. A is a wall of text, and C pushes the trains down the page."
-28,R7p,Prices explanation: preferred design,,"Short, split into seats and rooms, big enough to read. A has too much text in a block, and C pushes the trains down the page."
-29,R7p,Prices explanation: preferred design,,"B is short and splits seats and rooms clearly, so I can find the part I care about fast. A is a wall of text, and C pushes the trains down the page."
-33,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms, which is all I need. A is a wall of text, and I do not want to read that much."
-34,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms with bold headings, so I find my part quickly. A is a wall of text."
-40,R7p,Prices explanation: preferred design,,Splitting seats and rooms with headings is easy to skim.
-41,R7p,Prices explanation: preferred design,,"B is short with big titles, seats and rooms separate, easy for me. A has too many words."
+16,R7p,Prices explanation: preferred design,,"B is short and splits seats and rooms, so I get it in one read. A is a wall of text. C is fine but pushes the trains down the page."
+18,R7p,Prices explanation: preferred design,,"B is short, with bold Seats and Rooms headings and bigger text, so it is easy to read. A is a wall of words and C pushes the trains down the page."
+20,R7p,Prices explanation: preferred design,,"B splits seats and rooms with big headings, short and easy to skim, and a popup is easy to close."
+36,R7p,Prices explanation: preferred design,,"The popup split into seats and rooms is short and easy to read. The first one has too much to read, and the one inside the page pushes the trains down."
 42,R7p,Prices explanation: preferred design,,"B is short and splits seats and rooms with bold headings, so I can skim it. A is a wall of text, and C pushes the trains down the page."
+48,R7p,Prices explanation: preferred design,,"B is short, split into seats and rooms, and easy to read. A is a wall of text and C pushes the trains down the page."
 50,R7p,Prices explanation: preferred design,,"B is short and split into seats and rooms, so I can read it in seconds. A is a wall of text."
-51,R7p,Prices explanation: preferred design,,The one split into seats and rooms is short and the big print is easy to read. The first popup has too many words for me.
+55,R7p,Prices explanation: preferred design,,"B is short with seats and rooms split with bold headings, easy to read. A has too much writing for me, and C pushes the trains down the page."
+57,R7p,Prices explanation: preferred design,,"B is short with seats and rooms split into two clear headings, easy to skim. A is a wall of text and C pushes the trains down the page."
+58,R7p,Prices explanation: preferred design,,"The popup split into seats and rooms is short and clear. The first one is a wall of text, and the inline one pushes the trains down the page."
+59,R7p,Prices explanation: preferred design,,"B is tidy: two short headed sections, seats and rooms, easy to scan. A is a wall of text, and C pushes the trains down the page."
+60,R7p,Prices explanation: preferred design,,"B is short, with clear seats and rooms headings. A is a wall of text I would skip, and C works but pushes the trains down the page."
 8,R8b,Trip details: route and amenities,E: onboard preview,Tapped Details on that train and Quiet Car was listed right there under On board.
-9,R8b,Trip details: route and amenities,A: tabs with counts,"Details then the Amenities tab listed Quiet car with a short description. I had to guess that amenities was the place to look, but it was quick."
+12,R8b,Trip details: route and amenities,C: trip at a glance,"Details on the train card, Quiet Car listed under Included on board. Straightforward."
 15,R8b,Trip details: route and amenities,B: expandable sections,"I tapped Details and then had to open Amenities and scroll down to find Quiet car in the list. It is there, but it took a few taps and I might have given up sooner."
-17,R8b,Trip details: route and amenities,D: connection by train,"Services by train listed each train separately, and the accessible boarding ramp was there for both, which I wanted. Only the first train has the quiet car. I had to open details first, which took a few taps."
-21,R8b,Trip details: route and amenities,C: trip at a glance,Tapping Details on that train showed an Included on board list with Quiet Car right there. Very quick.
-27,R8b,Trip details: route and amenities,E: onboard preview,Tapped Details on the 10:35 train and Quiet Car was right there in the On board list.
-28,R8b,Trip details: route and amenities,Original: Route and Amenities tabs,"Details, then the Amenities tab, and Quiet car is listed there. Took me a second to think of Amenities."
-29,R8b,Trip details: route and amenities,Original: Route and Amenities tabs,"Details then the Amenities tab listed a Quiet car. I was not sure at first whether the list means the train has all of these, but it was easy enough to find."
-33,R8b,Trip details: route and amenities,B: expandable sections,"Amenities only said Reserved seats, no quiet car listed, so I assume there is none. Took a couple of taps to find that out."
-34,R8b,Trip details: route and amenities,A: tabs with counts,"Details on the train, then Amenities, and Quiet car was in the list. I first looked at Route before trying Amenities."
-40,R8b,Trip details: route and amenities,B: expandable sections,"Amenities were collapsed, had to open Details then Amenities and scroll to find Quiet car. A bit buried."
-41,R8b,Trip details: route and amenities,E: onboard preview,"I tapped Details on that train and saw the list with Quiet Car. Easy, I only had to find the right time."
+16,R8b,Trip details: route and amenities,A: tabs with counts,"Details then Amenities listed Quiet car, so yes. It opened on Route first, so I had to tap over to Amenities."
+18,R8b,Trip details: route and amenities,A: tabs with counts,"Details then the Amenities tab, and Quiet car was listed with a short explanation. The tab label with a count was easy to find, though the amenity list is a bit plain."
+20,R8b,Trip details: route and amenities,C: trip at a glance,Tapped Details on the train and Quiet Car was right there in the included list.
+36,R8b,Trip details: route and amenities,E: onboard preview,"I tapped on the train and the details page listed Quiet Car under what is on board, right with the Wi-Fi."
 42,R8b,Trip details: route and amenities,D: connection by train,"Services by train listed each train with its amenities, so I could see only the first train, the Acela, has a Quiet Car. Took a couple of taps to get there."
+48,R8b,Trip details: route and amenities,C: trip at a glance,Tapped Details on the 10:35 and Quiet Car was right there under Included on board.
 50,R8b,Trip details: route and amenities,Original: Route and Amenities tabs,"Details then the Amenities tab, and Quiet car was listed. Took a moment to guess that Amenities was the tab, but easy after that."
-51,R8b,Trip details: route and amenities,Original: Route and Amenities tabs,"I tapped the train, then found Amenities and a Quiet car listed there. It took a couple of guesses to know where to look, and I could not tell if the quiet car was really on this train or just a list of everything."
+55,R8b,Trip details: route and amenities,Original: Route and Amenities tabs,"I tapped Details, then Amenities, and Quiet car was listed there. Took a couple of taps but made sense."
+57,R8b,Trip details: route and amenities,C: trip at a glance,"Tapped the 10:35 train details and Quiet Car was right in the Included on board list. Also saw bicycle space by reservation, which is what I look for."
+58,R8b,Trip details: route and amenities,Original: Route and Amenities tabs,"I opened Details and tapped Amenities, and the Quiet car was listed. The Amenities tab was not the first thing I expected, but it was easy to find."
+59,R8b,Trip details: route and amenities,D: connection by train,"The Services by train link in trip details gave each train its own list, and only the Acela showed a Quiet Car. A bit of a hunt to find that link, but the list itself was tidy."
+60,R8b,Trip details: route and amenities,D: connection by train,"Services by train gave each train its own list, so I could see only the first one has the Quiet Car. It took a couple of taps in the trip details to get there."
 8,R8p,Trip details: preferred design,,"D shows what is on board and the route together, so I can decide quickly. Tabs and expanding sections mean extra taps I would not bother with."
 8,R8p,Trip details: preferred design,Why? (optional),"Everything on one page: stops, quiet car, Wi-Fi, no tapping around."
-9,R8p,Trip details: preferred design,,"D puts what is on board up front with the stops link, which is what I look for. The tab and expand versions make me hunt for the quiet car."
-9,R8p,Trip details: preferred design,Why? (optional),I can see the quiet car and the other on-board stuff right away without tapping a tab.
+12,R8p,Trip details: preferred design,,D is the one I used and it was fastest. Photo in F is wasted space for me.
+12,R8p,Trip details: preferred design,Why? (optional),"Route summary and amenities on one page, no tabs to tap through. I want the quiet car and stops at a glance."
 15,R8p,Trip details: preferred design,,"I like the page that lists what is included on board in plain big words. The one with the photo is pretty, but I care more about the list."
 15,R8p,Trip details: preferred design,Why? (optional),"Everything on board is listed right there, no tapping to find the quiet car."
-17,R8p,Trip details: preferred design,,"I check accessibility features first, so having what is on board visible without tapping suits me. Tabs would hide them."
-17,R8p,Trip details: preferred design,Why? (optional),"Accessible boarding ramp and quiet car are right there on one page with the route, so I do not hunt through tabs."
-21,R8p,Trip details: preferred design,,"D shows everything at once and that suits how I compare. F has a nice photo but I do not need it, and tabs hide the amenities."
-21,R8p,Trip details: preferred design,Why? (optional),"Route summary and what is on board together, no tapping between tabs, so I can compare trains quickly."
-27,R8p,Trip details: preferred design,,D lets me scan on board stuff and stops without hunting through tabs. F is nice but the photo takes space.
-27,R8p,Trip details: preferred design,Why? (optional),"Everything is on one page, no tapping. I can see the quiet car and Wi-Fi right away."
-28,R8p,Trip details: preferred design,,I had to guess to tap Amenities on the current one. Seeing Quiet Car in a plain list right away is what I want.
-28,R8p,Trip details: preferred design,Why? (optional),"Everything on one page: what is on board, and the stops. No tabs to hunt through."
-29,R8p,Trip details: preferred design,,D shows the amenities right away without hunting through tabs. I did not open every option in depth but D read fastest.
-29,R8p,Trip details: preferred design,Why? (optional),"Everything is on one page with no tapping: stops summary and what is on board, including Quiet Car."
-33,R8p,Trip details: preferred design,,"D shows what is on board at a glance and the prices below. I would have found the quiet car immediately, unlike the real screen."
-33,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, quiet car right there, no tapping around."
-34,R8p,Trip details: preferred design,,"D puts what is on board on the page, so I do not have to hunt through tabs like I did. The photo is nice but I mostly care about the facts."
-34,R8p,Trip details: preferred design,Why? (optional),"I see the quiet car and the amenities right away without tapping, and the route is a short line."
-40,R8p,Trip details: preferred design,,One page with what is on board is what I wanted.
-40,R8p,Trip details: preferred design,Why? (optional),"Quiet car and everything on board is right there, no tapping or scrolling."
-41,R8p,Trip details: preferred design,,"I like D, I see the stops and what is on the train together. The photo in F is nice but I do not need it."
-41,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, icons help me, no need to tap tabs."
+16,R8p,Trip details: preferred design,,"D answers my baggage and onboard questions right away. The tabs hide the amenities, which I had to hunt for."
+16,R8p,Trip details: preferred design,Why? (optional),"Quiet car, Wi-Fi and carry-on bags are all listed on one page, nothing to tap."
+18,R8p,Trip details: preferred design,,"D lists what is on board in plain words and big headings. The tabs ones make me hunt, and F wastes space on a photo."
+18,R8p,Trip details: preferred design,Why? (optional),"Everything is on one page with words next to every icon, so I do not have to find a tab."
+20,R8p,Trip details: preferred design,,D shows the route summary and what is on board at once. Tabs hide stuff I would not bother to tap.
+20,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, no tapping around, and the amenities are easy to scan."
+36,R8p,Trip details: preferred design,,I liked the one with what is on board in clear lists and the stay on the same train message. The photo one was pretty but I care more about the facts.
+36,R8p,Trip details: preferred design,Why? (optional),"Everything is on one page with big plain lists, no tabs to tap."
 42,R8p,Trip details: preferred design,,"D gives me what I compare trains on without extra taps. Tabs hide the amenities, and the per-train cards are long for a two-train trip."
 42,R8p,Trip details: preferred design,Why? (optional),"Route summary and what is on board are on one page, no tabs to tap through. I can see the Quiet Car and Wi-Fi at a glance."
+48,R8p,Trip details: preferred design,,"D is what I want. The photo in F is nice but I do not need it, and tabs make me tap to find the amenities."
+48,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, no tabs to hunt through. Quiet Car and Wi-Fi are right there."
 50,R8p,Trip details: preferred design,,D answers what I wanted in one glance: same train all the way and what is on board. The tabs hid the quiet car.
 50,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, quiet car is right there, no hunting through tabs."
-51,R8p,Trip details: preferred design,,I do not like tapping around to find things. The one with the list of what is on board right there and big print is easiest for me.
-51,R8p,Trip details: preferred design,Why? (optional),"Everything is on one page, quiet car included, nothing to hunt for."
+55,R8p,Trip details: preferred design,,The tabs made me tap around to find the quiet car. Having it all on one screen with big print is easier for me.
+55,R8p,Trip details: preferred design,Why? (optional),"I can see everything on one page without hunting through tabs, like the quiet car and wifi."
+57,R8p,Trip details: preferred design,,"D shows amenities and the route link without hunting. Tabs hide the amenities, and I care about bike space."
+57,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, no tapping. Bicycle space is right there under available for purchase."
+58,R8p,Trip details: preferred design,,I care more about what is on board than the exact stops. Showing it all on one page saves me tapping between tabs.
+58,R8p,Trip details: preferred design,Why? (optional),"I can see the quiet car and Wi-Fi straight away, and the stops are one tap away, with no tab to find."
+59,R8p,Trip details: preferred design,,"D is the best layout to my eye: route summary on top, what is included on board, then what you can buy. No tapping around, and no photo taking up space."
+59,R8p,Trip details: preferred design,Why? (optional),"Everything on one page, no tabs to hunt through. Clean cards and clear groupings."
+60,R8p,Trip details: preferred design,,"D is the quickest to scan. The photo in F is nice but does not tell me much, and tabs hide stuff."
+60,R8p,Trip details: preferred design,Why? (optional),"Everything I care about, like Wi-Fi and Quiet Car, is on one page with icons and no tapping."
 8,R10b,Filters that match no trains,Original,No trains match your filters and a Clear filters button right under it. One tap and the trains were back.
-9,R10b,Filters that match no trains,A: “Clear all filters” button,It said no trains match your filters and had a Clear all filters button right there. One tap and the trains were back.
+12,R10b,Filters that match no trains,Original,"No trains match your filters, big Clear filters button, one tap and they were back."
 15,R10b,Filters that match no trains,Original,It said no trains match your filters and there was a Clear filters button right under it. I tapped that and the trains came back.
-17,R10b,Filters that match no trains,Original,"The message and the Clear filters button were right there, one tap. It did not say which filter caused it, but I did not need that."
-21,R10b,Filters that match no trains,A: “Clear all filters” button,"No trains match your filters was plain, and the Clear all filters button was right under it. One tap and the trains came back."
-27,R10b,Filters that match no trains,Original,It said no trains match your filters and had a Clear filters button right under it. One tap and they were back.
-28,R10b,Filters that match no trains,Original,"No trains match your filters, and a Clear filters button right under it. One tap and they were back."
-29,R10b,Filters that match no trains,A: “Clear all filters” button,"No trains match your filters with a Clear all filters button was obvious, one tap and the list came back."
-33,R10b,Filters that match no trains,A: “Clear all filters” button,Clear message and a big Clear all filters button. One tap and the trains were back.
-34,R10b,Filters that match no trains,Original,It said no trains match your filters and there was a Clear filters button right there. One tap and the trains came back.
-40,R10b,Filters that match no trains,Original,No trains match your filters and a Clear filters button. One tap.
-41,R10b,Filters that match no trains,Original,It said no trains match your filters and there was a Clear filters button. I tapped it and the trains came back.
+16,R10b,Filters that match no trains,A: “Clear all filters” button,It said no trains match my filters and gave me a Clear all filters button. One tap and the trains were back.
+18,R10b,Filters that match no trains,A: “Clear all filters” button,"No trains match your filters, and a button that says Clear all filters. Could not be simpler."
+20,R10b,Filters that match no trains,Original,"No trains match your filters and a Clear filters button, done in one tap. Would have liked to know which filter caused it."
+36,R10b,Filters that match no trains,A: “Clear all filters” button,It said no trains match your filters and there was a button right there to clear all filters. I tapped it and the trains came back.
 42,R10b,Filters that match no trains,A: “Clear all filters” button,No trains match your filters and a Clear all filters button right there. One tap and the trains were back.
+48,R10b,Filters that match no trains,A: “Clear all filters” button,It said no trains match your filters and gave me a Clear all filters button. One tap and they were back.
 50,R10b,Filters that match no trains,Original,"Clear filters button was right there and worked at once. The message just said no trains match, not which filter caused it."
-51,R10b,Filters that match no trains,Original,It said no trains match your filters and there was a Clear filters button right under it. One tap and the trains came back.
+55,R10b,Filters that match no trains,A: “Clear all filters” button,It said no trains match and had a button that said Clear all filters. I just pushed it and the trains came back.
+57,R10b,Filters that match no trains,Original,"No trains match your filters and a Clear filters button, one tap and the trains came back."
+58,R10b,Filters that match no trains,A: “Clear all filters” button,"It said plainly that no trains match my filters, and there was a Clear all filters button right below. One tap and the trains were back."
+59,R10b,Filters that match no trains,Original,"No trains match your filters, with a Clear filters button right under it. Could not be simpler."
+60,R10b,Filters that match no trains,Original,"No trains match your filters plus a Clear filters button was obvious, one tap and the trains came back."
 8,R10p,Filters that match no trains: preferred design,,The big blue button is impossible to miss. A small underlined link is easy to overlook.
-9,R10p,Filters that match no trains: preferred design,,The big blue button is obviously the thing to tap. The plain link in A looks like small print.
+12,R10p,Filters that match no trains: preferred design,,Big blue button is obvious. The small link in A is easy to miss.
 15,R10p,Filters that match no trains: preferred design,,The big blue button is much easier to see and I know it is something to press. The plain underlined words are easy to miss.
-17,R10p,Filters that match no trains: preferred design,,A big solid button is an easy target and obviously tappable. The plain link in the other one is small to hit.
-21,R10p,Filters that match no trains: preferred design,,The big blue button is obviously the next step. The plain link in A looks like fine print.
-27,R10p,Filters that match no trains: preferred design,,The big blue button is obviously the next thing to tap. The plain link in A is easy to miss.
-28,R10p,Filters that match no trains: preferred design,,A big blue button is easy to see and tap. The small underlined link is easy to miss.
-29,R10p,Filters that match no trains: preferred design,,B has a big blue button that is obviously the next step. A is just a small link that looks like the other links on the page.
-33,R10p,Filters that match no trains: preferred design,,A big button is obvious. The little link in A is easy to miss.
-34,R10p,Filters that match no trains: preferred design,,The big blue button is impossible to miss. The small underlined link in A could be mistaken for just text.
-40,R10p,Filters that match no trains: preferred design,,"Big blue button, impossible to miss. The small link is easy to skip."
-41,R10p,Filters that match no trains: preferred design,,"B has a big blue button, I see it right away. In A the small link is easy to miss."
+16,R10p,Filters that match no trains: preferred design,,B has a big blue button that is obvious to tap. A just has a small link that is easy to miss.
+18,R10p,Filters that match no trains: preferred design,,B has a big blue button I cannot miss. A is just a small underlined link that is easy to overlook with low vision.
+20,R10p,Filters that match no trains: preferred design,,Big blue button is way easier to spot than a small link.
+36,R10p,Filters that match no trains: preferred design,,The big blue button is easy to see and tap. The small underlined words in the other one are easy to miss.
 42,R10p,Filters that match no trains: preferred design,,The big blue button is obviously the next step. The plain link in A is easy to miss.
+48,R10p,Filters that match no trains: preferred design,,B has a real button I can see right away. The small link in A is easy to miss.
 50,R10p,Filters that match no trains: preferred design,,A big blue button is much easier to spot and tap than a small link.
-51,R10p,Filters that match no trains: preferred design,,The big blue button is easy to see and easy to hit with my thumb. The plain underlined link looks like small print.
+55,R10p,Filters that match no trains: preferred design,,The big blue button is easy to see and easy to hit with my thumb. The small underlined words in A are easy to miss.
+57,R10p,Filters that match no trains: preferred design,,"Big blue button is impossible to miss, versus a small text link."
+58,R10p,Filters that match no trains: preferred design,,The big blue button is obvious. The small link in the other one is easy to miss.
+59,R10p,Filters that match no trains: preferred design,,"B has a proper button, so there is no doubt what to press. The plain link in A is easy to overlook on a mostly empty screen."
+60,R10p,Filters that match no trains: preferred design,,The big blue button is obviously a button. The plain link in A looks like small text.
 8,R11b,Compare classes,A: benefits first,"The All Private room amenities list gave me meals, lounge and attendant. Having to tap through class tabs one at a time is a bit slow for comparing."
-9,R11b,Compare classes,B: compare by benefit,"The room list only showed each room, so I had to try Compare room types, which opened a class comparison. The By class tab with the All Private room amenities list finally answered it, but it took some poking around."
+12,R11b,Compare classes,B: compare by benefit,"Compare classes led me there, but I had to switch to By class and pick Private room from a dropdown. Content was good once I got there."
 15,R11b,Compare classes,B: compare by benefit,"I scrolled past the rooms first and did not see what was included. I only found the list of what every private room includes after trying Compare, and then the By class tab. The list itself was good, I just had to hunt for it."
-17,R11b,Compare classes,B: compare by benefit,"I did not expect the shared inclusions to be hidden behind Compare classes then By class. Once there, the all-rooms amenity list was clear, and the room types listed accessible bedroom details, which I liked."
-21,R11b,Compare classes,A: benefits first,"The room list only showed differences between rooms, so I had to wander before I found Compare classes, where All Private room amenities listed the meals, lounge and attendant. That list is good once you get there."
-27,R11b,Compare classes,B: compare by benefit,"It took a few taps to get there. The trip details amenities did not help, and I only found the room list under Compare classes, By class."
-28,R11b,Compare classes,Original: photo first,"Compare classes had a Private room tab listing meals, lounge access, attendant, bedding. Good list. I scrolled past the trains first before I thought to look at the top link."
-29,R11b,Compare classes,B: compare by benefit,"The room list and Details only gave room sizes. I had to try Compare classes, pick By class, then Private room before I found the All Private room amenities list. The info is good but it was buried."
-33,R11b,Compare classes,Original: photo first,I saw room types and prices but nothing about what every room includes. I did not find it and gave up.
-34,R11b,Compare classes,B: compare by benefit,"Compare classes had it but I had to pick Private room from a dropdown first. Once I did, the list of what all private rooms include was clear."
-40,R11b,Compare classes,Original: photo first,"Tabs by class made it quick, All Private room amenities list was easy to find."
-41,R11b,Compare classes,Original: photo first,"I saw the room types and what each one has, but I did not find what all the private rooms include. Too much to read and I got lost."
+16,R11b,Compare classes,Original: photo first,"The Private room tab had an All Private room amenities list with meals and the attendant. I would like a clearer bag allowance for the rooms, since that is what I care about."
+18,R11b,Compare classes,A: benefits first,"Compare classes with a Private room tab, and a list headed All Private room amenities, was clear. The room type dropdown and small text took a bit of reading."
+20,R11b,Compare classes,Original: photo first,"Compare classes with the Private room tab listed the included stuff. Tabs mean no side by side, but it is clear enough."
+36,R11b,Compare classes,B: compare by benefit,"It took a few taps: Compare classes, then By class, then choosing Private room from a dropdown. The list then said meals, lounge and an attendant, which is what I wanted. The dropdowns are fiddly for me."
 42,R11b,Compare classes,Original: photo first,"The All Private room amenities list was easy to find under the Private room tab. But it is one class at a time, so I could not compare classes side by side."
+48,R11b,Compare classes,A: benefits first,"Compare classes had a Private room tab with the amenities listed. Wish the tabs were side by side so I could compare, not flip between them."
 50,R11b,Compare classes,B: compare by benefit,Compare classes had a dropdown for Private room and the list of what is included was clear. Seeing the first screen of By benefit before I found By class was a small detour.
-51,R11b,Compare classes,A: benefits first,"Compare classes had a Private room tab with a plain list of what is included. A lot of words, but I could find the meals and attendant."
+55,R11b,Compare classes,Original: photo first,"Compare classes had a tab for Private room that listed meals, lounge and an attendant. Pretty clear, though it was a lot of lines to read."
+57,R11b,Compare classes,B: compare by benefit,"Took a few tries: room list and Compare room types led to a class comparison, and I had to switch to By class to see the All Private room amenities list. Once there it was clear."
+58,R11b,Compare classes,Original: photo first,"Compare classes had a Private room tab with a list of what all rooms include. I had to switch tabs to compare classes, not see them side by side, but it was clear enough."
+59,R11b,Compare classes,A: benefits first,"I looked through the room cards first, which only list size and bathroom. The All Private room amenities list was in the Compare classes popup, which took me a few tries to find. Once there it was clear."
+60,R11b,Compare classes,A: benefits first,"The All Private room amenities list was clear. Switching tabs one at a time makes comparing a bit slower, and I do not know what points per dollar means."
 8,R11p,Compare classes: preferred design,,"C lets me see one thing, like seating, across all four classes at once, which is real comparing. A and B make me flip through tabs."
-9,R11p,Compare classes: preferred design,,"I care what is included first, so B gets that up top and the photo comes after. C makes me open a section for each benefit and compare in my head."
+12,R11p,Compare classes: preferred design,,"B puts the facts first and the photo last, so no scrolling past a picture. C is too many taps for one comparison."
 15,R11p,Compare classes: preferred design,,"I want to read what is included before I look at the picture, so the list first suits me. The picture is nice to have after."
-17,R11p,Compare classes: preferred design,,"I compare on one thing at a time, like boarding, and this lets me do that across all classes. I do not need the photo to decide."
-21,R11p,Compare classes: preferred design,,"I like comparing, and C lets me take one benefit like meals and see every class side by side. A and B only show one class at a time, so I would be remembering across tabs."
-27,R11p,Compare classes: preferred design,,"I want the list of what is included first and the photo after. A and B are the same otherwise, and C makes me compare one thing at a time."
-28,R11p,Compare classes: preferred design,,"I want to read what is included first. The photo is nice but I know what a roomette looks like, so it can come after."
-29,R11p,Compare classes: preferred design,,"I care most about what is included, so B puts that first and the photo after. A pushes the list down with a big photo."
-33,R11p,Compare classes: preferred design,,"B puts what is included first, which is what I want. The photo is nice but I do not need it before the facts."
-34,R11p,Compare classes: preferred design,,"I want the list of what I get first, then the picture. B puts the amenities right at the top. C makes me open each benefit one by one."
-40,R11p,Compare classes: preferred design,,"I care about what is included more than a photo, so list first and photo after works for me."
-41,R11p,Compare classes: preferred design,,"B shows what is included first, that is what I want to know, then the picture. In A the photo pushes the list down. C has too many parts."
+16,R11p,Compare classes: preferred design,,"C puts all the classes next to each other for one benefit, which is a real comparison. A and B make me flip between tabs and scroll past a photo."
+18,R11p,Compare classes: preferred design,,"B puts the list of what is included right up top and the photo after, so I get the facts without scrolling past a picture. C would make me open lots of sections."
+20,R11p,Compare classes: preferred design,,"I want what is included first, photo second. C is too many taps for me."
+36,R11p,Compare classes: preferred design,,"I want to read what is included first, and the picture second. The picture is nice but the list is what I am deciding on."
 42,R11p,Compare classes: preferred design,,"C lets me compare one benefit across all classes in one place, which is how I compare. A and B make me flip through tabs."
+48,R11p,Compare classes: preferred design,,"C lets me compare one thing, like meals or boarding, across all classes at once, which is what I actually want. The other two are one class at a time."
 50,R11p,Compare classes: preferred design,,"I want the list of what is included first, and the photo is a nice extra further down. C makes me open each benefit separately."
-51,R11p,Compare classes: preferred design,,"I care about what is included more than a picture, so having the list first is better. The third one makes me tap too many sections."
-27,R12b,Pass Rider pricing,Original table,The table was readable but dense. I like that the within-1-hour row is separate since that is what I care about.
-27,R12b,Pass Rider pricing,Is anything unclear or missing here? (optional),It does not say what I would actually pay for my two kids as dependents close to departure. I would want a dollar example.
-28,R12b,Pass Rider pricing,B: by departure time,"Easy to read, by class, with the discount and the cancellation fee on each line."
-28,R12b,Pass Rider pricing,Is anything unclear or missing here? (optional),I did not look at the 1 hour or less tab. Would like to know what happens when I am a standby rider.
-29,R12b,Pass Rider pricing,A: by travel type,The table made Coach easy to read. The wording about seeing retail fares then a discount applied on selection was a little confusing for a new employee.
-29,R12b,Pass Rider pricing,Is anything unclear or missing here? (optional),"The table is clear, but I am not sure what the retail fare vs discounted fare means for what I actually pay, and I did not read the Business travel tab."
-27,R12p,Pass Rider pricing: preferred design,,"What I want to know is what I pay close to departure, and C has a tab for exactly that. The one table in A is a lot to read."
-28,R12p,Pass Rider pricing: preferred design,,"I know whether I am riding for leisure or on business, so tabs for that make sense to me. Then one table shows both timings side by side. The big table is too much to take in at once."
-29,R12p,Pass Rider pricing: preferred design,,"As a new employee I first need to know if my trip counts as leisure or business, so B tabs match how I think. The table also lets me compare classes side by side. A is too much text in one go."
+55,R11p,Compare classes: preferred design,,"I want to read what is included first, the photo is nice but secondary. C looks like a lot of tapping for me."
+57,R11p,Compare classes: preferred design,,"B puts what is included first and the photo after, which is what I scan for. C is good for one benefit across classes but I would have to open each section."
+58,R11p,Compare classes: preferred design,,"I want to read what is included first and see the photo after. The one-benefit-at-a-time version is clever, but I would have to open several sections to build my own picture."
+59,R11p,Compare classes: preferred design,,"B puts the facts first and the photo after, which is how I decide. As an architect I like the photo, but A makes me scroll past it to learn what I get. C makes me open one thing at a time."
+60,R11p,Compare classes: preferred design,,"C lets me see one thing like seating or meals across all classes, which is what I need when I do not know the differences. A and B are similar, I like seeing the photo but it does not help me compare."
 8,F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"Had to scroll down to see the Value fare, but the price was clear and tapping it opened a summary. Fine overall."
-9,F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"Four fares were listed and Continue was greyed out until I picked one. Tapping Value opened its details and a Choose Value button, which was easy, though it took two taps."
+12,F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"Four fares in a row with prices, tapped Value, total showed up right away. Fast."
 15,F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"There were four fares in a list and I had to tap Value to open it, then tap Choose Value. The total showed $45 at the bottom, which reassured me."
-17,F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","Continue was greyed out with a prompt to choose a fare, so I knew to pick one. Tapping Value showed Selected and the new total of $45 right away."
-21,F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","Continue was greyed out until I picked a fare, so I knew none was chosen. I had to scroll to reach Value, but the Selected state and the $45 total at the bottom confirmed it."
-27,F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","I had to scroll to find Value under the first fare, but then one tap and the total at the bottom showed $45. Continue stayed grey until I picked."
-28,F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","Continue was grayed out so I knew I had to pick one. The cards sit side by side and you have to slide over to see the Value one, which was a little fiddly, but the price showed up at the bottom once I picked it."
-29,F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","The screen said Choose a fare to continue and Continue was greyed out, so I tapped Value. The total updated to $45 and Selected showed. The first fare card was a bit unclear on its name, but it was easy."
-33,F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"Three fares, Value was in the middle at $45. Had to scroll a bit to see it but tapping it was simple and the total popped up."
-34,F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,The four fares were lined up with prices so it was easy to tap Value. I wasnt sure what Sale meant at first but it was fine.
-40,F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"Four fares in a row, I tapped Value and it showed the price and Continue. Super quick."
-41,F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"I saw four fares, tapped Value and then the Choose Value button. The price 45 was clear. Easy."
+16,F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","Had to scroll to find the fares, but the baggage info under each one was handy. Tapping Value made the total and Continue show up right away."
+18,F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"Tapping Value opened it and a clear Choose Value button appeared, so that was easy. The text is small though, and the Coach box looked highlighted at first which made me wonder if something was already picked."
+20,F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"Pretty quick, tapped Value and hit Choose Value. The Coach box looked highlighted at first so I wasnt 100% sure what was picked, but Continue was greyed out."
+36,F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","I had to scroll down to find the Value one, but once I did it was clear and the total showed at the bottom. The Continue button being gray told me I had not picked yet."
 42,F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"Had to scroll to see Value, but the fares were clear. Continue stayed gray until I picked one, which made sense."
+48,F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"Easy enough, the fares were laid out in a row and I tapped Value. The Sale label on the class box threw me for a second, though."
 50,F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","Had to scroll to find Value, but once I did it was one tap and the total updated. Continue was greyed out until I picked, which made sense."
-51,F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"Four fares in a row, I tapped Value and it showed forty-five dollars and a Continue button. Simple."
+55,F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","Nothing was picked at first and the Continue button was grayed out, so I knew to choose. Value was $45 and the page showed Selected and the total."
+57,F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"Continue was greyed out so I knew I had to pick a fare. Three fares, Value was in the middle at $45, and selecting it showed the total right away."
+58,F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"The four fares in a row were easy to spot and I tapped Value right away. The price and what it includes showed up underneath, which was clear."
+59,F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"Four fares in a tidy list, tap Value, it opens, and Choose Value does the job. The total at the bottom confirmed $45."
+60,F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","Pretty easy, I just tapped Value and the total changed to $45. The cards cut off at the side so I did not know there was a third one at first."
 8,F2b,Compare fares,A: guided steps,"Found Compare fares fast, but it only showed one fare at a time under tabs. I would have to tap each one to compare, so I could not tell which ones cancel free."
-9,F2b,Compare fares,B: expand a fare,"Compare fares opened with tabs for each fare but only showed Sale at a time, so it is not really side by side. I did not check the other tabs, so I cannot say which ones cancel free."
+12,F2b,Compare fares,C: tap a fare to compare,"Compare fares link did exactly what I expected, one clean page."
 15,F2b,Compare fares,B: expand a fare,"I found Compare fares easily, but it only showed one fare at a time under little tabs. I only looked at the Sale one, so I could not tell which ones have no cancellation fee."
-17,F2b,Compare fares,"Fares side by side, swipe for more","The Compare fares sheet was easy to open but it only showed one fare column under tabs, so it was not a real side-by-side. I saw Flex had no cancellation fee earlier, but never saw Flex+ details."
-21,F2b,Compare fares,"Fares in a list, full scroll","Compare fares showed tabs and only the Sale fare details, so it was not a side-by-side comparison. I would have had to tap each tab, and I did not, so I cannot say for sure which fares are fee-free."
-27,F2b,Compare fares,"Fares in a list, full scroll","Compare fares opened fast, but it only showed one fare at a time under tabs, so it was not really a side by side comparison. I did not look at the other tabs."
-28,F2b,Compare fares,"Fares side by side, swipe for more","I found Compare fares quick enough, but it only showed one fare at a time under tabs, so it was not really a side by side comparison. I only looked at Sale, so I am not sure about the others."
-29,F2b,Compare fares,"Fares side by side, swipe for more","Compare fares opened easily, but it showed one fare at a time behind tabs, so I could not see them side by side. I only saw Sale in detail, so I am not sure about Flex+."
-33,F2b,Compare fares,A: guided steps,"It opened on one fare at a time with tabs, so I did not see them side by side. Flex said no cancellation fee earlier, but I did not check Flex+. I would want a real table."
-34,F2b,Compare fares,C: tap a fare to compare,The Compare fares link took me right to a clear list. It was easy to see that Flex and Flex+ have no cancellation fee.
-40,F2b,Compare fares,C: tap a fare to compare,Compare fares link was right there and the list was short and clear.
-41,F2b,Compare fares,B: expand a fare,"I found Compare fares easy, but I only saw the Sale fare with 50 percent cancellation fee. I did not see the others, and the policy words are hard for me."
+16,F2b,Compare fares,"Fares in a list, full scroll","Compare fares was easy to find, but it only showed one fare at a time under tabs, so I could not see them side by side. I only saw that Flex has no fee, and never checked Flex+."
+18,F2b,Compare fares,B: expand a fare,"Compare fares was easy to spot and had a clear label. But I only really saw the Sale column at a time with tabs, so I could not tell which fares cancel for free."
+20,F2b,Compare fares,B: expand a fare,"Compare fares was easy to find, but it uses tabs so I only saw the Sale fare at once. Not really a side by side comparison, and I did not look at the other tabs."
+36,F2b,Compare fares,"Fares in a list, full scroll","I found Compare fares easily, but it only showed one fare at a time under tabs, so I could not really compare them side by side. I did not look at the other tabs, so I am not sure."
 42,F2b,Compare fares,A: guided steps,"Found Compare fares quickly, but it only showed the Sale details under tabs, so I could not compare side by side like I wanted. I did not see the other fares cancellation terms."
+48,F2b,Compare fares,C: tap a fare to compare,Compare fares link was right there and the list was clear and short. Good.
 50,F2b,Compare fares,"Fares in a list, full scroll","Compare fares was easy to find, but it only showed the Sale column at first and I did not tap the other tabs, so I could not really compare side by side."
-51,F2b,Compare fares,C: tap a fare to compare,The Compare fares link was right there and it laid everything out in short lines. Flex and Flex Plus are the ones with no cancellation fee.
+55,F2b,Compare fares,"Fares side by side, swipe for more","The Compare fares box only showed one fare at a time under tabs, and I did not tap through them all. I saw Flex had no cancellation fee earlier but I am not sure about the others."
+57,F2b,Compare fares,A: guided steps,"Compare fares only showed one fare at a time under tabs, so I did not really see them side by side. I saw Flex had no cancellation fee but never checked Flex+."
+58,F2b,Compare fares,C: tap a fare to compare,"The Compare fares link did exactly what I expected. Everything was laid out in one short list, and the cancellation groups were easy to read."
+59,F2b,Compare fares,B: expand a fare,"The Compare fares popup only showed one fare at a time through tabs, and I only looked at Sale, so I could not line them up side by side. A real table would suit me better."
+60,F2b,Compare fares,"Fares side by side, swipe for more","The Compare fares link was easy to find, but the table seemed to show one column at a time and I did not really see the other fares side by side, so I am not sure about the cancellation part."
 8,F3c,"Fare selection, Coach: preferred layout",,"E lets me compare prices fast and shows the Continue total. The long list in A and C makes me scroll past a lot, and B hides fares off to the side."
 8,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see all four prices at once and tap the one I want, no endless scrolling or swiping."
-9,F3c,"Fare selection, Coach: preferred layout",,"A lays everything out so I can compare cancellation and bags directly. E is neat and compact but only shows one fare at a time, and B needs swiping."
-9,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can scroll down and read every fare in full without tapping anything, so comparing is easy."
+12,F3c,"Fare selection, Coach: preferred layout",,E is fastest for me; A and C make me scroll through everything.
+12,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"All four prices visible at once, one tap to see details, Continue always there. No endless scrolling or swiping."
 15,F3c,"Fare selection, Coach: preferred layout",,I like the plain list where each fare has its own box with the details written out. The sideways swiping and the ones that open up are more fiddly for me.
 15,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see every fare and what it includes just by scrolling, nothing to open or swipe."
-17,F3c,"Fare selection, Coach: preferred layout",,The list is long but nothing is hidden behind taps. The compact options hide the details I check.
-17,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Everything is spelled out on screen so I can compare cancellation and baggage terms by scrolling, with no hidden details."
-21,F3c,"Fare selection, Coach: preferred layout",,"E fits comparing prices at a glance. The full list in A is clear but long, and B hides fares off to the side."
-21,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"All four prices in one row, with no scrolling, then tap one to see what it includes."
-27,F3c,"Fare selection, Coach: preferred layout",,I can see all four prices at once without scrolling. The list in A is long and I have to scroll to see Flex+.
-27,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Four prices in a row, tap one, details show below, and Continue is ready with the total."
-28,F3c,"Fare selection, Coach: preferred layout",,The plain list is what I would trust. The side by side one hides fares off the edge and the tap-to-open ones make me hunt.
-28,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see every fare and what it includes just by scrolling down, nothing hidden and no sideways swiping."
-29,F3c,"Fare selection, Coach: preferred layout",,"E is compact and I can compare prices quickly. The list in A shows all the details, but it is long."
-29,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"All four prices are visible at once and the details appear below when I tap one, with Continue ready. Less scrolling than a long list."
-33,F3c,"Fare selection, Coach: preferred layout",,E is compact and I see all four fares at once. The long list makes me scroll.
-33,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Four prices in a row, tap one, details and total right there."
-34,F3c,"Fare selection, Coach: preferred layout",,The list shows the cancellation fee and bags for each fare so I can compare as I go. The side-by-side one hides fares off the edge and I might miss one.
-34,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can scroll down and read every fare with what it includes, no swiping or tapping to open things."
-40,F3c,"Fare selection, Coach: preferred layout",,The long list means a lot of scrolling when I just want the soonest train booked.
-40,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Everything fits on one screen, I can see all four prices and tap one fast."
-41,F3c,"Fare selection, Coach: preferred layout",,"A is simple, I do not need to tap to open things. E is short but I have to tap each one to see more."
-41,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I see every fare with its price and what it has, one under the other, I just scroll."
+16,F3c,"Fare selection, Coach: preferred layout",,"E is quickest for me. The bag summary is right there. The long list in A means a lot of scrolling, and the swipe in B hides fares."
+16,F3c,"Fare selection, Coach: preferred layout",Why? (optional),I can see all four prices at once and tap one to see the bags it includes. No long scrolling.
+18,F3c,"Fare selection, Coach: preferred layout",,The side-by-side one cuts off the next fare and I would miss it. The four-in-a-row one is too small for my eyes.
+18,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Everything is spelled out in words with a big Select button on each, so I can read it all just by scrolling. The others hide things or use tiny text."
+20,F3c,"Fare selection, Coach: preferred layout",,E is the quickest for me: prices at a glance and a big Continue button. The long list is a lot of reading and the swipe one hides fares.
+20,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"All four prices are right there in one row, so I can see the cheapest and tap it, no endless scrolling."
+36,F3c,"Fare selection, Coach: preferred layout",,"The list is a little long, but it is the one I would not get lost in. The four prices in a row looked neat, but I would worry I missed something."
+36,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see every fare and what it includes just by scrolling, nothing is hidden. I do not like swiping sideways or things that open up."
 42,F3c,"Fare selection, Coach: preferred layout",,"E fits how I compare things: prices side by side, details underneath. The long list and the swipe layout make me hunt."
 42,F3c,"Fare selection, Coach: preferred layout",Why? (optional),I see all four prices at once and can tap between them without scrolling. Less scrolling than the lists.
+48,F3c,"Fare selection, Coach: preferred layout",,"E is the quickest for me. The long list in A and C is too much scrolling, and swiping in B hides the other fares."
+48,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see all four prices at once and tap the one I want, no endless scrolling or swiping."
 50,F3c,"Fare selection, Coach: preferred layout",,E fits on one screen and gets me to Continue fastest; the list options make me scroll a lot.
 50,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see all four prices at once and tap one, no long scrolling on a platform with bad signal."
-51,F3c,"Fare selection, Coach: preferred layout",,The long list means a lot of scrolling and reading. The row of four with short details underneath is the simplest for me.
-51,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Four prices in a row, tap one and it tells me what it includes, with a big Continue button."
+55,F3c,"Fare selection, Coach: preferred layout",,The list shows everything written out and a clear Select button. The side by side one is cramped and the tiny boxes are hard on my eyes.
+55,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Each fare has its own box with the price and what you get, so I can read them one by one and compare."
+57,F3c,"Fare selection, Coach: preferred layout",,E is quick for me to compare prices and see the key difference. The long list means lots of scrolling to compare.
+57,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"All four prices visible at once without scrolling, tap one for details."
+58,F3c,"Fare selection, Coach: preferred layout",,The long list makes me scroll and the swipe one hides fares. The row of four is the quickest to skim.
+58,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see all four prices at once and tap one to read what it includes, without a lot of scrolling or swiping."
+59,F3c,"Fare selection, Coach: preferred layout",,"A is a very long scroll with repeated text. B hides fares sideways, which I dislike. D keeps it clean and uncluttered."
+59,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"Compact, tidy rows, and I see the whole list of fares and prices at once. Open one for the details."
+60,F3c,"Fare selection, Coach: preferred layout",,The long lists with check marks felt like a lot of text when I do not know what the fare names mean; E keeps it short.
+60,F3c,"Fare selection, Coach: preferred layout",Why? (optional),"I can see all four prices at once and tap one to read a short summary, without scrolling forever or swiping."
 8,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,"Lots of scrolling, and the room price jumped to $900 then $960 for the fare, which was confusing. The header saying Choose a Bedroom fare helped me know it was for that room."
-9,F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare","The summary line saying 1 Bedroom, 1 traveler made it clear the fares were for the Bedroom. The Flex price jumped to $960 which I noticed, and the flow was easy."
+12,F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare","Bedroom then Flex was clear, and the summary said 1 Bedroom Flex. Had to scroll a bit to find the Bedroom."
 15,F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare","The Roomette said from $346. After I picked the Bedroom the fares showed up with 1 Bedroom written above them, so I worked out they belonged to it, but I had to look for that line."
-17,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"After I picked the Bedroom, the fares appeared right under it and the Bedroom was shown above them, so the link was clear. The total of $960 updated when I chose Flex."
-21,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll","The fares appeared way down the page after the room list, and the Value fare also showed $900, so I only worked out they were for the Bedroom from the bottom summary line. Lots of scrolling to get there."
-27,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,"The Choose a Bedroom fare heading made it clear the fares were for that room. I tapped Select twice by accident when the list changed, but it worked out."
-28,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,"The Roomette was $346 at the top. After I tapped Bedroom the fares came up headed Choose a Bedroom fare, so I knew they were for that room. I had to scroll a good bit to find the Bedroom."
-29,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll","Choosing the Bedroom was clear, but the fares appeared way down the page and I had to scroll past the other rooms to find them. The summary line saying 1 Bedroom helped connect the fare to the room."
-33,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"Bedroom then Flex worked, total showed $960. The fares appeared under the Bedroom, but I had to look to be sure they went with that room."
-34,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"Once I tapped Bedroom the fares showed up right under it, so it was clear they went with that room. I had to scroll to find Bedroom, and the Flex price jumping to $960 surprised me a bit."
-40,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,Header said Choose a Bedroom fare so it was clear. Had to scroll a bit to find Bedroom.
-41,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll","Roomette was 346. After I chose the Bedroom the fares were far down, I had to scroll to find them, and the bottom said 1 Bedroom so I knew it was for that room."
+16,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"Bedroom stayed shown above the fares, so it was clear they belonged to it. Fare cards sit side by side with arrows, which was a bit fiddly."
+18,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"It took a lot of scrolling and the fare cards sit inside a sideways swipe, so the Select button was tiny and hard to find. Once I tapped the Flex card it showed Selected and the total, but I had to hunt for it."
+20,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll","Lots of scrolling to get to the fares, and the footer saying 1 Bedroom was what told me they were for my room. Fine once I found it."
+36,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,"The heading said Choose a Bedroom fare, so I knew the fares were for the room. The prices are big numbers, which is a relief, but the screen moved on its own after I picked the Bedroom and I was a little surprised."
 42,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"Bedroom expanded right where I tapped it and the fares showed up underneath with the room name above, so it was clear. Swiping between fares was a little fiddly."
+48,F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare","The Roomette was $346. It took a few taps to get to the fares, and the screen scrolled around on me so I had to look to be sure the fares were for the Bedroom."
 50,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Lots of scrolling. The fares showed up way down the page and the bottom bar saying 1 Bedroom is what told me they went with my room.
-51,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll","Lots of scrolling. The fares showed up way down below the rooms, and the bottom line saying 1 Bedroom helped me trust it was tied to my room."
+55,F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll","The fares were way down the page after the rooms, so I had to scroll a lot to find them. The bottom line saying 1 Bedroom, Flex fare helped me trust it."
+57,F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,"Bedroom stayed on screen with fares right under it, so it was clear they belonged to it. The side-by-side fare cards were a bit cramped but fine."
+58,F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare","Bedroom then Flex was clear enough, and the summary at the bottom said 1 Bedroom, Flex fare. Having to scroll to find the Bedroom, with the Roomette listed first, was a bit of a detour."
+59,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,"The Choose a Bedroom fare heading made it plain the fares were for that room. Tapping Select on the room, then Flex, was straightforward; the summary with the $960 total at the end was reassuring."
+60,F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,"The heading said Choose a Bedroom fare, so it was clear. I had to scroll to find the Bedroom though, and those prices are wild."
 8,F5c,"Fare selection, private room: preferred layout",,"C shows the Bedroom fares right away with a clear Choose a Bedroom fare heading, so no hunting. A is too long to scroll and B has swiping inside a box."
-9,F5c,"Fare selection, private room: preferred layout",,"D is the one I just used and it kept things simple, with the room first and then only its own two fares, and the Bedroom summary line told me what the fares were for."
+12,F5c,"Fare selection, private room: preferred layout",,"D is compact, two fares right there with short text, and the room is confirmed at the top. A is a long scroll, B has swiping inside a card."
 15,F5c,"Fare selection, private room: preferred layout",,"I like seeing all the rooms with what they include, then my room highlighted as Selected, then the fares below. It is all in one scroll and I can see what I am paying for."
-17,F5c,"Fare selection, private room: preferred layout",,"I want all the rooms laid out with their accessibility details first, then the fares below once I pick. The swipe-sideways fares inside the room are fiddly."
-21,F5c,"Fare selection, private room: preferred layout",,"Having the fares inside the Bedroom card makes it obvious they belong to that room, which was my problem earlier. The side-swipe for fares is slightly annoying but acceptable."
-27,F5c,"Fare selection, private room: preferred layout",,"C is simple: pick the room, then the two fares for it with the room price clear. The nested one in B has a fare slider inside a box and is fiddly."
-28,F5c,"Fare selection, private room: preferred layout",,"I pick the room first, then it just shows me the fares for that room, with the Bedroom named at the top. Less to scroll through and nothing to swipe."
-29,F5c,"Fare selection, private room: preferred layout",,"D keeps the room and its fares tied together: pick the room, then see only its fares. That fixes the scrolling and not knowing which room the fares belonged to in the version I used."
-33,F5c,"Fare selection, private room: preferred layout",,"B keeps the fares right inside the room I picked, so no doubt which they belong to."
-34,F5c,"Fare selection, private room: preferred layout",,"D keeps it simple: pick the room, then I just see the two fares for it with the price and what I get. The others had a lot to scroll through or fares tucked sideways."
-40,F5c,"Fare selection, private room: preferred layout",,Fares right inside the room I picked makes sense and I do not have to scroll past the other rooms. Stacked one is okay too.
-41,F5c,"Fare selection, private room: preferred layout",,"In C I see the Bedroom I chose and the fares right below, one step at a time, no long scrolling. B is crowded and the fares slide sideways."
+16,F5c,"Fare selection, private room: preferred layout",,"A shows all the rooms and what they hold, then the fares below with the bedroom already marked selected. B nests everything and has the sideways swipe, which I find fiddly."
+18,F5c,"Fare selection, private room: preferred layout",,"C shows just my Bedroom and its two fares with big Select buttons, so nothing is hidden and I do not have to swipe or scroll far. B hides the second fare off to the side."
+20,F5c,"Fare selection, private room: preferred layout",,"D is short and clean, just Value and Flex with prices and big Select buttons. The others make me scroll or swipe a lot."
+36,F5c,"Fare selection, private room: preferred layout",,"The one where I pick the room and then only see the two fares for it was the least confusing. The side-swiping one I did not like, and the long list made me lose track of where I was."
 42,F5c,"Fare selection, private room: preferred layout",,"B keeps the fares right under the Bedroom I picked, so I can tell they go together without a separate step. A is a long scroll, and C and D add extra steps."
+48,F5c,"Fare selection, private room: preferred layout",,"D keeps it simple: pick the room, then just the two fares for it, and the room is named right above. A is a lot of scrolling and B makes me swipe."
 50,F5c,"Fare selection, private room: preferred layout",,"Having the fares right inside the Bedroom makes it obvious they belong to that room, no long scroll like the first one. Swiping for Flex is a bit annoying but fine."
-51,F5c,"Fare selection, private room: preferred layout",,"The step by step one shows the Bedroom I picked right above its two fares, so I do not have to scroll past all the rooms. That keeps me from getting lost."
+55,F5c,"Fare selection, private room: preferred layout",,"Having the fares for my Bedroom right there, one under the other, means no long scrolling past other rooms. Swiping sideways inside a box like B would be hard for me."
+57,F5c,"Fare selection, private room: preferred layout",,B keeps the fares inside the Bedroom card so it is obvious they go with that room. The side-swipe fares are a bit fiddly though.
+58,F5c,"Fare selection, private room: preferred layout",,"The last one is the cleanest. It shows the room I picked, then just the two fares with the key points. The others are long, or hide a fare behind a swipe."
+59,F5c,"Fare selection, private room: preferred layout",,"D is the cleanest: choose the room first, then only that room fares appear with a clear total. A and B pile too much onto one long page, and B hides fares sideways."
+60,F5c,"Fare selection, private room: preferred layout",,"D is the cleanest: it shows only the Bedroom and its two fares with short text, so I know which fares go with my room. A has too much scrolling and B hides fares in a swipe."

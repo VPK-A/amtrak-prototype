@@ -19,6 +19,7 @@ def w(name, cols, rows):
 trows, qrows, prows, nrows = [], [], [], []
 for t in T:
     recs = [(s, s['tasks'][t['id']]) for s in S if t['id'] in s['tasks']]
+    if not recs: continue
     if t['kind'] == 'pick':
         q = t['qs'][0]
         for i, o in enumerate(q['opts']):

@@ -6,13 +6,13 @@ R1,Station alerts: first impression,"One alert open, arrow below",How many alert
 R1,Station alerts: first impression,"One alert open, arrow below",How many alerts were there?,3,,0,4,0.0
 R1,Station alerts: first impression,"One alert open, arrow below",How many alerts were there?,5,yes,4,4,100.0
 R1,Station alerts: first impression,"One alert open, arrow below",How many alerts were there?,I did not notice,,0,4,0.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",Did the screen tell you about any problems with service or at the station?,Yes,yes,4,4,100.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",Did the screen tell you about any problems with service or at the station?,No,,0,4,0.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",Did the screen tell you about any problems with service or at the station?,Not sure,,0,4,0.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,1,,0,4,0.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,3,,0,4,0.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,5,yes,4,4,100.0
-R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,I did not notice,,0,4,0.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",Did the screen tell you about any problems with service or at the station?,Yes,yes,3,3,100.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",Did the screen tell you about any problems with service or at the station?,No,,0,3,0.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",Did the screen tell you about any problems with service or at the station?,Not sure,,0,3,0.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,1,,0,3,0.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,3,,0,3,0.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,5,yes,3,3,100.0
+R1,Station alerts: first impression,"One alert open, “More service alerts” row",How many alerts were there?,I did not notice,,0,3,0.0
 R1,Station alerts: first impression,A: alert categories,Did the screen tell you about any problems with service or at the station?,Yes,yes,3,3,100.0
 R1,Station alerts: first impression,A: alert categories,Did the screen tell you about any problems with service or at the station?,No,,0,3,0.0
 R1,Station alerts: first impression,A: alert categories,Did the screen tell you about any problems with service or at the station?,Not sure,,0,3,0.0
@@ -20,75 +20,75 @@ R1,Station alerts: first impression,A: alert categories,How many alerts were the
 R1,Station alerts: first impression,A: alert categories,How many alerts were there?,3,,1,3,33.3
 R1,Station alerts: first impression,A: alert categories,How many alerts were there?,5,yes,2,3,66.7
 R1,Station alerts: first impression,A: alert categories,How many alerts were there?,I did not notice,,0,3,0.0
-R1,Station alerts: first impression,B: all alerts in a popup,Did the screen tell you about any problems with service or at the station?,Yes,yes,4,4,100.0
-R1,Station alerts: first impression,B: all alerts in a popup,Did the screen tell you about any problems with service or at the station?,No,,0,4,0.0
-R1,Station alerts: first impression,B: all alerts in a popup,Did the screen tell you about any problems with service or at the station?,Not sure,,0,4,0.0
-R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,1,,0,4,0.0
-R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,3,,0,4,0.0
-R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,5,yes,4,4,100.0
-R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,I did not notice,,0,4,0.0
+R1,Station alerts: first impression,B: all alerts in a popup,Did the screen tell you about any problems with service or at the station?,Yes,yes,5,5,100.0
+R1,Station alerts: first impression,B: all alerts in a popup,Did the screen tell you about any problems with service or at the station?,No,,0,5,0.0
+R1,Station alerts: first impression,B: all alerts in a popup,Did the screen tell you about any problems with service or at the station?,Not sure,,0,5,0.0
+R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,1,,0,5,0.0
+R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,3,,0,5,0.0
+R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,5,yes,5,5,100.0
+R1,Station alerts: first impression,B: all alerts in a popup,How many alerts were there?,I did not notice,,0,5,0.0
 R2,Station alerts: reading one,"One alert open, arrow below",What is the problem at the station?,Track work near the platforms,,0,4,0.0
 R2,Station alerts: reading one,"One alert open, arrow below",What is the problem at the station?,Some escalators are out of service,yes,4,4,100.0
 R2,Station alerts: reading one,"One alert open, arrow below",What is the problem at the station?,Shorter ticket office hours,,0,4,0.0
 R2,Station alerts: reading one,"One alert open, arrow below",What is the problem at the station?,I could not find it,,0,4,0.0
-R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,Track work near the platforms,,0,4,0.0
-R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,Some escalators are out of service,yes,4,4,100.0
-R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,Shorter ticket office hours,,0,4,0.0
-R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,I could not find it,,0,4,0.0
+R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,Track work near the platforms,,0,3,0.0
+R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,Some escalators are out of service,yes,3,3,100.0
+R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,Shorter ticket office hours,,0,3,0.0
+R2,Station alerts: reading one,"One alert open, “More service alerts” row",What is the problem at the station?,I could not find it,,0,3,0.0
 R2,Station alerts: reading one,A: alert categories,What is the problem at the station?,Track work near the platforms,,0,3,0.0
 R2,Station alerts: reading one,A: alert categories,What is the problem at the station?,Some escalators are out of service,yes,3,3,100.0
 R2,Station alerts: reading one,A: alert categories,What is the problem at the station?,Shorter ticket office hours,,0,3,0.0
 R2,Station alerts: reading one,A: alert categories,What is the problem at the station?,I could not find it,,0,3,0.0
-R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,Track work near the platforms,,0,4,0.0
-R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,Some escalators are out of service,yes,4,4,100.0
-R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,Shorter ticket office hours,,0,4,0.0
-R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,I could not find it,,0,4,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,Yes,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,"No, it is canceled",yes,7,7,100.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,"No, it is sold out",,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,Not sure,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,Yes,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,"No, it is canceled",,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,"No, it is sold out",yes,7,7,100.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,Not sure,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Coach,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Business,yes,7,7,100.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Both,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Neither,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Not sure,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,9:25 am,,3,7,42.9
-R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,9:50 am,yes,4,7,57.1
-R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,It is canceled,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,Not sure,,0,7,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,Yes,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,"No, it is canceled",yes,8,8,100.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,"No, it is sold out",,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,Not sure,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,Yes,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,"No, it is canceled",,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,"No, it is sold out",yes,7,8,87.5
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,Not sure,,1,8,12.5
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Coach,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Business,yes,8,8,100.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Both,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Neither,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Not sure,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,9:25 am,,2,8,25.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,9:50 am,yes,6,8,75.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,It is canceled,,0,8,0.0
-R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,Not sure,,0,8,0.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,"It comes off later, in my cart; these prices do not include it yet",yes,4,4,100.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,These prices already include it,,0,4,0.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,I need to enter a code to get it,,0,4,0.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,Not sure,,0,4,0.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,2 more discounts also apply,yes,4,4,100.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,2 more travelers get the discount,,0,4,0.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,$2 off,,0,4,0.0
-R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,Not sure,,0,4,0.0
-R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,"It comes off later, in my cart; these prices do not include it yet",yes,6,6,100.0
-R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,These prices already include it,,0,6,0.0
-R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,I need to enter a code to get it,,0,6,0.0
-R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,Not sure,,0,6,0.0
+R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,Track work near the platforms,,0,5,0.0
+R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,Some escalators are out of service,yes,5,5,100.0
+R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,Shorter ticket office hours,,0,5,0.0
+R2,Station alerts: reading one,B: all alerts in a popup,What is the problem at the station?,I could not find it,,0,5,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,Yes,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,"No, it is canceled",yes,9,9,100.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,"No, it is sold out",,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 79 Carolinian?,Not sure,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,Yes,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,"No, it is canceled",,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,"No, it is sold out",yes,9,9,100.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,Can you book the 1440 Acela?,Not sure,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Coach,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Business,yes,9,9,100.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Both,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Neither,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,"On the 93 Northeast Regional, what can you still book?",Not sure,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,9:25 am,,2,9,22.2
+R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,9:50 am,yes,7,9,77.8
+R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,It is canceled,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",In the list at their time,When does the 93 Northeast Regional leave now?,Not sure,,0,9,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,Yes,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,"No, it is canceled",yes,6,6,100.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,"No, it is sold out",,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 79 Carolinian?,Not sure,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,Yes,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,"No, it is canceled",,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,"No, it is sold out",yes,6,6,100.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,Can you book the 1440 Acela?,Not sure,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Coach,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Business,yes,6,6,100.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Both,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Neither,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,"On the 93 Northeast Regional, what can you still book?",Not sure,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,9:25 am,,1,6,16.7
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,9:50 am,yes,5,6,83.3
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,It is canceled,,0,6,0.0
+R4,"Canceled, sold-out and delayed trains",At the bottom of the list,When does the 93 Northeast Regional leave now?,Not sure,,0,6,0.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,"It comes off later, in my cart; these prices do not include it yet",yes,5,5,100.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,These prices already include it,,0,5,0.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,I need to enter a code to get it,,0,5,0.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What will happen with your senior discount?,Not sure,,0,5,0.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,2 more discounts also apply,yes,5,5,100.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,2 more travelers get the discount,,0,5,0.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,$2 off,,0,5,0.0
+R6c,Discount language: will my discount be applied?,On each card: “Senior discount will be applied +2”,What does “+2” mean?,Not sure,,0,5,0.0
+R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,"It comes off later, in my cart; these prices do not include it yet",yes,5,5,100.0
+R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,These prices already include it,,0,5,0.0
+R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,I need to enter a code to get it,,0,5,0.0
+R6c,Discount language: will my discount be applied?,"On each card, general: “Your discounts are applied in your cart”",What will happen with your senior discount?,Not sure,,0,5,0.0
 R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",What will happen with your senior discount?,"It comes off later, in my cart; these prices do not include it yet",yes,5,5,100.0
 R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",What will happen with your senior discount?,These prices already include it,,0,5,0.0
 R6c,Discount language: will my discount be applied?,"On each card, general: “Savings will be applied in your cart”",What will happen with your senior discount?,I need to enter a code to get it,,0,5,0.0
@@ -111,54 +111,42 @@ R7b,Prices explanation,B: pricing details in the page,"Coach shows $35. For 2 tr
 R7b,Prices explanation,B: pricing details in the page,"A private room shows $346. For 2 travelers sharing it, what would the room cost?",$346,yes,5,5,100.0
 R7b,Prices explanation,B: pricing details in the page,"A private room shows $346. For 2 travelers sharing it, what would the room cost?",$692,,0,5,0.0
 R7b,Prices explanation,B: pricing details in the page,"A private room shows $346. For 2 travelers sharing it, what would the room cost?",Not sure,,0,5,0.0
-R8b,Trip details: route and amenities,Original: Route and Amenities tabs,Does it have a quiet car?,Yes,yes,4,4,100.0
-R8b,Trip details: route and amenities,Original: Route and Amenities tabs,Does it have a quiet car?,No,,0,4,0.0
-R8b,Trip details: route and amenities,Original: Route and Amenities tabs,Does it have a quiet car?,I could not find it,,0,4,0.0
+R8b,Trip details: route and amenities,Original: Route and Amenities tabs,Does it have a quiet car?,Yes,yes,3,3,100.0
+R8b,Trip details: route and amenities,Original: Route and Amenities tabs,Does it have a quiet car?,No,,0,3,0.0
+R8b,Trip details: route and amenities,Original: Route and Amenities tabs,Does it have a quiet car?,I could not find it,,0,3,0.0
 R8b,Trip details: route and amenities,A: tabs with counts,Does it have a quiet car?,Yes,yes,2,2,100.0
 R8b,Trip details: route and amenities,A: tabs with counts,Does it have a quiet car?,No,,0,2,0.0
 R8b,Trip details: route and amenities,A: tabs with counts,Does it have a quiet car?,I could not find it,,0,2,0.0
-R8b,Trip details: route and amenities,B: expandable sections,Does it have a quiet car?,Yes,yes,2,3,66.7
-R8b,Trip details: route and amenities,B: expandable sections,Does it have a quiet car?,No,,1,3,33.3
-R8b,Trip details: route and amenities,B: expandable sections,Does it have a quiet car?,I could not find it,,0,3,0.0
-R8b,Trip details: route and amenities,C: trip at a glance,Does it have a quiet car?,Yes,yes,1,1,100.0
-R8b,Trip details: route and amenities,C: trip at a glance,Does it have a quiet car?,No,,0,1,0.0
-R8b,Trip details: route and amenities,C: trip at a glance,Does it have a quiet car?,I could not find it,,0,1,0.0
-R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,Both trains,,0,2,0.0
-R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,Only the first train,yes,2,2,100.0
-R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,Only the second train,,0,2,0.0
-R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,I could not find it,,0,2,0.0
-R8b,Trip details: route and amenities,E: onboard preview,Does it have a quiet car?,Yes,yes,3,3,100.0
-R8b,Trip details: route and amenities,E: onboard preview,Does it have a quiet car?,No,,0,3,0.0
-R8b,Trip details: route and amenities,E: onboard preview,Does it have a quiet car?,I could not find it,,0,3,0.0
-R10b,Filters that match no trains,Original,How clear was it what went wrong?,Average rating (1 to 5),,4.6,10,
-R10b,Filters that match no trains,A: “Clear all filters” button,How clear was it what went wrong?,Average rating (1 to 5),,5,5,
-R11b,Compare classes,Original: photo first,What does every private room include?,"Meals, lounge access and a First Class attendant",yes,3,5,60.0
+R8b,Trip details: route and amenities,B: expandable sections,Does it have a quiet car?,Yes,yes,1,1,100.0
+R8b,Trip details: route and amenities,B: expandable sections,Does it have a quiet car?,No,,0,1,0.0
+R8b,Trip details: route and amenities,B: expandable sections,Does it have a quiet car?,I could not find it,,0,1,0.0
+R8b,Trip details: route and amenities,C: trip at a glance,Does it have a quiet car?,Yes,yes,4,4,100.0
+R8b,Trip details: route and amenities,C: trip at a glance,Does it have a quiet car?,No,,0,4,0.0
+R8b,Trip details: route and amenities,C: trip at a glance,Does it have a quiet car?,I could not find it,,0,4,0.0
+R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,Both trains,,0,3,0.0
+R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,Only the first train,yes,3,3,100.0
+R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,Only the second train,,0,3,0.0
+R8b,Trip details: route and amenities,D: connection by train,Which trains have a quiet car?,I could not find it,,0,3,0.0
+R8b,Trip details: route and amenities,E: onboard preview,Does it have a quiet car?,Yes,yes,2,2,100.0
+R8b,Trip details: route and amenities,E: onboard preview,Does it have a quiet car?,No,,0,2,0.0
+R8b,Trip details: route and amenities,E: onboard preview,Does it have a quiet car?,I could not find it,,0,2,0.0
+R10b,Filters that match no trains,Original,How clear was it what went wrong?,Average rating (1 to 5),,4.62,8,
+R10b,Filters that match no trains,A: “Clear all filters” button,How clear was it what went wrong?,Average rating (1 to 5),,4.86,7,
+R11b,Compare classes,Original: photo first,What does every private room include?,"Meals, lounge access and a First Class attendant",yes,5,5,100.0
 R11b,Compare classes,Original: photo first,What does every private room include?,Only a bed,,0,5,0.0
 R11b,Compare classes,Original: photo first,What does every private room include?,A parking space,,0,5,0.0
-R11b,Compare classes,Original: photo first,What does every private room include?,I could not find it,,2,5,40.0
-R11b,Compare classes,Original: photo first,How well would this comparison help you choose a class?,Average rating (1 to 5),,3,5,
-R11b,Compare classes,A: benefits first,What does every private room include?,"Meals, lounge access and a First Class attendant",yes,3,3,100.0
-R11b,Compare classes,A: benefits first,What does every private room include?,Only a bed,,0,3,0.0
-R11b,Compare classes,A: benefits first,What does every private room include?,A parking space,,0,3,0.0
-R11b,Compare classes,A: benefits first,What does every private room include?,I could not find it,,0,3,0.0
-R11b,Compare classes,A: benefits first,How well would this comparison help you choose a class?,Average rating (1 to 5),,4,3,
-R11b,Compare classes,B: compare by benefit,What does every private room include?,"Meals, lounge access and a First Class attendant",yes,7,7,100.0
-R11b,Compare classes,B: compare by benefit,What does every private room include?,Only a bed,,0,7,0.0
-R11b,Compare classes,B: compare by benefit,What does every private room include?,A parking space,,0,7,0.0
-R11b,Compare classes,B: compare by benefit,What does every private room include?,I could not find it,,0,7,0.0
-R11b,Compare classes,B: compare by benefit,How well would this comparison help you choose a class?,Average rating (1 to 5),,4,7,
-R12b,Pass Rider pricing,Original table,"More than 1 hour before departure, what do you get in Coach?","20% discount, fully refundable",yes,1,1,100.0
-R12b,Pass Rider pricing,Original table,"More than 1 hour before departure, what do you get in Coach?","A $10 fee, non-refundable",,0,1,0.0
-R12b,Pass Rider pricing,Original table,"More than 1 hour before departure, what do you get in Coach?",No discount,,0,1,0.0
-R12b,Pass Rider pricing,Original table,"More than 1 hour before departure, what do you get in Coach?",Not sure,,0,1,0.0
-R12b,Pass Rider pricing,A: by travel type,"More than 1 hour before departure, what do you get in Coach?","20% discount, fully refundable",yes,1,1,100.0
-R12b,Pass Rider pricing,A: by travel type,"More than 1 hour before departure, what do you get in Coach?","A $10 fee, non-refundable",,0,1,0.0
-R12b,Pass Rider pricing,A: by travel type,"More than 1 hour before departure, what do you get in Coach?",No discount,,0,1,0.0
-R12b,Pass Rider pricing,A: by travel type,"More than 1 hour before departure, what do you get in Coach?",Not sure,,0,1,0.0
-R12b,Pass Rider pricing,B: by departure time,"More than 1 hour before departure, what do you get in Coach?","20% discount, fully refundable",yes,1,1,100.0
-R12b,Pass Rider pricing,B: by departure time,"More than 1 hour before departure, what do you get in Coach?","A $10 fee, non-refundable",,0,1,0.0
-R12b,Pass Rider pricing,B: by departure time,"More than 1 hour before departure, what do you get in Coach?",No discount,,0,1,0.0
-R12b,Pass Rider pricing,B: by departure time,"More than 1 hour before departure, what do you get in Coach?",Not sure,,0,1,0.0
+R11b,Compare classes,Original: photo first,What does every private room include?,I could not find it,,0,5,0.0
+R11b,Compare classes,Original: photo first,How well would this comparison help you choose a class?,Average rating (1 to 5),,3.8,5,
+R11b,Compare classes,A: benefits first,What does every private room include?,"Meals, lounge access and a First Class attendant",yes,5,5,100.0
+R11b,Compare classes,A: benefits first,What does every private room include?,Only a bed,,0,5,0.0
+R11b,Compare classes,A: benefits first,What does every private room include?,A parking space,,0,5,0.0
+R11b,Compare classes,A: benefits first,What does every private room include?,I could not find it,,0,5,0.0
+R11b,Compare classes,A: benefits first,How well would this comparison help you choose a class?,Average rating (1 to 5),,4,5,
+R11b,Compare classes,B: compare by benefit,What does every private room include?,"Meals, lounge access and a First Class attendant",yes,5,5,100.0
+R11b,Compare classes,B: compare by benefit,What does every private room include?,Only a bed,,0,5,0.0
+R11b,Compare classes,B: compare by benefit,What does every private room include?,A parking space,,0,5,0.0
+R11b,Compare classes,B: compare by benefit,What does every private room include?,I could not find it,,0,5,0.0
+R11b,Compare classes,B: compare by benefit,How well would this comparison help you choose a class?,Average rating (1 to 5),,4,5,
 F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","When the screen opened, was a fare already selected?","No, I had to choose one",yes,3,3,100.0
 F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","When the screen opened, was a fare already selected?","Yes, one was already selected",,0,3,0.0
 F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll","When the screen opened, was a fare already selected?",Not sure,,0,3,0.0
@@ -170,17 +158,17 @@ F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll",What
 F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll",What did the Value fare cost?,$45,yes,3,3,100.0
 F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll",What did the Value fare cost?,$55,,0,3,0.0
 F1c,"Fare selection, Coach: choosing a fare","Fares in a list, full scroll",What did the Value fare cost?,Not sure,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","When the screen opened, was a fare already selected?","No, I had to choose one",yes,3,3,100.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","When the screen opened, was a fare already selected?","Yes, one was already selected",,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","When the screen opened, was a fare already selected?",Not sure,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,2,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,3,,3,3,100.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,4,yes,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,Not sure,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,$35,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,$45,yes,3,3,100.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,$55,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,Not sure,,0,3,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","When the screen opened, was a fare already selected?","No, I had to choose one",yes,2,2,100.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","When the screen opened, was a fare already selected?","Yes, one was already selected",,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more","When the screen opened, was a fare already selected?",Not sure,,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,2,,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,3,,2,2,100.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,4,yes,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",How many fares could you choose from?,Not sure,,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,$35,,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,$45,yes,2,2,100.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,$55,,0,2,0.0
+F1c,"Fare selection, Coach: choosing a fare","Fares side by side, swipe for more",What did the Value fare cost?,Not sure,,0,2,0.0
 F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"When the screen opened, was a fare already selected?","No, I had to choose one",yes,3,3,100.0
 F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"When the screen opened, was a fare already selected?","Yes, one was already selected",,0,3,0.0
 F1c,"Fare selection, Coach: choosing a fare",A: guided steps,"When the screen opened, was a fare already selected?",Not sure,,0,3,0.0
@@ -192,17 +180,17 @@ F1c,"Fare selection, Coach: choosing a fare",A: guided steps,What did the Value 
 F1c,"Fare selection, Coach: choosing a fare",A: guided steps,What did the Value fare cost?,$45,yes,3,3,100.0
 F1c,"Fare selection, Coach: choosing a fare",A: guided steps,What did the Value fare cost?,$55,,0,3,0.0
 F1c,"Fare selection, Coach: choosing a fare",A: guided steps,What did the Value fare cost?,Not sure,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"When the screen opened, was a fare already selected?","No, I had to choose one",yes,3,3,100.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"When the screen opened, was a fare already selected?","Yes, one was already selected",,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"When the screen opened, was a fare already selected?",Not sure,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,2,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,3,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,4,yes,3,3,100.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,Not sure,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,$35,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,$45,yes,3,3,100.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,$55,,0,3,0.0
-F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,Not sure,,0,3,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"When the screen opened, was a fare already selected?","No, I had to choose one",yes,4,4,100.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"When the screen opened, was a fare already selected?","Yes, one was already selected",,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,"When the screen opened, was a fare already selected?",Not sure,,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,2,,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,3,,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,4,yes,4,4,100.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,How many fares could you choose from?,Not sure,,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,$35,,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,$45,yes,4,4,100.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,$55,,0,4,0.0
+F1c,"Fare selection, Coach: choosing a fare",B: expand a fare,What did the Value fare cost?,Not sure,,0,4,0.0
 F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"When the screen opened, was a fare already selected?","No, I had to choose one",yes,3,3,100.0
 F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"When the screen opened, was a fare already selected?","Yes, one was already selected",,0,3,0.0
 F1c,"Fare selection, Coach: choosing a fare",C: tap a fare to compare,"When the screen opened, was a fare already selected?",Not sure,,0,3,0.0
@@ -218,29 +206,29 @@ F2b,Compare fares,"Fares in a list, full scroll",Which fares can you cancel with
 F2b,Compare fares,"Fares in a list, full scroll",Which fares can you cancel without a fee?,Flex and Flex+,yes,0,3,0.0
 F2b,Compare fares,"Fares in a list, full scroll",Which fares can you cancel without a fee?,All of them,,0,3,0.0
 F2b,Compare fares,"Fares in a list, full scroll",Which fares can you cancel without a fee?,Not sure,,3,3,100.0
-F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,Sale and Value,,0,3,0.0
-F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,Flex and Flex+,yes,0,3,0.0
-F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,All of them,,0,3,0.0
-F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,Not sure,,3,3,100.0
+F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,Sale and Value,,0,2,0.0
+F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,Flex and Flex+,yes,0,2,0.0
+F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,All of them,,0,2,0.0
+F2b,Compare fares,"Fares side by side, swipe for more",Which fares can you cancel without a fee?,Not sure,,2,2,100.0
 F2b,Compare fares,A: guided steps,Which fares can you cancel without a fee?,Sale and Value,,0,3,0.0
 F2b,Compare fares,A: guided steps,Which fares can you cancel without a fee?,Flex and Flex+,yes,0,3,0.0
 F2b,Compare fares,A: guided steps,Which fares can you cancel without a fee?,All of them,,0,3,0.0
 F2b,Compare fares,A: guided steps,Which fares can you cancel without a fee?,Not sure,,3,3,100.0
-F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,Sale and Value,,0,3,0.0
-F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,Flex and Flex+,yes,0,3,0.0
-F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,All of them,,0,3,0.0
-F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,Not sure,,3,3,100.0
+F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,Sale and Value,,0,4,0.0
+F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,Flex and Flex+,yes,0,4,0.0
+F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,All of them,,0,4,0.0
+F2b,Compare fares,B: expand a fare,Which fares can you cancel without a fee?,Not sure,,4,4,100.0
 F2b,Compare fares,C: tap a fare to compare,Which fares can you cancel without a fee?,Sale and Value,,0,3,0.0
 F2b,Compare fares,C: tap a fare to compare,Which fares can you cancel without a fee?,Flex and Flex+,yes,3,3,100.0
 F2b,Compare fares,C: tap a fare to compare,Which fares can you cancel without a fee?,All of them,,0,3,0.0
 F2b,Compare fares,C: tap a fare to compare,Which fares can you cancel without a fee?,Not sure,,0,3,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,$124,,0,5,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,$346,yes,5,5,100.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,$900,,0,5,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,Not sure,,0,5,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Could you tell that the fares belong to the room you chose?,"Yes, easily",n/a,0,5,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Could you tell that the fares belong to the room you chose?,"Yes, after looking for it",n/a,5,5,100.0
-F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Could you tell that the fares belong to the room you chose?,No,n/a,0,5,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,$124,,0,3,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,$346,yes,3,3,100.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,$900,,0,3,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",What did the Roomette cost?,Not sure,,0,3,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Could you tell that the fares belong to the room you chose?,"Yes, easily",n/a,0,3,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Could you tell that the fares belong to the room you chose?,"Yes, after looking for it",n/a,3,3,100.0
+F4c,"Fare selection, private room: choosing a room and a fare","Rooms listed, fares further down, full scroll",Could you tell that the fares belong to the room you chose?,No,n/a,0,3,0.0
 F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,What did the Roomette cost?,$124,,0,4,0.0
 F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,What did the Roomette cost?,$346,yes,4,4,100.0
 F4c,"Fare selection, private room: choosing a room and a fare",Fares inside the selected room,What did the Roomette cost?,$900,,0,4,0.0
@@ -255,10 +243,10 @@ F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,W
 F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,Could you tell that the fares belong to the room you chose?,"Yes, easily",n/a,3,4,75.0
 F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,Could you tell that the fares belong to the room you chose?,"Yes, after looking for it",n/a,1,4,25.0
 F4c,"Fare selection, private room: choosing a room and a fare",A: guided steps,Could you tell that the fares belong to the room you chose?,No,n/a,0,4,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,$124,,0,2,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,$346,yes,2,2,100.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,$900,,0,2,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,Not sure,,0,2,0.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",Could you tell that the fares belong to the room you chose?,"Yes, easily",n/a,1,2,50.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",Could you tell that the fares belong to the room you chose?,"Yes, after looking for it",n/a,1,2,50.0
-F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",Could you tell that the fares belong to the room you chose?,No,n/a,0,2,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,$124,,0,4,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,$346,yes,4,4,100.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,$900,,0,4,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",What did the Roomette cost?,Not sure,,0,4,0.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",Could you tell that the fares belong to the room you chose?,"Yes, easily",n/a,2,4,50.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",Could you tell that the fares belong to the room you chose?,"Yes, after looking for it",n/a,2,4,50.0
+F4c,"Fare selection, private room: choosing a room and a fare","D: choose a room, then a fare",Could you tell that the fares belong to the room you chose?,No,n/a,0,4,0.0

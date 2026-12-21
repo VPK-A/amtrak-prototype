@@ -14,6 +14,6 @@ Simulated answers are kept out of the real test's response store.
 
 ## 15-tester sample
 
-`python3 sample.py tasks.json <results folder> 15 <out folder>` picks 15 of the 60 that keep the full run's mix of how often they ride,
-comfort with apps and pass riders, with every version of every task tried by at least one. The chosen testers are in
+`python3 sample.py tasks.json <results folder> 15 <out folder> --no-pass` picks 15 of the 51 non-pass-rider testers that keep the full run's mix
+of how often they ride and comfort with apps, with every version of every task tried by at least one. Pass riders, and so the Pass Rider tasks, are left out. The chosen testers are in
 `results-15/chosen.json`; run `aggregate.py` on the out folder to get `results-15/`.
