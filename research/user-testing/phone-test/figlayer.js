@@ -24,7 +24,7 @@
     var list = [
       mk(by.t3, { num: '93', name: 'Northeast Regional', dep: H(9, 25), delay: 25, status: 'delayed', dur: 287, cls: { Coach: null, Business: 80 }, add: ['Pet'] }),
       mk(two, { id: 't9', num: '141 + 195', name: 'Northeast Regional, 2 trains', dep: H(9, 50), dur: 370, cls: { Coach: 48 }, add: ['Bike'] }),
-      mk(by.t4, { num: '125', name: 'Northeast Regional', dep: H(10, 35), dur: 281, cls: { Coach: 35, Business: 76 }, sale: ['Coach'], add: ['Bike', 'Pet'] }),
+      mk(by.t4, { num: '125', name: 'Northeast Regional', dep: H(10, 35), dur: 281, cls: { Coach: 35, Business: 76, Rooms: 346 }, sale: ['Coach'], add: ['Bike', 'Pet'] }), // Rooms is for fare selection only, so all three classes show there; the results card hides it (figlayer3.css)
       mk(by.t5, { num: '79', name: 'Carolinian', dep: H(11, 15), dur: 295, status: 'canceled', cls: { Coach: 39, Business: 75 } }),
       mk(by.t7, { num: '19', name: 'Crescent', dep: H(14, 15), dur: 303, cls: { Coach: 28, Business: 68, Rooms: 346 }, sale: ['Coach'], left: { Rooms: 1 }, access: true, add: ['Bike', 'Pet'] }),
       mk(by.t6, { num: '1440', name: 'Acela', dep: H(15, 40), dur: 222, cls: { Business: null, First: null } }),
@@ -262,10 +262,12 @@
     }
     if (inStep) o.foot = '';
     else if (startCls || NEW) {
-      // the footer names what is chosen so far; Continue waits for a fare
+      // the footer names what is chosen so far
       var cont = pick ? (String(o.foot || '').match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/) || [''])[0] : '';
       o.foot = '<div class="fg-foot"><p class="fg-foot__l">' + who + ' · ' + (room ? (rtype ? '1 ' + rname : 'Private room') : cname) + (pick ? ' · ' + pick + ' fare' : '') + '</p><p class="fg-foot__t">' + (pick ? 'One-way total<b>' + usd(total) + '</b>' : room && !rtype ? 'Choose a room to continue' : 'Choose a fare to continue') + '</p>'
-        + (cont || '<button class="ads-btn" type="button" disabled>Continue</button>') + '</div>';
+        // Continue is never disabled: without a valid fare it shows an error instead
+        + (!pick && FIG.ui && FIG.ui.err ? alertBox('error', '', room && !rtype ? 'Choose a room and a fare before you continue.' : 'Choose a fare before you continue.').replace('class="ads-alert ', 'class="fg-err ads-alert ') : '')
+        + (cont || '<button class="ads-btn" type="button" data-a="fig-ui" data-k="err" data-v="1">Continue</button>') + '</div>';
     }
     o.title = inStep ? (room ? rname : cname) : 'Fare selection'; o.titleSub = ''; o.titleBtn = null; o.cls = (o.cls || '') + ' pane--fig';
     o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + (FIG.mark === 'button' ? ' fg--btn' : '') + '">' + (inStep ? '' : card) + (!room && L === 'nested' ? note : '') + '<div class="fg-details">' + classes + body + '</div></div>';
@@ -281,7 +283,7 @@
       + card('Baggage per traveler', grp(bagTxt)) + card('Guest Rewards', '<p class="fg2-v">Earn points with ' + (names.length === 4 ? 'all four' : 'all') + ' fares.</p>' + infoLink('s5-refund', 'View all fare policies', 'push')) + '</div>';
   }
   A['fig-rt-clear'] = function (t, ri) { var r = sheet().stack[+ri]; r.u.rtype = null; r.u.fare = null; if (FIG.ui) FIG.ui.dv = ''; pendingFocus = '[data-a="fig-ui"][data-k="dv"]'; render(); };
-  ['s5-pick', 's5-rtype'].forEach(function (k) { var base = A[k]; A[k] = function () { if (FIG.ui) { FIG.ui.g = ''; if (k === 's5-pick') FIG.ui.af = ''; if (k === 's5-rtype') FIG.ui.dv = ''; } return base.apply(this, arguments); }; });
+  ['s5-pick', 's5-rtype'].forEach(function (k) { var base = A[k]; A[k] = function () { if (FIG.ui) { FIG.ui.g = ''; FIG.ui.err = ''; if (k === 's5-pick') FIG.ui.af = ''; if (k === 's5-rtype') FIG.ui.dv = ''; } return base.apply(this, arguments); }; });
   A['fig-af'] = function (t, ri) { var r = sheet().stack[+ri]; if (t.dataset.rt && r.u.rtype !== t.dataset.rt) { r.u.rtype = t.dataset.rt; r.u.fare = null; } FIG.ui.af = 'fare'; FIG.ui.fp = ''; pendingFocus = 'title'; render(); };
   var baseBack = A.back;
   A.back = function (t, ri) { var sh = sheet(), r = sh && sh.stack[+ri]; if (FIG.fare === 'aitac' && FIG.ui && FIG.ui.af === 'fare' && r && r.s === 's5fare') { FIG.ui.af = ''; pendingFocus = 'title'; render(); return; } return baseBack.apply(this, arguments); };

@@ -26,3 +26,6 @@
 html.fig .device .psheet.psheet--full{padding-top:3px!important}
 html.fig .device .ads-sheet-header{padding-top:8px!important;min-height:0!important;height:auto!important}
 html.fig .device.device--iphone.device--portrait .ads-appheader{padding-top:8px!important}
+
+/* The 10:35 am train lists a private room on fare selection only; its results card keeps the two classes in the design */
+html.fig .s5-trip[data-trip="t4"] [data-a="s5-fare"][data-cls="Rooms"]{display:none!important}

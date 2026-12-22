@@ -29,6 +29,8 @@ The welcome screen asks for a first name and a city, both optional. The thank-yo
 
 Every task and question screen has **End test** for a tester who has to leave: a second tap confirms, the answers so far are saved, and the thank-you screen opens.
 
+On fare selection, Continue is never disabled: tapped without a valid fare, it shows an error (“Choose a fare before you continue.”, or “Choose a room and a fare before you continue.”). The 10:35 am train offers a private room on fare selection so all three classes show there; its results card keeps the two classes in the design.
+
 Not in the test anymore: the Compare fares task and the question about a preselected fare (removed in the script doc), the tasks removed in the script doc (reading one alert, finding the price explanation, filters that match no trains), Discount language in the main flow (moved to the optional part), Prices explained B, the “Clear all filters” version, Compare classes A, Pass Rider pricing, and the guided, expand, compare and room-first fare layouts. Their code stays in the test layer, unused.
 
 The discount part uses the travelers on the Figma traveler screen: 2 adults, 1 senior and 1 child, with a Disability discount on Traveler 1. That is a senior discount and 2 others, so the named card label reads “Senior discount will be applied +2”. In the first task the tester adds the senior. The mini cart shows the same travelers: $140.00 before savings, $115.50 after.
