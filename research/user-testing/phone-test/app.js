@@ -66,7 +66,9 @@
     var rec = R.tasks[cur.id]; if (!rec || rec.ok) return;
     if (location.protocol === 'file:') window.__s = s;
     var hit = false; try { hit = !!(cur.ok && cur.ok(s, mem, vdef && vdef.id)); } catch (e) {}
-    if (hit) { rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = 'Recorded. Tap Done when you are ready.'; }
+    if (hit) { rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = cur.auto ? 'Recorded. Moving to the questions.' : 'Recorded. Tap Done when you are ready.';
+      /* A task whose goal is a choice moves on by itself; the buttons stay for anyone who taps first. */
+      if (cur.auto) { var t0 = cur; setTimeout(function () { if (cur === t0 && !$('task').hidden && !$('done').hidden && $('qs').hidden) endTask(false); }, 900); } }
   }
 
   if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return vdef && vdef.id; }; window.__R = function () { return R; }; } /* local test hooks only */
