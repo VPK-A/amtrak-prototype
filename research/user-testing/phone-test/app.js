@@ -182,14 +182,35 @@
   function valid(r) { return r && typeof r === 'object' && r.v === 3 && typeof r.rid === 'string' && r.tasks && typeof r.tasks === 'object'; }
   function openResults() {
     show('results'); $('rBody').textContent = ''; $('rNote').textContent = 'Loading answers…';
+    if (db) db.doc('hub/meta').get().then(function (s) { if (s && s.exists && !(s.metadata && s.metadata.fromCache)) { metaIn(s.data()); if (lastAll) render(lastAll); } }, function () {});
     var done = function (rows) {
       var seen = {}, all = []; rows.concat(imports()).forEach(function (r) { if (valid(r) && !seen[r.rid]) { seen[r.rid] = 1; all.push(r); } });
       render(all);
     };
     if (!db) return done([]);
     var t = setTimeout(function () { t = null; done([]); }, 10000);
-    db.collection('responses').get().then(function (q) { if (!t) return; clearTimeout(t); done(q.docs.map(function (d) { return d.data(); })); }, function () { if (!t) return; clearTimeout(t); done([]); });
+    db.collection('responses').get().then(function (q) { if (!t) return; clearTimeout(t); done(q.docs.map(function (d) { var r = JSON.parse(JSON.stringify(d.data())); if (r && typeof r === 'object') r._id = d.id; return r; })); }, function () { if (!t) return; clearTimeout(t); done([]); });
   }
+  /* ----- hub edits: tester details, verdicts, team notes and summary. Kept in this browser, and in the shared data for editors. ----- */
+  var meta = { notes: {}, verdicts: {}, summary: '' }, metaT = null, lastAll = [];
+  function metaIn(m) { if (!m || typeof m !== 'object') return; ['notes', 'verdicts'].forEach(function (k) { if (m[k] && typeof m[k] === 'object') meta[k] = JSON.parse(JSON.stringify(m[k])); }); if (typeof m.summary === 'string') meta.summary = m.summary; }
+  try { metaIn(JSON.parse(LS.get('ut_hub') || 'null')); } catch (e) {}
+  function note(ok) { var s = $('rEdit'); s.className = 'muted' + (ok ? ' saved' : ''); s.textContent = ok ? 'Saved.' : 'Saved in this browser only. Sign in as an editor of this page to share your changes.'; }
+  function saveMeta() {
+    LS.set('ut_hub', JSON.stringify(meta)); clearTimeout(metaT);
+    metaT = setTimeout(function () { if (!db || !canEdit) return note(false); db.doc('hub/meta').set(JSON.parse(JSON.stringify(meta))).then(function () { note(true); }, function () { note(false); }); }, 600);
+  }
+  function saveTester(r, patch) {
+    Object.keys(patch).forEach(function (k) { r[k] = patch[k]; });
+    var cur = imports(), hit = false; cur.forEach(function (x) { if (x.rid === r.rid) { Object.keys(patch).forEach(function (k) { x[k] = patch[k]; }); hit = true; } }); if (hit) LS.set('ut_imports', JSON.stringify(cur));
+    if (db && canEdit && r._id) db.doc('responses/' + r._id).update(patch).then(function () { note(true); }, function () { note(false); }); else note(false);
+  }
+  function removeTester(r) {
+    LS.set('ut_imports', JSON.stringify(imports().filter(function (x) { return x.rid !== r.rid; })));
+    var after = function () { openResults(); };
+    if (db && canEdit && r._id) db.doc('responses/' + r._id).delete().then(after, function () { note(false); after(); }); else after();
+  }
+  $('hSum').oninput = function () { meta.summary = $('hSum').value.slice(0, 4000); saveMeta(); };
   function verdict(n, m) {
     if (n < 5) return ['na', 'Need 5 or more'];
     var bad = false, mid = false;
@@ -198,6 +219,7 @@
     return bad ? ['bad', 'Redesign'] : mid ? ['warn', 'Revise'] : ['ok', 'Approve'];
   }
   function render(all) {
+    lastAll = all; if (document.activeElement !== $('hSum')) $('hSum').value = meta.summary || '';
     var fin = all.filter(function (r) { return r.t1; }).length;
     $('rNote').textContent = all.length + (all.length === 1 ? ' tester' : ' testers') + ' so far, ' + fin + ' finished, ' + all.filter(function (r) { return r.submitted; }).length + ' submitted. Approve: success and understanding at 80% or more and ease 4 or more. Revise: 60 to 79%, or ease 3 to 3.9. Redesign: below that.';
     var body = $('rBody'), notes = $('rNotes'); body.textContent = ''; notes.textContent = '';
@@ -207,12 +229,19 @@
       var n = Object.keys(r.tasks).filter(function (k) { return r.tasks[k] && r.tasks[k].a; }).length;
       var st = r.submitted ? (r.ended ? 'Submitted, ended early' : 'Submitted') : r.t1 ? (r.ended ? 'Ended early, not submitted' : 'Finished, not submitted') : 'In progress or left';
       var cells = [r.name || '–', r.city || '–', { rider: 'Rides Amtrak', employee: 'Works for Amtrak', team: 'Project team', other: 'None of these' }[r.role] || '–', { often: 'A few times a month or more', sometimes: 'A few times a year', rarely: 'Rarely or never' }[r.freq] || '–', n + ' of ' + TASKS.length, st, r.t0 ? new Date(r.t0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–'];
-      var tr = el('tr'); cells.forEach(function (c) { tr.appendChild(el('td', '', String(c))); }); who.appendChild(tr); allLines.push('• ' + cells.join(' · '));
+      var tr = el('tr'); cells.forEach(function (c, i) {
+        if (i > 1) return tr.appendChild(el('td', '', String(c)));
+        var td = el('td'), inp = el('input'); inp.type = 'text'; inp.maxLength = i ? 60 : 40; inp.value = (i ? r.city : r.name) || ''; inp.setAttribute('aria-label', (i ? 'City' : 'First name') + ' of tester ' + r.rid);
+        inp.onchange = function () { var p = {}; p[i ? 'city' : 'name'] = inp.value.trim(); saveTester(r, p); }; td.appendChild(inp); tr.appendChild(td);
+      });
+      var tdr = el('td'), rm = el('button', 'rm', 'Remove'), rt = null; rm.type = 'button'; rm.setAttribute('aria-label', 'Remove tester ' + (r.name || r.rid));
+      rm.onclick = function () { if (!rt) { rm.textContent = 'Tap again to remove'; rt = setTimeout(function () { rm.textContent = 'Remove'; rt = null; }, 4000); return; } clearTimeout(rt); removeTester(r); };
+      tdr.appendChild(rm); tr.appendChild(tdr); who.appendChild(tr); allLines.push('• ' + cells.join(' · '));
     });
-    if (!all.length) { var e = el('tr'), ec = el('td', '', 'No testers yet.'); ec.colSpan = 7; e.appendChild(ec); who.appendChild(e); }
+    if (!all.length) { var e = el('tr'), ec = el('td', '', 'No testers yet.'); ec.colSpan = 8; e.appendChild(ec); who.appendChild(e); }
     PARTS.forEach(function (p) {
       allLines.push('', (p.sprint + ' · ' + p.name).toUpperCase());
-      var hr = el('tr'); var hc = el('th', '', p.sprint + ' · ' + p.name); hc.colSpan = 8; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
+      var hr = el('tr'); var hc = el('th', '', p.sprint + ' · ' + p.name); hc.colSpan = 9; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
       TASKS.filter(function (t) { return t.part === p.id; }).forEach(function (t) {
         var allRecs = all.map(function (r) { return r.tasks[t.id]; }).filter(function (x) { return x && x.a; });
         (t.variants || [null]).forEach(function (vr) {
@@ -230,7 +259,17 @@
         tr.appendChild(el('td', '', m.comp == null ? '–' : m.comp + '%'));
         tr.appendChild(el('td', '', m.ease == null ? '–' : String(m.ease)));
         tr.appendChild(el('td', '', time == null ? '–' : Math.round(time / 1000) + ' s'));
-        var cv = el('td'); cv.appendChild(el('span', 'chip ' + v[0], v[1])); tr.appendChild(cv);
+        var key = t.id + (vr ? ':' + vr.id : ''), VS = { ok: 'Approve', warn: 'Revise', bad: 'Redesign' }, auto = v;
+        if (t.kind !== 'pick' && VS[meta.verdicts[key]]) v = [meta.verdicts[key], VS[meta.verdicts[key]]];
+        var cv = el('td'), chip = el('span', 'chip ' + v[0], v[1]); cv.appendChild(chip);
+        if (t.kind !== 'pick') {
+          var sl = el('select'); sl.setAttribute('aria-label', 'Team verdict for ' + t.item + (vr ? ', ' + vr.label : ''));
+          [['', 'From the numbers: ' + auto[1]], ['ok', 'Team: Approve'], ['warn', 'Team: Revise'], ['bad', 'Team: Redesign']].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sl.appendChild(op); });
+          sl.value = VS[meta.verdicts[key]] ? meta.verdicts[key] : '';
+          sl.onchange = (function (key, auto, chip, sl) { return function () { if (sl.value) meta.verdicts[key] = sl.value; else delete meta.verdicts[key]; var nv = sl.value ? [sl.value, VS[sl.value]] : auto; chip.className = 'chip ' + nv[0]; chip.textContent = nv[1]; saveMeta(); }; })(key, auto, chip, sl);
+          cv.appendChild(sl);
+        }
+        tr.appendChild(cv);
         var cd = el('td', 'dist');
         t.qs.forEach(function (q) {
           if (q.type === 'choice') {
@@ -242,7 +281,10 @@
         });
         allLines.push('• ' + t.item + (vr ? ' (' + vr.label + ')' : '') + ': ' + n + (n === 1 ? ' tester' : ' testers') + (m.succ == null ? '' : ', success ' + m.succ + '%') + (m.comp == null ? '' : ', understood ' + m.comp + '%') + (m.ease == null ? '' : ', ease ' + m.ease) + (time == null ? '' : ', ' + Math.round(time / 1000) + ' s') + ' · ' + v[1]);
         if (n) [].forEach.call(cd.children, function (d) { allLines.push('   ' + d.textContent); });
-        tr.appendChild(cd); body.appendChild(tr);
+        tr.appendChild(cd);
+        var cn = el('td'), ta = el('textarea'); ta.maxLength = 1500; ta.value = meta.notes[key] || ''; ta.setAttribute('aria-label', 'Team notes for ' + t.item + (vr ? ', ' + vr.label : ''));
+        ta.oninput = (function (key, ta) { return function () { if (ta.value) meta.notes[key] = ta.value; else delete meta.notes[key]; saveMeta(); }; })(key, ta);
+        cn.appendChild(ta); tr.appendChild(cn); body.appendChild(tr);
         });
       });
     });

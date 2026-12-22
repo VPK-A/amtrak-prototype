@@ -63,8 +63,10 @@
 <div id="results" class="page" hidden><div class="col wide">
   <h1>User feedback hub</h1>
   <p class="muted" id="rNote"></p>
-  <div class="card tw"><table><thead><tr><th>Design item</th><th>Testers</th><th>Task success</th><th>Understood</th><th>Ease (median)</th><th>Time (median)</th><th>Verdict</th><th>Answers</th></tr></thead><tbody id="rBody"></tbody></table></div>
-  <div class="card tw"><h2>Testers</h2><table><thead><tr><th>First name</th><th>City</th><th>Describes themselves as</th><th>Train trips</th><th>Tasks answered</th><th>Status</th><th>Date</th></tr></thead><tbody id="rWho"></tbody></table></div>
+  <p class="muted" id="rEdit" role="status">You can edit this hub: tester names and cities, the verdict and team notes for each design, and the team summary. Changes save as you make them.</p>
+  <div class="card"><h2>Team summary</h2><label for="hSum" class="muted">What we learned and what we will do next</label><textarea id="hSum"></textarea></div>
+  <div class="card tw"><table><thead><tr><th>Design item</th><th>Testers</th><th>Task success</th><th>Understood</th><th>Ease (median)</th><th>Time (median)</th><th>Verdict</th><th>Answers</th><th>Team notes</th></tr></thead><tbody id="rBody"></tbody></table></div>
+  <div class="card tw"><h2>Testers</h2><table><thead><tr><th>First name</th><th>City</th><th>Describes themselves as</th><th>Train trips</th><th>Tasks answered</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="rWho"></tbody></table></div>
   <p id="rConf"></p>
   <div class="card"><h2>Written comments</h2><ul id="rNotes" class="steps"></ul></div>
   <div class="card"><h2>Add answer codes</h2><p class="muted">Testers whose answers could not be saved automatically get a code to send you. Paste one or more codes here. They are kept in this browser, and in the shared results if you own this page.</p>
