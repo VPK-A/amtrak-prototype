@@ -25,6 +25,8 @@ The main parts (Results, Fare selection, Messages) run in a rotating order. The 
 
 The welcome screen has a second button that skips straight to the optional Discounts part. In the test, the app sits 8px under the task box: the room the app leaves for a phone status bar is dropped (`figlayer3.css`).
 
+The thank-you screen has **Copy my results**, which copies the tester's own answers as plain text to paste into Teams. The results page has **Copy results**, which copies the summary table and comments the same way.
+
 Not in the test anymore: the Compare fares task and the question about a preselected fare (removed in the script doc), the tasks removed in the script doc (reading one alert, finding the price explanation, filters that match no trains), Discount language in the main flow (moved to the optional part), Prices explained B, the “Clear all filters” version, Compare classes A, Pass Rider pricing, and the guided, expand, compare and room-first fare layouts. Their code stays in the test layer, unused.
 
 The discount part uses the travelers on the Figma traveler screen: 2 adults, 1 senior and 1 child, with a Disability discount on Traveler 1. That is a senior discount and 2 others, so the named card label reads “Senior discount will be applied +2”. In the first task the tester adds the senior. The mini cart shows the same travelers: $140.00 before savings, $115.50 after.

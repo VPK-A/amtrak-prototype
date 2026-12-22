@@ -54,12 +54,14 @@
   <h1>Thank you</h1>
   <p>Your answers help decide which designs are ready to build.</p>
   <p id="saveStatus" class="status warn" role="status">Saving your answers…</p>
+  <div class="card"><p class="muted">Want to share what you answered? Copy your results and paste them into Teams.</p><button class="btn sec" id="copyMine" type="button">Copy my results</button><div class="code" id="mineText" hidden></div></div>
   <div id="codeBox" class="card" hidden><p class="muted">Your answer code</p><div class="code" id="code"></div><button class="btn" id="copy" type="button">Copy the code</button></div>
 </div></div>
 
 <div id="results" class="page" hidden><div class="col wide">
   <h1>Results so far</h1>
   <p class="muted" id="rNote"></p>
+  <button class="btn sec" id="copyAll" type="button">Copy results</button><div class="code" id="allText" hidden></div>
   <div class="card tw"><table><thead><tr><th>Design item</th><th>Testers</th><th>Task success</th><th>Understood</th><th>Ease (median)</th><th>Time (median)</th><th>Verdict</th><th>Answers</th></tr></thead><tbody id="rBody"></tbody></table></div>
   <p id="rConf"></p>
   <div class="card"><h2>Written comments</h2><ul id="rNotes" class="steps"></ul></div>

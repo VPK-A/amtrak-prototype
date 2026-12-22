@@ -162,6 +162,38 @@
     function sel() { var r = document.createRange(); r.selectNodeContents($('code')); var g = getSelection(); g.removeAllRanges(); g.addRange(r); try { if (document.execCommand('copy')) done(); } catch (e) {} }
   };
 
+  /* ----- copy as text, for pasting into Teams ----- */
+  function copyText(text, btn, box, label) {
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 2500); };
+    var sel = function () { box.textContent = text; box.hidden = false; var r = document.createRange(); r.selectNodeContents(box); var g = getSelection(); g.removeAllRanges(); g.addRange(r); try { if (document.execCommand('copy')) done(); } catch (e) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, sel); else sel();
+  }
+  function ansText(q, a) {
+    if (a == null || a === '') return null;
+    if (q.type === 'choice') return q.opts[a] == null ? null : q.opts[a];
+    if (q.type === 'ease') return a + ' of 5';
+    return '“' + String(a).slice(0, 500) + '”';
+  }
+  function myResults() {
+    var out = ['Train booking test: my results', 'Test ' + R.rid + (R.t0 && R.t1 ? ', about ' + Math.max(1, Math.round((R.t1 - R.t0) / 60000)) + ' min' : '')];
+    PARTS.forEach(function (p) {
+      var rows = [];
+      TASKS.filter(function (t) { return t.part === p.id; }).forEach(function (t) {
+        var x = R.tasks[t.id]; if (!x || !x.a) return;
+        var vr = (t.variants || []).filter(function (v) { return v.id === x.v; })[0];
+        rows.push('• ' + t.item + (vr ? ' (' + vr.label + ')' : '') + (t.kind === 'do' ? ': ' + (x.ok === true ? 'done' : 'could not do it') : ''));
+        t.qs.forEach(function (q) { var s = ansText(q, x.a[q.id]); if (s) rows.push('   ' + q.q.replace(/ \(optional\)$/, '') + ' ' + s); });
+      });
+      if (rows.length) out.push('', p.name.toUpperCase()); out = out.concat(rows);
+    });
+    var o = R.overall || {};
+    if (o.conf != null || o.change) { out.push('', 'OVERALL'); if (o.conf != null) out.push('• I could book a train trip with this app without help: ' + o.conf + ' of 5'); if (o.change) out.push('• One thing to change: “' + String(o.change).slice(0, 500) + '”'); }
+    return out.join('\n');
+  }
+  $('copyMine').onclick = function () { copyText(myResults(), $('copyMine'), $('mineText'), 'Copy my results'); };
+  var allLines = [];
+  $('copyAll').onclick = function () { copyText(allLines.join('\n'), $('copyAll'), $('allText'), 'Copy results'); };
+
   /* ----- results (editors) ----- */
   function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
   function pct(n, d) { return d ? Math.round(n / d * 100) : null; }
@@ -188,7 +220,9 @@
     var fin = all.filter(function (r) { return r.t1; }).length;
     $('rNote').textContent = all.length + (all.length === 1 ? ' tester' : ' testers') + ' so far, ' + fin + ' finished. Approve: success and understanding at 80% or more and ease 4 or more. Revise: 60 to 79%, or ease 3 to 3.9. Redesign: below that.';
     var body = $('rBody'), notes = $('rNotes'); body.textContent = ''; notes.textContent = '';
+    allLines = ['Train booking test: results so far', $('rNote').textContent];
     PARTS.forEach(function (p) {
+      allLines.push('', (p.sprint + ' · ' + p.name).toUpperCase());
       var hr = el('tr'); var hc = el('th', '', p.sprint + ' · ' + p.name); hc.colSpan = 8; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
       TASKS.filter(function (t) { return t.part === p.id; }).forEach(function (t) {
         var allRecs = all.map(function (r) { return r.tasks[t.id]; }).filter(function (x) { return x && x.a; });
@@ -217,6 +251,8 @@
             recs.forEach(function (x) { var a = x.a[q.id]; if (typeof a === 'string' && a) notes.appendChild(el('li', '', t.item + (vr ? ' (' + vr.label + ')' : '') + ': “' + a.slice(0, 500) + '”')); });
           }
         });
+        allLines.push('• ' + t.item + (vr ? ' (' + vr.label + ')' : '') + ': ' + n + (n === 1 ? ' tester' : ' testers') + (m.succ == null ? '' : ', success ' + m.succ + '%') + (m.comp == null ? '' : ', understood ' + m.comp + '%') + (m.ease == null ? '' : ', ease ' + m.ease) + (time == null ? '' : ', ' + Math.round(time / 1000) + ' s') + ' · ' + v[1]);
+        if (n) [].forEach.call(cd.children, function (d) { allLines.push('   ' + d.textContent); });
         tr.appendChild(cd); body.appendChild(tr);
         });
       });
@@ -225,6 +261,7 @@
     $('rConf').textContent = conf == null ? 'No overall ratings yet.' : 'Overall: “I could book a train trip with this app without help”, median ' + conf + ' of 5.';
     all.forEach(function (r) { var a = r.overall && r.overall.change; if (typeof a === 'string' && a) notes.appendChild(el('li', '', 'One thing to change: “' + a.slice(0, 500) + '”')); });
     if (!notes.children.length) notes.appendChild(el('li', '', 'No written comments yet.'));
+    allLines.push('', $('rConf').textContent, '', 'WRITTEN COMMENTS'); [].forEach.call(notes.children, function (li) { allLines.push('• ' + li.textContent); });
   }
   $('resLinkA').onclick = $('resLinkB').onclick = openResults;
   $('rBack').onclick = function () { if (window.innerWidth >= 760) show('gate'); else show('welcome'); };
