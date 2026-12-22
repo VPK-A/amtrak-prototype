@@ -9,6 +9,8 @@
    The script doc is the source for which tasks and questions run: R2, R4, the R7 task, R10, F2 and the F1 question about a preselected fare were removed there, so they are removed here.
    Parts: R, F and T are the main test (their order rotates). D is optional and is offered after them.
    Fare selection: every layout opens with only the class of service chosen (FIG.start 'class'); no room and no fare is selected.
+   swap: two tasks in a row with the same swap value are shown in either order, by tester. track: records something the tester did, without affecting success.
+   options: a third value on a 'pick' option is a second image; tapping the option switches between them.
    auto: true on a 'do' task whose goal is a choice (a fare, a room, a save): once ok() is true the test moves on to the questions by itself.
    Tasks where the tester has to read the screen they reach keep the Done button, so they are not cut off while reading. */
 var EASE = { id: 'ease', type: 'ease', q: 'How easy was that?' };
@@ -16,7 +18,7 @@ var PARTS = [
   { id: 'R', name: 'Results page', sprint: 'Sprint 5 designs' },
   { id: 'F', name: 'Fare selection', sprint: 'Sprint 6 designs' },
   { id: 'T', name: 'Messages', sprint: 'Toast placement' },
-  { id: 'D', name: 'Discounts', sprint: 'Discount exploration (optional)', optional: true, mins: 5 }
+  { id: 'D', name: 'Discounts', sprint: 'Discount exploration (optional)', optional: true, mins: 7 }
 ];
 var AL = [
   { id: 'chevron', label: 'V1: one alert open, arrow below', fig: { alerts: 'chevron' } },
@@ -52,9 +54,11 @@ var DS = [
   { id: 'general', label: 'General: “Your discounts will be applied in your cart”', fig: { disc: 'Your discounts will be applied in your cart', discMode: 'card' } },
   { id: 'savings', label: 'General: “Savings will be applied in your cart”', fig: { disc: 'Savings will be applied in your cart', discMode: 'card' } }
 ];
-var MC = [
-  { id: 'inline', label: '01 Inline savings', fig: { fare: 'nested', mc: 'inline' } },
-  { id: 'breakdown', label: '02 Savings breakdown', fig: { fare: 'nested', mc: 'breakdown' } }
+/* Asked after each mini cart, word for word the same, so the two can be compared. */
+var MCQ = [
+  { id: 'src', type: 'choice', q: 'Where do those savings come from?', correct: 0, opts: ['Our traveler discounts, taken off the Sale fare', 'Only from choosing the Sale fare', 'The sale and our discounts added together', 'Not sure'] },
+  { id: 'who', type: 'choice', q: 'Could you tell which travelers got a discount?', opts: ['Yes', 'No', 'Not sure'] },
+  { id: 'sure', type: 'ease', q: 'How sure are you that all your discounts were applied?', lo: 'Not sure', hi: 'Very sure' }, EASE
 ];
 var tp = function (s) { return s.top || {}; }, ui = function (s) { return (s.fig && s.fig.ui) || {}; }, has = function (s, t) { return s.info.indexOf(t) >= 0; };
 var TASKS = [
@@ -146,20 +150,36 @@ var TASKS = [
     ask: 'Here are three ways to word the discount line on each train. Swipe sideways to see them all.', options: [['A', 'dx-named.png'], ['B', 'dx-general.png'], ['C', 'dx-savings.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2”', 'B: “Your discounts will be applied in your cart”', 'C: “Savings will be applied in your cart”', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
-  { id: 'D4s', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: finding the savings', kind: 'do', vkey: 'mc', variants: MC, preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't4', cls: 'Coach' } },
-    ask: 'You chose Coach on the 10:35 am train for 4 travelers. Choose the Sale fare, then find out how much you save.',
-    ok: function (s, m, v) { return tp(s).s === 's5fare' && tp(s).fare === 'Sale' && (v !== 'breakdown' || !!ui(s).mc); },
-    qs: [{ id: 'pay', type: 'choice', q: 'How much is the Sale fare for everyone?', correct: 1, opts: ['$140.00', '$115.50', '$24.50', 'Not sure'] },
-      { id: 'save', type: 'choice', q: 'How much do you save?', correct: 0, opts: ['$24.50', '$35.00', '$115.50', 'Not sure'] },
-      { id: 'why', type: 'choice', q: 'Could you tell which discounts you got?', opts: ['Yes', 'No', 'Not sure'] }, EASE] },
-  { id: 'D5s', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: how much breakdown to show', kind: 'pick',
-    ask: 'Here are three ways the bottom of the screen can show your savings. Swipe sideways to see them all.', options: [['A', 'mc-inline.png'], ['B', 'mc-closed.png'], ['C', 'mc-open.png']],
-    qs: [{ id: 'pick', type: 'choice', q: 'How much detail about your savings do you want here?', opts: ['A: the old and new price only', 'B: a “Savings applied” row I can open', 'C: the full breakdown, already open', 'No preference'] },
-      { id: 'why', type: 'text', q: 'Why? (optional)' }] },
-  { id: 'D6s', part: 'D', stories: 'Discount exploration', item: 'Sale tag and discounts across the flow', kind: 'look', preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't4', cls: 'Coach' }, fig: { fare: 'nested', mc: 'inline' } },
-    ask: 'Look at the green “Sale” tag on Coach near the top of this screen.',
-    qs: [{ id: 'sale', type: 'choice', q: 'What does the “Sale” tag tell you?', correct: 0, opts: ['A lower-priced Sale fare is available in this class', 'My discounts have been applied', 'Only a few seats are left', 'Not sure'] },
-      { id: 'clear', type: 'ease', q: 'How clear is the “Sale” tag?', lo: 'Confusing', hi: 'Clear' },
+  /* The Sale tag on its own first: one adult, no discounts, so the Sale price is not mixed up with traveler discounts. */
+  { id: 'D7', part: 'D', stories: 'NMA-755, 1714', item: 'Sale tag: from the tag to the Sale fare', kind: 'do', auto: true, preset: { outcome: 'results', fig: { fare: 'nested' } },
+    ask: 'For this one, you are traveling alone with no discounts. Coach on the 10:35 am train has a “Sale” tag. Tap Coach, then choose the fare the tag is about.',
+    ok: function (s) { return tp(s).s === 's5fare' && tp(s).trip === 't4' && tp(s).fare === 'Sale'; },
+    qs: [{ id: 'tag', type: 'choice', q: 'What did the “Sale” tag on the train list tell you?', correct: 0, opts: ['Coach has a lower-priced Sale fare', 'Every Coach fare is on sale', 'My own discounts were taken off', 'Not sure'] },
+      { id: 'get', type: 'choice', q: 'How do you get the Sale price?', correct: 0, opts: ['Choose the Sale fare', 'Choose any Coach fare', 'Enter a code', 'Not sure'] },
+      { id: 'clear', type: 'ease', q: 'How clear is the “Sale” tag?', lo: 'Confusing', hi: 'Clear' }, EASE] },
+  /* Two mini carts. Every tester tries both; swap puts them in either order. The savings drawer always starts closed and opens on a tap.
+     Each has its own train, so the amounts from the first do not answer the second. */
+  { id: 'D8i', part: 'D', swap: 'mc', stories: 'NMA-773, 1091', item: 'Mini cart: simple strikethrough', kind: 'do', preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't4', cls: 'Coach' }, fig: { fare: 'nested', mc: 'inline' } },
+    ask: 'You are booking the 10:35 am train for 4 travelers with discounts. Choose the Sale fare. Then use the bottom of the screen to find your total and how much you save.',
+    ok: function (s) { return tp(s).s === 's5fare' && tp(s).fare === 'Sale'; },
+    qs: [{ id: 'pay', type: 'choice', q: 'What is the total for everyone?', correct: 1, opts: ['$140.00', '$115.50', '$24.50', 'Not sure'] },
+      { id: 'save', type: 'choice', q: 'How much do you save?', correct: 0, opts: ['$24.50', '$35.00', '$115.50', 'Not sure'] }].concat(MCQ) },
+  { id: 'D8d', part: 'D', swap: 'mc', stories: 'NMA-773, 1091', item: 'Mini cart: savings drawer, starts closed', kind: 'do', preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't7', cls: 'Coach' }, fig: { fare: 'nested', mc: 'breakdown' } },
+    ask: 'You are booking the 2:15 pm train for 4 travelers with discounts. Choose the Sale fare. Then use the bottom of the screen to find your total and how much you save.',
+    ok: function (s) { return tp(s).s === 's5fare' && tp(s).fare === 'Sale'; },
+    track: { id: 'opened', label: 'Opened the savings drawer on their own', on: function (s) { return !!ui(s).mc; } },
+    qs: [{ id: 'pay', type: 'choice', q: 'What is the total for everyone?', correct: 1, opts: ['$112.00', '$92.40', '$19.60', 'Not sure'] },
+      { id: 'save', type: 'choice', q: 'How much do you save?', correct: 0, opts: ['$19.60', '$28.00', '$92.40', 'Not sure'] }].concat(MCQ) },
+  { id: 'D9', part: 'D', stories: 'NMA-764, 1091', item: 'Savings drawer: how the Sale fare and discounts connect', kind: 'do', preset: { outcome: 'results', disc: 'pwd', pax: DPAX, open: { trip: 't4', cls: 'Coach', fare: 'Sale' }, fig: { fare: 'nested', mc: 'breakdown' } },
+    ask: 'The Sale fare is already chosen on the 10:35 am train. Find out how much your mother, the senior, pays.',
+    ok: function (s) { return tp(s).s === 's5fare' && !!ui(s).mc; },
+    qs: [{ id: 'mom', type: 'choice', q: 'How much does your mother pay?', correct: 1, opts: ['$35.00', '$31.50', '$17.50', 'Not sure'] },
+      { id: 'struck', type: 'choice', q: 'What is the crossed-out $35.00 next to her price?', correct: 0, opts: ['The Sale fare, before her senior discount', 'The regular Coach fare, before the sale', 'What she saves', 'Not sure'] },
+      { id: 'part', type: 'choice', q: 'Does “Total savings” include the money you save by choosing Sale over a higher fare?', correct: 1, opts: ['Yes', 'No, only our traveler discounts', 'Not sure'] }, EASE] },
+  { id: 'D10', part: 'D', stories: 'NMA-773, 1091', item: 'Mini cart: strikethrough or savings drawer', kind: 'pick',
+    ask: 'Here are the two versions you tried. Swipe sideways to see both. Tap B to open and close it.', options: [['A', 'mc-inline.png'], ['B', 'mc-closed.png', 'mc-open.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which would you want when you book?', opts: ['A: the old and new price only', 'B: a “Savings applied” row I can open', 'No preference'] },
+      { id: 'trust', type: 'choice', q: 'Which makes you more sure that every discount was applied?', opts: ['A: the old and new price only', 'B: a “Savings applied” row I can open', 'Both the same'] },
       { id: 'flow', type: 'choice', q: 'Where should your discounts show?', opts: ['Everywhere a price appears: train list, fares and cart', 'From fare selection onward', 'Only in the cart', 'No preference'] },
-      { id: 'why', type: 'text', q: 'Anything about discounts that was unclear? (optional)' }] }
+      { id: 'why', type: 'text', q: 'Why? Was anything about the sale or your discounts unclear? (optional)' }] }
 ];

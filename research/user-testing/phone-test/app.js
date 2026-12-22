@@ -63,7 +63,9 @@
     if (m.type === 'state' && armed && cur && cur.kind === 'do' && !$('task').hidden) onState(m.state);
   });
   function onState(s) {
-    var rec = R.tasks[cur.id]; if (!rec || rec.ok) return;
+    var rec = R.tasks[cur.id]; if (!rec) return;
+    try { if (cur.track && $('back').hidden && cur.track.on(s)) rec.a[cur.track.id] = 1; } catch (e) {}
+    if (rec.ok) return;
     if (location.protocol === 'file:') window.__s = s;
     var hit = false; try { hit = !!(cur.ok && cur.ok(s, mem, vdef && vdef.id)); } catch (e) {}
     if (hit) { rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = cur.auto ? 'Recorded. Moving to the questions.' : 'Recorded. Tap Done when you are ready.';
@@ -73,11 +75,15 @@
 
   if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return vdef && vdef.id; }; window.__R = function () { return R; }; window.__pk = function (r) { return unpack(JSON.parse(JSON.stringify(pack(r)))); }; } /* local test hooks only */
   /* ----- flow ----- */
-  function partTasks(pid) { return TASKS.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); }); }
+  function partTasks(pid) {
+    var l = TASKS.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); });
+    for (var i = 0; i + 1 < l.length; i++) if (l[i].swap && l[i].swap === l[i + 1].swap) { if (hash(rid + l[i].swap) % 2) l.splice(i, 2, l[i + 1], l[i]); i++; }
+    return l;
+  }
   function startPart() { list = partTasks(R.order[partI]); idx = 0; runTask(); }
   function runTask() {
     cur = list[idx]; vdef = variantOf(cur); mem = {};
-    R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, a: {} }; if (vdef) R.tasks[cur.id].v = vdef.id;
+    R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, a: {} }; if (vdef) R.tasks[cur.id].v = vdef.id; if (cur.track) R.tasks[cur.id].a[cur.track.id] = 0;
     $('meta1').textContent = 'Part ' + (partI + 1) + ' · Task ' + (idx + 1) + ' of ' + list.length; $('meta2').textContent = 'Test ' + rid;
     $('bar').style.width = Math.round(idx / list.length * 100) + '%';
     $('ask').textContent = (vdef && cur.vask && cur.vask[vdef.id]) || cur.ask; $('live').textContent = '';
@@ -86,7 +92,7 @@
     $('back').hidden = true; $('done').hidden = false;
     var opts = $('opts'), pick = cur.kind === 'pick'; opts.textContent = ''; opts.hidden = !pick; frame.hidden = pick;
     show('task');
-    if (pick) { $('load').hidden = true; cur.options.forEach(function (o) { var f = el('figure'); f.appendChild(el('figcaption', '', 'Option ' + o[0])); var i = el('img'); i.src = 'img/' + o[1]; i.alt = 'Option ' + o[0]; f.appendChild(i); opts.appendChild(f); }); }
+    if (pick) { $('load').hidden = true; cur.options.forEach(function (o) { var f = el('figure'); f.appendChild(el('figcaption', '', 'Option ' + o[0])); var i = el('img'); i.src = 'img/' + o[1]; i.alt = 'Option ' + o[0]; if (!o[2]) f.appendChild(i); else { var b = el('button', 'flip'), pre = new Image(); pre.src = 'img/' + o[2]; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Option ' + o[0] + ', savings row. Tap to open or close'); i.alt = ''; b.appendChild(i); b.onclick = function () { var op = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(op)); i.src = 'img/' + o[op ? 2 : 1]; }; f.appendChild(b); } opts.appendChild(f); }); }
     else { $('load').hidden = false; send(presetOf(cur, vdef)); }
     tStart = Date.now();
   }
@@ -340,6 +346,7 @@
         }
         tr.appendChild(cv);
         var cd = el('td', 'dist');
+        if (t.track) cd.appendChild(el('div', '', t.track.label + ': ' + recs.filter(function (x) { return x.a[t.track.id] === 1; }).length + ' of ' + n));
         t.qs.forEach(function (q) {
           if (q.type === 'choice') {
             var cnt = q.opts.map(function () { return 0; }); recs.forEach(function (x) { var a = x.a[q.id]; if (typeof a === 'number' && cnt[a] != null) cnt[a]++; });

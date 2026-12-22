@@ -53,7 +53,7 @@
       if (p.filt) return until('#device .pane:last-child .s5-list', function () { s5().filt = Object.assign(s5NoFilt(), p.filt); render(); setTimeout(done, 300); });
       if (p.info) return until('#device .pane:last-child .s5-list', function () { openInfo(p.info); setTimeout(done, 300); });
       if (!p.open) return until('#device .pane:last-child .s5-list', function () { setTimeout(done, 150); });
-      until('#device .pane:last-child .s5-trip[data-trip="' + p.open.trip + '"] [data-a="s5-fare"][data-cls="' + p.open.cls + '"]', function (c) { c.click(); setTimeout(done, 400); });
+      until('#device .pane:last-child .s5-trip[data-trip="' + p.open.trip + '"] [data-a="s5-fare"][data-cls="' + p.open.cls + '"]', function (c) { c.click(); if (!p.open.fare) return setTimeout(done, 400); until('#device .pane:last-child [data-a="s5-pick"][data-v="' + p.open.fare + '"]', function (f) { setTimeout(function () { (document.querySelector('#device .pane:last-child [data-a="s5-pick"][data-v="' + p.open.fare + '"]') || f).click(); setTimeout(done, 400); }, 300); }); });
     });
   }
   window.addEventListener('message', function (e) {

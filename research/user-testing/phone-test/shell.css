@@ -42,7 +42,7 @@ textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid
 .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .frame .load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5a626d;background:#fff;font-size:15px}
 .opts{position:absolute;inset:0;display:flex;gap:12px;overflow-x:auto;overflow-y:auto;padding:12px;background:#3b4350;scroll-snap-type:x mandatory}
-.opts figure{flex:none;width:78%;margin:0;scroll-snap-align:center}.opts figcaption{color:#fff;font-weight:650;font-size:14px;padding:0 0 6px}.opts img{display:block;width:100%;height:auto;border-radius:8px}
+.opts figure{flex:none;width:78%;margin:0;scroll-snap-align:center}.opts figcaption{color:#fff;font-weight:650;font-size:14px;padding:0 0 6px}.opts img{display:block;width:100%;height:auto;border-radius:8px}.opts .flip{display:block;width:100%;padding:0;border:0;background:none;border-radius:8px;cursor:pointer}.opts .flip:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .prog{height:4px;background:#3a4656}.prog i{display:block;height:100%;background:#8fd6a2;width:0}
 [hidden]{display:none!important}
 /* desktop gate */
