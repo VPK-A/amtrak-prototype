@@ -5,8 +5,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ic = (n, cls = '') => `<span class="ads-icon ads-icon--${n}${cls ? ' ' + cls : ''}" aria-hidden="true"></span>`;
 const clone = o => JSON.parse(JSON.stringify(o));
 // Motion tokens (Amtrak mobile motion system). Starting values inside the proposed ranges; tune on devices.
-const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120 };
-const EASE = { standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
+const MT = { tap: 100, control: 200, panel: 280, shared: 360, close: 260, stagger: 35, fade: 120, nav: 380, present: 420, dismiss: 300, tab: 280 };
+const EASE = { glide: 'cubic-bezier(0.3, 0.1, 0.1, 1)', leave: 'cubic-bezier(0.4, 0, 0.8, 0.5)', standard: 'cubic-bezier(0.2, 0, 0, 1)', settle: 'cubic-bezier(0.22, 1, 0.36, 1)', exit: 'cubic-bezier(0.4, 0, 1, 1)' };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // Pass Rider default travel type: Leisure always starts selected, also for Business Pass holders (owner decision, Figma FF.29),
 // so a Pass Rider booking is never without a travel type and Find trains is never held back for one.
@@ -23,7 +23,7 @@ const fmtWeekday = s => parse(s).toLocaleDateString('en-US', { weekday: 'long' }
 const TODAY_S = iso(TODAY);
 
 // ---------- Toolbar state (shared) and per-version state ----------
-const TB = { v: 1, dev: 'iphone', orient: 'portrait', text: 100, notes: false, theme: 'light', tab: 'proto', cpn: 'current' };
+const TB = { s5rev: store.get('s4-s5rev') === '1', v: 1, dev: 'iphone', orient: 'portrait', text: 100, notes: false, theme: 'light', tab: 'proto', cpn: 'current' };
 const blankAssist = () => ({ cat: null, dis: [], wc: null, needs: [] });
 const PR_ROLE = { 'passrider-spouse': 'spouse', 'passrider-dependent': 'dependent', 'passrider-minor': 'dependent', 'passrider-retiree': 'retiree' };
 function seed(sc) {
@@ -81,7 +81,7 @@ function freshBooking(d) {
     code: null, codeText: '', codeState: '', codeSig: '', codeTries: 0, codeErr: '', modeNote: null
   };
 }
-const makeVS = (sc = 'returning') => ({ sc, outbox: [], net: 'online', entry: 'ff', token: 'valid', data: seed(sc), nav: { tab: 'book', sheet: null, cover: null, dialog: null }, toast: null });
+const makeVS = (sc = 'new') => ({ sc, outbox: [], net: 'online', entry: 'ff', token: 'valid', data: seed(sc), nav: { tab: 'book', sheet: null, cover: null, dialog: null }, toast: null });
 let VS = { 1: makeVS(), 2: makeVS(), 3: makeVS(), 4: makeVS() };
 const V = () => VS[TB.v];
 const D = () => V().data;
@@ -261,7 +261,7 @@ function netAlert(r) {
   const a = r.u.alert; if (!a) return '';
   if (a.kind === 'offline') return alertBox('warning', 'You’re offline', `Connect to the internet to ${a.what}. Everything you entered is kept.`);
   if (a.kind === 'timeout') return alertBox('warning', 'This is taking longer than usual', 'Check your connection and try again.', alertLink('retry', 'Try again'), true);
-  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true); // NMA-759 AC#3/AC#4: retry or dismiss
+  if (a.kind === 'error') return alertBox('error', a.what === 'find trains' ? 'We couldn’t search right now' : 'We couldn’t save your changes', 'Something went wrong on our side. Everything you entered is kept.', alertLink('retry', 'Try again'), true).replace('class="ads-alert ', 'class="ads-alert net-alert '); // NMA-759 AC#3/AC#4: retry or dismiss
   if (a.kind === 'custom') return alertBox(a.tone, a.title, a.text, a.action || '');
   return '';
 }
@@ -340,7 +340,7 @@ var render = function () {
   if (pendingFocus === 'title') target = $$('[data-title]', dev).filter(e => !e.closest('[inert]')).pop() ; // a screen starts on its title (station search isn't made active)
   else if (pendingFocus) target = $(pendingFocus, dev);
   else if (keep) target = $(keep, dev);
-  if (target) { target.focus({ preventScroll: pendingFocus === null }); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  if (target) { const reveal = pendingFocus !== null && pendingFocus !== 'title'; target.focus({ preventScroll: true }); if (reveal) revealInScroller(target); if (sel && target.id && '#' + CSS.escape(target.id) === keep && target.setSelectionRange) try { target.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   pendingFocus = null;
   // A screen reached by going forward starts at the top (after focus, which may have scrolled its control into view)
   const alertNow = n0.sheet && topR() ? topR().u.alert || null : null;
@@ -359,7 +359,7 @@ var render = function () {
 function renderDevice() {
   OFFLINE_TOAST = null;
   const n = nav(), overlay = !!(n.sheet || n.cover || n.dialog || n.info || n.native);
-  let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right">${ic('wifi', 'ads-icon--sm')}<span class="dev-batt"></span></span></div>`;
+  let h = `<div class="dev-status" aria-hidden="true"><span>9:41</span><span class="dev-status__right"><svg class="dev-cell" width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5.3" y="5.5" width="3" height="6.5" rx="1"/><rect x="10.7" y="3" width="3" height="9" rx="1"/><rect x="16" y="0" width="3" height="12" rx="1"/></svg><svg class="dev-wifi" width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.3 4.3a10.4 10.4 0 0 1 14.4 0"/><path d="M4.2 7.3a6.3 6.3 0 0 1 8.6 0"/><path d="M8.5 11.6 6.7 9.8a2.6 2.6 0 0 1 3.6 0z" fill="currentColor" stroke="none"/></svg><svg class="dev-batt" width="27" height="12" viewBox="0 0 27 12" fill="currentColor"><rect x="0" y="0" width="25" height="12" rx="3.8"/><rect x="26" y="4" width="1.2" height="4" rx=".6" opacity=".45"/></svg></span></div>`;
   h += `<div class="app app--${n.tab}" ${overlay ? 'inert' : ''}>${IPAD() ? ipadNav() : appHeader()}<main class="app-main" data-scroll="main" aria-label="${esc(tabLabel(n.tab))}">${TABS[n.tab]()}</main>${IPAD() ? '' : tabBar()}</div>`;
   if (n.sheet) h += renderSheet(n.sheet, !!(n.cover || n.dialog || n.info || n.native));
   if (n.cover) h += renderCover(n.cover, !!(n.dialog || n.info));
@@ -423,7 +423,7 @@ function paneHtml(r, ri, ctx) {
 }
 // Second-level screens are pushed inside the same sheet (iOS navigation): the new screen slides in from
 // the right and Back slides it out. While the slide runs, the screen it replaces stays underneath (inert).
-const NAV_MS = MT.panel;
+const NAV_MS = MT.nav;
 let navAnimT;
 function renderSheet(sh, covered) {
   const st = sh.stack, n = st.length, ipad = IPAD();
@@ -441,8 +441,8 @@ function renderSheet(sh, covered) {
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
-    sh._anim = { dir: n >= sh._n ? 'fwd' : 'back', under: replaced ? [sh._top, n - 1] : n > sh._n ? [st[n - 2], n - 2] : [sh._top, sh._n - 1], start: Date.now(), until: Date.now() + NAV_MS };
-    clearTimeout(navAnimT); navAnimT = setTimeout(() => { if (sh._anim && Date.now() >= sh._anim.until - 5) { sh._anim = null; render(); } }, NAV_MS + 10);
+    sh._anim = { dir: n >= sh._n ? 'fwd' : 'back', under: replaced ? [sh._top, n - 1] : n > sh._n ? [st[n - 2], n - 2] : [sh._top, sh._n - 1], start: Date.now(), until: Date.now() + NAV_MS + 80 };
+    clearTimeout(navAnimT); navAnimT = setTimeout(() => { if (sh._anim && Date.now() >= sh._anim.until - 5) { sh._anim = null; render(); } }, NAV_MS + 90);
   }
   if (sh._anim && Date.now() >= sh._anim.until) sh._anim = null;
   sh._n = n; sh._top = top; sh._split = splitOK || selfSplit;
@@ -500,7 +500,7 @@ function wireDevice() {
     const r = inputRoute(t); if (!r) return;
     setDraft(r, t);
     const hook = t.dataset.hook && HOOKS[t.dataset.hook]; if (hook) hook(r, t);
-    if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; setTimeout(render, 0); }
+    if (t.type === 'text' || t.type === 'tel' || t.type === 'email' || t.type === 'search' || t.type === 'password' || t.tagName === 'TEXTAREA') { if (r.u.touched) r.u.touched[t.dataset.f] = true; renderSoon(); }
     else render();
   });
   // ADS tabs: Left/Right/Home/End move between tabs and select (automatic activation)
@@ -523,6 +523,12 @@ function wireDevice() {
   });
 }
 // Inputs inside V3's inline Profile editor write to that editor, not to the profile route
+// Redraw after the current event. While a pointer is pressed it waits for the release: a redraw in between would
+// replace the button being pressed (leaving a field by tapping Save, Back or Clear) and the tap would be lost.
+let POINTER_IS_DOWN = false, RENDER_AFTER_POINTER = false;
+function renderSoon() { if (POINTER_IS_DOWN) RENDER_AFTER_POINTER = true; else setTimeout(render, 0); }
+document.addEventListener('pointerdown', () => { POINTER_IS_DOWN = true; }, true);
+{ const done = () => { POINTER_IS_DOWN = false; if (RENDER_AFTER_POINTER) { RENDER_AFTER_POINTER = false; setTimeout(render, 0); } }; document.addEventListener('pointerup', done, true); document.addEventListener('pointercancel', done, true); }
 function inputRoute(t) { const ri = riOf(t); const r = routeAt(ri); return t.closest('[data-ri-edit]') && r && r.u.edit ? r.u.edit : r; }
 function setDraft(r, t) {
   r.u.d = r.u.d || {};
@@ -560,6 +566,7 @@ A['clear-recents'] = t => dialog(Object.assign(clearDialog(), t && t.dataset && 
 // ---------- Toolbar, notes panel, scaling (outside the device) ----------
 function renderChrome() {
   setSeg('#tbDevice', TB.dev); setSeg('#tbOrient', TB.orient); if ($('#tbView')) setSeg('#tbView', TB.full ? 'full' : 'frame'); setSeg('#tbTheme', TB.theme);
+  if ($('#tbS5rev')) $('#tbS5rev').checked = !!TB.s5rev;
   $('#tbScenario').value = V().sc; $('#tbNet').value = V().net; if ($('#tbS5')) $('#tbS5').value = s5().outcome; if ($('#tbS5c')) $('#tbS5c').value = s5c(); if ($('#tbS5v')) $('#tbS5v').value = s5v(); if ($('#tbS5d')) $('#tbS5d').value = s5dm(); if ($('#tbSsv')) $('#tbSsv').value = TB.ssv === 'inset-card' ? 'inset-card' : 'inset'; $('#tbToken').value = V().token; if ($('#tbCpn')) $('#tbCpn').value = TB.cpn;
   { const k = (V().outbox || []).length + ':' + TB.v; if (typeof renderEmails === 'function' && k !== window.__mailKey) { window.__mailKey = k; renderEmails(); } }
   // Reviewer notes (outside the device): stories on this screen, open questions and things to try
@@ -579,6 +586,26 @@ const VERSION_NAMES = { 1: 'New booking', 2: 'Guided', 4: 'Compact' };
 const REVIEWED = [1], ARCHIVED = [2, 4];
 const VERSION_LINES = { 1: 'Follows Core Flow. Lists open focused editors with Cancel and Save. On iPad the parent stays on the left and the editor opens on the right.', 2: 'Shows one decision at a time, explains dependencies before they cause errors, and skips steps that don’t apply. On iPad a step rail sits beside the question.', 3: 'Fare Finder: a navy header with the booking-mode controls over a rounded light surface; stations, dates and travelers open in rounded sheets over it; the discount code sits on the surface. It also carries the Sprint 4 Fare Finder variants: traveler types, discount codes, Use points, TripLink and Pass Rider. Profile: summaries you edit in place.', 4: 'Fare Finder: a white rounded sheet with a large “Find a train” heading, compact station and date controls, and aligned rows for travelers, assistance, discounts and codes, each with its own Edit action. Booking modes sit in context under the heading. Stations, dates and traveler details open in focused sheets. Profile and Account work as in Version 1.' };
 function setSeg(sel, v) { $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+// Focus never scrolls on its own. Safari scrolls every ancestor to reveal a focused element, including the clipped device
+// frame, and it does so while a sheet is still below the screen: the sheet then rises inside a shifted frame, overshoots
+// and snaps back. So focus is set without scrolling, and a focused control is revealed only inside its own list.
+function revealInScroller(el) {
+  const dev = $('#device'); if (!dev || !el) return;
+  let sc = el.parentElement;
+  while (sc && sc !== dev && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 1)) sc = sc.parentElement;
+  if (!sc || sc === dev) return;
+  const z = dev.getBoundingClientRect().height / dev.offsetHeight || 1, t = el.getBoundingClientRect(), v = sc.getBoundingClientRect(), pad = 12 * z;
+  if (t.top < v.top + pad) sc.scrollTop -= (v.top + pad - t.top) / z; else if (t.bottom > v.bottom - pad) sc.scrollTop += (t.bottom - (v.bottom - pad)) / z;
+}
+// Safety net: anything that isn't a list (the device frame, a sheet, a screen in a push) can never stay scrolled
+document.addEventListener('scroll', e => {
+  const t = e.target, dev = $('#device');
+  if (t === document || t === document.documentElement || t === document.body) { if (TB.full && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); return; }
+  if (!dev || !(t instanceof Element) || !dev.contains(t) || (!t.scrollTop && !t.scrollLeft)) return;
+  const cs = getComputedStyle(t);
+  if (t.scrollTop && !/(auto|scroll)/.test(cs.overflowY)) t.scrollTop = 0;
+  if (t.scrollLeft && !/(auto|scroll)/.test(cs.overflowX)) t.scrollLeft = 0;
+}, true);
 function scaleDevice() {
   const dev = $('#device'), stage = $('#stage'); if (!dev || !stage) return;
   // Full screen view: no mockup frame, no status bar; the app fills the window (phone width is capped on wide screens)
@@ -590,6 +617,8 @@ function scaleDevice() {
     const fw = phone ? (iw <= 500 ? iw : 430) : iw, s = phone ? fw / 390 : 1;
     dev.style.width = (fw / s) + 'px'; dev.style.height = (fh / s) + 'px'; dev.style.transform = s === 1 ? 'none' : `scale(${s})`; dev.style.setProperty('--full-scale', s);
     $('#deviceBox').style.width = fw + 'px'; $('#deviceBox').style.height = fh + 'px';
+    // A phone with a notch or Dynamic Island: the Exit pill moves into the status area so it never covers a screen title
+    const app = $('.app', dev); document.body.classList.toggle('has-notch', !!app && app.offsetTop * s >= 24);
     return;
   }
   const dims = { iphone: [390, 844], ipad: [834, 1194] }[TB.dev];
@@ -611,6 +640,8 @@ function wireToolbar() {
   window.addEventListener('hashchange', () => { if (location.hash === '#full' && !TB.full) setFull(true); });
   if (location.hash === '#full') TB.full = true; // a link ending in #full opens straight into the full screen view
   seg('#tbTheme', v => { TB.theme = v; render(); });
+  // Sprint 5 review: limits the prototype to Sprint 5 scope (see s5rev() in results.js). Kept across reloads.
+  if ($('#tbS5rev')) $('#tbS5rev').addEventListener('change', e => { TB.s5rev = e.target.checked; store.set('s4-s5rev', TB.s5rev ? '1' : '0'); if (typeof s5RevApply === 'function') s5RevApply(); render(); });
   $('#tbScenario').addEventListener('change', e => { const loc = locOf(); const v = V(); const keep = { net: v.net, entry: v.entry, token: v.token }; VS[TB.v] = Object.assign(makeVS(e.target.value), keep); goLoc(loc.startsWith('verify') ? 'tab:book' : loc); });
   $('#tbReset').addEventListener('click', () => { VS = { 1: makeVS(), 2: makeVS(), 3: makeVS(), 4: makeVS() }; goLoc('tab:book'); toast('Demo reset: all four versions are back to the default scenario', 'info'); });
   window.addEventListener('resize', scaleDevice);
@@ -628,6 +659,7 @@ function wireToolbar() {
   $('#tbToken').addEventListener('change', e => { V().token = e.target.value; render(); });
   if ($('#tbCpn')) $('#tbCpn').addEventListener('change', e => { TB.cpn = e.target.value; render(); });
   $('#tbScenario').innerHTML = SCENARIOS.filter(([k]) => !['mi', 'intl', 'unverified'].includes(k)).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+  if (typeof s5RevMenus === 'function') s5RevMenus(); // Sprint 5 review kept from the last visit: limit the menus
 }
 
 // ---------- Select menu ----------

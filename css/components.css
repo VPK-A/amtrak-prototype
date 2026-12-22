@@ -228,7 +228,7 @@
 .ads-control--lg { height: var(--ads-size-interactive-lg); padding: 0 var(--ads-space-16); }
 .ads-control--textarea { height: auto; min-height: var(--ads-size-interactive-xl); padding: var(--ads-space-12); align-items: flex-start; }
 .ads-control--textarea > textarea { resize: vertical; min-height: 96px; }
-.ads-control:has(:disabled) { --_border: var(--ads-border-disabled); background: var(--ads-background-interactive-secondary-disabled); color: var(--ads-content-text-disabled); }
+.ads-control:has(> input:disabled, > select:disabled, > textarea:disabled) { --_border: var(--ads-border-disabled); background: var(--ads-background-interactive-secondary-disabled); color: var(--ads-content-text-disabled); }
 .ads-control--select > select { padding-right: var(--ads-space-32); cursor: pointer; }
 .ads-control--select > .ads-icon { position: absolute; right: var(--ads-space-12); pointer-events: none; }
 .ads-control--select:has(select:open) { --_border: var(--ads-border-brand); --_border-w: 2px; }

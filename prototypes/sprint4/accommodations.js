@@ -18,10 +18,10 @@
 // ---------- Prototype controls (Sprint 6) ----------
 const S6_BAL = [['ok', '12,450 points (enough to book)'], ['low', '60 points (fewer than 100)']];
 const S6_LVL = [['both', 'Upper and lower available'], ['nolower', 'Lower level sold out'], ['noupper', 'Upper level sold out']];
-const S6_FFPTS = [['later', 'Sign in after choosing a fare (Sprint 4)'], ['prompt', 'Ask to sign in when turned on (NMA-691)']];
+const S6_FFPTS = [['prompt', 'Ask to sign in when turned on (NMA-691, default)'], ['later', 'Sign in after choosing a fare (Sprint 4)']]; // design update 14 Dec 2026: the NMA-691 prompt is the default for guests
 const s6Bal = () => (typeof TB !== 'undefined' && TB.s6bal === 'low') ? 60 : 12450;
 const s6LvlAvail = () => { const v = typeof TB !== 'undefined' && TB.s6lvl; return { upper: v !== 'noupper', lower: v !== 'nolower' }; };
-const s6FfPrompt = () => typeof TB !== 'undefined' && TB.s6ff === 'prompt';
+const s6FfPrompt = () => typeof TB === 'undefined' || TB.s6ff !== 'later';
 (function s6Controls() {
   if (typeof document === 'undefined') return;
   const wire = (id, opts, key) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); el.value = TB[key] || opts[0][0]; el.addEventListener('change', e => { TB[key] = e.target.value; render(); }); };
@@ -217,3 +217,7 @@ function s6SignInForPoints(where, focus) {
 const S6_EXIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s6-exit" aria-label="Revise search">${ic('edit')}</button>`;
 A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go back to Fare Finder with your search filled in. The trips, classes and fares you chose aren’t kept.', returnFocus: '.pane:last-child [data-a="s6-exit"]',
   actions: [['Revise search', 'primary', () => { D().s5sel = {}; const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1; if (i < 0) return; popTo(i); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Stay here', 'secondary', null]] });
+
+// Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
+// Sort and filter and Compare classes stay bottom sheets (with the Options menu).
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-refund'].includes(k)) INFO[k].dlg = true;

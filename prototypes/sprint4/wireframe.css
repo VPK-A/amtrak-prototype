@@ -84,8 +84,9 @@ body, .ads-root, .device, .device * { font-family: "Patrick Hand", "Comic Neue",
 .device .ads-link, .device .linkbtn { color: var(--ads-content-text-link); text-decoration-thickness: 1.5px; }
 /* Controls like the kit: black-filled checks and radios, black switch with a white knob */
 .device .ads-choice input:checked + .ads-choice__control { color: var(--wf-ink); }
-.device .ads-switch__track { border: var(--wf-line); background: var(--ads-background-surface-sunken); }
+.device .ads-switch__track { box-shadow: inset 0 0 0 2px var(--wf-ink); background: var(--ads-background-surface-sunken); }
 .device .ads-switch input:checked + .ads-switch__track { background: var(--wf-ink); }
+.device .ads-switch input:not(:checked) + .ads-switch__track::after { box-shadow: 0 0 0 1.5px var(--wf-ink); }
 .device .ads-tab[aria-selected="true"] { color: var(--ads-content-text-primary); }
 .device .ads-tabs { border-bottom: var(--wf-line); }
 .device .ads-accordion { border-bottom-color: var(--ads-border-subtle); }

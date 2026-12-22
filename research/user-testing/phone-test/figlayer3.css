@@ -1,0 +1,31 @@
+/* Mini cart with savings (Discount Exploration 01 and 02) */
+.fig .fg3-foot{display:flex;flex-direction:column;background:#fff}
+.fig .fg3-row{display:flex;align-items:center;gap:16px;padding:12px 20px 0}
+.fig .fg3-row .ads-btn{flex:1;min-width:0}
+.fig .fg3-price{display:flex;flex-direction:column;margin:0;min-width:128px}
+.fig .fg3-price__l{font-size:12px;line-height:16px;color:#3d3833}
+.fig .fg3-price__v{display:flex;align-items:center;gap:4px;font-size:20px;line-height:24px;font-weight:600;color:#051231}
+.fig .fg3-price__s{font-size:11px;line-height:14px;color:#3d3833}
+.fig .fg3-was{font-size:13px;font-weight:400;color:#6b635c;text-decoration:line-through}
+.fig .fg3-ic{width:16px;height:16px;color:#1d7e38;flex:none}
+.fig .fg3-sav{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:44px;padding:8px 20px;border:0;border-bottom:1px solid #ded7d2;background:#fff;font:inherit;font-size:13px;line-height:20px;color:#051231;cursor:pointer}
+.fig .fg3-sav__l{display:flex;align-items:center;gap:6px;flex:1;font-weight:600;text-align:left}
+.fig .fg3-sav__v{display:flex;align-items:center;gap:6px;font-weight:600}
+.fig .fg3-sav>.ads-icon{width:12px;height:12px;flex:none}
+.fig .fg3-dl{margin:0;padding:8px 20px 12px;border-bottom:1px solid #ded7d2;font-size:13px;line-height:20px;color:#051231}
+.fig .fg3-dl>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.fig .fg3-dl dd{margin:0;display:flex;gap:6px;align-items:center}
+.fig .fg3-dl__t{font-weight:600;border-top:1px solid #ded7d2;margin-top:4px;padding-top:8px!important}
+/* Trip details: amenities listed with their descriptions, nothing to open */
+.fig .pane--fg3list details>summary{pointer-events:none}
+.fig .pane--fg3list details>summary .ads-icon:last-child{display:none}
+/* Toast under the header */
+.fig-tt .toast-wrap{bottom:auto!important;top:87px}
+/* The test page has its own bar above the app, so the room the app leaves for a phone status bar is dropped:
+   the header row (title and buttons) starts 8px below the task box. */
+html.fig .device .psheet.psheet--full{padding-top:3px!important}
+html.fig .device .ads-sheet-header{padding-top:8px!important;min-height:0!important;height:auto!important}
+html.fig .device.device--iphone.device--portrait .ads-appheader{padding-top:8px!important}
+
+/* The 10:35 am train lists a private room on fare selection only; its results card keeps the two classes in the design */
+html.fig .s5-trip[data-trip="t4"] [data-a="s5-fare"][data-cls="Rooms"]{display:none!important}

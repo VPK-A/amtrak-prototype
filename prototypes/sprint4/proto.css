@@ -19,12 +19,12 @@ body:not(.chrome-hidden) .main { grid-template-columns: minmax(0, 1fr) calc(var(
 .device--ipad { border-radius: 26px; box-shadow: 0 0 0 14px #111, 0 0 0 15px #444, 0 24px 60px rgb(0 0 0 / 0.3); }
 .device--iphone.device--landscape { border-radius: 40px; }
 #deviceBox { margin: 14px; }
-.dev-status { position: absolute; top: 0; left: 0; right: 0; height: 50px; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; font-size: 15px; font-weight: 600; pointer-events: none; }
+/* Figma Sprint 5 gallery (600:34080): 17px time 20px from the edge, centered 32px down; signal, Wi-Fi and a full battery */
+.dev-status { position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 17px; font-weight: 600; pointer-events: none; }
 .device--ipad .dev-status, .device--landscape .dev-status { height: 26px; padding: 0 24px; font-size: 13px; }
 .device--iphone.device--landscape .dev-status { padding: 0 56px; }
-.dev-status__right { display: flex; align-items: center; gap: 6px; }
-.dev-batt { width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; position: relative; }
-.dev-batt::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+.dev-status__right { display: flex; align-items: center; gap: 7px; }
+.dev-status svg { display: block; flex: none; }
 .app { position: absolute; inset: 50px 0 0; display: flex; flex-direction: column; }
 .device--ipad .app, .device--landscape .app { top: 26px; }
 .device--iphone.device--landscape .app { left: 44px; right: 44px; }
@@ -1022,6 +1022,11 @@ button.ss-route__item:focus-visible { outline: var(--ads-focus-ring-width) solid
 .cpn-acc.is-open .cpn-acc__chev { transform: rotate(180deg); }
 .cpn-acc__panel { padding: 0 var(--ads-space-20) var(--ads-space-20); }
 .cpn-acc .cpl { background: var(--ads-background-surface-default); }
+/* My coupons, MVP (Figma NEW_Sprint-4 2:6668, CP.1 to CP.5): read-only list, the accordion sits inside the content column, the empty list says None applicable */
+.pane--cpn-mvp .cpn-acc:not(.is-open) { margin: 0; }
+.pane--cpn-mvp .cpn-acc__head { color: var(--ads-content-text-primary); }
+.cpl-none { display: flex; align-items: center; justify-content: center; min-height: 535px; padding: var(--ads-space-16); box-sizing: border-box; background: var(--ads-background-surface-default); }
+.cpl-none__t { margin: 0; color: var(--ads-content-text-primary); font-size: var(--ads-type-body-size); font-weight: var(--ads-font-weight-semibold); line-height: 1.5; text-align: center; }
 /* Group legends read like field labels; the footer keeps the 20px page margin */
 :is(.ds-next, .device) .pane--ed legend.ads-field-label { color: var(--ads-content-text-secondary); font-size: var(--ads-type-field-label-size); line-height: var(--ads-type-field-label-line-height); font-weight: var(--ads-type-field-label-weight); }
 :is(.ds-next, .device) .pane--ed .pane__foot.ads-actionfooter { padding-left: var(--ads-space-20); padding-right: var(--ads-space-20); }
@@ -1108,6 +1113,10 @@ body.view-full .device { border-radius: 0; box-shadow: none; }
 body.view-full .dev-status { display: none; }
 body.view-full .app { inset: calc(env(safe-area-inset-top, 0px) / var(--full-scale, 1)) 0 0; } /* the inset is in screen px; the app is scaled */
 body.view-full .full-exit { display: block; position: fixed; z-index: 60; top: max(2px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 2px 10px; border: 0; border-radius: 999px; background: rgb(5 18 49 / 0.55); color: #fff; font: 600 11px/16px var(--ads-font-family); letter-spacing: 0.02em; opacity: 0.55; cursor: pointer; }
+body.view-full.has-notch .full-exit { top: calc(env(safe-area-inset-top, 0px) - 19px); left: max(12px, env(safe-area-inset-left, 0px)); transform: none; padding: 1px 8px; }
+/* The page itself never scrolls or rubber-bands in the full screen view; only the app's own lists do */
+html:has(> body.view-full), body.view-full { overscroll-behavior: none; }
+body.view-full .device { touch-action: manipulation; }
 body.view-full .full-exit:hover, body.view-full .full-exit:focus-visible { opacity: 1; outline: 2px solid #fff; outline-offset: 1px; }
 body.view-full .stage { padding: 0; margin: 0; }
 body.view-full #deviceBox { margin: 0 auto; padding: 0; flex: none; }
@@ -1140,3 +1149,17 @@ body.view-full .is-kb .pane__body { padding-bottom: var(--ads-space-16); }
 .ads-selmenu__row[aria-selected="true"] { background: var(--ads-background-surface-selected); }
 .ads-selmenu__row:focus-visible { box-shadow: inset 0 0 0 2px var(--ads-border-focus); }
 .ads-selmenu__row[aria-disabled="true"] { color: var(--ads-content-text-disabled); cursor: not-allowed; background: none; }
+/* Every render replaces the screen and restores its scroll position itself (render() in core.js), so the browser's
+   scroll anchoring only adds a second correction: at the 8-traveler limit each infant added scrolled the list 26px */
+#device [data-scroll] { overflow-anchor: none; }
+/* Motion system: the screen behind a sheet stays settled back while the sheet is up; the navigation veil dims the screen underneath */
+.has-overlay:not(.mo-reduced) .app { transform: scale(0.96); }
+.navstage__top::after, .navstage__under::after { content: ''; position: absolute; inset: 0; z-index: 5; background: #051231; opacity: 0; pointer-events: none; }
+.navstage__top, .navstage__under { will-change: transform; }
+/* Each screen in a push is opaque, so the screen underneath never shows through the one sliding over it */
+.psheet__panes, .navstage, .navstage__top, .navstage__under { background-color: inherit; }
+.dev-status > span:first-child { position: relative; top: 1px; }
+/* Prototype controls: the Sprint 5 review switch and its hint */
+.ctl__rev { gap: 0; padding-bottom: var(--ads-space-12); border-bottom: 1px solid var(--ads-border-subtle); }
+.ctl__rev .ads-switch__label { font-weight: 600; }
+.ctl__hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ads-content-text-secondary); }

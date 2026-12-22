@@ -731,8 +731,9 @@ const ASSIST_COPY = {
   largeBlocked: 'Not available with an accessible seat when you bring a wheelchair. Clear Accessible seat to choose this.',
   typeLegend: 'Type of assistance', profileTypeLegend: 'Assistance type',
   catHelp: { disability: '', station: 'Station assistance is included. The Traveler with disability discount doesn’t apply.', companion: 'Gets the Companion discount instead of other passenger discounts. Each traveler with a disability may bring one personal companion.', none: '' },
-  companionNoDisability: 'Not available yet: another traveler on this booking needs to choose “I have a disability” first.',
-  companionFull: 'Not available: each traveler with a disability may bring one personal companion, and every traveler with a disability on this booking already has one.',
+  companionNoDisability: 'Not available yet: another traveler on this booking needs to choose “I have a disability” first.', // no longer shown (design update 14 Dec 2026)
+  companionAlone: 'Not available: a personal companion travels with another traveler. Add a traveler to choose this.',
+  companionFull: 'Not available: each personal companion needs a different traveler with a disability, and there aren’t enough other travelers on this booking.',
   disLegend: 'Select applicable disabilities',
   wcQuestion: 'Will you bring a wheelchair (need wheelchair space)?',
   needsLegend: 'Do you have other needs?', needsLocked: 'Select at least one disability above to choose other needs.',
@@ -762,7 +763,7 @@ const ASSIST_COPY = {
   mobIntro: 'Amtrak trains accommodate most standard-sized wheeled mobility devices used today. If you travel with your own wheeled mobility device, review the wheeled mobility device specifications before making reservations. If you’re traveling without a wheelchair but need an accessible seat, contact us at <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a>.',
   mobCall: 'Call <a class="ads-link ads-link--sm" href="tel:18008727245">1-800-USA-RAIL</a> to share additional information or discuss specific assistance requests.', // Figma AS.15, AS.16: the phone number is the link
   mobLegend: 'Which of these do you need?',
-  mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid', 'Like a cane, crutches or a walker.']],
+  mobOpts: [['amtrak', 'I need an Amtrak wheelchair', ''], ['own', 'I travel with my own collapsible wheelchair', ''], ['aid', 'I travel with a mobility aid, like a cane, crutches or a walker', '']],
   mobShort: { amtrak: 'Amtrak wheelchair', own: 'Own collapsible wheelchair', aid: 'Mobility aid' },
   mobHelpLegend: 'Do you need help moving in the wheelchair?', mobHelpOpts: [['yes', 'Yes, I need help moving in the wheelchair'], ['no', 'No, I don’t need help']],
   mobTypeLegend: 'What type of collapsible wheelchair is it?', mobTypes: [['manual', 'Manual collapsible wheelchair'], ['power', 'Power (battery) collapsible wheelchair']],
@@ -777,7 +778,7 @@ const ASSIST_COPY = {
   // NMA-628 AC1, BR1.2 (Profile): a small or medium service animal: the skill or task and the size, both required
   saSmTitle: 'Service animal', saSmQ: 'What skill or task does your service animal provide?', saSmPick: 'Enter the skill or task and choose a size to save.',
   // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
-  needsLegendProfile: 'Do you have any other needs?', animalProfile: 'Service animal',
+  needsLegendProfile: 'Do you have other needs?', animalProfile: 'Service animal',
   saLegend: 'Do you travel with a service animal?', saOpts: [['no', 'I don’t travel with a service animal'], ['yes', 'I travel with a service animal']],
   saTask: 'What is your service animal trained to do?', saTaskLarge: 'What is your large service animal trained to do?', saTaskHelp: 'For example, guiding, alerting or retrieving items.',
   saSizeLegend: 'Size of your service animal', saSizes: [['small', 'Small'], ['medium', 'Medium']],
@@ -827,8 +828,8 @@ const ASSIST_DEMO = {
 
 // Scenarios seed one version's data. Each version keeps its own copy.
 const SCENARIOS = [
-  ['returning', 'Returning member (default)', 'Signed in. One favorite, three recent stations, nothing saved for discounts or assistance.'],
-  ['new', 'New user, no favorites or recents', 'Signed in, but no station history. Station search opens on the full list.'],
+  ['returning', 'Returning member', 'Signed in. One favorite, three recent stations, nothing saved for discounts or assistance.'],
+  ['new', 'New member, no favorites or recents (default)', 'Signed in, but no station history. Station search opens on the full list.'],
   ['assist', 'Saved assistance and PWD discount', 'Profile assistance says “I have a disability”, so a new booking starts with assistance on, Traveler 1’s answers prefilled from the profile and the PWD discount (NMA-614, NMA-612 BR6). Changes for the trip don’t change the profile.'],
   ['rpa', 'Saved RPA discount', 'Rail Passenger Association saved with a membership ID, so booking starts with that discount (NMA-612).'],
   ['mi', 'Middle initial already added', 'The one-time middle initial is saved and locked; it shows in the name (NMA-19).'],

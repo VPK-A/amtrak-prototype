@@ -708,8 +708,12 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .ss-upd .ss-group .ads-stationgroup__facility { margin-top: var(--ads-space-4); }
 .ds-next .ss-upd .ss-head--c .ss-head__title { position: relative; top: -2px; }
 /* Same station in From and To (ST.6): the group turns red, with the message under it; no field keeps the blue outline */
-.ds-next .ss-upd .ss-group--error { border-color: var(--ads-border-status-error); box-shadow: inset 0 0 0 1px var(--ads-border-status-error); }
-.ds-next .ss-upd .ss-group--error::before { background: var(--ads-border-status-error); }
+/* Same station picked twice: only the invalid cell (the one being edited) turns red; the other keeps its border (design, 21 December 2026) */
+.ds-next .ss-upd .ss-group--error { position: relative; }
+.ds-next .ss-upd .ss-group--error::after { content: ""; position: absolute; left: -1px; right: -1px; border: 1px solid var(--ads-border-status-error); pointer-events: none; z-index: 1; }
+.ds-next .ss-upd .ss-group--error-from::after { top: -1px; bottom: 50%; margin-bottom: -1px; border-radius: var(--ads-radius-4) var(--ads-radius-4) 0 0; }
+.ds-next .ss-upd .ss-group--error-to::after { top: 50%; margin-top: -1px; bottom: -1px; border-radius: 0 0 var(--ads-radius-4) var(--ads-radius-4); }
+.ds-next .ss-upd .ss-group--error .ads-swap-btn { z-index: 2; }
 .ds-next .ss-upd .ss-group--error .ads-fieldgroup__field[aria-current="true"] { outline: 0; }
 .ds-next .ss-sameerr { display: flex; align-items: center; gap: var(--ads-space-4); margin: -9px 0 0; padding-left: 2px; min-height: 15px; color: var(--ads-content-text-error); font-size: var(--ads-type-caption-size); line-height: 15px; }
 .ds-next .ss-sameerr .ads-icon { flex: none; width: 20px; height: 20px; margin: -3px 0; color: var(--ads-content-icon-error); }
@@ -1148,3 +1152,5 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 
 /* Toast, error (Figma Toast Notification Type=error, used for every offline message): background red-700 */
 .ds-next .ads-toast--error { background: var(--ads-color-red-700); }
+/* A chosen type with no follow-up questions (I do not need assistance): no space reserved below the label */
+.ds-next .assist-opt.is-selected:not(:has(> .assist-branch)) { padding-bottom: 0; }

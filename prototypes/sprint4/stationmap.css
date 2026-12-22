@@ -10,8 +10,13 @@
 .ss-myloc .ads-group__lead { color: var(--ads-content-icon-brand); }
 .ss-near__busy { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0; padding: var(--ads-space-8) var(--ads-space-4); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
 .ss-near__acts { display: flex; flex-wrap: wrap; gap: var(--ads-space-8); margin-top: var(--ads-space-4); }
-.ss-near__approx { display: flex; gap: var(--ads-space-8); margin: var(--ads-space-8) var(--ads-space-4); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
-.ss-near__approx .ads-icon { flex: none; color: var(--ads-content-icon-info); margin-top: 2px; }
+/* No icon; text lines up with the section header's text */
+.ss-near__approx { display: block; margin: 0; padding: var(--ads-space-12) var(--ads-space-20); color: var(--ads-content-text-secondary); font-size: var(--ads-type-body-small-size); }
+/* Same 12px top and bottom as a station row; the link keeps a 44px tap area without adding visible space */
+.ss-near__approx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-block: 12px; line-height: 17px; }
+.ss-near__approx > span { display: contents; }
+.ss-near__approx .ads-link { position: relative; min-height: 0; line-height: 17px; }
+.ss-near__approx .ads-link::after { content: ""; position: absolute; inset: -14px -8px; }
 .ss-dist { color: var(--ads-content-text-primary); font-weight: var(--ads-font-weight-semibold); }
 
 /* Map */
@@ -421,3 +426,29 @@
    longer lists use the inset pattern above (From / To scrolls away, search docks). The mode is measured per render. */
 .ss-v3.ss-short .ss-card { max-height: var(--ss-card-max); overflow-y: auto; overscroll-behavior: contain; margin-bottom: 0; }
 .ss-v3.ss-short .ss-card .ads-stationrow__header { top: 0; }
+
+/* Approximate location: only the shaded area, no center dot (a dot would claim a precise position) */
+.map-me.map-me--approx, .ds-next .map-me.map-me--approx { width: 0; height: 0; background: transparent; box-shadow: none; }
+.map-me.map-me--approx::before { width: var(--acc); height: var(--acc); opacity: 0.3; border: 2px solid var(--ads-border-status-info); }
+/* ---------- Your location, Figma gallery (ST.10 precise 211:116960 / approximate 211:116826) ---------- */
+/* Precise: Map Dot, a 22px ring (black at 20%, 1px neutral-500 stroke) around a 12px red dot */
+.map-me, .ds-next .map-me { width: 22px; height: 22px; box-sizing: border-box; background: rgb(0 0 0 / 0.2); border: 1px solid var(--ads-color-neutral-500); box-shadow: none; }
+.map-me::before { display: none; }
+.map-me::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%); border-radius: var(--ads-radius-full); background: var(--ads-color-red-700); }
+/* Approximate: Location Approximate, the accuracy area only (same fill and stroke), no center dot */
+.map-me.map-me--approx, .ds-next .map-me.map-me--approx { width: var(--acc); height: var(--acc); background: rgb(0 0 0 / 0.2); border: 1px solid var(--ads-color-neutral-500); }
+.map-me.map-me--approx::before, .map-me.map-me--approx::after { display: none; }
+/* Approximate list (Figma ST.3 211:116423): the info Alert above List and Map */
+.ss-approxalert .ads-alert__content { gap: var(--ads-space-12); padding: var(--ads-space-16) var(--ads-space-12); }
+.ss-approxalert .ss-localert__link { margin-top: 0; font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); min-height: 0; }
+.ss-approxalert .ads-alert__icon { margin-top: 14px; }
+
+/* A group's list scrolls under its header: the "N stations here" title and close button stay in view */
+.ss-mapcard .map-card:has(.map-card__list) .map-card__head { position: sticky; top: 0; z-index: 1; background: inherit; }
+/* The card clips its rounded corners with overflow: clip, not hidden: hidden would make the card its own scroll box and stop the header sticking */
+.ss-mapcard .map-card:has(.map-card__list) { overflow: clip; }
+/* Open settings placeholder: the real app launches device Settings on the Amtrak app's page */
+.native--placeholder .native__eyebrow { margin: 18px 16px 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.native--placeholder .native__title { padding-top: 4px; padding-bottom: 6px; }
+.native--placeholder .native__note { margin: 0; padding: 0 16px 12px; font-size: 14px; line-height: 1.4; }
+.native--placeholder .native__sub { margin: 0; padding: 0 16px 10px; font-size: 13px; opacity: .7; }

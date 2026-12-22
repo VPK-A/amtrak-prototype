@@ -101,7 +101,8 @@ const NEAR_MSG = {
   locating: 'Finding your location',
   loading: 'Finding nearby stations',
   deniedFirst: { title: 'Location isn’t enabled', body: 'You can still search by name or browse the map.' },
-  denied: { title: 'Location is off for Amtrak', body: 'To see stations near you, allow location in Settings. You can still search by name or browse the map.' },
+  denied: { title: 'Allow location access to find Amtrak stations near you', body: 'You can still search by name or browse the map.' },
+  approx: 'Your location is approximate. Turn on Precise Location for more accurate nearby station results.',
   servicesOff: { title: 'Location Services are off', ios: 'Turn on Location Services in Settings › Privacy & Security › Location Services. You can still search by name or browse the map.', android: 'Turn on Location in Settings › Location. You can still search by name or browse the map.' },
   unavailable: { title: 'We couldn’t find your location', body: 'Check your connection or move to an open area, then try again. You can still search by name or browse the map.' },
   data: { title: 'We couldn’t load nearby stations', body: 'Try again in a moment. You can still search by name or browse the map.' },
@@ -154,13 +155,17 @@ const wy = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - 
 const unx = (x, z) => x / (TILE * 2 ** z) * 360 - 180;
 const uny = (y, z) => { const n = Math.PI - 2 * Math.PI * y / (TILE * 2 ** z); return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); };
 let MAP_BOX = { w: 390, h: 420 }; // measured after each render
-const DEFAULT_VIEW = { lat: 40.25, lon: -74.6, z: 7, why: 'predefined' }; // Northeast Corridor (proposal)
+const DEFAULT_VIEW = { lat: 39.5, lon: -96.5, z: 3, why: 'predefined' }; // the contiguous United States (NMA-1084 Scenario 11: a predefined location; proposal)
 // Initial extent: location known → around it, widened to include the nearest station (NMA-1084, UX to confirm);
-// otherwise the most recent station; otherwise a predefined view (proposal). Opening the map never asks for location.
+// otherwise the most recent station; otherwise a predefined view (proposal). The first launch of the map asks (mapFirstAsk).
+// Approximate location (NMA-1085 Location enablement: approximate TBD; proposal): the map starts no closer than the zoom
+// where the whole area of uncertainty fits, so the shaded circle is never bigger than the map.
+const accRadiusPx = (acc, z) => acc / 69 * TILE * 2 ** z / 360 * 1.3;
+function accZoom(p) { let z = 13; while (z > Z_MIN && 2 * accRadiusPx(p.acc, z) > Math.min(MAP_BOX.w, MAP_BOX.h) - 72) z--; return z; }
 function initialView() {
   if (locKnown()) {
     const p = devicePos(), n = nearbySearch(p).results[0] || STATIONS.filter(s => geoOf(s.code)).map(s => ({ code: s.code, mi: miles(p, geoOf(s.code)) })).sort((a, b) => a.mi - b.mi)[0];
-    let z = 13; const g = geoOf(n.code);
+    let z = p.approx ? accZoom(p) : 13; const g = geoOf(n.code);
     while (z > Z_MIN && (Math.abs(wx(g.lon, z) - wx(p.lon, z)) > MAP_BOX.w / 2 - 36 || Math.abs(wy(g.lat, z) - wy(p.lat, z)) > MAP_BOX.h / 2 - 48)) z--;
     return { lat: p.lat, lon: p.lon, z, why: 'location', nearest: n.code };
   }
@@ -174,7 +179,7 @@ function initialView() {
 function markerHtml(g, sel, pos, placed) {
   const at = placed ? ` style="left:calc(50% + ${g.x.toFixed(1)}px);top:calc(50% + ${g.y.toFixed(1)}px)"` : '';
   if (g.items.length > 1) {
-    const names = g.items.map(p => `${p.s.city}, ${p.s.st} (${p.s.code})`).join('; ');
+    const names = g.items.map(p => p.s.code).sort(byCityName).map(c => `${ST[c].city}, ${ST[c].st} (${c})`).join('; ');
     return `<button class="map-group" type="button" data-a="map-group" data-codes="${g.items.map(p => p.s.code).join(',')}"${at} aria-label="${g.items.length} stations close together: ${esc(names)}. Zoom in and list them">${g.items.length}</button>`;
   }
   const s = g.items[0].s, t = STATION_TYPES[geoOf(s.code).type], on = sel === s.code, dist = pos ? `, ${spokenMi(miles(pos, geoOf(s.code)), pos.approx)}` : '';
@@ -213,7 +218,18 @@ A['ss-view'] = (t, ri) => {
   if (v === 'map') { r.u.map = r.u.map || initialView(); r.u.mapUsed = true; track('station_search_view_selected', { view: 'map', ...selProps(r) }); track(loc().map === 'fail' ? 'map_load_failed' : 'map_load_succeeded', { zoom: r.u.map.z, initial: r.u.map.why }); }
   else track('station_search_view_selected', { view: 'list', ...selProps(r) });
   pendingFocus = `#ss-tab-${v}`; render();
+  if (v === 'map') mapFirstAsk(r);
 };
+// First launch of the map with location off (Brian): the system prompt shows over the map, which is already open on the
+// default view (the United States, or the most recent station). Allowing moves the map to the user; Don't Allow keeps
+// the default view and the map works as before (NMA-1084 Scenarios 1 and 11). Once a permission was denied the system
+// can't ask again, so the app's own message offers Open Settings or Not now. Once per session.
+function mapFirstAsk(r) {
+  const L = loc(); if (V().mapAsked || locGranted() || loc().map === 'fail') return;
+  V().mapAsked = true;
+  if (L.perm === 'denied') { dialog({ title: NEAR_MSG.denied.title, body: esc(NEAR_MSG.denied.body), actions: [['Not now', 'secondary', null], ['Open Settings', 'primary', () => A['open-settings']({ dataset: { what: 'app' } })]], returnFocus: '#ss-tab-map' }); return; }
+  nativePerm(ok => { if (ok && locKnown()) { r.u.map = initialView(); r.u.mapSel = null; r.u.mapGroup = null; } pendingFocus = '#ss-tab-map'; render(); });
+}
 const selProps = r => ({ experience: SEL_NAMES[r.p.ctx || 'ff'], field: r.p.field === 'from' ? 'departure' : 'arrival' });
 
 // ---------- Nearby results (List view) ----------
@@ -230,34 +246,42 @@ function nearSection(r, ri) {
     else if (locGranted() && L.device === 'off') n.st = 'services-off';
     else if (locGranted()) {
       const c = V().nearCache, key = nearKey();
-      if (c && c.key === key) Object.assign(n, { st: 'results', results: c.results, radius: c.radius, approx: c.approx }); // already found this session
+      if (c && c.key === key) Object.assign(n, { st: 'results', results: c.results, radius: c.radius, approx: c.approx, acc: c.acc }); // already found this session
       else { n.st = 'locating'; setTimeout(() => { if (r.u.near === n && n.st === 'locating') nearLocate(r); }, 0); }
     } else if (L.perm === 'denied' && !V().locAlertOff) n.st = 'denied-alert';
   }
   r.u.near = n;
-  let body = '';
+  let body = '', approxAlert = '';
   const recovery = (k, msg, acts) => `<div class="ads-alert ads-alert--${k === 'none' ? 'info' : 'warning'} ss-near__msg ss-localert" role="status" id="near-msg" data-k="${k}">${ic(k === 'none' ? 'info-circle' : 'alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(msg.title)}</p><p class="ads-alert__description">${esc(msg.body)}</p>${acts || ''}</div></div>`;
   const btn = (a, label, kind, extra = '') => `<button class="ads-link ads-link--sm linkbtn ss-localert__link" type="button" data-a="${a}" ${extra}>${label}</button>`; // the Alert's own link, never a button (Figma Alert: Show link)
   if (n.st === 'denied-alert') body = `<div class="ads-alert ads-alert--warning ss-localert" role="status" id="near-msg" data-k="denied">${ic('alert-triangle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${esc(NEAR_MSG.deniedFirst.title)}</p><p class="ads-alert__description">${esc(NEAR_MSG.deniedFirst.body)}</p><button class="ads-link ads-link--sm linkbtn ss-localert__link" type="button" data-a="open-settings" data-what="app">Open settings</button></div><button class="ads-icon-btn ads-icon-btn--sm ss-localert__close" type="button" data-a="loc-alert-dismiss" aria-label="Dismiss: location isn’t allowed">${ic('close')}</button></div>`;
   else if (n.st === 'locating' || n.st === 'loading') body = ''; // said by the busy toast (busyToast below), so the list stays where it is
   else if (n.st === 'denied-first') body = recovery('denied-first', NEAR_MSG.deniedFirst, P === 'android' && !n.askedTwice ? btn('near-start', 'Try again', 'secondary', 'data-again="1"') : btn('open-settings', 'Open settings', 'secondary', 'data-what="app"'));
   else if (n.st === 'denied') body = recovery('denied', NEAR_MSG.denied, btn('open-settings', 'Open settings', 'secondary', 'data-what="app"'));
-  else if (n.st === 'services-off') body = recovery('services-off', { title: NEAR_MSG.servicesOff.title, body: NEAR_MSG.servicesOff[P] }, btn('open-settings', 'Open settings', 'secondary', 'data-what="device"'));
+  else if (n.st === 'services-off') body = recovery('services-off', { title: NEAR_MSG.servicesOff.title, body: NEAR_MSG.servicesOff[P] }, P === 'android' ? btn('near-start', 'Turn on location') : btn('open-settings', 'Open settings', 'secondary', 'data-what="device"'));
   else if (n.st === 'unavailable') body = recovery('unavailable', NEAR_MSG.unavailable, btn('near-start', 'Retry'));
   else if (n.st === 'data') body = recovery('data', NEAR_MSG.data, btn('near-start', 'Retry'));
   else if (n.st === 'offline') body = offlineAlert(NEAR_MSG.offline.body); // offline is said with the error toast (Figma Toast Notification), not an alert
   else if (n.st === 'none') body = recovery('none', NEAR_MSG.none, btn('near-explore', 'Explore map'));
   else if (n.st === 'results') {
     const approx = n.approx, rows = n.results.map((x, i) => stationRow(ST[x.code], r.p.field, 'near', { mi: x.mi, approx, rank: i + 1 })).join('');
-    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>Near you ${v1() ? '·' : '•'} within ${n.radius} mi</span></div>${approx ? `<p class="ss-near__approx">${ic('info-circle', 'ads-icon--sm')}<span>Your location is approximate, so distances are estimates.</span></p>` : ''}<ul class="stlist" aria-label="Stations near you, closest first">${rows}</ul></div>`;
+    // Approximate: the list is titled "Stations in your area" (it can't claim to be nearest-first for certain), still sorted
+    // by distance (NMA-1085 Scenario 7). The note shows only when the order could be wrong: the two closest stations are
+    // nearer to each other in distance than the location's uncertainty (about twice its accuracy).
+    const unsure = approx && n.results.length > 1 && n.results[1].mi - n.results[0].mi < 2 * (n.acc || 3);
+    const head = approx ? 'Stations in your area' : 'Near you';
+    // Figma ST.3 "location is approximate" (211:116423): the note is an info Alert that opens the screen, above List and
+    // Map, with the Use precise location link and a close; dismissed for the session
+    if (unsure && !V().approxAlertOff) approxAlert = `<div class="ads-alert ads-alert--info ss-localert ss-approxalert" role="status" id="near-approx">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description">${esc(NEAR_MSG.approx)}</p><button class="ads-link linkbtn ss-localert__link" type="button" data-a="near-precise">Use precise location</button></div><button class="ads-icon-btn ads-icon-btn--sm ss-localert__close" type="button" data-a="near-approx-off" aria-label="Dismiss: your location is approximate">${ic('close')}</button></div>`;
+    body = `<p class="ads-sr-only" role="status">${n.results.length} station${n.results.length > 1 ? 's' : ''} within ${n.radius} miles</p><div class="stsection ss-nearlist"><div class="ads-stationrow__header"><span>${head} ${v1() ? '·' : '•'} within ${n.radius} mi</span></div><ul class="stlist" aria-label="${approx ? 'Stations in your area, by distance from your approximate location' : 'Stations near you, closest first'}">${rows}</ul></div>`;
   }
   if (n.st === 'none') snote('Conflict (NMA-1085): the no-nearby-results scenario asks to zoom out to find a station, but the nearby rule caps the search at 150 miles. The prototype stops at 150 miles and offers Explore map instead of searching further. Needs a decision.');
   if (n.st === 'denied-alert') snote('Location denied: the alert can be dismissed (for this session) or Open settings goes to the app’s location settings. If access is still not allowed, the default view shows without the alert.');
   snote('Pattern (Gabby’s feedback): no “Nearby stations” link. If location was allowed at launch, nearby stations show by default; if denied, a dismissible alert; otherwise the default view. Try each with Prototype controls › Location permission.');
-  if (n.approx) snote('Approximate location: distances are labelled as estimates. Jira’s approximate-location handling is TBD; this is a proposal.');
+  if (n.approx) snote('Approximate location (Brian’s notes; Jira marks it TBD, so this is a proposal): the list is titled “Stations in your area” and distances read “About”. The info alert “Your location is approximate. Turn on Precise Location…” (Figma ST.3, above List and Map, with a close that hides it for the session) shows only when the two closest stations are closer in distance than the location’s uncertainty, so the order could be wrong. Use precise location asks in the app (iOS temporary precise prompt; Android 12+ precise upgrade dialog). On the map (Figma ST.10) approximate location is a gray shaded circle with no center dot, and the zoom fits that area; precise location is a red dot in a small gray ring.');
   snote('Nearby results: 20 miles, widened by 20 miles only while nothing is found, to a maximum of 150 miles; no result-count limit. Station ineligibility filtering (“Hide Ineligible Stations”) is not applied: Jennifer’s Nov 3 comment moved it to a separate improvement story.');
   snote('Error and status messages for location and nearby search are configurable (NEAR_MSG in stationmap.js).');
-  const list = n.st === 'results' ? body : '', msg = n.st === 'results' ? '' : body;
+  const list = n.st === 'results' ? body : '', msg = n.st === 'results' ? approxAlert : body;
   return `${msg ? `<section class="ss-near" aria-label="Stations near you">${msg}</section>` : ''}<!--near-split-->${list}`; // messages end the selector's top block; nearby results start the list
 }
 // While the device location or the nearby stations are being found, the List view shows a toast with a spinner (Figma ST.12)
@@ -273,7 +297,7 @@ A['near-start'] = (t, ri) => {
   if (t && t.dataset && t.dataset.again) n.askedTwice = true;
   track('nearby_search_started', selProps(r));
   if (V().net === 'offline') { n.st = 'offline'; pendingFocus = '#near-msg'; render(); return; }
-  if (L.device === 'off') { n.st = 'services-off'; track('location_services_disabled', {}); pendingFocus = '#near-msg'; render(); return; }
+  if (L.device === 'off') { track('location_services_disabled', {}); if (L.platform === 'android') { nativeDeviceOn(on => { if (on) A['near-start'](null); else { n.st = 'services-off'; pendingFocus = '#near-msg'; render(); } }); return; } n.st = 'services-off'; pendingFocus = '#near-msg'; render(); return; }
   if (L.perm === 'denied' && !(t && t.dataset && t.dataset.again)) { n.st = 'denied'; track('location_permission_denied', { when: 'previously' }); pendingFocus = '#near-msg'; render(); return; }
   if (L.perm === 'ask' || (t && t.dataset && t.dataset.again)) { nativePerm(granted => { if (granted) nearLocate(r); else { n.st = L.platform === 'android' && !n.askedTwice ? 'denied-first' : (n.askedTwice ? 'denied' : 'denied-first'); pendingFocus = '#near-msg'; render(); } }); return; }
   nearLocate(r);
@@ -293,13 +317,14 @@ function nearLocate(r) {
       if (loc().data === 'fail') { n.st = 'data'; track('nearby_results_failed', {}); pendingFocus = '#near-msg'; render(); return; }
       const p = devicePos(), res = nearbySearch(p);
       if (!res.results.length) { n.st = 'none'; track('nearby_no_results', { max_radius_mi: 150 }); pendingFocus = '#near-msg'; render(); return; }
-      Object.assign(n, { st: 'results', results: res.results, radius: res.radius, approx: p.approx });
-      V().nearCache = { key: nearKey(), results: res.results, radius: res.radius, approx: p.approx };
+      Object.assign(n, { st: 'results', results: res.results, radius: res.radius, approx: p.approx, acc: p.acc });
+      V().nearCache = { key: nearKey(), results: res.results, radius: res.radius, approx: p.approx, acc: p.acc };
       track('nearby_results_loaded', { radius_mi: res.radius, count: res.results.length, precision: p.approx ? 'approximate' : 'precise' });
       if (!n.auto) pendingFocus = '.ss-nearlist .ads-stationrow__select'; render(); // loaded on its own: focus stays put
     }, 700);
   }, 800);
 }
+A['near-approx-off'] = () => { V().approxAlertOff = true; pendingFocus = '#ss-q'; render(); };
 A['loc-alert-dismiss'] = () => { V().locAlertOff = true; const r = selRoute(); if (r && r.u.near) r.u.near.st = 'idle'; track('location_alert_dismissed', {}); pendingFocus = '#ss-q'; render(); };
 A['near-explore'] = (t, ri) => {
   const r = routeAt(selIndex()), p = locKnown() ? devicePos() : null;
@@ -309,6 +334,35 @@ A['near-explore'] = (t, ri) => {
 };
 
 // ---------- Native permission and Settings (simulated OS UI, not ADS) ----------
+// Device location off. Android: Google Play services' in-app dialog turns location on without leaving the app
+// (SettingsClient resolution). iOS: an app can't turn Location Services on, so the in-app message offers Open Settings.
+function nativeDeviceOn(done) {
+  track('device_location_prompted', { platform: 'android' });
+  nav().native = { kind: 'device-on', platform: 'android', done };
+  pendingFocus = '.native [data-native]'; render();
+}
+A['native-device-on'] = t => {
+  const o = nav().native, on = t.dataset.v === 'on'; nav().native = null;
+  if (on) { loc().device = 'on'; track('device_location_enabled', { via: 'in_app_dialog' }); } else track('device_location_declined', {});
+  o.done(on);
+};
+// Approximate to precise, in the app. iOS: the temporary full-accuracy prompt (precise for this session).
+// Android 12+: asking again for precise location shows the system upgrade dialog.
+function nativePrecise(done) {
+  const L = loc(); track('precise_location_prompted', { platform: L.platform });
+  nav().native = { kind: 'precise', platform: L.platform, done };
+  pendingFocus = '.native [data-native]'; render();
+}
+A['native-precise-up'] = t => {
+  const o = nav().native, ok = t.dataset.v !== 'keep', L = loc(); nav().native = null;
+  if (ok) { L.perm = 'precise'; if (t.dataset.v === 'once') L.preciseSession = true; V().nearCache = null; track('precise_location_granted', { scope: t.dataset.v === 'once' ? 'this_session' : 'while_using', platform: L.platform }); }
+  else track('precise_location_declined', { platform: L.platform });
+  o.done(ok);
+};
+A['near-precise'] = () => {
+  const r = routeAt(selIndex());
+  nativePrecise(ok => { if (ok && r) { r.u.near = { st: 'idle' }; A['near-start'](null); } else { pendingFocus = '[data-a="near-precise"]'; render(); } });
+};
 function nativePerm(done) {
   const L = loc(); track('location_permission_prompted', { platform: L.platform });
   nav().native = { kind: 'perm', platform: L.platform, precise: true, done };
@@ -337,11 +391,17 @@ A['native-settings'] = t => {
 };
 function renderNative(o) {
   const and = o.platform === 'android';
+  if (o.kind === 'device-on') return `<div class="native native--android" role="alertdialog" aria-modal="true" aria-labelledby="nat-t"><div class="native__card">${ic('map-pin')}<p class="native__title" id="nat-t">For a better experience, turn on device location, which uses Google’s location service.</p><button type="button" data-a="native-device-on" data-native data-v="on">Turn on</button><button type="button" data-a="native-device-on" data-v="no">No thanks</button></div></div>`; // Google Play services location dialog (simulated)
+  if (o.kind === 'precise') return and
+    ? `<div class="native native--android" role="alertdialog" aria-modal="true" aria-labelledby="nat-t"><div class="native__card">${ic('map-pin')}<p class="native__title" id="nat-t">Change location access for <b>Amtrak</b>?</p><button type="button" data-a="native-precise-up" data-native data-v="while">Change to precise location</button><button type="button" data-a="native-precise-up" data-v="keep">Keep approximate location</button></div></div>`
+    : `<div class="native native--ios" role="alertdialog" aria-modal="true" aria-labelledby="nat-t" aria-describedby="nat-b"><div class="native__card"><p class="native__title" id="nat-t">“Amtrak” would like to use your precise location</p><p class="native__body" id="nat-b">Precise location shows the right distance to each station near you.</p><div class="native__map" aria-hidden="true">${ic('map-pin')}</div><button type="button" data-a="native-precise-up" data-native data-v="once">Allow Once</button><button type="button" data-a="native-precise-up" data-v="keep">Don’t Allow</button></div></div>`; // iOS temporary full accuracy (simulated)
   if (o.kind === 'perm') {
     if (and) return `<div class="native native--android" role="alertdialog" aria-modal="true" aria-labelledby="nat-t"><div class="native__card">${ic('map-pin')}<p class="native__title" id="nat-t">Allow <b>Amtrak</b> to access this device’s location?</p><div class="native__acc" role="radiogroup" aria-label="Location accuracy"><button type="button" role="radio" aria-checked="${o.precise}" data-a="native-precise" class="native__acc-opt${o.precise ? ' is-on' : ''}">Precise</button><button type="button" role="radio" aria-checked="${!o.precise}" data-a="native-precise" class="native__acc-opt${!o.precise ? ' is-on' : ''}">Approximate</button></div><button type="button" data-a="native-perm" data-native data-v="while">While using the app</button><button type="button" data-a="native-perm" data-native data-v="once">Only this time</button><button type="button" data-a="native-perm" data-native data-v="deny">Don’t allow</button></div></div>`;
     return `<div class="native native--ios" role="alertdialog" aria-modal="true" aria-labelledby="nat-t" aria-describedby="nat-b"><div class="native__card"><p class="native__title" id="nat-t">Allow “Amtrak” to use your location?</p><p class="native__body" id="nat-b">Amtrak uses your location to show stations near you.</p><div class="native__map" aria-hidden="true">${ic('map-pin')}</div><button type="button" class="native__toggle" data-a="native-precise" role="switch" aria-checked="${o.precise}">Precise: ${o.precise ? 'On' : 'Off'}</button><button type="button" data-a="native-perm" data-native data-v="once">Allow Once</button><button type="button" data-a="native-perm" data-native data-v="while">Allow While Using App</button><button type="button" data-a="native-perm" data-native data-v="deny">Don’t Allow</button></div></div>`;
   }
-  if (o.what === 'app' && !and) return `<div class="native native--prefs" role="alertdialog" aria-modal="true" aria-labelledby="nat-t"><div class="native__sheet"><p class="native__title" id="nat-t">Amtrak Location Preferences</p>${[['precise', 'Always'], ['precise', 'Only While Using the App'], ['keep', 'Never']].map(([v, l], i) => `<button type="button" data-a="native-settings" data-v="${v}" ${i === 0 ? 'data-native' : ''}>${l}</button>`).join('')}</div></div>`; // Figma 3896:173633 (simulated)
+  // Open settings for the app (location turned off for Amtrak): a placeholder. The real app launches the device's
+  // Settings app on Amtrak's own page; the prototype can't, so it says so and lets the tester pick the outcome.
+  if (o.what === 'app') return `<div class="native native--prefs native--placeholder" role="dialog" aria-modal="true" aria-labelledby="nat-t" aria-describedby="nat-b"><div class="native__sheet"><p class="native__eyebrow">Placeholder</p><p class="native__title" id="nat-t">Opens device Settings for the Amtrak app</p><p class="native__note" id="nat-b">In the app, Open settings launches the device’s Settings app on the Amtrak app’s own page, where location access can be turned on. ${and ? 'On Android this is App info › Amtrak › Permissions › Location.' : 'On iPhone this is Settings › Amtrak › Location.'} The prototype can’t open device settings.</p><p class="native__sub">Choose what happens in Settings:</p>${[['precise', 'Allow location'], ['approx', 'Allow approximate location'], ['keep', 'Keep location off']].map(([v, l], i) => `<button type="button" data-a="native-settings" data-v="${v}" ${i === 0 ? 'data-native' : ''}>${l}</button>`).join('')}</div></div>`;
   const rows = o.what === 'device'
     ? [['on', and ? 'Use location: On' : 'Location Services: On'], ['keep', 'Leave off']]
     : and ? [['precise', 'Allow only while using the app (precise)'], ['approx', 'Allow only while using the app (approximate)'], ['ask', 'Ask every time'], ['keep', 'Don’t allow']]
@@ -356,7 +416,8 @@ function mapView(r, ri, field) {
   const m = r.u.map, sel = r.u.mapSel, groups = visibleMarkers(m), off = V().net === 'offline';
   if (m.why === 'location') snote('Initial map extent widened to include the nearest station around your location (NMA-1084: requested, flagged for UX confirmation).');
   if (m.why === 'recent') snote(`Without location: the map starts on your most recent station (${m.recent}). Proposal awaiting confirmation.`);
-  if (m.why === 'predefined') snote('Without location or recents: the map starts on a predefined Northeast Corridor view. Proposal awaiting confirmation.');
+  if (m.why === 'predefined') snote('Without location or recents (for example on first launch with location off): the map starts on a predefined view of the United States (NMA-1084 Scenario 11). On the first launch of the map the system location prompt shows over it (Brian); Don’t Allow keeps this view and the map works as before. Proposal awaiting confirmation.');
+  snote('Flag (NMA-1084 Scenario 1): “Access to Map View does not require the user to grant location permission unless Current Location functionality is explicitly invoked.” The first-launch prompt (Brian’s request) asks without that tap, but the map never waits on the answer: it is already open behind the prompt and Don’t Allow changes nothing. Needs Product to confirm.');
   snote('Conflict (NMA-1084): older Jira notes say GPS is required to render the map; the acceptance criteria allow manual browsing without GPS. The prototype follows the acceptance criteria. Needs confirmation.');
   if (selPair() && (r.p.ctx || 'ff') !== 'ts') snote('Needs alignment with the user story and Product: after Select on the map, the selector returns to the station list when another station is still needed, or to Fare Finder when From and To are both set.');
   snote('Closely spaced stations: markers that would overlap become a numbered group. Tapping it zooms in and lists the stations so each can be chosen (proposed interaction, awaiting review).');
@@ -364,7 +425,7 @@ function mapView(r, ri, field) {
   const cx = wx(m.lon, m.z), cy = wy(m.lat, m.z);
   const px = (lat, lon) => [wx(lon, m.z) - cx, wy(lat, m.z) - cy];
   // Placeholder map drawing: basemap.js mounts the offline basemap in .pmap-slot after each render
-  const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(8, p.acc / 69 * TILE * 2 ** m.z / 360 * 1.3); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
+  const me = locKnown() ? (() => { const p = devicePos(), [x, y] = px(p.lat, p.lon), rad = Math.max(22, accRadiusPx(p.acc, m.z)); return `<div class="map-me${p.approx ? ' map-me--approx' : ''}" style="left:calc(50% + ${x.toFixed(1)}px);top:calc(50% + ${y.toFixed(1)}px);--acc:${Math.min(rad, 220).toFixed(0)}px" role="img" aria-label="Your location${p.approx ? ', approximate' : ''}"></div>`; })() : '';
   const pos = locKnown() ? devicePos() : null;
   const markers = groups.sort((a, b) => a.y - b.y || a.x - b.x).map(g => markerHtml(g, sel, pos, true)).join('');
   const inView = groups.reduce((a, g) => a + g.items.length, 0);
@@ -399,8 +460,10 @@ function mapFoot(r) {
   const s = ST[r.u.mapSel], f = r.p.field, ctx = r.p.ctx || 'ff';
   return `<button class="ads-btn ads-btn--block" type="button" data-a="choose-station" data-code="${s.code}" data-field="${f}" data-k="map-select" aria-label="Select ${esc(s.city)}, ${esc(s.name)} as your ${ctx === 'ts' ? '' : f === 'from' ? 'departure ' : 'arrival '}station">Select</button>`;
 }
+// A group's stations are listed alphabetically by city, then by station name (as the saved stations list is)
+const byCityName = (a, b) => ST[a].city.localeCompare(ST[b].city) || ST[a].name.localeCompare(ST[b].name);
 function groupCard(r) {
-  const codes = r.u.mapGroup;
+  const codes = r.u.mapGroup.slice().sort(byCityName);
   return `<section class="map-card ads-card" aria-labelledby="map-card-t" id="map-card"><div class="map-card__head"><div class="map-card__text"><h3 class="map-card__title" id="map-card-t" tabindex="-1">${codes.length} stations here</h3><p class="map-card__name">Select one.</p></div><button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="map-unselect" aria-label="Close station list">${ic('close')}</button></div><ul class="stlist map-card__list" aria-label="Stations here">${codes.map(c => { const s = ST[c], saved = D().fav.includes(c); return `<li class="ads-stationrow"><button class="ads-stationrow__select" type="button" data-a="map-pin" data-code="${c}"><span class="ads-stationrow__code">${s.code}</span><span class="ads-stationrow__text"><span class="ads-stationrow__name">${esc(s.city)}, ${s.st}</span><span class="ads-stationrow__detail">${esc(s.name)}</span></span></button><button class="ads-stationrow__star ss-details" type="button" data-a="map-details" data-code="${c}" aria-label="Details for ${esc(s.city)}, ${esc(s.name)}">${ic('info-circle')}</button><button class="ads-stationrow__star" type="button" data-a="fav" data-code="${c}" aria-pressed="${saved}" aria-label="Save ${esc(s.city)}, ${s.code}">${ic(saved ? 'bookmark-filled' : 'bookmark')}</button></li>`; }).join('')}</ul></section>`;
 }
 // Interactions: select a marker (tentative), group, zoom, pan, locate, details
@@ -408,6 +471,10 @@ A['map-pin'] = (t, ri) => {
   const r = routeAt(selIndex()), c = t.dataset.code, prev = r.u.mapSel;
   if (prev === c && !t.closest('#map-card')) { r.u.mapSel = null; pendingFocus = '#ss-map'; render(); return; } // tapping the highlighted marker again clears it
   r.u.mapSel = c; r.u.mapGroup = null; r.u.mapAsk = null;
+  if (t.closest('#map-card')) { // chosen from a group's list: make sure it shows as its own marker
+    const m = r.u.map, g = geoOf(c), alone = () => visibleMarkers(m).some(x => x.items.length === 1 && x.items[0].s.code === c);
+    if (g && !alone()) { m.lat = g.lat; m.lon = g.lon; while (m.z < Z_MAX && !alone()) m.z++; }
+  }
   track('map_marker_selected', { code: c, replaced: prev && prev !== c ? prev : '' });
   pendingFocus = '#map-card-t'; render();
 };
@@ -423,10 +490,11 @@ A['map-alert-dismiss'] = () => { const r = selRoute(); if (r) r.u.mapAlertOff = 
 A['map-retry'] = () => { loc().map = 'ok'; track('map_load_succeeded', { retry: 1 }); pendingFocus = '#ss-map'; render(); };
 A['map-locate'] = t => {
   const r = routeAt(selIndex());
-  const center = () => { const p = devicePos(); Object.assign(r.u.map, { lat: p.lat, lon: p.lon, z: Math.max(r.u.map.z, 11) }); track('map_centered_on_location', {}); pendingFocus = '[data-a="map-locate"]'; render(); };
+  const center = () => { const p = devicePos(); Object.assign(r.u.map, { lat: p.lat, lon: p.lon, z: p.approx ? accZoom(p) : Math.max(r.u.map.z, 11) }); track('map_centered_on_location', {}); pendingFocus = '[data-a="map-locate"]'; render(); };
   if (locKnown()) return center();
-  // Asking only happens here, because the person asked to see their location; opening the map never asks
+  // The my-location button asks whenever location is off; the first launch of the map also asks once (mapFirstAsk)
   const L = loc();
+  if (L.device === 'off' && L.platform === 'android') { nativeDeviceOn(on => { if (on) A['map-locate'](t); else { pendingFocus = '[data-a="map-locate"]'; render(); } }); return; } // Android turns it on in the app
   if (L.device === 'off') { dialog({ title: NEAR_MSG.servicesOff.title, body: esc(NEAR_MSG.servicesOff[L.platform]), actions: [['Not now', 'secondary', null], ['Open Settings', 'primary', () => A['open-settings']({ dataset: { what: 'device' } })]], returnFocus: '[data-a="map-locate"]' }); return; }
   if (L.perm === 'denied') { dialog({ title: NEAR_MSG.denied.title, body: esc(NEAR_MSG.denied.body), actions: [['Not now', 'secondary', null], ['Open Settings', 'primary', () => A['open-settings']({ dataset: { what: 'app' } })]], returnFocus: '[data-a="map-locate"]' }); return; }
   nativePerm(ok => { if (ok && locKnown()) center(); else { pendingFocus = '[data-a="map-locate"]'; render(); } });

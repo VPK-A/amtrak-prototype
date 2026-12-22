@@ -22,7 +22,7 @@ The Map tab is next to List in each.
 - All 45 stations have valid coordinates. `STATION_GEO` also holds HYA and PJC, which have no station record and are never shown.
 
 **Selection, owned by `stationmap.js` and `screens.js`**
-- *Open the map:* `A['ss-view']`. The first extent comes from `initialView()`: around your location when it's known, otherwise the most recent station, otherwise a predefined Northeast Corridor view. Opening the map never asks for location.
+- *Open the map:* `A['ss-view']`. The first extent comes from `initialView()`: around your location when it's known, otherwise the most recent station, otherwise a predefined view of the United States. The first launch of the map shows the system location prompt once (`mapFirstAsk`); the map is already open behind it on the default view.
 - *Highlight:* tapping a marker (`A['map-pin']`) sets `r.u.mapSel` and shows the floating station card. The field doesn't change.
 - *Group:* overlapping markers become a numbered group (`visibleMarkers()`). Tapping it (`A['map-group']`) zooms in two levels and lists the stations.
 - *Details:* `A['map-details']` pushes `station-detail`. Back returns with the same centre, zoom and highlight.

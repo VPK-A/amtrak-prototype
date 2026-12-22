@@ -2,6 +2,10 @@
 
 ## Review scope (current)
 
+**Badges and pricing sheet (Dec 14, 2026).**
+- **New train on sold-out and canceled trips:** hidden, per the NMA-755 business rules (no badge on fully sold-out or canceled trips, even when eligible). A trip with only one class sold out keeps it.
+- **Pricing sheet:** the cart-mode text now says "Discount will be applied to cart", matching the cards. The fare option tag on Choose a fare still reads "Discount applicable".
+
 **Trip cards and header (Dec 8, 2026; Figma Sprint 5 863:13407 and ADS Modal Header 3241:39587).**
 - **Trip cards:** the discount line reads "Discount will be applied to cart". The new-train badge reads "New train". Sold out, "N left at this price" and "Self-transfer required" use the info blue.
 - **Header on search results and Accommodations:** 44px round Back and Close buttons, with a centered pill that shows the route, an edit icon and the trip line (leg, date, travelers).
@@ -175,6 +179,34 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
   - **Reset demo:** puts all four versions back to the default scenario.
 - **Screen notes** (right-hand panel): the stories, open questions, provisional placements and things to try for the screen you're on. Tapping a Q marker highlights its entry.
 - **Verification codes:** 123456 works, 000000 has expired, anything else is wrong.
+
+## Prototype controls and Sprint 5 review
+
+The prototype controls open from the round button on the right edge of the page. Dev mode (the Sprint 4 story browser beside the device, with its recorded steps) was removed on 17 December 2026; the controls are unchanged.
+
+**Sprint 5 review** is a switch in the controls. It is off by default and is remembered in the browser (`s4-s5rev`). While it is on, the prototype shows Sprint 5 scope only:
+
+- **Compare classes** opens as a centered dialog with a "Design moved to Sprint 6" placeholder in place of the class comparison.
+- **Search results** leave out canceled trips and trips with every class sold out. The "Every train sold out" search outcome keeps its trips, because that state is what the outcome shows. A trip with one sold-out class and one bookable class stays.
+- **Class buttons** on the trip cards and in Trip details stay as designed but do not open Accommodations; a message says it is part of Sprint 6. Turning the switch on while Accommodations is open returns to the results.
+- **Scenario** lists only Sprint 5 travelers: the TripLink and Pass Rider scenarios are hidden (NMA-1140, the corporate traveler in NMA-1096, NMA-761 AC4).
+- **Search outcome** hides "Trip crosses the U.S.–Canada border" (NMA-1095), "Every train sold out" (NMA-748 AC5), "Trains found, with service and station alerts" (NMA-760) and the fare hold.
+- **Controls** for Results concept, Discount pricing, Points balance, Superliner levels and Points on Fare Finder are hidden.
+- **Trip cards** leave out the Sale badge (NMA-755 AC1) and the self-transfer flag (NMA-1094 AC10).
+- Turning the switch on moves any version that is on a hidden scenario or outcome to the default member and "Trains found".
+- **Trip details** (NMA-1093): the trip card header has no Details link and is not a button, so Trip details does not open.
+- **Discounts and codes on results** (NMA-764, NMA-1098, NMA-761 AC3): no discount line or "Your discounts" on the cards, no discounted prices, and no promo code notes; the price note reads "One-way price per traveler." without "Discounts applied later."
+- **Guest Pay with points** (NMA-761 AC5): a guest's results have no Pay with points switch and show dollars, even if points was on in the Fare Finder. Members keep the switch.
+- **No results for the filters** (NMA-758 BR1): filters that match nothing show a "Design moved to Sprint 6" placeholder with Clear filters.
+- Still shown, though the revised scope moves them: round-trip results (NMA-1814) and the server error network state (NMA-759 AC3).
+
+These are prototype review settings, not business rules. Code: `s5rev()`, `s5RevMenus()` and `s5RevApply()` in `results.js`, the switch in `src.html` and `core.js`.
+
+## My coupons, MVP (Figma NEW_Sprint-4 node 2:6668, CP.1 to CP.5)
+
+The current state of My coupons (Prototype controls, My coupons: Current state) follows the CP frames: Back and the title, *Your coupons* as one bordered list, *Used and expired* as an accordion inside the content column (a bordered card when open), and the *Coupon details* dialog. It is a read-only list, so there is no action footer; the future state (add a coupon) keeps *Apply*. An empty list is a tall white container that reads *None applicable*.
+
+Kept although the frames do not show it: the *Coupon terms and conditions* link at the end of the list and *Terms and conditions* in the details dialog (NMA-697 BR3). The sample codes and dates are the prototype's own, so that "available" coupons are not past their expiry on the prototype's date.
 
 ## Sources
 
@@ -855,7 +887,7 @@ The comparison options in Prototype controls were removed, and the prototype kee
 - **Every editor** (Middle initial, Phone, Billing address, Date of birth, Passenger discounts, Assistance requests, Employee pass) has a chevron Back, the title, a plain close, and **Save in the action footer**, with no grabber. Cancel and the header Save are gone. Save is always available: with nothing changed it returns to Profile; otherwise the editor's checks run as before. Back with unsaved changes still asks *Discard changes?*.
 - **Middle initial:** one full-width field with its helper; no marker.
 - **Phone:** a *Mobile phone number* card: Phone number (helper *Must be 10 digits; numbers only.*), then Number type (US/Canada, International, stacked) and its helper. *Add phone number* (secondary, full width) adds an *Other phone numbers* card with Home, Business and Extension.
-- **Billing address:** one column (State, then ZIP code). Required markers are kept, as requested. *Remove billing address* is a full-width destructive button.
+- **Billing address:** one column (State, then ZIP code). Required markers are kept, as requested. *Clear* is a link under Save that empties the form (see below).
 - **Date of birth:** one optional field with the MM/DD/YYYY placeholder; the open question about allowed dates (Q6) moved to the screen notes.
 - **Passenger discounts:** descriptions without *Eligibility details: content pending.*
 - **Assistance requests:** the two types, with no empty-state line.
@@ -1020,7 +1052,7 @@ Current and Concept Update 2 (experience on each class button) are retired from 
 - **Concept Update 3: rails by type of trip** (above).
 - **Concept Update 4: departure board** (above).
 
-All three stay tagged Proposed. **Flags:** NMA-1169 Class of Services Comparison was canceled on 2026-11-19, so Concept Update 1's comparison has no story yet. NMA-1097 (fare comparison table, now Sprint 6) puts fare types on results; Concept Update 1 moves them to Choose a fare ("Understand fare types" on the wireframe branch), and Concepts 3 and 4 keep a "Fare types" link on results.
+All three stay tagged Proposed. **Flags:** NMA-1169 Class of Services Comparison was canceled on 2026-11-19, so Concept Update 1's comparison has no story yet. NMA-1097 (fare comparison table, now Sprint 6) puts fare types on results; Concept Update 1 moves them to Choose a fare, and Concepts 3 and 4 keep a "Fare types" link on results.
 
 **Multi-segment trips: segments, class combinations, then fare types (proposed)**
 
@@ -1189,6 +1221,13 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - **NMA-1016 AC4:** the Business tab helper, the cleared-stations notice and the unavailable Auto Train rows now mention contacting an Amtrak agent. No layout change.
 - **NMA-1018 BR#5.1:** a round trip uses 2 companion passes per companion. The Companions counter stops at what the remaining passes cover; a count that no longer fits (for example after switching to Round-trip) shows "A round trip uses 2 passes per companion."
 - **NMA-628 and NMA-27 (Profile):** Other needs lists Service animal (small or medium: skill or task and size, Small or Medium) and Large service animal (skill or task only) as separate options; choosing one clears the other. Only a large service animal is exclusive with Accessible seat when a wheelchair is brought. Save on either page shows an error for each missing answer. Booking still asks only about a large service animal before search; a small or medium animal saved in Profile is carried to Traveler information.
+- **Profile assistance has no “I do not need assistance” option (21 December 2026).** Profile offers *I have a disability* and *Station assistance* only. A member with no needs leaves the row as *Not added*; *Clear* then *Save* removes saved answers. An earlier saved “I do not need assistance” answer reads as *Not added* and opens with nothing chosen. Booking keeps the option (design update 14 December 2026).
+- **Profile assistance matches Figma PA.1–PA.11 (NEW_Sprint-4, 346:125630; 21 December 2026).** The form heading is the member’s name (was “Traveler 1”), the legend is “Type of assistance”, the needs question is “Do you have other needs?”, and Large service animal uses the booking help text. Figma PA.1 alone says “Assistance type”; the prototype uses “Type of assistance” on every state. PA.3 and PA.5 still show “I do not need assistance”, which is left out on request. PA.5’s “From profile” line on the Mobility needs row isn’t shown inside Profile.
+- **Pass Rider Select travelers matches Figma TR.0 (NEW_Sprint-4, 2:32877; 21 December 2026).** Layout, cards and buttons already matched; two copy lines changed: “You can bring family, and if you have enough passes, companions.” and “5 of 16 passes left this year” (no period). Pass Rider rules are unchanged.
+- **Employee pass has no Relationship dropdown in any state (21 December 2026).** The editor asks only for Pass number and Personal index number, as in Figma ED.17–ED.20. The relationship (employee, retiree, spouse, dependent) is read from the pass record and still drives every Pass Rider rule (NMA-1016, 1017, 1018). In the prototype a newly added pass takes the relationship from the scenario’s pass record, or Employee when there is none.
+- **Profile shows the pass number only, never the relationship (21 December 2026).** The Employee pass row reads “418•••74”; the editor label is always “Pass number” with “Must be 9 digits.”, and the dependent age line is no longer shown in the editor (the rule itself is unchanged and still appears in the Saved pass card when a dependent can’t book alone).
+- **Employee pass spacing matches Figma ED.17–ED.20 (gallery 2:5878, 2:5921, 2:5972, 2:6015).** Label, input, helper and error rows sit on the same pixel rows as the design in the empty, saved, format-error and not-matched states; the Saved pass card is 190px tall with two equal columns.
+- **Same station picked twice: only the invalid cell is red (21 December 2026).** In Select station, the cell being edited (From or To) gets the red border and the other keeps its normal border; the message under the group and the rule itself are unchanged.
 - **NMA-621:** Profile shows the same About links as booking (wheelchair space, accessible seats, station assistance, service animals).
 - **NMA-21:** Verify it's you checks what sign-in checks (required fields, email or Guest Rewards number format, password length, wrong password) and refuses valid details for a different member. Offline, the Change email pages say a connection is needed. Every Change email page has a centered Privacy policy placeholder link. All three pages (Verify it's you, Change your email, Check your email) follow the NMA-21 Figma card: the Amtrak logo, a 32px heading, fields without required markers, a password eye on Verify it's you, and the main button in the page (Sign in, Send code, Verify). They open in the app's drawer, so Cancel stays in the drawer header. The app's offline toast does not show on these pages; they are a web view, so only their own error banner appears.
 - **NMA-23:** Apt, suite or unit, when filled, takes 2 to 32 letters, numbers, spaces and # - / . , '. International postal codes are checked against the country's format (sample countries) or a general 2 to 10 character format.
@@ -1216,3 +1255,162 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - The assistance loading button reads "Loading" (Figma TR.21, TR.29), with the square X button to cancel as before.
 - Profile's Large service animal help text matches Figma PA.2: small or medium service animals are added in Traveler information after a fare is chosen.
 - The dev-mode story notes (devstories.js) are regenerated from the coverage data with these changes.
+
+**Sprint 5 and 6 modals follow the Sprint 4 patterns (2026-12-10)**
+- Trip details stays a full-screen pushed screen (from the results and from Accommodations), as before.
+- Sort and filter and Compare classes stay bottom sheets. The other Sprint 5 and 6 information (How prices are shown, Compare fare types, Pass Rider pricing, the border, discounts, service alerts, Upper or lower level) opens as a centered dialog (master ST.5) instead of a bottom sheet.
+- Sort and filter's footer follows the Sprint 4 footer: the primary button ("Show N trains") with Clear all as a centered link under it. While offline, the toast sits 24px above that footer.
+- Offline is only a toast. Trip details no longer shows an inline offline note; it now shows the offline toast like every other screen: "You’re offline. Times might not be up to date. Choosing a fare needs a connection." While a centered dialog is open, the dialog moves up so the toast sits below it, never on top of it.
+- Alert banners in these screens carry only links (What to expect, More, Try again) and the close X; none have buttons.
+- iPad and landscape are unchanged (their information sheets were already centered).
+
+## Location gaps from Brian's notes (2026-12-11)
+
+- **First launch of the map asks.** With location not yet asked, the system location prompt shows over the map the first time it opens (once per session, `mapFirstAsk` in stationmap.js). The map is already open behind it on the whole-US default view (or the most recent station). Don't Allow keeps that view and everything works. Allow moves the map to the user. If location was denied before, the system can't ask again, so the app shows "Allow location access to find Amtrak stations near you" with Not now and Open Settings. The list still never asks on its own.
+  - Flag for Product (NMA-1084 Scenario 1): "Access to Map View does not require the user to grant location permission unless Current Location functionality is explicitly invoked." The prompt now shows without that tap, but the map never waits on the answer.
+- **Approximate location on the map:** a shaded area only, no center dot. The first view and the my-location button zoom so the whole area fits (`accZoom`), then widen to the nearest station.
+- **Approximate location in the list:** titled "Stations in your area" (precise stays "Near you"), still sorted by distance with the 20 → 150 mile rule (NMA-1085 Scenario 7). Distances read "About". The note "Your location is approximate. Turn on Precise Location for more accurate nearby station results." with Use precise location shows only when the two closest stations are within twice the location accuracy of each other, so their order could be wrong.
+- **Denied wording:** `NEAR_MSG.denied` is "Allow location access to find Amtrak stations near you" / "You can still search by name or browse the map." (configurable).
+- Tests: stationsearch checks the first-launch prompt; other station suites mark the map as already asked (`V().mapAsked = true`).
+- **One list card:** Stations in your area (or Near you) now sits in the same card as Saved, Recents and the full list, each under its own header (screens.js, `nearIn`). The approximate note has no icon and lines up with the header text.
+
+## Default scenario: New member (2026-12-11)
+
+- The prototype now opens on **New member** (signed in, no favorites, recents or earlier search), so the Fare Finder starts with empty From and To. Returning member, with New York to Washington filled from the last search (NMA-600 Scenario 9), is still in Prototype controls › Scenario. Reset demo goes back to New member.
+
+## Billing address: Clear empties the form (2026-12-11)
+
+- *Clear* keeps the same button and confirmation pattern, but it no longer removes the saved address. The dialog reads **Clear all address fields?** / "This empties every field except Country. Your saved address stays until you save, and you'll need to fill in the required fields to save." with Cancel and Clear (destructive).
+- Clear empties Street address, Apt, City, State or province and ZIP or postal code, keeps the editor open and puts focus on Street address. Nothing is saved.
+- Save then runs the usual checks: each empty required field shows its inline error ("Enter a street address of 2 to 32 characters.", "Enter a city.", "Choose a state.", "Enter a ZIP code.") and focus moves to the first one (NMA-23 BR4 AC3). Back asks *Discard changes?* and keeps the saved address.
+- Clear shows when an address is saved or any field has text.
+- Flag (NMA-23): the story title says Delete, and there's now no way to delete a saved address, only to replace it. Product to confirm.
+
+## Location indicators and approximate alert, from the Sprint 4 gallery (2026-12-11)
+- Figma ST.10 precise (211:116960): your location is a 12px red dot (red-700) inside a 22px ring, black at 20% with a 1px neutral-500 stroke.
+- Figma ST.10 approximate (211:116826): a circle sized to the location's accuracy, with the same fill and stroke and no center dot.
+- Figma ST.3 "location is approximate" (211:116423): the note is now an info Alert above List and Map. It has the Use precise location link and a close button, and closing it hides it for the session (`V().approxAlertOff`). It still shows only when the order could be wrong (the two closest stations are within the location's uncertainty). The list header stays "Stations in your area · within 20 mi", with distances reading "About".
+- The station list card stroke was checked against ST.1 and ST.3: it is border/subtle (#ded7d2), which the prototype already uses.
+
+## Select travelers: discount field, infant jump, Clear confirmation; middle initial Confirm (2026-12-11)
+- Discount field (Figma TR.1 2:3488, unnamed traveler): it now matches the default Select. White surface, 1px border/default (#897f78), "Apply discount" placeholder in text-tertiary, helper "One discount per traveler. Proof may be needed when you travel." Cause: in css/components.css the disabled style matched `.ads-control:has(:disabled)`, so the hidden, disabled placeholder option made the whole field look disabled. The rule now only matches a disabled input, select or textarea that is a direct child (`:has(> select:disabled, …)`). Locked selects, such as the senior discount, still look disabled.
+- 8 adults, then adding infants: each tap scrolled the list 26px. The browser's scroll anchoring was correcting a second time after `render()` had already restored the scroll position. `#device [data-scroll] { overflow-anchor: none; }` in proto.css stops it.
+- Clear on Select travelers: if a discount or any assistance answer differs from a new booking, Clear first opens the centered destructive dialog **Clear traveler choices?** / "This removes the discounts and assistance you chose for each traveler and puts the travelers back to the defaults." with Cancel and Clear (destructive). Cancel keeps everything and returns focus to Clear. If only the traveler counts changed, Clear still resets straight away.
+- Profile middle initial confirmation: the primary button now says **Confirm** instead of Save. The title ("Save “X” as your middle initial?") and body ("After saving…") are unchanged.
+
+## Passenger discounts: one warning for Traveler with disability (2026-12-11)
+- Choosing Traveler with disability without saved disability assistance shows **Complete assistance first** with the Go to assistance link (Figma DS.2). That is now the only message for this case. Save no longer shows a second, red "Traveler with disability can’t be saved yet" banner. Instead it brings the same warning back, even if it was closed, moves focus to Go to assistance and saves nothing (NMA-43 BR8 AC2).
+- Closing the warning hides it until Traveler with disability is chosen again or Save is tapped.
+
+## Required fields show their error when you leave them (2026-12-11)
+- If the user enters a required field and leaves it without meeting its requirements, its inline error shows straight away, not only on Save. The error uses the same rules and wording as Save. Leaving a field once it meets its requirements removes its error.
+- Where this applies:
+  - Billing address: Street, City, State or province, ZIP or postal code
+  - Phone: the mobile or international number
+  - Employee pass: Pass number, Personal index number
+  - Passenger discounts: Membership ID
+  - Change email: Email or Guest Rewards number, Password, New email
+  - Service animal: skill or task
+- Checks that need the server (a wrong password, pass details that belong to someone else) still wait for Save.
+- Optional fields get the same check, but only once something is typed in them. Leaving one empty never shows an error. Filled in incorrectly, these show their Save error when left:
+  - Apt, suite or unit
+  - Home, Business and Extension phone numbers
+  - Date of birth
+  - Apply code in New booking: "This code isn’t valid. Check it and try again."
+  - Add a coupon in My coupons: "…Coupon codes should be 14 characters long."
+  - Fare Finder discount code
+- For codes, leaving the field never counts as one of the two tries (NMA-613). Only Add or Apply does.
+- After Clear, the empty fields look normal. Errors show only when the user tries to save, or enters a field and leaves it incomplete. Focus the prototype moves itself (Clear, a screen opening, a redraw) doesn't count as entering a field.
+- Code:
+  - `BLUR_CHECKS` in interact.js maps each form to its required fields and to the same error function its Save uses: `addressErrors`, `phoneErrors`, `employeeErrors`, `rpaError`, `newEmailError`.
+  - `renderSoon()` in core.js waits for a pressed pointer to be released before redrawing. Leaving a field by tapping Save, Back or Clear no longer risks losing the tap.
+
+## Search results: Trip Card - Final (Figma Sprint 5, 379:14010)
+
+The results screen (Concept 1, the default) now mirrors the "Trip Card - Final" section of the Sprint 5 Figma file.
+
+- **Card header:** white with a rule under it; Acela keeps the blue tint. It ends with a "Details" link and chevron. The whole header is still one button that opens trip details.
+- **New train:** a flag in the card's top left corner instead of a pill beside the name.
+- **More than one service:** "+ 1 service" (or "+ 2 services") instead of "+ additional service", on the card and on the trip details page.
+- **Card frame:** subtle border (#ded7d2) with the small elevation shadow.
+- **Price note:** "One-way price per traveler. Discounts applied later." with the number of results on its own line below. The points, discount and Pass Rider variants of the note are unchanged.
+- **Filter band:** "Compare classes" and "Sort & Filter" are regular weight.
+- **Header pill:** no edit icon on results. The pill still opens Edit search.
+
+Open points for the team:
+
+- The new note wording differs from the earlier NMA-1098 / NMA-1717 wording ("Seat prices are per traveler, one way"). Accommodations still uses the earlier wording.
+- Figma shows 36px Back and Close buttons; the prototype keeps 44px for the touch target.
+- Figma shows the discount callout on a sold-out card; the prototype still hides it there.
+
+## Search results flow: Figma "NextGen Mobile App Designs - SPRINT 5 & 6", Master Screens (1:35)
+
+Matched to the iPhone portrait light frames (390 wide). Layout boxes were checked against Figma node positions; text boxes are cap-trimmed (`text-box: trim-both cap alphabetic`) as in Figma. The device font is SF Pro, so glyph-level checks need a Mac or iPhone.
+
+- **Results (836:30665):** navigation ends at 112px with 36px round buttons and a 40px search pill; 42px band with "Compare classes" and "Sort and Filter"; 40px card header; card heights 230 / 246 / 263 / 281 / 156. The "Search details" accordion is not on this concept.
+- **Alerts (1327:342618):** ADS Alert banners with a "Read more" link and a close button. Station alerts are labeled by station code.
+- **Filtered, no match (1327:306513):** a warning banner with "Clear filters" replaces the empty card.
+- **Price (1158:39408) and Pass Rider (1327:366455) dialogs:** ADS Modal with a 52px header; Pass Rider uses headings and a rule-separated table.
+- **Trip details (880:60170, 1327:295224):** 40px service band, 13px tabs, flat 44px amenity accordions, 88px class buttons in the footer.
+- **No trains (1050:26462):** "No available trains on this route on Thu, Nov. 5" with two actions: "See trains on …" and "Change my search". The earlier third button (alternative date) is removed.
+- **Sort & Filter (1092:56052):** "Sort by" card of radio rows (Departure Time, Most Direct, Shortest Trip, Lowest Fare) and a "Filters" card of accordions with count badges; Route starts collapsed unless a route is chosen; "Save" and "Clear" in the footer.
+
+Open points against Figma (business rules and data kept as is):
+
+- Default sort stays Most Direct (NMA-758); Figma shows Departure Time selected.
+- Figma's last time range reads "6pm - 12pm"; the prototype keeps "6pm – 12am".
+- Golf stays in Add-ons when the trips returned offer it (Figma lists Bike and Pets).
+- The band link reads "Sort and Filter" and the sheet title "Sort & Filter", as in Figma.
+- Compare classes is unchanged: the Master Screens section is empty and the off-canvas exploration (tabs with photos) differs from the approved NMA-756 table.
+
+## Motion system: navigation and presentation
+
+One system with two ways of moving, defined in `motion.js` (tokens `MT` and `EASE` in `core.js`). Navigation and presentation enter on the same curve, `EASE.glide` = `cubic-bezier(0.3, 0.1, 0.1, 1)`; a surface that is dismissed leaves on `EASE.leave` = `cubic-bezier(0.4, 0, 0.8, 0.5)`, which starts gently and speeds up.
+
+| Type | Used for | Movement | Timing |
+|---|---|---|---|
+| Navigation | Second-level screens and anything opened by a chevron: station selector, results, trip details, travelers, a deeper level inside a sheet | New screen slides in from the right; the screen underneath drifts left 28% and dims to 90%. Back reverses it. | `MT.nav` 380 ms |
+| Presentation | Modals: New booking, drawers (Compare classes, Sort & Filter), covers, dialogs | Rises from the bottom over a scrim; the screen behind scales to 0.96. Closing sends it back down. A dialog rises 24px and fades. | `MT.present` 420 ms in, `MT.dismiss` 300 ms out |
+| Tabs | The app tab bar and tabs inside a screen | The view changes in place: the new view rises 16px and fades in; the indicator slides. | `MT.tab` 280 ms |
+
+- iPad sheets are centered cards, so they rise 40px and fade instead of traveling the full height.
+- Reduced motion (system setting or the toolbar) replaces travel and scale with 120 ms fades.
+- Removed for consistency: New booking growing out of the Book control, and the station selector growing out of the tapped field. Changing From to To inside the station selector stays a cross-fade, because it is the same screen.
+
+## Compare classes drawer (Figma 1322:304876)
+
+A tab per class (Coach, Business, First, Private room) replaces the comparison table. Each tab has a photo, a description, a bordered list of what the class offers, "What's included", and a Refund policy link that opens a deeper level inside the drawer. Private room adds a room type select and the amenities shared by every room.
+
+- NMA-756 content is kept: every class has a tab, and a class that isn't on these trains says "Not on these trains".
+- Photos come from Figma for Coach and Roomette only. Other classes and rooms show a placeholder.
+- Descriptions for Business, First, Bedroom, Family Room and Accessible Bedroom, and the Refund policy text, are sample copy.
+- Icons added from the Figma library: shower, attendant, AGR rewards.
+
+## Overlap fixes
+
+- **New train flag:** the card header grows to 52px when the flag is present, so the flag sits above the service name (as in Figma Sprint 5 379:14010). The card is 168px instead of 156px.
+- **Clear stations:** hidden while the From/To card is folded for searching, so it no longer sits on the search field. It returns with the card.
+
+Implementation notes for the motion system:
+
+- Every transition starts on the first painted frame of the new screen (`onPaint` in `motion.js`). Before this, the clock started while the screen was still being built, so the first visible frame had already skipped about a quarter of the travel.
+- A re-render during a transition re-applies the animation at its current time and cancels the previous copy, so animations never stack.
+- Each screen in a push has an opaque background, so the screen underneath doesn't show through the one sliding over it.
+- The dimming of the screen underneath is a veil (`::after` opacity), not a filter, so nothing is repainted while it moves.
+- The screen behind a sheet holds its settled-back scale in CSS (`.has-overlay .app`) for as long as the sheet is up.
+
+## Sprint 5 screen gallery parity (17 Dec 2026)
+
+The prototype's Figma view (iPhone, portrait, light) was matched to the Sprint 5 screen gallery (Figma `RQjEESMngqw2Uxodb979dD`, section `600:34080`). Screens were compared pixel by pixel at 390 × 844.
+
+- **Status bar:** 17px time 20px from the edge; signal, Wi-Fi and a full battery.
+- **Delayed trips (cards and Trip details):** no "Delayed" label in the card corner. Under each new time, the scheduled time is struck through and "Delayed" follows, both 13px in the warning color. Screen readers also get "by N minutes".
+- **Trip row:** times are 17px; three equal columns; the arrow fills the middle column; "Details" is 13px; "+ 1 service", transfer counts and "Sale" are 12px.
+- **Alerts:** the border alert reads "Customs and immigration inspection happens on the way and can add time. Every traveler needs a valid travel document." and can't be closed. The points alert is one line: "Promo codes and coupons don’t apply to points. Passenger discounts still apply."
+- **Alert and info dialogs:** the body starts 8px under the header, 26px lines, 16px between blocks, a bold "Service alert · date" line and bold section headings that sit on their paragraph.
+- **No trains match your filters:** a centered message with a "Clear filters" link (was a warning alert).
+- **Sort & Filter:** "Sort and Filter" / "Sort & Filter" capitalization, "(n)" count in the link, time ranges with a hyphen ("12am - 6am").
+- **Trip details:** a Service summary card when a trip has more than one service; a transfer is a row on the timeline ("Transfer", city, "45min layover", "Self-transfer required"); route times show the new time only for a delayed train.
+- **Round trip:** the "Step 1 of 2" line is for screen readers only (the header names the leg).
+
+Kept on purpose where the gallery differs (rules or content, not layout): Departure time as the default sort, canceled and sold-out trips in the list, each service's own stops and times in Trip details for multi-service trips, "Operated by a partner bus company", the amenities list, and "6pm - 12am" (the gallery reads "6pm - 12pm").

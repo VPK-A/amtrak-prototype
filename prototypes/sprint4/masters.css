@@ -549,7 +549,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .psheet .pane--mobq .mobq__bar i.is-done { background: var(--ads-background-interactive-primary, #064cb0); }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--field) + .mobq__card { margin-top: 0; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card--two:not(.mobq__card--field) + .mobq__card { margin-top: -6.5px; }
-.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card .ads-choice__supporting { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Design update 14 Dec 2026: the supporting line under an option ("Like a cane, crutches or a walker.") shows again */
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who { top: 1px; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__who + .mobq__intro { margin-top: -5px; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:not(.mobq__card--two):last-child { margin-bottom: 5px; }
@@ -562,10 +562,13 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .psheet .pane--ed .assistform:has(input[name="pa-cat"]) .assist-branch .ads-helper.assist-note { margin-top: -1px; color: var(--ads-content-text-secondary); }
 /* Employee pass (master gallery ED.17 to ED.19): tighter field rhythm; "Saved pass" labels the status card from above */
 .ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-pass) { margin-top: -9px; }
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-pass):first-child { margin-top: 0; } /* ED.17, ED.19: no field above it */
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-alert + .ads-field:has(#ee-pass) { margin-top: -4px; } /* ED.20: 20px below the alert */
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-pass) > .ads-field__label { margin-bottom: -5px; } /* label sits 9px above the input, as in ED.17 */
 .ds-next.device.device--m .psheet .pane--ed .pane__body > .ads-field:has(#ee-index) { margin-top: -8px; }
-.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status { position: relative; margin-top: 26px; margin-bottom: 0; padding-top: 10px; padding-bottom: 2px; }
-.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status > .ads-summary__title { position: absolute; left: 0; top: -26px; font-size: 15px; line-height: 22px; }
-.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status .cpn-dl { row-gap: 9px; }
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status { position: relative; margin-top: 25px; margin-bottom: 0; padding: 11px 16px 10px; }
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status > .ads-summary__title { position: absolute; left: -1px; top: -26px; font-size: var(--ads-type-field-label-size); line-height: 22px; font-weight: var(--ads-type-field-label-weight); color: var(--ads-content-text-secondary); } /* ED.18: styled as a field label */
+.ds-next.device.device--m .psheet .pane--ed .pane__body > .emp-status .cpn-dl { row-gap: 9px; column-gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } /* ED.18: two equal 158px columns */
 /* Passenger discounts, membership ID (master gallery DS.3) */
 .ds-next.device.device--m .psheet .pane--ed .condfield:has(#rpa-id) { margin-top: -7px; }
 .ds-next.device.device--m .psheet .pane--ed .condfield:has(#rpa-id) .ads-field__label { gap: 4px; }
@@ -576,3 +579,40 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m .pdialog__text > p { margin-right: -8px; }
 /* Employee pass, details not matched (master gallery ED.20): 16px from the alert to the first field */
 .ds-next.device.device--m .psheet .pane--ed > .pane__scroll > .pane__body > .ads-alert.ads-alert.ads-alert--error:has(+ .ads-field #ee-rel) { margin-bottom: -8.5px; }
+
+/* Sprint 5/6 supporting screens as centered dialogs (Sprint 4 modal pattern, master ST.5) */
+/* a standing toast (offline) sits under the dialog, never on top of it */
+.ds-next.device.device--m:not(.device--ipad):has(.toast-wrap .ads-toast) .info-sheet.info-sheet--dlg { bottom: 92px; max-height: calc(100% - 196px); }
+
+.ds-next.device.device--m .psheet .ss-nearlist .ss-near__approx { padding-inline: 16px; border-bottom: 1px solid var(--ads-border-subtle); }
+
+/* ---------- Assistance questionnaire, Figma NEW section 9806:139690 (AS.1–AS.22, PA.2–PA.5) ----------
+   The chosen type has no card. Its follow-up questions sit on the page background, indented 48px behind a
+   2px vertical rule, 16px from the rule, with 20px between questions. Content and rules are unchanged. */
+.ds-next .assistform .assist-opt.is-selected { border: 0 !important; background: none !important; padding-bottom: var(--ads-space-8) !important; margin: 0 !important; }
+.ds-next .assistform .assist-opt.is-selected:not(:has(> .assist-branch)) { padding-bottom: 0 !important; }
+.ds-next .assistform .assist-opt.is-selected + .assist-opt { margin-top: 0 !important; }
+.ds-next .assistform .assist-opt.is-selected > .ads-choice { margin-top: 0 !important; }
+.ds-next .assistform .assist-opt > .assist-branch { margin: 0 0 0 48px !important; padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-16) !important; border: 0 !important; border-left: 2px solid var(--ads-border-default, #897f78) !important; background: none !important; gap: var(--ads-space-20) !important; }
+.ds-next .assistform .assist-opt:has(> .ads-choice .ads-choice__supporting) > .assist-branch { margin-top: var(--ads-space-8) !important; }
+/* A question with an error: a white box with the error border, from the rule to the right edge (AS.7) */
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error) { margin: 0 0 0 -1px !important; padding: var(--ads-space-12) !important; border: 1px solid var(--ads-border-status-error) !important; background: var(--ads-background-surface-default, #fff); }
+.ds-next .assistform .assist-branch > fieldset:has(> .ads-helper--error):first-child { margin-top: -1px !important; }
+/* Question labels wrap inside the narrower column ("Need help as a personal companion? (optional)") */
+.ds-next .assistform .assist-branch legend.ads-field-label { white-space: normal !important; }
+/* Vertical rhythm from the frames: 96px from a two-line option with supporting text to the next option's label (AS.1),
+   and the first disability question 8px under its option (AS.2) */
+.ds-next .assistform .assist-opt:not(.is-selected):has(.ads-choice__supporting) { padding-bottom: 0 !important; margin-bottom: -6px; }
+.ds-next .assistform .assist-opt.is-selected:has(> .ads-choice input[value="disability"]) > .assist-branch > fieldset:first-child:not(:has(> .ads-helper--error)) { margin-top: -6px; }
+/* Passenger discounts (DS.3): the Membership ID field uses the same rule and indent under its option */
+.ds-next .condfield { margin: 0 0 var(--ads-space-16) 48px !important; padding: var(--ads-space-4) 0 var(--ads-space-4) var(--ads-space-16) !important; border: 0 !important; border-left: 2px solid var(--ads-border-default, #897f78) !important; background: none !important; }
+.ds-next .condfield .ads-field, .ds-next .condfield .ads-control, .ds-next .condfield input { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+/* Figma PA.11 (9814:128319): a finished follow-up questionnaire is a cell under the needs, inside the rule */
+.ds-next .assistform .assist-branch > .assist-mobrow { margin: 0 !important; gap: 6px !important; }
+.ds-next .assistform .assist-branch > .ads-fieldset + .assist-mobrow { margin-top: -6px !important; }
+.ds-next .assistform .assist-branch > .assist-mobrow + .assist-mobrow { margin-top: calc(-1 * var(--ads-space-4)) !important; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top { min-height: 0; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__top .ads-field-label { color: var(--ads-color-neutral-700); }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__btn { min-height: 50px; gap: 6px; padding-right: 11px; }
+.ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__chev { width: 24px; height: 24px; }
+.ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:last-child:has(.ads-choice__supporting) { margin-bottom: 12px; }

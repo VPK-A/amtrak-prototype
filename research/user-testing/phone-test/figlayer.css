@@ -1,0 +1,149 @@
+/* Figma layer styles for the user test build (see figlayer.js). Sizes and colors are from the Figma frames. */
+.fig .pane--fig .pane__body{background:#f7f4f2}
+.fig .fg{display:flex;flex-direction:column;gap:16px;font-family:inherit}
+.fig .fg .s6-trip{margin:0;padding:0}
+.fig .fg-details{background:#fff;border:1px solid #ded7d2;border-radius:8px;overflow:hidden}
+.fig .fg-sec{padding:16px;display:flex;flex-direction:column;gap:16px}
+.fig .fg-sec+.fg-sec{border-top:1px solid #ded7d2}
+.fig .fg-sec--cls{gap:12px}
+.fig .fg-sec--cls+.fg-sec--car,.fig .fg-sec--cls+.fg-sec--box,.fig .fg-sec--cls+.fg-sec--amen{border-top:0}
+.fig .fg-sec--amen{padding-top:0}
+.fig .fg-h{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:18px}
+.fig .fg-h__l{font-size:12px;line-height:18px;font-weight:500;color:#051231}
+.fig .fg-lnk{font-size:13px;line-height:18px;color:#064cb0;text-decoration:underline;padding:0;min-height:0}
+.fig .fg-note{display:flex;align-items:center;gap:4px;margin:0;font-size:12px;line-height:16px;color:#534b45}
+.fig .fg-note__i{width:16px;height:16px;min-width:0;min-height:0;padding:0;border:0;background:none;color:#534b45;position:relative}
+.fig .fg-note__i::after{content:"";position:absolute;inset:-14px}
+.fig .fg-fares{display:flex;flex-direction:column;gap:16px}
+.fig .fg-fare{position:relative;border:1px solid #897f78;border-radius:4px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fig .fg-fare.is-sel{background:#ddedfc;border-color:#064cb0}
+.fig .fg-fare__top{display:flex;align-items:center;height:60px;padding-right:16px}
+.fig .fg-fare__top>.ads-icon{width:24px;height:24px;margin:10px;color:#064cb0;flex:none}
+.fig .fg-fare__n{flex:1;font-size:17px;line-height:20px;font-weight:600;color:#051231}
+.fig .fg-fare__p{font-size:17px;line-height:20px;font-weight:600;color:#064cb0}
+.fig .fg-fare__p.is-sale{color:#1d7e38}
+.fig .fg-sale\$,.fig [class="fg-sale$"]{display:inline-block;margin-left:6px;font-size:13px;font-weight:500;color:#1d7e38}
+.fig .fg-tag{position:absolute;top:-1px;right:-1px;height:17px;padding:0 4px;font-size:11px;line-height:15px;color:#1d7e38;background:#f1faeb;border:1px solid #24a148;border-radius:0 4px 0 0}
+.fig .fg-fare__b{padding:0 16px 16px 17px}
+.fig .fg-bl{list-style:none;margin:0;padding:0}
+.fig .fg-bl+.fg-bl{margin-top:8px}
+.fig .fg-b{display:flex;gap:4px;align-items:flex-start;padding:4px 0;font-size:13px;line-height:16px;color:#534b45;margin:0}
+.fig .fg-b>.ads-icon{width:16px;height:16px;flex:none;color:#064cb0}
+.fig .fg-b--h{color:#1166d7}
+.fig .fg-b--no>.ads-icon{color:#c8102e}
+/* fares side by side */
+.fig .fg-sec--car{padding:16px 0}
+.fig .fg-sec--car>.fg-h{padding:0 20px}
+.fig .fg-carwrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fig .fg-car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fig .fg-car::-webkit-scrollbar,.fig .fg-tiles::-webkit-scrollbar{display:none}
+.fig .fg-card{flex:0 0 250px;box-sizing:border-box;border:1px solid #897f78;border-radius:4px;background:#fff;min-height:251px;scroll-snap-align:start;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.fig .fg-card.is-sel{background:#ddedfc;border:1.5px solid #064cb0}
+.fig .fg-card__in{padding:16px;display:flex;flex-direction:column}
+.fig .fg-card__top{display:flex;justify-content:space-between;align-items:center;height:16px;margin-bottom:16px}
+.fig .fg-card__top .fg-fare__n{flex:none}
+.fig .fg-mark--bar{display:block;height:25px;font-size:13px;line-height:25px;text-align:center;color:#ddedfc;background:#064cb0}
+.fig .fg-mark--pill{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px 0 6px;margin-bottom:8px;border-radius:9999px;font-size:13px;line-height:24px;color:#fff;background:#064cb0}
+.fig .fg-mark--pill .ads-icon{width:16px;height:16px;color:#fff}
+.fig .fg-mark--btn{display:block;margin-top:12px;height:32px;box-sizing:border-box;border:1px solid #064cb0;border-radius:4px;font-size:13px;font-weight:600;line-height:30px;text-align:center;color:#064cb0;background:#fff}
+.fig .fg-mark--btn.is-on{display:flex;align-items:center;justify-content:center;gap:6px;background:#b9d9f8}
+.fig .fg-mark--btn .ads-icon{width:16px;height:16px;color:#064cb0}
+.fig .fg--btn .fg-fare__top{padding-left:16px}
+.fig .fg--btn .fg-fare__b{padding-left:16px}
+.fig .fg--btn .fg-room:not(.fg-room--flat) .fg-fare__b{padding-left:16px}
+.fig .fg-pager{align-self:center;display:flex;width:58px;height:26px;box-sizing:border-box;border:1px solid #897f78;border-radius:4px;background:#fff}
+.fig .fg-pager button{flex:1;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#534b45;position:relative}
+.fig .fg-pager button::after{content:"";position:absolute;inset:-9px 0}
+.fig .fg-pager .ads-icon{width:12px;height:12px}
+/* fare tiles */
+.fig .fg-sec--box{padding:10px 16px 16px}
+.fig .fg-box,.fig .fg-room__box{position:relative;border:1px solid #064cb0;border-radius:4px;padding:16px 12px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.fig .fg-box::before{content:"";position:absolute;left:var(--nx);top:-8px;width:14px;height:14px;margin-left:-7px;background:#fff;border-left:1px solid #064cb0;border-top:1px solid #064cb0;transform:rotate(45deg)}
+.fig .fg-tiles{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-right:-12px;padding-right:12px}
+.fig .fg-tile{flex:0 0 111px;box-sizing:border-box;height:89px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #064cb0;border-radius:4px;background:#fff;scroll-snap-align:start;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.fig .fg-tile.is-sel{background:#ddedfc;border-width:1.5px}
+.fig .fg-tile.has-bar{justify-content:flex-start;gap:0}
+.fig .fg-tile .fg-mark--bar{align-self:stretch;height:17px;line-height:17px;font-size:12px;margin-bottom:5px}
+.fig .fg-tile__n{font-size:11px;line-height:16px;color:#534b45}
+.fig .fg-tile__f{font-size:11px;line-height:16px;color:#064cb0}
+.fig .fg-tile__p{font-size:20px;line-height:24px;font-weight:600;color:#064cb0}
+.fig .fg-tile__p.is-sale{color:#1d7e38}
+.fig .fg-dots{display:flex;justify-content:center;gap:8px}
+.fig .fg-dots i{width:6px;height:6px;border-radius:50%;background:#897f78}
+.fig .fg-dots i.on{background:#064cb0}
+.fig .fg-detail{border:1px solid #ded7d2;border-radius:8px;padding:12px;margin-top:4px}
+/* rooms */
+.fig .fg-room__top{display:flex;align-items:flex-start;gap:8px;padding:16px 16px 16px 16px}
+.fig .fg-room .fg-room__top>.ads-icon{width:24px;height:24px;margin:-2px 2px 0 -6px;color:#064cb0;flex:none}
+.fig .fg-room__nm{flex:1;display:flex;flex-direction:column;gap:2px}
+.fig .fg-room__left{font-size:12px;line-height:16px;color:#064cb0}
+.fig .fg-room .fg-fare__b{padding:0 16px 16px}
+.fig .fg-room:not(.fg-room--flat) .fg-fare__b{padding-left:17px}
+.fig .fg-room--open{background:#fff;border:1.5px solid #064cb0;cursor:default;overflow:hidden}
+.fig .fg-room--open.is-sel{background:#fff}
+.fig .fg-room__hd{display:flex;flex-direction:column;border-bottom:1px solid #ded7d2}
+.fig .fg-room__hd .fg-mark--pill{margin:12px 0 -8px 16px}
+.fig .fg-room__fares{padding:16px 16px 16px}
+.fig .fg-room--open>.fg-carwrap{padding-bottom:16px}
+.fig .fg-room__box{margin:0 16px 16px;border-color:#ded7d2;border-radius:8px}
+.fig .fg-room__hd:has(+.fg-room__box){border-bottom:0}
+.fig .fg-amen{border:1px solid #ded7d2;border-radius:8px;padding:16px}
+.fig .fg-amen__h{margin:0 0 8px;font-size:12px;line-height:16px;color:#051231}
+.fig .fg-bl--room .fg-b>.ads-icon{color:#064cb0}
+/* compare fares */
+.fig .fg-cf{border:1px solid #ded7d2;border-radius:8px;padding:12px;margin:16px 0;background:#fff}
+.fig .fg-cf__links{display:flex;justify-content:space-between;margin:0}
+/* results: canceled and sold-out cards */
+.fig .s5k.fg-off{background:#f7f4f2}
+.fig .s5k.fg-off:not(.is-acela) .s5k__head{background:#f7f4f2}
+.fig .s5k.fg-off .s5k__head .s5k__status{margin-left:auto;font-size:12px;font-weight:600}
+.fig .fg-offh{margin:24px 0 12px;font-size:13px;line-height:18px;font-weight:600;color:#051231}
+/* results: alert layouts */
+.fig .fg-al .s5-al__t,.fig .fg-al .s5-al__b,.fig .fg-al .s5-al__l{font-size:13px;line-height:20px}
+.fig .fg-al--chevron,.fig .fg-al--more,.fig .fg-al--accordion{background:#fff;margin-left:-20px;margin-right:-20px;padding:0 20px;border-bottom:1px solid #ded7d2}
+.fig .fg-al--chevron .s5-al__x,.fig .fg-al--more .s5-al__x,.fig .fg-al--accordion .s5-al__x{display:none}
+.fig .fg-al__row{display:flex;justify-content:space-between;align-items:center;width:calc(100% + 40px);margin:0 -20px;height:44px;padding:0 20px;border:0;background:#fff;font:inherit;color:#051231;text-align:left}
+.fig .fg-al__t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:20px}
+.fig .fg-al__t .ads-icon{width:16px;height:16px;color:#1166d7}
+.fig .fg-al__row>.ads-icon{width:12px;height:12px}
+.fig .fg-al__h{margin:0;padding:12px 0 10px;font-size:13px;font-weight:600;line-height:20px;color:#051231}
+.fig .fg-al__chev{display:flex;align-items:center;justify-content:center;width:100%;height:40px;padding:0;border:0;background:none;color:#064cb0}
+.fig .fg-al__chev .ads-icon{width:14px;height:14px}
+.fig .fg-al--accordion .s5-alerts__list,.fig .fg-al__rest{padding-bottom:12px}
+/* header and class tiles as in the Figma frames */
+.fig .pane--fig .ads-navbar__title{font-size:17px!important;font-weight:600!important}
+.fig .fg .s6-cos{padding:0;margin:0}
+.fig .fg .s6-classes{display:flex;gap:8px;justify-content:flex-start}
+.fig .fg .s6-classes .s5-class{flex:0 0 101px;width:101px;min-width:0;height:88px!important;min-height:0;padding:20px 8px!important;gap:8px;box-shadow:none!important;justify-content:flex-start}
+.fig .fg .s6-classes .s5-class__name,.fig .fg .s6-classes .s5-class.is-selected .s5-class__name{font-size:11px;color:#534b45}
+.fig .fg .s6-classes .s5-class__from,.fig .fg .s6-classes .s5-class.is-selected .s5-class__from{font-size:11px;color:#064cb0}
+.fig .fg .s6-classes .s5-class__amt,.fig .fg .s6-classes .s5-class.is-selected .s5-class__amt{font-size:20px;color:#064cb0}
+.fig .fg .s6-classes .s5-class__left{display:none!important}
+.fig .fg-cf__tabs .ads-tab{font-size:13px}
+.ds-next .psheet .pane--s5.pane--fig .ads-navbar .ads-navbar__title,.fig .pane--s5.pane--fig .ads-navbar .ads-navbar__title{font-size:17px!important;font-weight:600!important;line-height:1.2!important}
+.fig .s5-al{min-height:87px;box-sizing:border-box}
+.fig .s5-al .s5-al__ic .ads-icon,.fig .s5-al .s5-al__ic svg{width:16px;height:16px}
+.fig .s5k.fg-off .s5k__head,.fig .s5k.fg-off .s5k__head *:not(.s5k__status),.fig .s5k.fg-off .s5k__details *{color:#534b45}
+.fig .s5k.fg-off .s5k__head .s5k__status{font-size:13px}
+.fig .fg-disc{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 16px;text-align:left;font:inherit;background:#f1faeb;border:1px solid #24a148;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fig .fg-disc>.ads-icon{width:20px;height:20px;flex:none;color:#1d7e38}
+.fig .fg-disc__t{display:flex;flex-direction:column;gap:2px}
+.fig .fg-disc__t b{font-size:14px;line-height:20px;font-weight:600;color:#051231}
+.fig .fg-disc__t span{font-size:12px;line-height:16px;color:#534b45}
+
+/* Aitac reference: class, room and fare cards with an accordion and one button */
+.fig .fg-acs{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}
+.fig .fg-ac{border:1px solid #897f78;border-radius:4px;background:#fff;padding:16px}
+.fig .fg-ac.is-sel{background:#ddedfc;border-color:#064cb0}
+.fig .fg-ac__top{display:flex;align-items:center;margin:0 0 8px}
+.fig .fg-ac .fg-bl .fg-b{font-size:13px;line-height:18px}
+.fig .fg-ac__acc{width:100%;margin-top:12px;padding:10px 0;border:0;background:none;font-size:13px;font-weight:600;color:#051231}
+.fig .fg-ac__am,.fig .fg-ac__pol{margin:0 0 4px;font-size:13px;line-height:18px;color:#3d3833}
+.fig .fg-ac__pol p{margin:0 0 8px}
+.fig .fg-ac__btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;height:36px;box-sizing:border-box;border:1px solid #064cb0;border-radius:4px;font:600 13px/1 inherit;font-family:inherit;color:#064cb0;background:#fff;cursor:pointer}
+.fig .fg-ac__btn.is-on{background:#b9d9f8}
+.fig .fg-ac__btn[disabled]{border-color:#b8b0aa;color:#6b635c;background:#f1eeeb;cursor:default}
+.fig .fg-ac__btn .ads-icon{width:16px;height:16px}
+.fig .fg-ac .fg2-row.fg-ac__acc{min-height:0;padding:10px 0;border:0;background:none}
+
+.fig .fg>.fg-err{margin:0 0 12px}

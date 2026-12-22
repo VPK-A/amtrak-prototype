@@ -60,7 +60,19 @@ const catCount = (b, cat, except) => travelerList(b).filter(t => t.key !== excep
 // confirmation: assistance doesn't pair a companion with a specific traveler. It only checks the count (no more
 // companions than travelers with a disability); who accompanies whom is collected in Traveler information.
 const companionOf = () => null; // no pairing any more (kept for the archived concepts)
-const companionOpen = (b, key) => catCount(b, 'disability', key) > catCount(b, 'companion', key);
+// Who can choose Personal companion depends on the number of travelers, not on who has already answered (design
+// update 14 Dec 2026). With one traveler it is off. With two or more it is open to every traveler, Traveler 1
+// included, even before anyone has chosen "I have a disability", so a parent can say they are their child's
+// companion before answering for the child. It closes only when choosing it would leave fewer travelers who could
+// have a disability than companions. Whether every companion has a traveler with a disability is checked when the
+// travelers are saved (and at Find trains), not while answering.
+const companionOpen = (b, key) => { const n = travelerList(b).length, c = catCount(b, 'companion', key) + 1; return n >= 2 && c <= n - c; };
+// Companion errors show on the travelers screen once the travelers have been saved (or Find trains tapped), or
+// when removing or changing a traveler with a disability leaves a companion without one. Until then a companion
+// chosen first isn't marked as an error.
+const compCheckOn = b => !!b.compCheck;
+const shownTravelerError = (b, t) => compCheckOn(b) ? travelerError(b, t) : '';
+const shownAssistProblems = b => compCheckOn(b) ? assistProblems(b) : [];
 // The companions over the allowance, in traveler order (the first ones within it are fine)
 function extraCompanions(b) {
   const list = travelerList(b), allow = catCount(b, 'disability');
@@ -117,7 +129,7 @@ function assistShort(b) {
 }
 // ---------- Shared component: every traveler's assistance, with Add or Edit ----------
 function assistTravelerList(b) {
-  const list = travelerList(b), prob = assistProblems(b);
+  const list = travelerList(b), prob = shownAssistProblems(b);
   const rows = list.map(t => {
     const a = assistRec(b, t.key), items = a.done ? assistSummaryItems(a.m) : [], disc = assistDiscount(b, t.key);
     const tag = a.done && t.n === 1 && a.fromProfile ? '<span class="ads-lock">From your profile</span>' : '';
@@ -127,7 +139,7 @@ function assistTravelerList(b) {
     const discNote = disc ? `<span class="atl__disc">${TDISC_LABEL[disc]} discount applies</span>` : '';
     const state = !a.done || !c || c === 'none' ? 'No assistance requested' : items[0];
     const acts = `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-edit" data-t="${t.key}" aria-label="${a.done ? 'Edit' : 'Add'} assistance for ${esc(t.label)}">${a.done ? 'Edit' : 'Add'}</button>${a.done ? `<button class="ads-btn ads-btn--tertiary ads-btn--sm" type="button" data-a="assist-remove" data-t="${t.key}" aria-label="Remove assistance for ${esc(t.label)}">Remove</button>` : ''}`;
-    const terr = travelerError(b, t);
+    const terr = shownTravelerError(b, t);
     return `<li class="atl__row${a.done && c && c !== 'none' ? ' is-requested' : ''}${terr ? ' has-error' : ''}"><div class="atl__text"><span class="atl__who">${esc(t.label)} ${tag}${a.done && c && c !== 'none' ? '<span class="atl__badge">Requested</span>' : ''}</span><span class="atl__val">${esc(state)}</span>${sub ? `<span class="atl__sub">${esc(sub)}</span>` : ''}${pair}${discNote}${terr ? `<span class="ads-helper ads-helper--error">${ic('alert-diamond')}<span>${esc(terr)}</span></span>` : ''}</div><div class="atl__acts">${acts}</div></li>`;
   }).join('');
   const err = prob.length ? `<p class="ads-helper ads-helper--error" id="atl-err" role="alert" tabindex="-1">${ic('alert-diamond')}<span>${prob.length > 1 ? `${prob.length} travelers need changes to their assistance.` : 'A traveler needs a change to their assistance.'} See below.</span></p>` : '';
@@ -160,7 +172,7 @@ V3_PLACES.companion = () => {
 A['assist-remove'] = t => {
   const b = D().booking, key = t.dataset.t, label = travelerLabel(b, key), before = extraCompanions(b).length;
   clearAssistRec(b, key); if (perTraveler()) setAsk(b, key, false);
-  const comp = extraCompanions(b).length > before;
+  const comp = extraCompanions(b).length > before; if (comp) b.compCheck = true; // removing a traveler with a disability: show the companion error now
   pendingFocus = `[data-a="assist-answer"][data-t="${key}"], [data-a="assist-edit"][data-t="${key}"]`;
   toast(comp ? `Assistance removed for ${label}. There are now more personal companions than travelers with a disability.` : `Assistance removed for ${label}`, 'info');
 };
@@ -195,7 +207,7 @@ A['fl-assist-on'] = (t, ri) => {
 A['assist-confirm'] = (t, ri) => {
   const r = routeAt(ri), x = r.u.d, b = D().booking, key = r.p.t || firstKey(b), who = (travelerList(b).find(z => z.key === key) || { label: 'Traveler 1' }).label;
   const e = assistErrors(x, 'booking', who);
-  if (x.cat === 'companion' && !companionOpen(b, key)) e.cat = 'A personal companion needs another traveler with a disability, and each of them may bring one.';
+  if (x.cat === 'companion' && !companionOpen(b, key)) e.cat = companionWhy(b, key).replace(/^Not available: /, '');
   if (Object.keys(e).length) { r.u.err = e; if (v2()) r.u.step = e.cat ? 'cat' : e.dis ? 'dis' : 'wc'; render(); focusFirstError(); return; }
   // Replacing a different discount with Traveler with disability asks first (design review). Only when a discount is
   // actually replaced: not when none was selected, when PWD already applies, or for station help without a disability.
@@ -283,7 +295,7 @@ SCR['assist-mob'] = (r, ri) => {
   const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
     ref('628'); const sm = q === 'sa', task = (r.u.d.saTask || '').trim(), sizeOk = !sm || ['small', 'medium'].includes(r.u.d.saSize), ok_ = !!task && sizeOk, showErr = r.u.saErr;
-    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: showErr && !task ? AC.err.saTaskReq : '' });
+    const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' }); // r.u.taskLeft: the field was left empty (interact.js)
     const sizes = sm ? AC.saSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('') : '';
     const sizeSet = sm ? `<fieldset class="ads-fieldset mobq__set" ${showErr && !sizeOk ? 'aria-describedby="mobq-size-err"' : ''}><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div>${showErr && !sizeOk ? `<p class="ads-helper ads-helper--error" id="mobq-size-err">${ic('alert-diamond')}<span>${AC.err.saSize}</span></p>` : ''}</fieldset>` : '';
     const body = `<div class="mobq mobq--large">${whoRow}${field}${sizeSet}<p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
@@ -320,8 +332,23 @@ A['mob-next'] = (t, ri) => {
   popTo(+r.p.pri);
 };
 // Clear on the mobility page resets its answers to nothing chosen; the Assistance form changes only on Save
-A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
-A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; push('assist-mob', { pri: +ri, q, edit: true }, +ri); };
+A['mob-clear'] = (t, ri) => { const r = routeAt(ri); Object.assign(r.u.d, r.p.q === 'needs' ? { mob: '', mobHelp: '', mobType: '' } : r.p.q === 'large' || r.p.q === 'sa' ? { saTask: '', saSize: '' } : { dev: '' }); r.u.step = 1; r.u.mobErr = false; r.u.saErr = false; r.u.taskLeft = false; pendingFocus = '[data-a="mob-clear"]'; render(); };
+A['assist-mob-open'] = (t, ri) => { const r = routeAt(ri), q = t.dataset.q || mobQ(r.u.d); if (!q) return; const row = t.closest('.assist-mobrow'); push('assist-mob', { pri: +ri, q, edit: true }, +ri); if (row && row.id) sheet().stack[sheet().stack.length - 1].opener = `#${row.id} .assist-mobrow__btn`; };
 // Back from step 2 returns to step 1; from step 1 it abandons (the opening control stays unfilled)
 const backBeforeMob = A.back;
 A.back = (t, ri) => { const r = routeAt(ri); if (r && r.s === 'assist-mob' && (r.u.step || 1) === 2) { r.u.step = 1; pendingFocus = '#mobq-legend'; render(); return; } if (r && r.s === 'assist-mob') { const par = mobParent(r); if (par) par.u.mobPending = null; } return backBeforeMob(t, ri); };
+
+// Design update 14 Dec 2026: when a traveler with a disability stops being one (their assistance changes to another
+// type, or they are taken off the booking) and that leaves a personal companion without a traveler with a
+// disability, the companion error shows right away instead of waiting for Save. The toast on Remove is in
+// A['assist-remove'] above.
+function watchCompanionLoss(name) {
+  const run = A[name]; if (!run) return;
+  A[name] = (...args) => {
+    const b = D().booking, dis = catCount(b, 'disability'), extra = extraCompanions(b).length;
+    const out = run(...args);
+    const nb = D().booking; if (catCount(nb, 'disability') < dis && extraCompanions(nb).length > extra && !nb.compCheck) { nb.compCheck = true; render(); }
+    return out;
+  };
+}
+['assist-confirm', 'pax'].forEach(watchCompanionLoss);

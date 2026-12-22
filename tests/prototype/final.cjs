@@ -7,7 +7,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
   await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../../prototypes/sprint4/index.html')).href);
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const w = ms => p.waitForTimeout(ms), D = '#device ', ev = (f, a) => p.evaluate(f, a);
-  const go = (v, sc, loc = 'ff', net = 'online') => ev(([v, sc, loc, net]) => { TB.v = v; TB.dev = 'iphone'; TB.text = 100; TB.theme = 'light'; VS[v] = makeVS(sc); VS[v].net = net; V().toast = null; goLoc(loc); }, [v, sc, loc, net]);
+  const go = (v, sc, loc = 'ff', net = 'online') => ev(([v, sc, loc, net]) => { TB.v = v; TB.s6ff = 'later'; /* Sprint 4 checks: NMA-624 sign in after choosing a fare */ TB.dev = 'iphone'; TB.text = 100; TB.theme = 'light'; VS[v] = makeVS(sc); VS[v].net = net; V().toast = null; goLoc(loc); }, [v, sc, loc, net]);
   const dclick = async sel => { await p.locator(D + sel).first().dispatchEvent('click'); await w(250); };
   const txt = () => ev(() => document.querySelector('#device').innerText.replace(/\s+/g, ' '));
   const stack = () => ev(() => nav().sheet ? nav().sheet.stack.map(r => r.s).join('>') : '');
@@ -37,7 +37,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     const pay = await ev(() => { const f = document.querySelector('#device .ads-actionfooter .ads-pointsrow'); if (!f) return null; const fb = document.querySelector('#device [data-a="find-trains"]').getBoundingClientRect(), r = f.getBoundingClientRect(), sw = f.querySelector('input[role="switch"]'); return { h: Math.round(r.height), btnH: Math.round(fb.height), checked: sw.checked, above: r.bottom <= fb.top }; });
     ok(pay && !pay.checked && pay.h <= pay.btnH && pay.above, `${T} 7 Pay with points is a switch above Find trains, off by default (${JSON.stringify(pay)})`);
     await dclick('#ff-points'); ok(await ev(() => D().booking.pay) === 'points' && await p.locator(D + '#ff-coderow').count() === 0, `${T} 7 points hides the code row`);
-    await go(v, 'guest'); await dclick('#ff-points'); ok(/sign in to use your points after you choose a fare/.test(await txt()), `${T} 7 guest points kept`);
+    await go(v, 'guest'); await dclick('#ff-points'); ok(/Sign in after you choose a fare to use points/.test(await txt()), `${T} 7 guest points kept`);
     // 8 no "Choosing"
     await go(v, 'returning', 'stations:to'); ok(!/Choosing|Changing/.test(await txt()), `${T} 8 station search without "Choosing"`);
     await go(v, 'returning', 'calendar:dep'); await ev(() => { D().booking.trip = 'rt'; D().booking.ret = D().booking.dep; render(); }); ok(!/Choosing/.test(await ev(() => document.querySelector('#device').innerHTML)), `${T} 8 calendar without "Choosing" (incl. labels)`);
@@ -126,8 +126,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await go(v, 'returning', 'edit:phone'); await dclick('input[data-f="region"][value="intl"]'); await p.fill(D + 'input[data-f="intl"]', '12'); await p.locator(D + 'input[data-f="intl"]').dispatchEvent('change'); await dclick('[data-a="edit-save"]'); await w(300);
     ok(/Enter a valid phone number/.test(await txt()) && await p.locator(D + 'select[data-f="cc"]').count() === 1, `${T} 22 international format and country code validation`);
     // NMA-23 billing delete
-    await go(v, 'returning', 'edit:address'); await dclick('[data-a="addr-remove"]'); ok(await dlg() === 'Remove billing address?', `${T} 23 delete asks first`);
-    await dlgBtn(1); await w(900); ok(await ev(() => !D().profile.address.street) && /Billing address removed/.test(await txt()), `${T} 23 address removed`);
+    await go(v, 'returning', 'edit:address'); await dclick('[data-a="addr-remove"]'); ok(await dlg() === 'Clear all address fields?', `${T} 23 Clear asks first`);
+    await dlgBtn(1); await w(600); ok(await ev(() => !!D().profile.address.street && !document.querySelector('#device #ad-street').value && !document.querySelector('#device #ad-city').value), `${T} 23 Clear empties the form; the saved address stays`);
     // NMA-26-28 Profile assistance: failure keeps answers, retry saves
     await go(v, 'returning', 'assist-profile', 'error'); await ev(() => { const r = sheet().stack[sheet().stack.length - 1]; r.u.d = { cat: 'station', dis: [], wc: '', needs: ['seat'], for: '', mob: 'aid', sa: 'no' }; render(); });
     ok(await p.locator(D + 'input[data-f="cat"]').count() === 2, `${T} 26 Profile offers two types only`);

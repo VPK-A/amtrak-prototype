@@ -20,7 +20,7 @@ export const LOGO = join(ROOT, 'logos/travelmark-horizontal.svg');
 // Brand arrows in the New booking sheet header (Figma Sprint 4 node 3295:51258), inlined like the logo
 export const ARROWS = { __ARROW_RED__: join(ROOT, 'logos/brand-arrow-end-red.svg'), __ARROW_BLUE__: join(ROOT, 'logos/brand-arrow-end-blue.svg') };
 // Book tab card photos, inlined as data URIs so the standalone page stays self-contained
-export const IMAGES = { __IMG_TRIPS__: join(PROTO, 'img/recommended-trips.jpg'), __IMG_NEAR__: join(PROTO, 'img/favorite-stations.jpg') };
+export const IMAGES = { __IMG_TRIPS__: join(PROTO, 'img/recommended-trips.jpg'), __IMG_NEAR__: join(PROTO, 'img/favorite-stations.jpg'), __IMG_CLS_COACH__: join(PROTO, 'img/class-coach.jpg'), __IMG_CLS_ROOMETTE__: join(PROTO, 'img/class-roomette.jpg') };
 export const WATCHED = [...CSS_FILES, ...JS_FILES, SHELL, HANDOFF, LOGO, ...Object.values(ARROWS), ...Object.values(IMAGES)];
 
 const read = f => readFileSync(f, 'utf8');

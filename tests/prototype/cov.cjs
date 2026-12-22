@@ -7,7 +7,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
   await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../../prototypes/sprint4/index.html')).href);
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const w = ms => p.waitForTimeout(ms), D = '#device ', ev = (f, a) => p.evaluate(f, a);
-  const go = (v, sc, loc = 'ff', net = 'online') => ev(([v, sc, loc, net]) => { TB.v = v; VS[v] = makeVS(sc); VS[v].net = net; goLoc(loc); }, [v, sc, loc, net]);
+  const go = (v, sc, loc = 'ff', net = 'online') => ev(([v, sc, loc, net]) => { TB.v = v; TB.s6ff = 'later'; /* Sprint 4 checks: NMA-624 sign in after choosing a fare */ VS[v] = makeVS(sc); VS[v].net = net; goLoc(loc); }, [v, sc, loc, net]);
   const dclick = async sel => { await p.locator(D + sel).first().dispatchEvent('click'); await w(250); };
   const txt = () => ev(() => document.querySelector('#device').innerText.replace(/\s+/g, ' '));
   const stack = () => ev(() => nav().sheet ? nav().sheet.stack.map(r => r.s).join('>') : '');
@@ -56,7 +56,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); if (!c) console.log('
     await go(v, 'guest'); await w(200);
     ok(await p.locator(D + '#ff-points[role="switch"]').count() === 1 && await ev(() => D().booking.pay) === 'cash', `${T} 624 guest sees Pay with points (switch), cash by default`);
     await dclick('#ff-points');
-    ok(!(await ev(() => !!nav().cover)) && /sign in to use your points after you choose a fare/.test(await txt()), `${T} 624 guest chooses points without signing in`);
+    ok(!(await ev(() => !!nav().cover)) && /Sign in after you choose a fare to use points/.test(await txt()), `${T} 624 guest chooses points without signing in`);
     ok(await p.locator(D + '#ff-coderow').count() === 0, `${T} 613 code hidden for points`);
     await ev(() => { D().booking.from = 'NYP'; D().booking.to = 'WAS'; render(); }); await dclick('[data-a="find-trains"]'); await w(900);
     ok(/Points \(guest signs in after choosing a fare\)/.test(await txt()), `${T} 624 guest points carried into the search`);

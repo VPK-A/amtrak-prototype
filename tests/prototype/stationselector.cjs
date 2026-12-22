@@ -22,7 +22,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
     ok(await q(d => d !== 'iphone' || getComputedStyle(document.querySelector('#device .ss-head__title')).fontSize === getComputedStyle(document.documentElement).getPropertyValue('--ads-type-body-emphasis-size').trim() || parseFloat(getComputedStyle(document.querySelector('#device .ss-head__title')).fontSize) <= 18, dev), `${tag} heading uses body-emphasis size`);
     ok(await q(() => { const top = document.querySelector('#device .ss-top'); return top && top.contains(document.querySelector('#device .ss-group')) && top.contains(document.querySelector('#device #ss-q')) && !document.querySelector('#device .ss-nearlink') && getComputedStyle(top).borderBottomStyle === 'solid' && !document.querySelector('#device .ss-myloc'); }), `${tag} From/To and search sit together above the lists; no Nearby stations link or My Location row`);
     ok(await q(() => document.querySelector('#device .stsection').getBoundingClientRect().top - document.querySelector('#device .pane__scroll').getBoundingClientRect().top < 480), `${tag} results start high (compact)`);
-    await p.click('#device #ss-tab-map'); await wait();
+    await p.evaluate(() => { V().mapAsked = true; }); await p.click('#device #ss-tab-map'); await wait();
     ok(await q(d => d !== 'iphone' || (!!document.querySelector('#device .ss-head__back') && document.querySelector('#device .ss-head__title').textContent.startsWith('Select station')), dev), `${tag} Map view keeps heading and Back`);
     ok(await q(() => !document.querySelector('#device #ss-q') && !document.querySelector('#device .ss-route') && document.querySelector('#device .ss-map').getBoundingClientRect().height > 600), `${tag} map: no search, no route fields, prominent map`);
     await p.evaluate(() => document.querySelector('#device .map-pin[data-code="WAS"]').click()); await wait();
@@ -39,7 +39,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
     const after = await q(() => { const r = sheet().stack.at(-1), b = D().booking; return { s: r.s, view: r.u.view, f: r.p.field, both: !!(b.from && b.to), search: !!document.querySelector('#device #ss-q') }; });
     ok(after.both ? after.s === 'ff' : (after.s === 'stations' && after.view === 'list' && after.f === 'to' && after.search), `${tag} Select on the map: back to the list while To is still needed, otherwise to New booking (${JSON.stringify(after)})`);
     if (after.s === 'ff') { await p.click('#device #ff-from'); await wait(); }
-    await p.click('#device #ss-tab-map'); await wait();
+    await p.evaluate(() => { V().mapAsked = true; }); await p.click('#device #ss-tab-map'); await wait();
     await p.evaluate(() => { const e = [...document.querySelectorAll('#device .map-pin')].find(x => x.dataset.code !== D().booking.from && x.dataset.code !== D().booking.to); window.__d = e.dataset.code; e.click(); }); await wait();
     ok(await q(() => document.querySelector('#device .map-listing__code').textContent === window.__d && document.querySelector('#device [data-k="map-select"]').dataset.code === window.__d), `${tag} a tapped station shows in the listing, with Select for it`);
     await p.focus('#device #ss-map'); await p.keyboard.press('Escape'); await wait();

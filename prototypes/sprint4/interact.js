@@ -59,10 +59,10 @@ function openInfo(topic, returnFocus, silent) {
 }
 function renderInfo(o, covered) {
   const topic = o.stack[o.stack.length - 1], t = infoTopic(topic), depth = o.stack.length;
-  const full = v1() && topic === 'rules', dlg = v1() && !IPAD() && (topic.startsWith('station:') || topic.startsWith('coupon:') || ['youth-alone', 'accessible-seats', 'station-assistance', 'wheelchair-space', 'service-animals', 'accessible-travel'].includes(topic)); // also TR.3, AS.6 // master gallery ST.5: station details are a centered dialog
+  const full = v1() && topic === 'rules', dlg = v1() && !IPAD() && (!!t.dlg || topic.startsWith('station:') || topic.startsWith('coupon:') || ['youth-alone', 'accessible-seats', 'station-assistance', 'wheelchair-space', 'service-animals', 'accessible-travel'].includes(topic)); // also TR.3, AS.6 // master gallery ST.5: station details are a centered dialog
    // master gallery RL.1: Discount rules is a full-height sheet with Back and Close
   const back = full && depth <= 1 ? `<button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Back">${ic('chevron-left', 'ads-icon--sm')}</button>` : depth > 1 ? `<button class="ads-navbar__btn" type="button" data-a="info-back" aria-label="Back to ${esc(infoTopic(o.stack[depth - 2]).title)}">${ic('chevron-left')}<span>Back</span></button>` : '';
-  return `<div class="info-layer" ${covered ? 'inert' : ''}><div class="info-scrim" data-a="info-close" aria-hidden="true"></div><div class="info-sheet${full ? ' info-sheet--full' : ''}${dlg ? ' info-sheet--dlg' : ''}" role="dialog" aria-modal="true" aria-labelledby="info-t">${IPAD() ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="info-head"><div class="info-head__lead">${back}</div><h2 class="info-title" id="info-t" tabindex="-1" data-title>${esc(t.title)}</h2><div class="info-head__trail"><button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Close ${esc(t.title)}">${ic('close', 'ads-icon--sm')}</button></div></div><div class="info-body" tabindex="0" role="region" aria-labelledby="info-t" data-scroll="info-${topic.replace(':', '-')}" data-info-depth="${depth}">${t.body()}</div></div></div>`;
+  return `<div class="info-layer" ${covered ? 'inert' : ''}><div class="info-scrim" data-a="info-close" aria-hidden="true"></div><div class="info-sheet${full ? ' info-sheet--full' : ''}${dlg ? ' info-sheet--dlg' : ''}${t.cls ? ' ' + t.cls : ''}" role="dialog" aria-modal="true" aria-labelledby="info-t">${IPAD() ? '' : '<span class="ads-sheet__grabber" aria-hidden="true"></span>'}<div class="info-head"><div class="info-head__lead">${back}</div><h2 class="info-title" id="info-t" tabindex="-1" data-title>${esc(t.title)}</h2><div class="info-head__trail"><button class="ads-icon-btn ads-icon-btn--sm ads-icon-btn--round" type="button" data-a="info-close" aria-label="Close ${esc(t.title)}">${ic('close', 'ads-icon--sm')}</button></div></div><div class="info-body" tabindex="0" role="region" aria-labelledby="info-t" data-scroll="info-${topic.replace(':', '-')}" data-info-depth="${depth}">${t.body()}</div></div></div>`;
 }
 A.info = t => openInfo(t.dataset.topic, t.dataset.k ? `[data-k="${t.dataset.k}"]` : `[data-a="${t.dataset.a}"][data-topic="${t.dataset.topic}"]`);
 A['info-push'] = t => { nav().info.stack.push(t.dataset.topic); pendingFocus = 'title'; render(); };
@@ -73,12 +73,6 @@ A['info-close'] = () => { const i = nav().info; if (!i) return; nav().info = nul
 A['code-info'] = t => openInfo('codes', `[data-a="code-info"]`);
 A['youth-alone'] = () => openInfo('youth-alone', '[data-a="youth-alone"]');
 
-// ---------- Focused station search: remember the field it grows out of ----------
-const pickStationBeforeFocus = A['pick-station'];
-A['pick-station'] = (t, ri) => {
-  if (stationFocus() && t && t.getBoundingClientRect) MOTION.field = { rect: rectIn(t), at: performance.now() };
-  pickStationBeforeFocus(t, ri);
-};
 
 // ---------- Toast position (Figma ST.9, ST.12, FF.8, PF.2) ----------
 // 24px above the bottom edge of the screen, or 24px above the sticky footer or tab bar when one is showing there.
@@ -92,6 +86,9 @@ function placeToast() {
     const cands = top ? $$('.pane__foot, .ads-actionfooter', top) : nav().sheet ? [] : $$('.ads-tabbar', dev);
     const foot = cands.filter(e => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > d.bottom - 8 * z && b.top > d.top + d.height / 2; })[0];
     if (foot && !nav().info) gap = Math.round((d.bottom - foot.getBoundingClientRect().top) / z) + 24;
+    // a bottom sheet with its own action footer (Sort and filter): the toast sits 24px above that footer
+    const sfoot = nav().info && $('.info-layer .info-sheet:not(.info-sheet--dlg) .s5-sf__actions', dev);
+    if (sfoot) { const b = sfoot.getBoundingClientRect(); if (b.height > 0) gap = Math.round((d.bottom - b.top) / z) + 24; }
   }
   wrap.style.bottom = gap + 'px';
 }
@@ -108,7 +105,7 @@ function alertCloses() {
   const dev = $('#device'); if (!dev) return; const v = V(), sk = alertScreenKey();
   if (v.alertScreen !== sk) { v.alertScreen = sk; v.alertOff = new Set(); }
   $$('.ads-alert', dev).forEach(el => {
-    if (el.closest('.cover-layer, .mo-ghost')) return;
+    if (el.closest('.cover-layer, .mo-ghost') || el.hasAttribute('data-noclose')) return;
     const k = alertKey(el); if (!k) return;
     if (v.alertOff.has(k)) { el.remove(); return; }
     if ([...el.children].some(c => c.matches('button, .ads-icon-btn') && (/^(Dismiss|Close)/i.test(c.getAttribute('aria-label') || '') || /close|dismiss/i.test((c.dataset.a || '') + ' ' + c.className)))) return; // has its own close
@@ -120,3 +117,62 @@ function alertCloses() {
 A['alert-x'] = t => { V().alertOff.add(t.dataset.k); track('alert_dismissed', {}); pendingFocus = 'title'; render(); };
 const renderBeforeAlertCloses = render;
 render = function () { renderBeforeAlertCloses.apply(this, arguments); alertCloses(); };
+
+// ---------- Required fields: leaving one without meeting its requirements shows its inline error ----------
+// A field is checked when the user entered it (tapped, clicked or tabbed in) and then left it. Focus the prototype
+// moves itself (a screen opening, Clear, a redraw) doesn't count, so after Clear the fields look normal until the
+// user tries to save or enters a field and leaves it incomplete. Each form uses the same rules its Save runs.
+// Leaving a field that now meets its requirements removes its error. Server checks (a wrong password, pass details
+// that belong to someone else) still wait for Save.
+const BLUR_CHECKS = {
+  // Optional fields (Apt, Home, Business, Extension, Date of birth) are checked only once something is typed in them
+  address: { fields: ['street', 'apt', 'city', 'state', 'zip'], err: r => addressErrors(r.u.d) },
+  phone: { fields: ['mobile', 'intl', 'home', 'business', 'ext'], err: r => phoneErrors(r.u.d) },
+  dob: { fields: ['dob'], err: r => { const x = (r.u.d.dob || '').trim(); return { dob: x && !validDob(x) ? 'Enter a valid date as MM/DD/YYYY' : '' }; } },
+  employee: { fields: ['pass', 'index'], err: r => employeeErrors(r.u.d) },
+  discounts: { fields: ['rpa'], err: r => ({ rpa: rpaError(r.u.d) }) },
+  cover: { fields: ['email', 'password', 'newEmail'], err: (r, f) => {
+    const x = r.u.d || {}, step = r.steps && r.steps[r.i], id = (x.email || '').trim(), pw = x.password || '';
+    if (f === 'newEmail') return { newEmail: newEmailError((x.newEmail || '').trim(), D().profile.email) };
+    if (f === 'email') return { email: !id ? 'Enter your email or Guest Rewards number.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(id) && !/^\d{6,12}$/.test(id.replace(/\s/g, '')) ? 'Enter a valid email or Guest Rewards number.' : '' };
+    if (f === 'password' && step === 'reauth') return { password: !pw ? 'Enter your password.' : pw.length < 8 && pw !== 'wrong' ? 'Passwords have at least 8 characters.' : '' };
+    return {};
+  } },
+  // Fare Finder discount code (optional, NMA-613): format only. Leaving the field isn't a try; only Add counts toward the two tries.
+  code: { fields: ['code'], err: r => { const c = (r.u.d.code || '').trim(); return { code: c && !CODE_FORMAT.test(c) ? 'Please enter a valid discount code' : '' }; },
+    set: (r, f, msg) => { r.u.err = msg ? r.u.err || msg : ''; } },
+  // New booking › Apply code and Profile › My coupons (both optional): the format only, as Apply and Save check it
+  dcode: { fields: ['add'], err: r => { const c = (r.u.d.add || '').trim(); return { add: c && !CODE_FORMAT.test(c) ? 'This code isn’t valid. Check it and try again.' : '' }; },
+    set: (r, f, msg) => { r.u.err = msg ? r.u.err || msg : ''; } },
+  coupons: { fields: ['add'], err: r => { const c = (r.u.d.add || '').trim(); return { add: c && !/^[A-Za-z0-9]{14}$/.test(c) ? 'This code isn’t valid. Coupon codes should be 14 characters long.' : '' }; },
+    set: (r, f, msg) => { r.u.err = msg ? r.u.err || msg : ''; } },
+  // Service animal skill or task (NMA-628): its error is shown from a flag rather than r.u.err
+  'assist-mob': { fields: ['saTask'], err: r => ({ saTask: (r.u.d.saTask || '').trim() ? '' : 'x' }), set: (r, f, msg) => { r.u.taskLeft = !!msg; } },
+};
+const blurCheckOf = r => !r ? null : r === nav().cover ? BLUR_CHECKS.cover : r.p && r.p.field && EDITORS[r.p.field] ? BLUR_CHECKS[r.p.field] : BLUR_CHECKS[r.s];
+let LAST_USER_INPUT = 0, IN_RENDER = 0, FIELD_ENTRY = null;
+const markUser = () => { LAST_USER_INPUT = Date.now(); };
+document.addEventListener('pointerdown', markUser, true);
+document.addEventListener('keydown', markUser, true);
+const fieldOf = t => t && t.dataset && t.dataset.f && t.matches('input:not([type=radio]):not([type=checkbox]), select, textarea') && t.closest('#device') ? t : null;
+document.addEventListener('focusin', e => {
+  const t = fieldOf(e.target); if (!t) return;
+  const r = inputRoute(t), f = t.dataset.f;
+  if (IN_RENDER && FIELD_ENTRY && FIELD_ENTRY.r === r && FIELD_ENTRY.f === f) return; // the same field, redrawn
+  FIELD_ENTRY = { r, f, user: !IN_RENDER && Date.now() - LAST_USER_INPUT < 800 };
+}, true);
+document.addEventListener('focusout', e => {
+  if (IN_RENDER) return; // a redraw replaces the field; the user didn't leave it
+  const t = fieldOf(e.target); if (!t) return;
+  const r = inputRoute(t), f = t.dataset.f, entry = FIELD_ENTRY;
+  if (!entry || entry.r !== r || entry.f !== f) return;
+  FIELD_ENTRY = null; if (!entry.user || !r || !r.u) return;
+  const chk = blurCheckOf(r); if (!chk || !chk.fields.includes(f)) return;
+  r.u.d = r.u.d || {};
+  const msg = (chk.err(r, f) || {})[f] || '';
+  if (chk.set) chk.set(r, f, msg);
+  else { const cur = r.u.err && typeof r.u.err === 'object' ? r.u.err : {}; if (!msg && !cur[f]) return; const next = Object.assign({}, cur); if (msg) next[f] = msg; else delete next[f]; r.u.err = next; }
+  renderSoon();
+}, true);
+const renderBeforeBlurChecks = render;
+render = function () { IN_RENDER++; try { return renderBeforeBlurChecks.apply(this, arguments); } finally { IN_RENDER--; } };

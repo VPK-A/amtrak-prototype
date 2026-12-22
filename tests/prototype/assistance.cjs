@@ -27,8 +27,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(await p.locator(D_ + '#tc-adult-1 button[data-a="assist-answer"]').count() === 1 && /Are you a traveler with a disability, need to add help, or are a companion\?/.test(await card('adult-1')) && /Add assistance/.test(await card('adult-1')) && await p.locator(D_ + '#tc-adult-1 input[type="checkbox"]').count() === 0, 'entry point: Add assistance button (no checkbox) in Traveler 1’s details');
   await ask('adult-1'); await p.click(D_ + '[data-a="back"]'); await w(); ok(/Add assistance/.test(await card('adult-1')) && !(await ev(() => D().booking.ask['adult-1'])), 'leaving without confirming: nothing saved, Add stays');
   await ask('adult-1'); ok(await top() === 'assist' && await ev(() => document.querySelector("#device .assist-who").textContent.trim()) === 'Traveler 1', 'checking opens Traveler 1’s questionnaire, traveler named');
-  ok(await ev(() => [...document.querySelectorAll('#device input[name$="-cat"]')].map(i => i.value).join()) === 'disability,station,companion' && !/I do not need assistance/.test(await txt()), 'three types, no “I do not need assistance”');
-  ok(await p.locator(D_ + 'input[name$="-cat"][value="companion"]:disabled').count() === 1 && /another traveler on this booking needs to choose “I have a disability” first/.test(await txt()), 'personal companion unavailable, with reason');
+  ok(await ev(() => [...document.querySelectorAll('#device input[name$="-cat"]')].map(i => i.value).join()) === 'disability,station,companion,none' && /I do not need assistance/.test(await txt()), 'three types plus “I do not need assistance” last (AEM questionnaire, design update 14 Dec 2026)');
+  ok(await p.locator(D_ + 'input[name$="-cat"][value="companion"]:disabled').count() === 1 && /a personal companion travels with another traveler\. Add a traveler to choose this\./.test(await txt()), 'one traveler: personal companion unavailable, with reason');
   ok(!/With nothing selected/.test(await txt()) && await ev(() => document.querySelector('#device .assistform legend').innerText.trim().startsWith('Type of assistance')), 'Type of assistance legend; no extra text when nothing is selected');
   // Figma 3486:197156: chevron Back, no close, Save and Clear in the footer; the chosen type sits in a card
   ok(await ev(() => { const pn = [...document.querySelectorAll('#device .pane')].pop(); return pn.querySelector('.ads-navbar__iconback') && !pn.querySelector('.ads-navbar__trail [data-a="close"]') && [...pn.querySelectorAll('.pane__foot .ads-btn')].map(b => b.textContent).join() === 'Save,Clear' && pn.querySelector('.pane__foot .ads-btn--secondary[data-a="assist-clear-draft"]'); }), 'header and footer: Back, Save and a secondary Clear');
@@ -117,7 +117,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await confirm(); r = await rec('adult-2'); ok(r.m.cat === 'companion' && !('for' in r.m) && !r.m.needs.length, 'companion confirms without optional needs or a pairing');
   { const c2 = await card('adult-2'); ok(!/companion to Traveler \d/i.test(c2) && (c2.match(/Personal companion/g) || []).length === 0 && (c2.match(/I am a personal companion/g) || []).length === 1 && /I am a personal companion/.test(c2), `companion shown once, in the assistance summary, no traveler named`); }
   await ask('adult-3');
-  ok(await p.locator(D_ + 'input[name$="-cat"][value="companion"]:disabled').count() === 1 && /already has one/.test(await txt()), 'one companion per traveler with a disability (capacity)');
+  ok(await p.locator(D_ + 'input[name$="-cat"][value="companion"]:disabled').count() === 1 && /aren’t enough other travelers/.test(await txt()), 'one companion per traveler with a disability (capacity)');
   await p.click(D_ + '[data-a="back"]'); await w();
   // editing one traveler doesn't change another
   const before = JSON.stringify(await rec('adult-1'));
@@ -126,18 +126,32 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
 
   // ---- Companion without a traveler with a disability ----
   await scen('assist-invalid');
+  ok(!/A personal companion needs a traveler with a disability/.test(await card('adult-2')), 'a companion chosen before anyone has a disability is not marked as an error yet');
+  await p.click(D_ + '[data-a="pick-travelers-done"]'); await w();
+  ok(await top() === 'travelers', 'Save is refused while a companion has no traveler with a disability');
   ok(/A personal companion needs a traveler with a disability on this booking\./.test(await card('adult-2')), 'invalid companion shown on the card, no traveler named');
   // Figma TR.20: the error is on the saved-assistance List Button (error border, text directly under it, above Remove assistance)
   ok(await ev(() => { const li = document.querySelector('#device #tc-adult-2'), c = li.querySelector('.tassist__card'), e = li.querySelector('#tc-adult-2-err'), rm = li.querySelector('[data-a="assist-remove"]'); return c.classList.contains('has-error') && c.getAttribute('aria-describedby') === 'tc-adult-2-err' && li.getAttribute('aria-describedby') === 'tc-adult-2-err' && li.querySelectorAll('.ads-helper--error').length === 1 && c.nextElementSibling === e && e.getBoundingClientRect().bottom <= rm.getBoundingClientRect().top && getComputedStyle(c).borderTopWidth === '2px' && getComputedStyle(c).borderTopColor !== getComputedStyle(li).borderTopColor; }), 'TR.20 companion error sits on the saved card, above Remove assistance; the traveler card keeps its border');
   // Figma TR.17: on a regular booking the question and its help stay above the saved card
   ok(await ev(() => { const t = document.querySelector('#device #tc-adult-2 .tassist--saved'); return !!t && t.firstElementChild.classList.contains('tassist__head') && !t.querySelector('.tassist__label') && !t.querySelector('.tassist__help') && !!t.querySelector('.tassist__card'); }), 'master TR.12: saved assistance shows the Assistance label and summary card, not the question (supersedes TR.17)');
-  await p.click(D_ + '[data-a="pick-travelers-done"]').catch(() => {}); await w();
   await ev(() => goLoc('ff')); await w(); await ev(() => { const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); }); await p.click(D_ + '[data-a="find-trains"]'); await w(500);
   ok(await top() === 'ff' && /Open travelers to fix it\./.test(await txt()), 'Find trains blocked by an invalid companion');
   await ev(() => goLoc('travelers')); await w(); await p.click(D_ + '[data-a="assist-edit"][data-t="adult-2"]'); await w(500);
   ok(await ev(() => document.querySelector('#device select[data-f="for"], #device .cmp-for') === null), 'questionnaire has no reassignment control');
-  await confirm(); ok(await top() === 'assist' && /needs another traveler with a disability/.test(await txt()), 'cannot confirm a companion without a traveler with a disability');
+  await confirm(); ok(await top() === 'travelers' && (await rec('adult-2')).m.cat === 'companion' && /A personal companion needs a traveler with a disability/.test(await card('adult-2')), 'a companion can be confirmed before anyone has a disability; the error stays until one does');
+  await p.click(D_ + '[data-a="assist-edit"][data-t="adult-2"]'); await w(500);
   await pick('cat', 'station'); await confirm(); ok(await top() === 'travelers' && (await rec('adult-2')).m.cat === 'station', 'another type resolves it');
+
+  // ---- Companion eligibility by number of travelers (design update 14 Dec 2026) ----
+  await scen('returning', 2); // 2 adults, no assistance answered yet
+  await ask('adult-1');
+  ok(await p.locator(D_ + 'input[name$="-cat"][value="companion"]:disabled').count() === 0, 'two travelers: Traveler 1 can choose personal companion before anyone has a disability');
+  await pick('cat', 'companion'); await confirm(); ok(await top() === 'travelers' && (await rec('adult-1')).m.cat === 'companion', 'Traveler 1 saved as a personal companion first (a parent before their child)');
+  await ask('adult-2'); await pick('cat', 'disability'); await pick('dis', 'vision'); await confirm();
+  ok(await top() === 'travelers' && !/A personal companion needs/.test(await txt()), 'then Traveler 2 has a disability: no companion error');
+  await p.click(D_ + '[data-a="assist-remove"][data-t="adult-2"]'); await w();
+  ok(/A personal companion needs a traveler with a disability/.test(await card('adult-1')), 'removing the traveler with a disability shows the companion error at once');
+  await p.click(D_ + '[data-a="pick-travelers-done"]'); await w(); ok(await top() === 'travelers', 'and Save stays refused');
 
   // ---- Multiple travelers and the search hand-off ----
   await scen('assist-multi');
@@ -146,6 +160,14 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await ev(() => { goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; render(); }); await w();
   await p.click(D_ + '[data-a="find-trains"]'); await w(1000);
   const ho = await txt(); ok(await top() === 'handoff' && /Traveler 1 · Adult: I have a disability/.test(ho) && /Traveler 2 · Adult: I am a personal companion/.test(ho) && !/companion to Traveler/i.test(ho) && /Traveler 3 · Adult: I do not have a disability/.test(ho) && /Traveler 4 · Senior/.test(ho) && !/Traveler 4 · Adult/.test(ho), 'every traveler’s answers carried into the search, Senior kept, no pairing');
+
+  // ---- I do not need assistance ----
+  await scen('returning'); await ask('adult-1'); await pick('cat', 'none');
+  ok(await p.locator(D_ + '.assist-opt.is-selected .assist-branch').count() === 0, 'I do not need assistance: no follow-up questions');
+  await confirm(); ok(await top() === 'travelers' && (await rec('adult-1')).m.cat === 'none' && /No assistance requested/.test(await card('adult-1')) && !/Requested/.test(await card('adult-1')), 'I do not need assistance saved: No assistance requested on the card');
+  await p.click(D_ + '[data-a="assist-edit"][data-t="adult-1"]'); await w(500);
+  ok(await p.locator(D_ + 'input[name$="-cat"][value="none"]:checked').count() === 1, 'reopening keeps I do not need assistance chosen');
+  await p.click(D_ + '[data-a="back"]'); await w();
 
   // ---- Clearing everything updates the summary ----
   await scen('returning'); await ask('adult-1'); await pick('cat', 'station'); await confirm();

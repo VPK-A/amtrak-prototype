@@ -173,8 +173,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/offline/i.test(await toastTxt()) && !(await ev(() => !!nav().cover)), 'offline: sign-in can’t start; a no-connection message shows');
   await ev(() => { V().net = 'online'; render(); });
   await open('guest'); await p.locator(D_ + '#ff-points').click({ force: true }); await w(400);
-  ok(!(await dlg()) && await ev(() => D().booking.pay === 'points'), 'Fare Finder keeps the Sprint 4 rule by default (sign in after choosing a fare)');
-  await open('guest'); await ev(() => { TB.s6ff = 'prompt'; }); await p.locator(D_ + '#ff-points').click({ force: true }); await w(400);
+  ok(!(await dlg()) && await ev(() => D().booking.pay === 'points'), 'with the Sprint 4 control, Fare Finder keeps the sign-in-after-choosing-a-fare rule');
+  await open('guest'); await ev(() => { delete TB.s6ff; render(); }); await w(200);
+  ok(await ev(() => { const s = document.querySelector('#device #ff-points-h'); return !!s && /^Sign in after you choose a fare to use points\.$/.test(s.innerText) && !!s.querySelector('[data-a="sign-in"]'); }), 'by default a guest sees the NMA-691 concept: a Sign in link, then after you choose a fare to use points.'); await p.locator(D_ + '#ff-points').click({ force: true }); await w(400);
   ok(/Sign in to use points/.test(await dlg()), 'AC#1 with the NMA-691 control on, Fare Finder asks to sign in');
   await dlgBtn('Not now');
   ok(await ev(() => D().booking.pay === 'cash') && await stack() === 'ff', 'AC#3 Not now: stays on Fare Finder, points off');

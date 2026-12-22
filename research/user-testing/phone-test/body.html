@@ -1,0 +1,76 @@
+<div id="gate" class="page" hidden><div class="col">
+  <h1>Train booking test</h1>
+  <p>This test is made for a phone. Point your phone camera at the code to open it there. It takes about 12 minutes.</p>
+  <div class="card"><div class="gate"><div class="qr" role="img" aria-label="QR code that opens this test"><!--QR--></div>
+    <div style="display:flex;flex-direction:column;gap:12px"><p class="muted">Or open this link on your phone:</p><p style="word-break:break-all"><!--URL--></p>
+    <button class="btn sec" id="here" type="button">Take the test on this screen</button>
+    <button class="linkbtn" id="resLinkA" type="button" hidden>Open the feedback hub</button></div></div></div>
+</div></div>
+
+<div id="welcome" class="page" hidden><div class="col">
+  <h1>Help us test a train booking app</h1>
+  <p>You will try a few short tasks in a booking app that is still being designed, and answer a question or two after each. About 12 minutes.</p>
+  <div class="card"><ol class="steps"><li>Read the task at the top of the screen.</li><li>Try it in the app below. It works like a real app, so tap, scroll and go back as you normally would. The trains and prices are samples, and nothing is booked.</li><li>Tap <b>Done</b>, or <b>I can’t find it</b>. Both are useful answers.</li></ol>
+  <p class="muted">We are testing the design, not you. Your first name and city are optional. Your answers are read only by the project team. If you are signed in to Claude at work, the team may be able to see that you opened this page.</p></div>
+  <div id="wHost" style="display:flex;flex-direction:column;gap:18px"></div>
+  <div class="fields"><label for="fName">First name (optional)<input id="fName" type="text" maxlength="40" autocomplete="given-name"></label><label for="fCity">City (optional)<input id="fCity" type="text" maxlength="60" autocomplete="address-level2"></label></div>
+  <button class="btn" id="begin" type="button">Start</button>
+  <button class="btn sec" id="beginOpt" type="button">Skip to the optional discounts part (about 5 minutes)</button>
+  <button class="linkbtn" id="resLinkB" type="button" hidden>Open the feedback hub</button>
+</div></div>
+
+<div id="task" hidden>
+  <div class="bar" role="region" aria-label="Your task">
+    <div class="meta"><span id="meta1"></span><span id="meta2"></span><button id="endA" class="end" type="button">End test</button></div>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <p class="ask" id="ask"></p>
+    <div class="row"><button id="skip" type="button">I can’t find it</button><button id="done" class="go" type="button">Done</button><button id="back" class="go" type="button" hidden>Back to questions</button></div>
+    <span id="live" aria-live="polite" style="position:absolute;left:-9999px"></span>
+  </div>
+  <div class="frame"><iframe id="proto" title="Booking app being tested"></iframe><div class="load" id="load">Loading the app…</div>
+    <div id="opts" class="opts" hidden></div></div>
+</div>
+
+<div id="qs" class="page" hidden><div class="col">
+  <h2 id="qTitle"></h2>
+  <div id="qHost" style="display:flex;flex-direction:column;gap:22px"></div>
+  <button class="btn" id="qNext" type="button">Next</button>
+  <button class="btn sec" id="peek" type="button">Look at the screen again</button>
+  <button class="linkbtn" id="endB" type="button">End test</button>
+</div></div>
+
+<div id="partdone" class="page" hidden><div class="col">
+  <h1>Thank you. Keep going?</h1>
+  <p id="pdText"></p>
+  <button class="btn" id="more" type="button">Keep going</button>
+  <button class="btn sec" id="stop" type="button">Finish now</button>
+</div></div>
+
+<div id="final" class="page" hidden><div class="col">
+  <h2>Last two questions</h2>
+  <div id="fHost" style="display:flex;flex-direction:column;gap:22px"></div>
+  <button class="btn" id="fNext" type="button">Finish</button>
+</div></div>
+
+<div id="thanks" class="page" hidden><div class="col">
+  <h1>Thank you</h1>
+  <p>Your answers help decide which designs are ready to build. Tap Submit results to send them to the project team’s feedback hub.</p>
+  <p id="saveStatus" class="status warn" role="status" hidden></p>
+  <button class="btn" id="submit" type="button">Submit results</button>
+  <div id="qrBox" class="card qrcard" hidden><p><b>Show this code to the person running the test</b></p><div class="qr big" id="qrPic" role="img" aria-label="QR code that holds your answers"></div><p class="muted">They scan it with their phone camera and your answers are added.</p></div>
+  <div id="codeBox" class="card" hidden><p class="muted">Your answer code</p><div class="code" id="code"></div><button class="btn" id="copy" type="button">Copy the code</button></div>
+</div></div>
+
+<div id="results" class="page" hidden><div class="col wide">
+  <h1>User feedback hub</h1>
+  <p class="muted" id="rNote"></p>
+  <p class="muted" id="rEdit" role="status">You can edit this hub: tester names and cities, the verdict and team notes for each design, and the team summary. Changes save as you make them. The owner’s changes are shared with editors; anyone else’s stay in their own browser.</p>
+  <div class="card"><h2>Team summary</h2><label for="hSum" class="muted">What we learned and what we will do next</label><textarea id="hSum"></textarea></div>
+  <div class="card tw"><table><thead><tr><th>Design item</th><th>Testers</th><th>Task success</th><th>Understood</th><th>Ease (median)</th><th>Time (median)</th><th>Verdict</th><th>Answers</th><th>Team notes</th></tr></thead><tbody id="rBody"></tbody></table></div>
+  <div class="card tw"><h2>Testers</h2><table><thead><tr><th>First name</th><th>City</th><th>Describes themselves as</th><th>Train trips</th><th>Tasks answered</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="rWho"></tbody></table></div>
+  <p id="rConf"></p>
+  <div class="card"><h2>Written comments</h2><ul id="rNotes" class="steps"></ul></div>
+  <div class="card"><h2>Add answer codes</h2><p class="muted">Testers whose answers could not be saved automatically get a code to send you. Scan the square code on their last screen with your phone camera and open the link, or paste one or more codes or scanned links here. They are kept in this browser, and in the shared results if you own this page.</p>
+    <label for="impText" class="muted">Answer codes</label><textarea id="impText"></textarea><button class="btn sec" id="imp" type="button">Add codes</button><p class="muted" id="impMsg" role="status"></p></div>
+  <button class="btn sec" id="rBack" type="button">Back</button>
+</div></div>
