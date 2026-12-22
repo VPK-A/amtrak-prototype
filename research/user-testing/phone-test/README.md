@@ -50,3 +50,7 @@ Fare selection opens with only the class of service chosen: no room and no fare 
 
 Artifact: https://claude.ai/artifact/MQBFm5yw9qoQqxyhUaimcs (publish `out/index.html` with `out/proto.html` and `img/` as supporting files).
 Plan and script: https://claude.ai/artifact/AyvVfDTk2f62KwA4ES3S2t
+
+## QR code and the Claude app
+
+The QR code's link ends in `#no_universal_links`. claude.ai's iPhone link rules keep links with that ending in the browser, so testers who have the Claude app still get the test in Safari. The test ignores the ending. Android has no such rule: if the app opens there, choose the browser from the link's long-press menu.
