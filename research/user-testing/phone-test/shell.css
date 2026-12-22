@@ -69,3 +69,6 @@ h1:focus,h2:focus{outline:none}
 .bar button.end{flex:none;min-height:28px;padding:0 10px;font-size:12px;font-weight:600;border-radius:6px;border-color:#6d7a8c;color:#fff}
 .bar button.end.sure{background:#fff;color:#14202e;border-color:#fff}
 #endB{align-self:center;min-height:44px}
+
+.fields{display:flex;flex-direction:column;gap:12px}.fields label{display:flex;flex-direction:column;gap:6px;font-weight:650}
+.fields input{font:inherit;font-weight:400;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;width:100%}

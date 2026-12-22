@@ -116,7 +116,7 @@
     ], R.overall, $('fNext'));
     show('final');
   }
-  $('fNext').onclick = function () { R.t1 = Date.now(); show('thanks'); $('code').textContent = encode(R); save(true); };
+  $('fNext').onclick = function () { R.t1 = Date.now(); show('thanks'); $('code').textContent = encode(R); save(); };
   /* End test: for a tester who has to leave. The first tap asks to confirm in place, the second ends and saves what was answered. */
   ['endA', 'endB'].forEach(function (id) {
     var b = $(id), t = null, reset = function () { b.textContent = 'End test'; b.classList.remove('sure'); t = null; };
@@ -134,6 +134,7 @@
   ], who, $('begin'));
   var begin = function (optOnly) {
     R.role = ['rider', 'employee', 'team', 'other'][who.role]; R.freq = ['often', 'sometimes', 'rarely'][who.freq]; R.pass = false;
+    R.name = $('fName').value.trim().slice(0, 40); R.city = $('fCity').value.trim().slice(0, 60);
     R.dev = window.innerWidth < 760 ? 'phone' : 'wide'; R.t0 = Date.now();
     var n = 0; for (var i = 0; i < rid.length; i++) n += rid.charCodeAt(i);
     var main = PARTS.filter(function (p) { return !p.optional; }).map(function (p) { return p.id; }), k = n % main.length;
@@ -160,8 +161,8 @@
       .then(function () { saving = false; if (again) { var l = again; again = false; save(l); } });
   }
   function saved(ok) {
-    var s = $('saveStatus'); s.className = 'status ' + (ok ? 'ok' : 'warn');
-    s.textContent = ok ? 'Your answers are saved. You can close this page.' : 'Your answers could not be saved automatically. Please copy the code below and send it to the person who invited you.';
+    var s = $('saveStatus'); s.hidden = false; s.className = 'status ' + (ok ? 'ok' : 'warn'); $('submit').hidden = ok; $('submit').disabled = false; $('submit').textContent = 'Submit results';
+    s.textContent = ok ? 'Your results were sent to the feedback hub. You can close this page.' : 'Your results could not be sent from this phone. Please copy the code below and send it to the person who invited you.';
     $('codeBox').hidden = ok;
   }
   $('copy').onclick = function () {
@@ -170,37 +171,9 @@
     function sel() { var r = document.createRange(); r.selectNodeContents($('code')); var g = getSelection(); g.removeAllRanges(); g.addRange(r); try { if (document.execCommand('copy')) done(); } catch (e) {} }
   };
 
-  /* ----- copy as text, for pasting into Teams ----- */
-  function copyText(text, btn, box, label) {
-    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 2500); };
-    var sel = function () { box.textContent = text; box.hidden = false; var r = document.createRange(); r.selectNodeContents(box); var g = getSelection(); g.removeAllRanges(); g.addRange(r); try { if (document.execCommand('copy')) done(); } catch (e) {} };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, sel); else sel();
-  }
-  function ansText(q, a) {
-    if (a == null || a === '') return null;
-    if (q.type === 'choice') return q.opts[a] == null ? null : q.opts[a];
-    if (q.type === 'ease') return a + ' of 5';
-    return '“' + String(a).slice(0, 500) + '”';
-  }
-  function myResults() {
-    var out = ['Train booking test: my results', 'Test ' + R.rid + (R.t0 && R.t1 ? ', about ' + Math.max(1, Math.round((R.t1 - R.t0) / 60000)) + ' min' : '')];
-    PARTS.forEach(function (p) {
-      var rows = [];
-      TASKS.filter(function (t) { return t.part === p.id; }).forEach(function (t) {
-        var x = R.tasks[t.id]; if (!x || !x.a) return;
-        var vr = (t.variants || []).filter(function (v) { return v.id === x.v; })[0];
-        rows.push('• ' + t.item + (vr ? ' (' + vr.label + ')' : '') + (t.kind === 'do' ? ': ' + (x.ok === true ? 'done' : 'could not do it') : ''));
-        t.qs.forEach(function (q) { var s = ansText(q, x.a[q.id]); if (s) rows.push('   ' + q.q.replace(/ \(optional\)$/, '') + ' ' + s); });
-      });
-      if (rows.length) out.push('', p.name.toUpperCase()); out = out.concat(rows);
-    });
-    var o = R.overall || {};
-    if (o.conf != null || o.change) { out.push('', 'OVERALL'); if (o.conf != null) out.push('• I could book a train trip with this app without help: ' + o.conf + ' of 5'); if (o.change) out.push('• One thing to change: “' + String(o.change).slice(0, 500) + '”'); }
-    return out.join('\n');
-  }
-  $('copyMine').onclick = function () { copyText(myResults(), $('copyMine'), $('mineText'), 'Copy my results'); };
+  /* ----- submit: sends the finished results to the feedback hub (the results view of this artifact, #hub) ----- */
+  $('submit').onclick = function () { R.submitted = Date.now(); $('code').textContent = encode(R); $('submit').disabled = true; $('submit').textContent = 'Sending…'; save(true); };
   var allLines = [];
-  $('copyAll').onclick = function () { copyText(allLines.join('\n'), $('copyAll'), $('allText'), 'Copy results'); };
 
   /* ----- results (editors) ----- */
   function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
@@ -226,9 +199,17 @@
   }
   function render(all) {
     var fin = all.filter(function (r) { return r.t1; }).length;
-    $('rNote').textContent = all.length + (all.length === 1 ? ' tester' : ' testers') + ' so far, ' + fin + ' finished. Approve: success and understanding at 80% or more and ease 4 or more. Revise: 60 to 79%, or ease 3 to 3.9. Redesign: below that.';
+    $('rNote').textContent = all.length + (all.length === 1 ? ' tester' : ' testers') + ' so far, ' + fin + ' finished, ' + all.filter(function (r) { return r.submitted; }).length + ' submitted. Approve: success and understanding at 80% or more and ease 4 or more. Revise: 60 to 79%, or ease 3 to 3.9. Redesign: below that.';
     var body = $('rBody'), notes = $('rNotes'); body.textContent = ''; notes.textContent = '';
-    allLines = ['Train booking test: results so far', $('rNote').textContent];
+    allLines = ['Train booking test: user feedback hub', $('rNote').textContent];
+    var who = $('rWho'); who.textContent = ''; allLines.push('', 'TESTERS');
+    all.slice().sort(function (a, b) { return (b.t0 || 0) - (a.t0 || 0); }).forEach(function (r) {
+      var n = Object.keys(r.tasks).filter(function (k) { return r.tasks[k] && r.tasks[k].a; }).length;
+      var st = r.submitted ? (r.ended ? 'Submitted, ended early' : 'Submitted') : r.t1 ? (r.ended ? 'Ended early, not submitted' : 'Finished, not submitted') : 'In progress or left';
+      var cells = [r.name || '–', r.city || '–', { rider: 'Rides Amtrak', employee: 'Works for Amtrak', team: 'Project team', other: 'None of these' }[r.role] || '–', { often: 'A few times a month or more', sometimes: 'A few times a year', rarely: 'Rarely or never' }[r.freq] || '–', n + ' of ' + TASKS.length, st, r.t0 ? new Date(r.t0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–'];
+      var tr = el('tr'); cells.forEach(function (c) { tr.appendChild(el('td', '', String(c))); }); who.appendChild(tr); allLines.push('• ' + cells.join(' · '));
+    });
+    if (!all.length) { var e = el('tr'), ec = el('td', '', 'No testers yet.'); ec.colSpan = 7; e.appendChild(ec); who.appendChild(e); }
     PARTS.forEach(function (p) {
       allLines.push('', (p.sprint + ' · ' + p.name).toUpperCase());
       var hr = el('tr'); var hc = el('th', '', p.sprint + ' · ' + p.name); hc.colSpan = 8; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
@@ -271,8 +252,9 @@
     if (!notes.children.length) notes.appendChild(el('li', '', 'No written comments yet.'));
     allLines.push('', $('rConf').textContent, '', 'WRITTEN COMMENTS'); [].forEach.call(notes.children, function (li) { allLines.push('• ' + li.textContent); });
   }
-  $('resLinkA').onclick = $('resLinkB').onclick = openResults;
-  $('rBack').onclick = function () { if (window.innerWidth >= 760) show('gate'); else show('welcome'); };
+  $('resLinkA').onclick = $('resLinkB').onclick = function () { try { location.hash = 'hub'; } catch (e) {} openResults(); };
+  var hubRoute = function () { if (location.hash === '#hub') openResults(); }; window.addEventListener('hashchange', hubRoute); hubRoute();
+  $('rBack').onclick = function () { try { location.hash = ''; } catch (e) {} if (window.innerWidth >= 760) show('gate'); else show('welcome'); };
   $('imp').onclick = function () {
     var cur = imports(), add = 0, bad = 0;
     $('impText').value.split(/\s+/).forEach(function (line) { if (!line) return; try { var r = decode(line); if (!valid(r)) throw 0; if (!cur.some(function (x) { return x.rid === r.rid; })) { cur.push(r); add++; if (db) db.doc('responses/imp_' + r.rid.replace(/[^a-z0-9]/gi, '')).set(r).catch(function () {}); } } catch (e) { bad++; } });

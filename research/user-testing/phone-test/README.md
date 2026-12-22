@@ -25,7 +25,7 @@ The main parts (Results, Fare selection, Messages) run in a rotating order. The 
 
 The welcome screen has a second button that skips straight to the optional Discounts part. In the test, the app sits 8px under the task box: the room the app leaves for a phone status bar is dropped (`figlayer3.css`).
 
-The thank-you screen has **Copy my results**, which copies the tester's own answers as plain text to paste into Teams. The results page has **Copy results**, which copies the summary table and comments the same way.
+The welcome screen asks for a first name and a city, both optional. The thank-you screen has **Submit results**, which sends the finished results to the user feedback hub. The hub is the results view of the same artifact (the artifact link ending in `#hub`, or “Open the feedback hub” on the welcome screen), open to editors of the artifact: a list of testers with name, city and status, then the results table and comments. Answers are still saved as the tester goes, so someone who leaves without submitting shows in the hub as not submitted.
 
 Every task and question screen has **End test** for a tester who has to leave: a second tap confirms, the answers so far are saved, and the thank-you screen opens.
 
