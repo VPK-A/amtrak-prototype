@@ -8595,9 +8595,11 @@ function selGroup(r, field) {
   const tg = selTarget(r.p.ctx || 'ff'), side = (f, label) => { const c = tg[f], s = c && ST[c]; return { label, code: c || '', city: s ? `${s.city}, ${s.st}` : '', facility: s ? s.name : '', placeholder: f === 'from' ? 'Select departure station' : 'Select arrival station', attrs: `data-a="ss-field" data-v="${f}" id="ss-f-${f}"${f === field ? ' aria-current="true"' : ''}` }; };
   return stationGroup({ from: side('from', 'From'), to: side('to', 'To'), swapAttrs: 'data-a="ss-swap"', swapDisabled: !tg.from && !tg.to }).replace('ads-stationgroup', 'ads-stationgroup ss-group');
 }
-A['ss-field'] = (t, ri) => { const r = routeAt(ri), f = t.dataset.v; r.u.sameErr = false; if (r.p.field === f) { pendingFocus = `#ss-f-${f}`; render(); return; } /* search isn't made active */ r.p.field = f; track('station_search_field_switched', { field: f === 'from' ? 'departure' : 'arrival' }); pendingFocus = `#ss-f-${f}`; render(); };
-A['ss-clear-stations'] = (t, ri) => { const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); tg.from = null; tg.to = null; r.u.sameErr = false; r.p.field = 'from'; r.u.selLive = 'Stations cleared'; track('station_selection_cleared', {}); pendingFocus = '#ss-f-from'; render(); };
-A['ss-swap'] = (t, ri) => { const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); r.u.sameErr = false; [tg.from, tg.to] = [tg.to, tg.from]; pendingFocus = '[data-a="ss-swap"]'; render(); };
+// The same-station toast goes as soon as the route changes or the other field is chosen
+const sameToastOff = () => { const v = V(); if (v.toast && v.toast.same) v.toast = null; };
+A['ss-field'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), f = t.dataset.v; r.u.sameErr = false; if (r.p.field === f) { pendingFocus = `#ss-f-${f}`; render(); return; } /* search isn't made active */ r.p.field = f; track('station_search_field_switched', { field: f === 'from' ? 'departure' : 'arrival' }); pendingFocus = `#ss-f-${f}`; render(); };
+A['ss-clear-stations'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); tg.from = null; tg.to = null; r.u.sameErr = false; r.p.field = 'from'; r.u.selLive = 'Stations cleared'; track('station_selection_cleared', {}); pendingFocus = '#ss-f-from'; render(); };
+A['ss-swap'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); r.u.sameErr = false; [tg.from, tg.to] = [tg.to, tg.from]; pendingFocus = '[data-a="ss-swap"]'; render(); };
 A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; pendingFocus = '#ss-q'; render(); }; // clears only: search (and the keyboard) stay active
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
 A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
@@ -8614,12 +8616,16 @@ A['choose-station'] = (t, ri) => {
   const f = t.dataset.field, c = t.dataset.code, other = f === 'from' ? 'to' : 'from';
   if (ctx === 'ff' && autoTrainBlocked() && AUTO_TRAIN[c]) return;
   if (b[other] === c) {
-    // Figma ST.6: with the From / To group on screen (station list), the group turns red with a message under it.
+    // Figma ST.6: with the From / To group on screen (station list) and the edited field empty, that field turns red with a message under it.
     // Elsewhere (map, Details, single-field selector) the dialog still explains it. The rule itself is unchanged.
-    if (sr && sr === sheet().stack.at(-1) && sr.u.view !== 'map' && ctx !== 'ts' && selPair()) { sr.u.sameErr = true; if (sr.u.kb && typeof kbSet === 'function') kbSet(sr, false, false); pendingFocus = `[data-k="${t.dataset.k}"]`; render(); return; }
+    if (sr && sr === sheet().stack.at(-1) && sr.u.view !== 'map' && ctx !== 'ts' && selPair()) {
+      // The field already holds a valid station: keep it, no red, and say in an info toast which station was refused (design, 22 December 2026).
+      if (b[f]) { sr.u.sameErr = false; if (sr.u.kb && typeof kbSet === 'function') kbSet(sr, false, false); pendingFocus = `[data-k="${t.dataset.k}"]`; toast(`${ST[c].city} (${c}) is already your ${f === 'from' ? 'arrival' : 'departure'} station.`, 'info'); V().toast.same = true; return; }
+      sr.u.sameErr = true; if (sr.u.kb && typeof kbSet === 'function') kbSet(sr, false, false); pendingFocus = `[data-k="${t.dataset.k}"]`; render(); return; }
     dialog({ title: 'Select a different station', body: 'From and To need to be different stations.', actions: [['Choose another station', 'primary', null]], returnFocus: `[data-k="${t.dataset.k}"]` }); return;
   }
   if (sr) sr.u.sameErr = false;
+  sameToastOff();
   b[f] = c;
   if (ctx === 'ff') {
     b.notice = null;
