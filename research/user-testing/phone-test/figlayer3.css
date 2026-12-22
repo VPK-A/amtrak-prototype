@@ -20,4 +20,9 @@
 .fig .pane--fg3list details>summary{pointer-events:none}
 .fig .pane--fg3list details>summary .ads-icon:last-child{display:none}
 /* Toast under the header */
-.fig-tt .toast-wrap{bottom:auto!important;top:136px}
+.fig-tt .toast-wrap{bottom:auto!important;top:87px}
+/* The test page has its own bar above the app, so the room the app leaves for a phone status bar is dropped:
+   the header row (title and buttons) starts 8px below the task box. */
+html.fig .device .psheet.psheet--full{padding-top:3px!important}
+html.fig .device .ads-sheet-header{padding-top:8px!important;min-height:0!important;height:auto!important}
+html.fig .device.device--iphone.device--portrait .ads-appheader{padding-top:8px!important}

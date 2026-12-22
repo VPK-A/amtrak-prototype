@@ -6,7 +6,7 @@
    Scope: the designs in the Figma sections “User testing screens” (node 3287:187992) and “Discount Exploration” (node 3371:178812) of the Sprint 5 and 6 file.
    Tasks whose screens or answer options changed have a new id (new suffix), so earlier answers are not mixed in.
    vask: { variantId: text } replaces the instruction for one variant; ok(state, memory, variantId) can check by variant.
-   The script doc is the source for which tasks and questions run: R2, R4, the R7 task, R10 and the F2 question were removed there, so they are removed here.
+   The script doc is the source for which tasks and questions run: R2, R4, the R7 task, R10, F2 and the F1 question about a preselected fare were removed there, so they are removed here.
    Parts: R, F and T are the main test (their order rotates). D is optional and is offered after them.
    Fare selection: every layout opens with only the class of service chosen (FIG.start 'class'); no room and no fare is selected. */
 var EASE = { id: 'ease', type: 'ease', q: 'How easy was that?' };
@@ -95,13 +95,8 @@ var TASKS = [
   { id: 'F1d', part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: choosing a fare', kind: 'do', vkey: 'fc', variants: FC, preset: { outcome: 'results', open: { trip: 't4', cls: 'Coach' } },
     ask: 'You chose Coach on the 10:35 am train. Now choose the Value fare.',
     ok: function (s) { return tp(s).s === 's5fare' && tp(s).fare === 'Value'; },
-    qs: [{ id: 'pre', type: 'choice', q: 'When the screen opened, was a fare already selected?', correct: 0, opts: ['No, I had to choose one', 'Yes, one was already selected', 'Not sure'] },
-      { id: 'n', type: 'choice', q: 'How many fares could you choose from?', correct: 2, opts: ['2', '3', '4', 'Not sure'] },
+    qs: [{ id: 'n', type: 'choice', q: 'How many fares could you choose from?', correct: 2, opts: ['2', '3', '4', 'Not sure'] },
       { id: 'val', type: 'choice', q: 'What did the Value fare cost?', correct: 1, opts: ['$35', '$45', '$55', 'Not sure'] }, EASE] },
-  { id: 'F2c', part: 'F', stories: 'NMA-1097', item: 'Compare fares', kind: 'do', vkey: 'fc2', variants: FC.slice(0, 2), preset: { outcome: 'results', open: { trip: 't4', cls: 'Coach' } },
-    ask: 'Find a comparison of all the fares.',
-    ok: function (s) { return has(s, 's5-fares'); },
-    qs: [EASE] },
   { id: 'F3d', part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
     ask: 'Here are three designs for choosing a fare. Swipe sideways to see them all.', options: [['A', 'fc-stacked.png'], ['B', 'fc-nested.png'], ['C', 'fc-aitac.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to compare fares and choose one?', opts: ['A: fares in one long list', 'B: fares side by side, swipe for more', 'C: choose the class, then its fares on a second screen', 'No preference'] },

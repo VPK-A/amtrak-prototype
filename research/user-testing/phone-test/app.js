@@ -124,14 +124,18 @@
     { id: 'role', type: 'choice', q: 'Which best describes you?', opts: ['I ride Amtrak', 'I work for Amtrak', 'I am on the project team', 'None of these'] },
     { id: 'freq', type: 'choice', q: 'How often do you take a train trip between cities?', opts: ['A few times a month or more', 'A few times a year', 'Rarely or never'] }
   ], who, $('begin'));
-  $('begin').onclick = function () {
+  var begin = function (optOnly) {
     R.role = ['rider', 'employee', 'team', 'other'][who.role]; R.freq = ['often', 'sometimes', 'rarely'][who.freq]; R.pass = false;
     R.dev = window.innerWidth < 760 ? 'phone' : 'wide'; R.t0 = Date.now();
     var n = 0; for (var i = 0; i < rid.length; i++) n += rid.charCodeAt(i);
     var main = PARTS.filter(function (p) { return !p.optional; }).map(function (p) { return p.id; }), k = n % main.length;
     R.order = main.slice(k).concat(main.slice(0, k), PARTS.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }));
+    if (optOnly) { R.order = PARTS.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }); R.skipMain = true; }
     partI = 0; startPart();
   };
+  $('begin').onclick = function () { begin(false); };
+  $('beginOpt').onclick = function () { if (!$('begin').disabled) begin(true); };
+  new MutationObserver(function () { $('beginOpt').disabled = $('begin').disabled; }).observe($('begin'), { attributes: true }); $('beginOpt').disabled = $('begin').disabled;
   $('here').onclick = function () { show('welcome'); };
   if (window.innerWidth >= 760) show('gate'); else show('welcome');
 
