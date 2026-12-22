@@ -132,7 +132,7 @@
 .fig .fg-disc__t span{font-size:12px;line-height:16px;color:#534b45}
 
 /* Aitac reference: class, room and fare cards with an accordion and one button */
-.fig .fg-acs{display:flex;flex-direction:column;gap:8px;padding:8px 0 16px}
+.fig .fg-acs{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}
 .fig .fg-ac{border:1px solid #897f78;border-radius:4px;background:#fff;padding:16px}
 .fig .fg-ac.is-sel{background:#ddedfc;border-color:#064cb0}
 .fig .fg-ac__top{display:flex;align-items:center;margin:0 0 8px}
