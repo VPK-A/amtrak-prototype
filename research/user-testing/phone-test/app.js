@@ -4,13 +4,13 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var rid = LS.get('ut_rid'); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set('ut_rid', rid); }
   var R = { v: 3, rid: rid, role: '', freq: '', pass: false, order: [], dev: '', t0: 0, t1: 0, parts: [], tasks: {}, overall: {} };
-  var db = null, user = null, uid = null, canEdit = false;
+  var db = null, user = null, uid = null, canEdit = false, isOwner = false;
   var screens = ['gate', 'welcome', 'task', 'qs', 'partdone', 'final', 'thanks', 'results'];
   function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); if (id !== 'task') window.scrollTo(0, 0); var h = $(id).querySelector('h1,h2'); if (h) { h.tabIndex = -1; try { h.focus({ preventScroll: true }); } catch (e) {} } }
 
   /* ----- capabilities (light up when they resolve) ----- */
   if (window.claude && claude.use) {
-    claude.use('user').then(function (u) { user = u; if (!u) return; u.id().then(function (i) { uid = i || null; }); u.canEdit().then(function (c) { canEdit = !!c; $('resLinkA').hidden = $('resLinkB').hidden = !canEdit; }); }).catch(function () {});
+    claude.use('user').then(function (u) { user = u; if (!u) return; u.id().then(function (i) { uid = i || null; }); if (u.isOwner) u.isOwner().then(function (o) { isOwner = !!o; }, function () {}); u.canEdit().then(function (c) { canEdit = !!c; $('resLinkA').hidden = $('resLinkB').hidden = !canEdit; }); }).catch(function () {});
     claude.use('db').then(function (d) { db = d; }).catch(function () {});
   }
 
@@ -182,7 +182,7 @@
   function valid(r) { return r && typeof r === 'object' && r.v === 3 && typeof r.rid === 'string' && r.tasks && typeof r.tasks === 'object'; }
   function openResults() {
     show('results'); $('rBody').textContent = ''; $('rNote').textContent = 'Loading answers…';
-    if (db) db.doc('hub/meta').get().then(function (s) { if (s && s.exists && !(s.metadata && s.metadata.fromCache)) { metaIn(s.data()); if (lastAll) render(lastAll); } }, function () {});
+    if (db) db.doc('responses/_hub').get().then(function (s) { if (s && s.exists && !(s.metadata && s.metadata.fromCache)) { metaIn(s.data()); if (lastAll) render(lastAll); } }, function () {});
     var done = function (rows) {
       var seen = {}, all = []; rows.concat(imports()).forEach(function (r) { if (valid(r) && !seen[r.rid]) { seen[r.rid] = 1; all.push(r); } });
       render(all);
@@ -195,20 +195,20 @@
   var meta = { notes: {}, verdicts: {}, summary: '' }, metaT = null, lastAll = [];
   function metaIn(m) { if (!m || typeof m !== 'object') return; ['notes', 'verdicts'].forEach(function (k) { if (m[k] && typeof m[k] === 'object') meta[k] = JSON.parse(JSON.stringify(m[k])); }); if (typeof m.summary === 'string') meta.summary = m.summary; }
   try { metaIn(JSON.parse(LS.get('ut_hub') || 'null')); } catch (e) {}
-  function note(ok) { var s = $('rEdit'); s.className = 'muted' + (ok ? ' saved' : ''); s.textContent = ok ? 'Saved.' : 'Saved in this browser only. Sign in as an editor of this page to share your changes.'; }
+  function note(ok) { var s = $('rEdit'); s.className = 'muted' + (ok ? ' saved' : ''); s.textContent = ok ? 'Saved.' : 'Saved in this browser only. Only the owner of this page can save changes for the whole team.'; }
   function saveMeta() {
     LS.set('ut_hub', JSON.stringify(meta)); clearTimeout(metaT);
-    metaT = setTimeout(function () { if (!db || !canEdit) return note(false); db.doc('hub/meta').set(JSON.parse(JSON.stringify(meta))).then(function () { note(true); }, function () { note(false); }); }, 600);
+    metaT = setTimeout(function () { if (!db || !isOwner) return note(false); db.doc('responses/_hub').set(JSON.parse(JSON.stringify(meta))).then(function () { note(true); }, function () { note(false); }); }, 600);
   }
   function saveTester(r, patch) {
     Object.keys(patch).forEach(function (k) { r[k] = patch[k]; });
     var cur = imports(), hit = false; cur.forEach(function (x) { if (x.rid === r.rid) { Object.keys(patch).forEach(function (k) { x[k] = patch[k]; }); hit = true; } }); if (hit) LS.set('ut_imports', JSON.stringify(cur));
-    if (db && canEdit && r._id) db.doc('responses/' + r._id).update(patch).then(function () { note(true); }, function () { note(false); }); else note(false);
+    if (db && isOwner && r._id) db.doc('responses/' + r._id).update(patch).then(function () { note(true); }, function () { note(false); }); else note(false);
   }
   function removeTester(r) {
     LS.set('ut_imports', JSON.stringify(imports().filter(function (x) { return x.rid !== r.rid; })));
     var after = function () { openResults(); };
-    if (db && canEdit && r._id) db.doc('responses/' + r._id).delete().then(after, function () { note(false); after(); }); else after();
+    if (db && isOwner && r._id) db.doc('responses/' + r._id).delete().then(after, function () { note(false); after(); }); else after();
   }
   $('hSum').oninput = function () { meta.summary = $('hSum').value.slice(0, 4000); saveMeta(); };
   function verdict(n, m) {
