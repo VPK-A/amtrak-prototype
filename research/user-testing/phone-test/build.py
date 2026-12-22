@@ -11,7 +11,7 @@ os.makedirs(os.path.join(H, 'out'), exist_ok=True)
 body = r('body.html').replace('<!--QR-->', qr).replace('<!--URL-->', url)
 page = ('<title>Train booking test</title>\n<meta name="claude:search" content="User test of the train booking prototype: Sprint 5 results and Sprint 6 accommodations, phone tasks and questions">\n'
         '<meta name="claude:viewport-fit-sides" content="cover">\n<style>\n' + r('shell.css') + '@media (min-width:760px){#task{align-items:center}.bar,.frame{width:430px}}\n</style>\n'
-        + body + '\n<script>\n' + r('tasks.js') + '\n' + r('app.js') + '\n</script>\n')
+        + body + '\n<script>\nvar ART_URL = ' + __import__('json').dumps(url) + ';\n' + r('qrgen.cjs') + '\n' + r('tasks.js') + '\n' + r('app.js') + '\n</script>\n')
 open(os.path.join(H, 'out', 'index.html'), 'w').write(page)
 import shutil
 shutil.copytree(os.path.join(H, 'img'), os.path.join(H, 'out', 'img'), dirs_exist_ok=True)

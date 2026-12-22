@@ -52,7 +52,7 @@ textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid
 @media (max-width:520px){.gate{grid-template-columns:1fr}}
 .code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:120px;overflow:auto;user-select:all;-webkit-user-select:all}
 .status{font-size:14px;border-radius:10px;padding:10px 12px}
-.status.ok{background:var(--ok-bg);color:var(--ok)}.status.warn{background:var(--warn-bg);color:var(--warn)}
+.qr.big{width:min(100%,360px);height:auto;aspect-ratio:1;margin:0 auto;padding:0;border:0;border-radius:0}.qrcard{text-align:center}.status.info{background:var(--surface);color:inherit;border:1px solid var(--line)}.status.ok{background:var(--ok-bg);color:var(--ok)}.status.warn{background:var(--warn-bg);color:var(--warn)}
 /* results */
 .wide{max-width:1040px}
 .tw{overflow-x:auto}

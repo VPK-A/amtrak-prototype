@@ -4,14 +4,14 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var rid = LS.get('ut_rid'); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set('ut_rid', rid); }
   var R = { v: 3, rid: rid, role: '', freq: '', pass: false, order: [], dev: '', t0: 0, t1: 0, parts: [], tasks: {}, overall: {} };
-  var db = null, user = null, uid = null, canEdit = false, isOwner = false;
+  var db = null, user = null, uid = null, canEdit = false, isOwner = false, dbP = Promise.resolve(null);
   var screens = ['gate', 'welcome', 'task', 'qs', 'partdone', 'final', 'thanks', 'results'];
   function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); if (id !== 'task') window.scrollTo(0, 0); var h = $(id).querySelector('h1,h2'); if (h) { h.tabIndex = -1; try { h.focus({ preventScroll: true }); } catch (e) {} } }
 
   /* ----- capabilities (light up when they resolve) ----- */
   if (window.claude && claude.use) {
     claude.use('user').then(function (u) { user = u; if (!u) return; u.id().then(function (i) { uid = i || null; }); if (u.isOwner) u.isOwner().then(function (o) { isOwner = !!o; }, function () {}); u.canEdit().then(function (c) { canEdit = !!c; $('resLinkA').hidden = $('resLinkB').hidden = !canEdit; }); }).catch(function () {});
-    claude.use('db').then(function (d) { db = d; }).catch(function () {});
+    dbP = claude.use('db').then(function (d) { db = d; return d; }).catch(function () { return null; });
   }
 
   /* ----- question widgets ----- */
@@ -71,7 +71,7 @@
       if (cur.auto) { var t0 = cur; setTimeout(function () { if (cur === t0 && !$('task').hidden && !$('done').hidden && $('qs').hidden) endTask(false); }, 900); } }
   }
 
-  if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return vdef && vdef.id; }; window.__R = function () { return R; }; } /* local test hooks only */
+  if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return vdef && vdef.id; }; window.__R = function () { return R; }; window.__pk = function (r) { return unpack(JSON.parse(JSON.stringify(pack(r)))); }; } /* local test hooks only */
   /* ----- flow ----- */
   function partTasks(pid) { return TASKS.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); }); }
   function startPart() { list = partTasks(R.order[partI]); idx = 0; runTask(); }
@@ -153,6 +153,73 @@
   /* ----- saving ----- */
   function encode(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
   function decode(s) { return JSON.parse(decodeURIComponent(escape(atob(s.trim())))); }
+  /* Short answer code for the QR on the last screen. The record is packed against the task list (ids and question ids are
+     implied by their order in TASKS; times kept to 0.1 s), deflated, and written in base32 capitals so the QR can hold it in
+     its compact capitals-and-digits mode and it can travel as the #name of the test's link: 'QA' + base32. */
+  var ROLES = ['rider', 'employee', 'team', 'other'], FREQS = ['often', 'sometimes', 'rarely'];
+  var SIG = TASKS.length * 1000 + TASKS.reduce(function (n, t) { return n + t.qs.length; }, 0);
+  var n36 = function (ms) { return Math.max(0, Math.round((ms || 0) / 100)).toString(36); };
+  function pack(r) {
+    var texts = [], extra = {};
+    var rows = TASKS.map(function (t) {
+      var x = r.tasks[t.id]; if (!x) return '';
+      var vi = x.v == null ? '' : (t.variants || []).map(function (v) { return v.id; }).indexOf(x.v);
+      var a = x.a || {}, known = {}, ans = t.qs.map(function (q) {
+        known[q.id] = 1; var v = a[q.id];
+        if (typeof v === 'number' && v >= 0 && v < 36 && v % 1 === 0) return v.toString(36);
+        if (typeof v === 'string') { texts.push(v); return '~'; }
+        return '_';
+      }).join('');
+      Object.keys(a).forEach(function (k) { if (!known[k]) { (extra[t.id] = extra[t.id] || {})[k] = a[k]; } });
+      if (vi === -1) { (extra[t.id] = extra[t.id] || {})['~v'] = x.v; vi = ''; }
+      return [(x.ok === true ? 1 : x.ok === false ? 0 : 2) + '' + (x.gave ? 1 : 0) + Math.min(35, x.peeks || 0).toString(36), n36(x.ms), vi, x.msOk == null ? '' : n36(x.msOk), ans].join('.');
+    }).join(',');
+    var unknown = Object.keys(r.tasks).filter(function (k) { return !TASKS.some(function (t) { return t.id === k; }); });
+    if (unknown.length) return null;
+    var s = function (t) { return t ? Math.round((t - r.t0) / 1000) : -1; };
+    return [4, SIG, r.rid, ROLES.indexOf(r.role), FREQS.indexOf(r.freq), (r.pass ? 1 : 0) | (r.ended ? 2 : 0) | (r.skipMain ? 4 : 0) | (r.dev === 'wide' ? 8 : 0),
+      (r.order || []).join(' '), (r.parts || []).join(' '), Math.round(r.t0 / 1000), s(r.t1), s(r.submitted), r.name || '', r.city || '', rows, texts, r.overall || {}, extra];
+  }
+  function unpack(p) {
+    if (!p || p[0] !== 4 || p[1] !== SIG) throw 0;
+    var t0 = p[8] * 1000, at = function (s) { return s < 0 ? 0 : t0 + s * 1000; }, f = p[5], texts = p[14].slice(), extra = p[16] || {};
+    var r = { v: 3, rid: p[2], role: ROLES[p[3]] || '', freq: FREQS[p[4]] || '', pass: !!(f & 1), order: p[6] ? p[6].split(' ') : [], dev: f & 8 ? 'wide' : 'phone', t0: t0, t1: at(p[9]),
+      parts: p[7] ? p[7].split(' ') : [], tasks: {}, overall: p[15] || {} };
+    r.name = p[11] || ''; r.city = p[12] || ''; if (f & 2) r.ended = true; if (f & 4) r.skipMain = true; if (p[10] >= 0) r.submitted = at(p[10]);
+    p[13].split(',').forEach(function (row, i) {
+      if (!row) return; var t = TASKS[i], c = row.split('.'), x = { ok: c[0][0] === '1' ? true : c[0][0] === '0' ? false : null, gave: c[0][1] === '1', ms: parseInt(c[1], 36) * 100, peeks: parseInt(c[0][2], 36), a: {} };
+      if (c[2] !== '') x.v = t.variants[+c[2]].id; if (c[3] !== '') x.msOk = parseInt(c[3], 36) * 100;
+      t.qs.forEach(function (q, k) { var ch = c[4][k]; if (ch === '~') x.a[q.id] = texts.shift(); else if (ch && ch !== '_') x.a[q.id] = parseInt(ch, 36); });
+      var e = extra[t.id]; if (e) Object.keys(e).forEach(function (k) { if (k === '~v') x.v = e[k]; else x.a[k] = e[k]; });
+      r.tasks[t.id] = x;
+    });
+    return r;
+  }
+  var B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  var b32 = function (bytes) { var s = '', bits = 0, v = 0; for (var i = 0; i < bytes.length; i++) { v = (v << 8) | bytes[i]; bits += 8; while (bits >= 5) { s += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) s += B32[(v << (5 - bits)) & 31]; return s; };
+  var unb32 = function (s) { var out = [], bits = 0, v = 0; for (var i = 0; i < s.length; i++) { var n = B32.indexOf(s[i]); if (n < 0) throw 0; v = (v << 5) | n; bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; } } return new Uint8Array(out); };
+  var pipe = function (bytes, S) { var st = new Blob([bytes]).stream().pipeThrough(new S('deflate-raw')); return new Response(st).arrayBuffer().then(function (b) { return new Uint8Array(b); }); };
+  function encodeShort(o) {
+    var p = null; try { p = pack(o); } catch (e) {}
+    if (!p || typeof CompressionStream !== 'function') return Promise.resolve(null);
+    return pipe(new TextEncoder().encode(JSON.stringify(p)), CompressionStream).then(function (z) { return 'QA' + b32(z); }, function () { return null; });
+  }
+  /* Reads one pasted item: a long answer code, a short code, or the link a scanned QR gives. Resolves the record or rejects. */
+  function readCode(tok) {
+    var m = /(?:^|#)QA([A-Z2-7]+)$/.exec(tok.trim());
+    if (!m) return new Promise(function (ok) { ok(decode(tok)); });
+    return pipe(unb32(m[1]), DecompressionStream).then(function (b) { return unpack(JSON.parse(new TextDecoder().decode(b))); });
+  }
+  function showQr() {
+    var box = $('qrBox'); if (!box || typeof qrcode !== 'function' || typeof ART_URL !== 'string' || !ART_URL) return;
+    encodeShort(R).then(function (c) {
+      if (!c) return;
+      var q = qrcode(0, 'L'); q.addData(ART_URL + '#', 'Byte'); q.addData(c, 'Alphanumeric');
+      try { q.make(); } catch (e) { return; }
+      if (q.getModuleCount() > 109) return; /* too fine to scan from a phone screen: the copy-and-send code stays */
+      $('qrPic').innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); box.hidden = false;
+    }).catch(function () {});
+  }
   var saving = false, again = false;
   function save(last) {
     LS.set('ut_last', JSON.stringify(R));
@@ -163,9 +230,9 @@
       .then(function () { saving = false; if (again) { var l = again; again = false; save(l); } });
   }
   function saved(ok) {
-    var s = $('saveStatus'); s.hidden = false; s.className = 'status ' + (ok ? 'ok' : 'warn'); $('submit').hidden = ok; $('submit').disabled = false; $('submit').textContent = 'Submit results';
-    s.textContent = ok ? 'Your results were sent to the feedback hub. You can close this page.' : 'Your results could not be sent from this phone. Please copy the code below and send it to the person who invited you.';
-    $('codeBox').hidden = ok;
+    var s = $('saveStatus'); s.hidden = false; s.className = 'status ' + (ok ? 'ok' : 'info'); $('submit').hidden = ok; $('submit').disabled = false; $('submit').textContent = ok ? 'Submit results' : 'Try sending again'; $('submit').className = ok ? 'btn' : 'btn sec';
+    s.textContent = ok ? 'Your results were sent to the feedback hub. You can close this page.' : 'One more step: show the square code below to the person running the test so they can scan it. No one with you? Copy the answer code and send it to the person who invited you.';
+    $('codeBox').hidden = ok; if (ok) { if ($('qrBox')) $('qrBox').hidden = true; } else showQr();
   }
   $('copy').onclick = function () {
     var c = $('code').textContent, done = function () { $('copy').textContent = 'Copied'; };
@@ -299,9 +366,23 @@
   $('resLinkA').onclick = $('resLinkB').onclick = function () { try { location.hash = 'hub'; } catch (e) {} openResults(); };
   var hubRoute = function () { if (location.hash === '#hub') openResults(); }; window.addEventListener('hashchange', hubRoute); hubRoute();
   $('rBack').onclick = function () { try { location.hash = ''; } catch (e) {} if (window.innerWidth >= 760) show('gate'); else show('welcome'); };
+  function addCodes(text) {
+    var cur = imports(), add = 0, bad = 0, toks = text.split(/\s+/).filter(Boolean);
+    return Promise.all(toks.map(function (tok) {
+      return readCode(tok).then(function (r) { if (!valid(r)) throw 0; if (!cur.some(function (x) { return x.rid === r.rid; })) { cur.push(r); add++; if (db) db.doc('responses/imp_' + r.rid.replace(/[^a-z0-9]/gi, '')).set(r).catch(function () {}); } }).catch(function () { bad++; });
+    })).then(function () { LS.set('ut_imports', JSON.stringify(cur)); return { add: add, bad: bad, n: toks.length }; });
+  }
   $('imp').onclick = function () {
-    var cur = imports(), add = 0, bad = 0;
-    $('impText').value.split(/\s+/).forEach(function (line) { if (!line) return; try { var r = decode(line); if (!valid(r)) throw 0; if (!cur.some(function (x) { return x.rid === r.rid; })) { cur.push(r); add++; if (db) db.doc('responses/imp_' + r.rid.replace(/[^a-z0-9]/gi, '')).set(r).catch(function () {}); } } catch (e) { bad++; } });
-    LS.set('ut_imports', JSON.stringify(cur)); $('impMsg').textContent = add + ' added' + (bad ? ', ' + bad + ' could not be read' : '') + '.'; $('impText').value = ''; openResults();
+    addCodes($('impText').value).then(function (x) { $('impText').value = ''; openResults(); $('impMsg').textContent = x.add + ' added' + (x.bad ? ', ' + x.bad + ' could not be read' : '') + (x.n && !x.add && !x.bad ? ' (already in the hub)' : '') + '.'; });
   };
+  /* A scanned QR opens this page with the answers as the link's #name: add them to the hub straight away. */
+  function takeScan() {
+    var scanned = /^#QA[A-Z2-7]+$/.test(location.hash) ? location.hash : ''; if (!scanned) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    Promise.race([dbP, new Promise(function (ok) { setTimeout(ok, 8000); })]).then(function () { return addCodes(scanned); }).then(function (x) {
+      openResults(); $('impMsg').textContent = x.add ? 'Scanned answers added to the hub.' : x.bad ? 'The scanned code could not be read.' : 'These scanned answers are already in the hub.';
+      try { $('impMsg').scrollIntoView({ block: 'center' }); } catch (e) {}
+    });
+  }
+  window.addEventListener('hashchange', takeScan); takeScan();
 })();

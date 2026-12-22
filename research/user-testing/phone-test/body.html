@@ -57,6 +57,7 @@
   <p>Your answers help decide which designs are ready to build. Tap Submit results to send them to the project team’s feedback hub.</p>
   <p id="saveStatus" class="status warn" role="status" hidden></p>
   <button class="btn" id="submit" type="button">Submit results</button>
+  <div id="qrBox" class="card qrcard" hidden><p><b>Show this code to the person running the test</b></p><div class="qr big" id="qrPic" role="img" aria-label="QR code that holds your answers"></div><p class="muted">They scan it with their phone camera and your answers are added.</p></div>
   <div id="codeBox" class="card" hidden><p class="muted">Your answer code</p><div class="code" id="code"></div><button class="btn" id="copy" type="button">Copy the code</button></div>
 </div></div>
 
@@ -69,7 +70,7 @@
   <div class="card tw"><h2>Testers</h2><table><thead><tr><th>First name</th><th>City</th><th>Describes themselves as</th><th>Train trips</th><th>Tasks answered</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="rWho"></tbody></table></div>
   <p id="rConf"></p>
   <div class="card"><h2>Written comments</h2><ul id="rNotes" class="steps"></ul></div>
-  <div class="card"><h2>Add answer codes</h2><p class="muted">Testers whose answers could not be saved automatically get a code to send you. Paste one or more codes here. They are kept in this browser, and in the shared results if you own this page.</p>
+  <div class="card"><h2>Add answer codes</h2><p class="muted">Testers whose answers could not be saved automatically get a code to send you. Scan the square code on their last screen with your phone camera and open the link, or paste one or more codes or scanned links here. They are kept in this browser, and in the shared results if you own this page.</p>
     <label for="impText" class="muted">Answer codes</label><textarea id="impText"></textarea><button class="btn sec" id="imp" type="button">Add codes</button><p class="muted" id="impMsg" role="status"></p></div>
   <button class="btn sec" id="rBack" type="button">Back</button>
 </div></div>
