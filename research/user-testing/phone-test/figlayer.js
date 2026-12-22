@@ -265,12 +265,12 @@
       // the footer names what is chosen so far
       var cont = pick ? (String(o.foot || '').match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/) || [''])[0] : '';
       o.foot = '<div class="fg-foot"><p class="fg-foot__l">' + who + ' · ' + (room ? (rtype ? '1 ' + rname : 'Private room') : cname) + (pick ? ' · ' + pick + ' fare' : '') + '</p><p class="fg-foot__t">' + (pick ? 'One-way total<b>' + usd(total) + '</b>' : room && !rtype ? 'Choose a room to continue' : 'Choose a fare to continue') + '</p>'
-        // Continue is never disabled: without a valid fare it shows an error instead
-        + (!pick && FIG.ui && FIG.ui.err ? alertBox('error', '', room && !rtype ? 'Choose a room and a fare before you continue.' : 'Choose a fare before you continue.').replace('class="ads-alert ', 'class="fg-err ads-alert ') : '')
-        + (cont || '<button class="ads-btn" type="button" data-a="fig-ui" data-k="err" data-v="1">Continue</button>') + '</div>';
+        // Continue is never disabled: without a valid fare it shows an error banner under the header
+        + (cont || '<button class="ads-btn" type="button" data-a="fig-err">Continue</button>') + '</div>';
     }
     o.title = inStep ? (room ? rname : cname) : 'Fare selection'; o.titleSub = ''; o.titleBtn = null; o.cls = (o.cls || '') + ' pane--fig';
-    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + (FIG.mark === 'button' ? ' fg--btn' : '') + '">' + (inStep ? '' : card) + (!room && L === 'nested' ? note : '') + '<div class="fg-details">' + classes + body + '</div></div>';
+    var errB = !inStep && !pick && FIG.ui && FIG.ui.err ? alertBox('error', '', room && !rtype ? 'Choose a room and a fare before you continue.' : 'Choose a fare before you continue.').replace('class="ads-alert ', 'tabindex="-1" class="fg-err ads-alert ') : '';
+    o.body = '<div class="fg fg--' + L + (room ? ' fg--room' : '') + (FIG.mark === 'button' ? ' fg--btn' : '') + '">' + errB + (inStep ? '' : card) + (!room && L === 'nested' ? note : '') + '<div class="fg-details">' + classes + body + '</div></div>';
     return o;
   };
   function bagTxt(n) { var f = S5_FT[n]; return f.checked ? '1 personal item, ' + f.carry + ' carry-on' + (f.carry > 1 ? 's' : '') + ' and ' + f.checked + ' checked bag' + (f.checked > 1 ? 's' : '') : '1 personal item and ' + f.carry + ' carry-on' + (f.carry > 1 ? 's' : ''); }
@@ -284,6 +284,8 @@
   }
   A['fig-rt-clear'] = function (t, ri) { var r = sheet().stack[+ri]; r.u.rtype = null; r.u.fare = null; if (FIG.ui) FIG.ui.dv = ''; pendingFocus = '[data-a="fig-ui"][data-k="dv"]'; render(); };
   ['s5-pick', 's5-rtype'].forEach(function (k) { var base = A[k]; A[k] = function () { if (FIG.ui) { FIG.ui.g = ''; FIG.ui.err = ''; if (k === 's5-pick') FIG.ui.af = ''; if (k === 's5-rtype') FIG.ui.dv = ''; } return base.apply(this, arguments); }; });
+  A['fig-err'] = function () { FIG.ui.err = '1'; pendingFocus = '.pane:last-child .fg-err'; render(); var e = document.querySelector('#device .pane:last-child .fg-err'); if (e) e.scrollIntoView({ block: 'center' }); };
+  (function () { var base = A['alert-close']; A['alert-close'] = function (t) { if (t.closest('.fg-err')) { FIG.ui.err = ''; pendingFocus = 'title'; return render(); } return base.apply(this, arguments); }; })();
   A['fig-af'] = function (t, ri) { var r = sheet().stack[+ri]; if (t.dataset.rt && r.u.rtype !== t.dataset.rt) { r.u.rtype = t.dataset.rt; r.u.fare = null; } FIG.ui.af = 'fare'; FIG.ui.fp = ''; pendingFocus = 'title'; render(); };
   var baseBack = A.back;
   A.back = function (t, ri) { var sh = sheet(), r = sh && sh.stack[+ri]; if (FIG.fare === 'aitac' && FIG.ui && FIG.ui.af === 'fare' && r && r.s === 's5fare') { FIG.ui.af = ''; pendingFocus = 'title'; render(); return; } return baseBack.apply(this, arguments); };

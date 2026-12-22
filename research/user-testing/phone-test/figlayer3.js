@@ -17,7 +17,7 @@
     var b = D().booking, f = FIG._fares.find(function (x) { return x[0] === r.u.fare; }); if (!f) return o;
     var list = travelerList(b), lines = list.map(function (t) { var k = tdiscOf(b, t), pct = S5_TDISC_PCT[k] || 0; return { label: '1 ' + t.short.toLowerCase() + (pct ? ' - ' + (k === 'pwd' ? 'Disability' : TDISC_LABEL[k]) + ', ' + pct + '% off' : ''), full: f[1], net: f[1] * (100 - pct) / 100 }; });
     var full = lines.reduce(function (a, x) { return a + x.full; }, 0), net = lines.reduce(function (a, x) { return a + x.net; }, 0); if (net >= full) return o;
-    var btn = (String(o.foot).match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/) || ['<button class="ads-btn" type="button" data-a="fig-ui" data-k="err" data-v="1">Continue</button>'])[0];
+    var btn = (String(o.foot).match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/) || ['<button class="ads-btn" type="button" data-a="fig-err">Continue</button>'])[0];
     var who = list.length + (list.length === 1 ? ' traveler' : ' travelers'), open = !!FIG.ui.mc;
     var price = function (strike) { return '<div class="fg3-row"><p class="fg3-price"><span class="fg3-price__l">Price</span><b class="fg3-price__v">' + (strike ? was(full) + tick() : '') + money(net) + '</b><span class="fg3-price__s">for ' + who + ', savings applied</span></p>' + btn + '</div>'; };
     var acc = '';
