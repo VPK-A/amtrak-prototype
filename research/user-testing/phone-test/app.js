@@ -117,6 +117,14 @@
     show('final');
   }
   $('fNext').onclick = function () { R.t1 = Date.now(); show('thanks'); $('code').textContent = encode(R); save(true); };
+  /* End test: for a tester who has to leave. The first tap asks to confirm in place, the second ends and saves what was answered. */
+  ['endA', 'endB'].forEach(function (id) {
+    var b = $(id), t = null, reset = function () { b.textContent = 'End test'; b.classList.remove('sure'); t = null; };
+    b.onclick = function () {
+      if (!t) { b.textContent = 'Tap again to end'; b.classList.add('sure'); t = setTimeout(reset, 4000); return; }
+      clearTimeout(t); reset(); R.ended = true; $('fNext').onclick();
+    };
+  });
 
   /* ----- start ----- */
   var who = {};

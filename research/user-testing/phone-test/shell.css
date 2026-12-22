@@ -64,3 +64,8 @@ th{font-size:12px;color:var(--muted);border-top:0;white-space:nowrap}
 .dist{color:var(--muted);font-size:13px}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font-size:14px}
 h1:focus,h2:focus{outline:none}
+
+.bar .meta{align-items:center;gap:10px}.bar .meta #meta1{margin-right:auto}
+.bar button.end{flex:none;min-height:28px;padding:0 10px;font-size:12px;font-weight:600;border-radius:6px;border-color:#6d7a8c;color:#fff}
+.bar button.end.sure{background:#fff;color:#14202e;border-color:#fff}
+#endB{align-self:center;min-height:44px}
