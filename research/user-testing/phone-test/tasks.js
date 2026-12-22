@@ -112,7 +112,7 @@ var TASKS = [
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
 
   /* ---------- Messages (toasts) ---------- */
-  { id: 'T1', part: 'T', stories: 'Toast', item: 'Info toast in its normal place', kind: 'look', preset: { auto: false, fig: { toast: { msg: 'Coupon and promotion codes can’t be used with points.', kind: 'info', pos: 'bottom' } } },
+  { id: 'T1', part: 'T', stories: 'Toast', item: 'Info toast in its normal place', kind: 'look', preset: { auto: false, pay: 'points', toastDelay: 1200, fig: { toast: { msg: 'Coupon and promotion codes can’t be used with points.', kind: 'info', pos: 'bottom' } } },
     ask: 'You are starting a booking and just turned on “Pay with points”. Look at the screen.',
     qs: [{ id: 'saw', type: 'choice', q: 'Did a message appear?', correct: 0, opts: ['Yes', 'No', 'Not sure'] },
       { id: 'what', type: 'choice', q: 'What did it tell you?', correct: 0, opts: ['Codes can’t be used with points', 'My code was added', 'I am offline', 'I did not read it'] },

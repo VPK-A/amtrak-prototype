@@ -40,11 +40,12 @@
     if (p.senior) b.pax.senior = p.senior;
     if (p.pax) Object.assign(b.pax, p.pax);
     if (p.disc) b.disc = p.disc;
+    if (p.pay) b.pay = p.pay; // 'points': Pay with points starts switched on
     s5().outcome = p.outcome || 'alerts';
     if (p.filt) s5().filt = Object.assign(s5NoFilt(), p.filt);
     render(); last = '';
     var done = function () { last = ''; parent.postMessage({ ut: 1, type: 'set' }, '*'); post(); };
-    if (window.figToast) figToast();
+    if (window.figToast) { if (p.toastDelay) setTimeout(figToast, p.toastDelay); else figToast(); } // a delay lets the tester see the screen before the message arrives
     if (p.auto === false) return done();
     var until = function (sel, then, n) { var el = document.querySelector(sel); if (el) return then(el); if ((n || 0) > 40) return done(); setTimeout(function () { until(sel, then, (n || 0) + 1); }, 100); };
     until('#device [data-a="find-trains"]', function (el) {
