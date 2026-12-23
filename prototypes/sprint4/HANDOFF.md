@@ -184,21 +184,45 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
 
 The prototype controls open from the round button on the right edge of the page. Dev mode (the Sprint 4 story browser beside the device, with its recorded steps) was removed on 17 December 2026; the controls are unchanged.
 
-**Sprint 5 review** is a switch in the controls. It is off by default and is remembered in the browser (`s4-s5rev`). While it is on, the prototype shows Sprint 5 scope only:
+**Sprint 5 review** is a switch in the controls. It is off by default and is remembered in the browser (`s4-s5rev`). While it is on, the prototype follows the Sprint 5 page of the approval file (Figma `RQjEESMngqw2Uxodb979dD`, node 814:88680): what its screen gallery shows is on, and what the gallery hides is off. Updated 23 December 2026.
 
-- **Compare classes** opens as a centered dialog with a "Design moved to Sprint 6" placeholder in place of the class comparison.
-- **Search results** leave out canceled trips and trips with every class sold out. The "Every train sold out" search outcome keeps its trips, because that state is what the outcome shows. A trip with one sold-out class and one bookable class stays.
+On, because the gallery now shows them:
+
+- **Trip details** (TD.1, TD.2, TD.4, TD.5, TD.7, TD.9): the Details link and the card header open Trip details.
+- **Compare classes** (CC.1 to CC.4): opens with its four tabs.
+- **Alerts on results** (SR.7): the "Trains found, with service and station alerts" outcome is listed.
+- **How prices are shown** (SR.6) and **No trains match your filters** (SR.29).
+
+Off, because the gallery hides them or has no screen for them:
+
+- **Alert details** (SR.8): Read more on an alert does not open; a message says it is part of Sprint 6.
+- **Round-trip results** (SR.26, SR.27): a round-trip search shows a "Round-trip results moved to Sprint 6" placeholder with Change my search. The round-trip "No trains on your dates" dialog (SE.2) still shows.
+- **Canceled and sold-out trips** (SR.17, SR.28): results leave out canceled trips and trips with every class sold out. A trip with one sold-out class stays (SR.1).
 - **Class buttons** on the trip cards and in Trip details stay as designed but do not open Accommodations; a message says it is part of Sprint 6. Turning the switch on while Accommodations is open returns to the results.
-- **Scenario** lists only Sprint 5 travelers: the TripLink and Pass Rider scenarios are hidden (NMA-1140, the corporate traveler in NMA-1096, NMA-761 AC4).
-- **Search outcome** hides "Trip crosses the U.S.–Canada border" (NMA-1095), "Every train sold out" (NMA-748 AC5), "Trains found, with service and station alerts" (NMA-760) and the fare hold.
+- **Scenario** lists only Sprint 5 travelers: the TripLink and Pass Rider scenarios are hidden (SR.21 to SR.25).
+- **Search outcome** hides "Trip crosses the U.S.–Canada border" (SR.9 to SR.11), "Every train sold out" (SR.28) and the fare hold.
 - **Controls** for Results concept, Discount pricing, Points balance, Superliner levels and Points on Fare Finder are hidden.
-- **Trip cards** leave out the Sale badge (NMA-755 AC1) and the self-transfer flag (NMA-1094 AC10).
+- **Trip cards and Trip details** leave out the Sale badge (on the card and on the class button) and the self-transfer flag.
+- **Discounts and codes on results** (SR.13 to SR.16, SR.19): no discount line or "Your discounts", no discounted prices, no promo code notes.
+- **Guest Pay with points** (SR.20): a guest's results have no Pay with points switch and show dollars. Members keep the switch.
 - Turning the switch on moves any version that is on a hidden scenario or outcome to the default member and "Trains found".
-- **Trip details** (NMA-1093): the trip card header has no Details link and is not a button, so Trip details does not open.
-- **Discounts and codes on results** (NMA-764, NMA-1098, NMA-761 AC3): no discount line or "Your discounts" on the cards, no discounted prices, and no promo code notes; the price note reads "One-way price per traveler." without "Discounts applied later."
-- **Guest Pay with points** (NMA-761 AC5): a guest's results have no Pay with points switch and show dollars, even if points was on in the Fare Finder. Members keep the switch.
-- **No results for the filters** (NMA-758 BR1): filters that match nothing show a "Design moved to Sprint 6" placeholder with Clear filters.
-- Still shown, though the revised scope moves them: round-trip results (NMA-1814) and the server error network state (NMA-759 AC3).
+- Still shown although the gallery hides its screen: the offline state (SE.4), because the page keeps its master section.
+
+**Designs matched to the page on 23 December 2026** (iPhone portrait, light; compared screen by screen against the gallery renders):
+
+- **Alerts (SR.7):** a white panel under the header. The first alert shows; the rest sit under a "More trip alerts (n)" row that opens and closes, open by default as drawn. 13px text, 16px icons, no dismiss button.
+- **How prices are shown (SR.6):** "Seats · per traveler" and "Rooms · per room", two short paragraphs. This is the copy in review mode and the default copy; the discount-pricing controls keep their own wording.
+- **Trip details, Amenities (TD.2):** a list, each amenity with its icon, name and one line. The four amenities and their wording are the gallery's sample content.
+- **Compare classes (CC.1 to CC.4):** a photo carousel with a caption and a 1/3 stepper, the description, then the bordered list. Private room puts the carousel first, then one card with the room type select, description, what the room has and "All Private room amenities" (four items).
+
+Left as they are, with the reason:
+
+- "6pm - 12pm" in the gallery's Time of day filter reads as a typo; the prototype keeps "6pm - 12am".
+- Business and First photos are missing in the gallery (empty image frames); the prototype keeps its "Photo from the content source" placeholder. Slides 2 and 3 of every carousel are placeholders too.
+- "Not on these trains" (NMA-756) is not drawn in the gallery; it now sits under the Refund policy link so the drawn layout is unchanged.
+- The Traditional dining icon in TD.2 is not in the icon set; the Cafe icon stands in.
+- The price note under Pay with points is 13px on SR.1, SR.3, SR.4, SR.5 and SR.12 and 12px on SR.6, SR.7, SR.29 and the Compare classes screens; the prototype uses 13px.
+- SR.2, SR.3 and SR.4 show different sample lists (3 results, 2 results); the prototype has one list, so those were compared card by card.
 
 These are prototype review settings, not business rules. Code: `s5rev()`, `s5RevMenus()` and `s5RevApply()` in `results.js`, the switch in `src.html` and `core.js`.
 
