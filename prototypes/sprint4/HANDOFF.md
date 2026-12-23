@@ -222,7 +222,6 @@ Off, because the gallery hides them or has no screen for them:
 
 Left as they are, with the reason:
 
-- "6pm - 12pm" in the gallery's Time of day filter reads as a typo; the prototype keeps "6pm - 12am".
 - Business and First photos are missing in the gallery (empty image frames); the prototype keeps its "Photo from the content source" placeholder. Slides 2 and 3 of every carousel are placeholders too.
 - "Not on these trains" was removed from Compare classes on 23 December 2026: NMA-756 does not ask for it and the gallery does not draw it. Every class tab shows the same way whether or not these trains carry it.
 - The price note under Pay with points is 13px on SR.1, SR.3, SR.4, SR.5 and SR.12 and 12px on SR.6, SR.7, SR.29 and the Compare classes screens; the prototype uses 13px.
@@ -1386,7 +1385,7 @@ Matched to the iPhone portrait light frames (390 wide). Layout boxes were checke
 Open points against Figma (business rules and data kept as is):
 
 - Default sort stays Most Direct (NMA-758); Figma shows Departure Time selected.
-- Figma's last time range reads "6pm - 12pm"; the prototype keeps "6pm – 12am".
+- The last time range reads "6pm - 12am" in Figma (corrected December 2026) and in the prototype.
 - Golf stays in Add-ons when the trips returned offer it (Figma lists Bike and Pets).
 - The band link reads "Sort and Filter" and the sheet title "Sort & Filter", as in Figma.
 - Compare classes is unchanged: the Master Screens section is empty and the off-canvas exploration (tabs with photos) differs from the approved NMA-756 table.
