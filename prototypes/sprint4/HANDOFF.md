@@ -192,15 +192,16 @@ On, because the gallery now shows them:
 - **Compare classes** (CC.1 to CC.4): opens with its four tabs.
 - **Alerts on results** (SR.7): the "Trains found, with service and station alerts" outcome is listed.
 - **How prices are shown** (SR.6) and **No trains match your filters** (SR.29).
+- **Canceled and sold-out trips** (SR.28, SR.30, SR.31; on the page since 23 December): they stay in the list, and the "Every train sold out" outcome is listed.
 
 Off, because the gallery hides them or has no screen for them:
 
 - **Alert details** (SR.8): Read more on an alert does not open; a message says it is part of Sprint 6.
 - **Round-trip results** (SR.26, SR.27): a round-trip search shows a "Round-trip results moved to Sprint 6" placeholder with Change my search. The round-trip "No trains on your dates" dialog (SE.2) still shows.
-- **Canceled and sold-out trips** (SR.17, SR.28): results leave out canceled trips and trips with every class sold out. A trip with one sold-out class stays (SR.1).
+- **Discounts on canceled and sold-out trips** (SR.17): off with the rest of the discount designs.
 - **Class buttons** on the trip cards and in Trip details stay as designed but do not open Accommodations; a message says it is part of Sprint 6. Turning the switch on while Accommodations is open returns to the results.
 - **Scenario** lists only Sprint 5 travelers: the TripLink and Pass Rider scenarios are hidden (SR.21 to SR.25).
-- **Search outcome** hides "Trip crosses the U.S.–Canada border" (SR.9 to SR.11), "Every train sold out" (SR.28) and the fare hold.
+- **Search outcome** hides "Trip crosses the U.S.–Canada border" (SR.9 to SR.11) and the fare hold.
 - **Controls** for Results concept, Discount pricing, Points balance, Superliner levels and Points on Fare Finder are hidden.
 - **Trip cards and Trip details** leave out the Sale badge (on the card and on the class button) and the self-transfer flag.
 - **Discounts and codes on results** (SR.13 to SR.16, SR.19): no discount line or "Your discounts", no discounted prices, no promo code notes.
@@ -213,7 +214,10 @@ Off, because the gallery hides them or has no screen for them:
 - **Alerts (SR.7):** a white panel under the header. The first alert shows; the rest sit under a "More trip alerts (n)" row that opens and closes, open by default as drawn. 13px text, 16px icons, no dismiss button.
 - **How prices are shown (SR.6):** "Seats · per traveler" and "Rooms · per room", two short paragraphs. This is the copy in review mode and the default copy; the discount-pricing controls keep their own wording.
 - **Trip details, Amenities (TD.2):** a list, each amenity with its icon, name and one line. The four amenities and their wording are the gallery's sample content.
+- **Trip details with two or more services (TD.10, TD.11; Figma 982:50656 and 986:142794):** Route Details has 17px service names on each timeline and the self-transfer label in the Service summary in the primary color. Amenities shows one section per service (icon, number and name at 17px, "Service n" at the right) with a rule between; the service picker is gone.
 - **Compare classes (CC.1 to CC.4):** a photo carousel with a caption and a 1/3 stepper, the description, then the bordered list. Private room puts the carousel first, then one card with the room type select, description, what the room has and "All Private room amenities" (four items).
+
+**Open conflict, not built:** the Sprint 5 page (SR.31, Figma 973:76492) lists sold-out trips and then canceled trips after the trips that can be booked. NMA-748 BR#6.1 says canceled trips "shall not be grouped separately or moved to the bottom of the results list" and that sold-out trips sort like any other. The prototype keeps the BR#6.1 order until the story owner agrees to the design or the story changes. The coverage doc marks this as a design decision.
 
 Left as they are, with the reason:
 
