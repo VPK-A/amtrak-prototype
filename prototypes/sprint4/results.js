@@ -595,9 +595,9 @@ function s5TripAmenities(t, r) {
   const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
   const rows = items => `<ul class="s5am">${items.map(([i, n, d]) => `<li class="s5am__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><span class="s5am__d">${d}</span></li>`).join('')}</ul>`;
   const forSeg = q => q.svc === 'bus' ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : S5_TD_AMEN;
-  if (!multi) return `<div class="s5fa s5fa--list" aria-label="Amenities">${rows(forSeg(segs[0]))}</div>`;
-  // Sprint 5 page 986:142794: with more than one service, each service has its own section (icon, number and name, "Service n") with its amenities
-  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b><span class="s5am-svc__n">Service ${i + 1}</span></h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
+  // Sprint 5 gallery TD.2 and TD.11 (982:51520, 993:48119): each service has its own bordered card: icon, number and name,
+  // "Service n" when the trip has more than one, then its amenities.
+  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
 }
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);

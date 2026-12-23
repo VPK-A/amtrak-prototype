@@ -5707,10 +5707,9 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-alerts--panel { margin-bottom: 0; }
 .pane--s5res .s5n:not(.s6-note) .s5n__i { margin-inline: -4px; }
 
-/* Sprint 5 page 986:142794: amenities with more than one service, a section per service with a rule between */
-.s5tp__panel > .s5fa--svcs { padding: 0; display: flex; flex-direction: column; }
-.s5am-svc { padding: 16px; display: flex; flex-direction: column; gap: 16px; border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
-.s5am-svc:last-child { border-bottom: 0; }
+/* Sprint 5 gallery TD.2 and TD.11: amenities in a bordered card per service */
+.s5tp__panel > .s5fa--svcs { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.s5am-svc { padding: 16px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 4px; background: var(--ads-background-surface-default, #fff); }
 .s5am-svc__h { margin: 0; display: flex; align-items: center; gap: 4px; height: 16px; font-size: 17px; font-weight: 600; line-height: 16px; color: var(--ads-content-text-primary, #051231); }
 .s5am-svc__h .ads-icon { width: 16px; height: 16px; flex: none; }
 .s5am-svc__h b { flex: 1 1 0; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -13435,9 +13434,9 @@ function s5TripAmenities(t, r) {
   const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
   const rows = items => `<ul class="s5am">${items.map(([i, n, d]) => `<li class="s5am__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><span class="s5am__d">${d}</span></li>`).join('')}</ul>`;
   const forSeg = q => q.svc === 'bus' ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : S5_TD_AMEN;
-  if (!multi) return `<div class="s5fa s5fa--list" aria-label="Amenities">${rows(forSeg(segs[0]))}</div>`;
-  // Sprint 5 page 986:142794: with more than one service, each service has its own section (icon, number and name, "Service n") with its amenities
-  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b><span class="s5am-svc__n">Service ${i + 1}</span></h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
+  // Sprint 5 gallery TD.2 and TD.11 (982:51520, 993:48119): each service has its own bordered card: icon, number and name,
+  // "Service n" when the trip has more than one, then its amenities.
+  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
 }
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
