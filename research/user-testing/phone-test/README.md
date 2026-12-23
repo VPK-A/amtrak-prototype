@@ -9,7 +9,7 @@ Scope: the designs in two Figma sections of the Sprint 5 and 6 file: “User tes
 | Results | Canceled and sold-out trains | 2: in the list at their time, at the bottom (preference question only) |
 | Results | Trip details: self-transfer | 1 (the 4:05 pm two-train trip is marked “Self-transfer required”) |
 | Fare selection | Coach | 2: full scroll, fares side by side. Every tester tries both, in either order, and is asked to look through all the fares; then a preference question. No recall questions |
-| Fare selection | Private room | 2: the same two designs; then a preference question |
+| Fare selection | Private room | 2: full scroll, fares inside the selected room. Every tester tries both, in either order; then a preference question. No recall questions |
 | Discounts (optional) | Traveler screen | The tester adds a senior to 2 adults and a child (Disability discount on Traveler 1) |
 | Discounts (optional) | Card labels | 2 wordings on each train card: named (“Senior discount will be applied +2”) and general (“Your discounts will be applied in your cart”); then a preference question |
 | Discounts (optional) | Sale tag and Sale fare (D7) | The tester goes from the Sale tag on the train list to the Sale fare; questions on what the tag means and how to get the price |
