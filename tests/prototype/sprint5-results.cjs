@@ -535,7 +535,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(!td.loading && td.segs === 2 && td.lay && td.tabs === 'Route Details:true,Amenities:false' && td.bandTop === 112 && td.bandW === 390 && /Seat prices are per traveler/.test(td.cap) && td.btns === 2 && /Departs/.test(td.text) && /Arrives/.test(td.text) && /Service summary/.test(td.text) && /Transfer/.test(td.text) && /layover/.test(td.text) && /Total trip time/.test(td.text), `after 1.7 seconds Trip Details shows the service header edge to edge, Route Details with the Service summary, each service and the transfer, and the classes at the foot (${JSON.stringify(td).slice(0, 200)})`);
   await axe('trip details');
   await p.locator(D_ + '.pane:last-child #s5d-services').click(); await w(400);
-  ok(/Wifi/.test(await txt()) && /Checked baggage/.test(await txt()) && await p.locator(D_ + '.s5am__row').count() === 4 && await p.locator(D_ + '.s5fa__item').count() === 0, 'Trip Details: Amenities is the second tab, a list with a line per amenity (TD.2)');
+  ok(/Wifi/.test(await txt()) && /Checked baggage/.test(await txt()) && await p.locator(D_ + '.s5am-svc').count() === 2 && await p.locator(D_ + '.s5am-svc .s5am__row').count() === 8 && /Service 2/.test(await txt()) && await p.locator(D_ + '.s5fa__sel, ' + D_ + '.s5fa__item').count() === 0, 'Trip Details: Amenities is the second tab; with two services each has its own section of amenities (TD.11)');
   await p.locator(D_ + '.pane:last-child .pane__foot [data-a="s5-fare"]').first().click(); await w(600);
   ok(/s5combo|s5fare/.test(await stack()), 'Trip Details: choosing a class goes on to fares');
   await ev(() => { nav().info = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
@@ -572,7 +572,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/t5/.test(offIds) && /t6/.test(offIds) && await ev(() => !TB.s5rev && !document.querySelector('#tbS5rev').checked), 'Sprint 5 review is off by default: canceled (t5) and sold-out (t6) trips are listed');
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
   const onIds = await tripIds();
-  ok(await ev(() => TB.s5rev === true && localStorage.getItem('s4-s5rev') === '1') && !/t5|t6/.test(onIds) && onIds.split(',').length === offIds.split(',').length - 2, `Sprint 5 review on: canceled and sold-out trips are hidden (${onIds})`);
+  ok(await ev(() => TB.s5rev === true && localStorage.getItem('s4-s5rev') === '1') && onIds === offIds, `Sprint 5 review on: canceled and sold-out trips stay listed, as on the Sprint 5 page (${onIds})`);
   await p.locator(D_ + '.pane:last-child [data-topic="s5-classes"]').first().click(); await w(500);
   ok(await p.locator(D_ + '.s5-moved').count() === 0 && await p.locator(D_ + '.s5-cx .s5-cx__tabs [role="tab"]').count() === 4 && await p.locator(D_ + '.s5-cx__car').count() === 1, 'Sprint 5 review on: Compare classes opens with its four tabs (on the Sprint 5 page since 23 December)');
   await ev(() => { nav().info = null; render(); });
@@ -589,7 +589,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Sprint 5 revised scope: Sprint 6 scenarios, outcomes and controls are hidden while the switch is on
   const revShown = id => ev(i => [...document.querySelector("#" + i).options].filter(o => !o.hidden && !o.disabled).map(o => o.value).join(','), id);
   ok(!/triplink|passrider/.test(await revShown('tbScenario')) && /returning/.test(await revShown('tbScenario')) && /guest/.test(await revShown('tbScenario')), 'Sprint 5 review on: TripLink and Pass Rider scenarios are hidden');
-  ok(await revShown('tbS5') === 'results,single,nodate,nodate-ret,nodate-both,noroute,alerts', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
+  ok(await revShown('tbS5') === 'results,soldout,single,nodate,nodate-ret,nodate-both,noroute,alerts', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
   ok(await ev(() => ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'].every(i => document.querySelector('#' + i).closest('.ctl__group').hidden)), 'Sprint 5 review on: Sprint 6 and moved-design controls are hidden');
   ok(await ev(() => { const x = document.querySelector('#device .pane:last-child').innerText; return !/Self-transfer/.test(x) && ![...document.querySelectorAll('#device .pane:last-child .ads-badge')].some(b => b.textContent.trim() === 'Sale'); }), 'Sprint 5 review on: no Sale badge or self-transfer flag on the cards');
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(300);

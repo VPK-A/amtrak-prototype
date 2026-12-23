@@ -1315,3 +1315,16 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-alerts--panel, .pane--s5res .s5-alerts--panel:first-of-type { margin-top: -7px; }
 .s5-alerts--panel { margin-bottom: 0; }
 .pane--s5res .s5n:not(.s6-note) .s5n__i { margin-inline: -4px; }
+
+/* Sprint 5 page 986:142794: amenities with more than one service, a section per service with a rule between */
+.s5tp__panel > .s5fa--svcs { padding: 0; display: flex; flex-direction: column; }
+.s5am-svc { padding: 16px; display: flex; flex-direction: column; gap: 16px; border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s5am-svc:last-child { border-bottom: 0; }
+.s5am-svc__h { margin: 0; display: flex; align-items: center; gap: 4px; height: 16px; font-size: 17px; font-weight: 600; line-height: 16px; color: var(--ads-content-text-primary, #051231); }
+.s5am-svc__h .ads-icon { width: 16px; height: 16px; flex: none; }
+.s5am-svc__h b { flex: 1 1 0; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s5am-svc__n { flex: none; font-size: 12px; font-weight: 400; line-height: 16px; color: var(--ads-content-text-tertiary, #6d645e); }
+.s5am-svc .s5am { padding: 0; }
+/* Sprint 5 page 982:50656: multi-leg route details, 17px service names on the timeline; self-transfer in the summary in the primary color */
+.s5tr--multi .s5tr__svc { font-size: 17px; color: var(--ads-content-text-primary, #051231); }
+.s5ss__self { color: var(--ads-content-text-primary, #051231); }

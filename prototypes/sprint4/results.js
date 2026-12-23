@@ -238,7 +238,7 @@ const s5rev = () => !!TB.s5rev;
 // (NMA-1140, NMA-1096, NMA-761 AC4), border crossing (NMA-1095), every train sold out (NMA-748 AC5), service and
 // station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
 const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
-const S5REV_OUTCOME_OUT = ['border', 'soldout', 'hold'];
+const S5REV_OUTCOME_OUT = ['border', 'hold'];
 const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'];
 // Review settings only: limits the menus in the prototype controls; no business rule changes
 function s5RevMenus() {
@@ -307,7 +307,7 @@ function s5Trips(b, leg) {
   }
   // Sprint 5 review: canceled trips and trips with every class sold out are left out of the results (the
   // "Every train sold out" outcome keeps its trips, since that state is the point of that outcome)
-  if (s5rev()) list = list.filter(t => t.status !== 'canceled' && (out === 'soldout' || t.low !== Infinity));
+  // Sprint 5 review keeps canceled and sold-out trips: the Sprint 5 page shows them since 23 December (SR.28, SR.30, SR.31)
   return { from, to, date, list, border: out === 'border' || xb, sameDay };
 }
 // Cross-border trips (Sprint 5): real Amtrak corridors into Canada. Montreal: Adirondack from New York via Albany.
@@ -573,7 +573,7 @@ function s5TripRoute(t, r) {
     const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
     const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5tr__row s5tr__row--stop"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(x0)}</span></span><span class="s5tr__t">${tm(m)}</span></span></li>`; }).join('') : '';
     const lay = q.layover ? `<p class="s5tr__lay"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Transfer</span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${s5kDur(q.layover)} layover</span></span>${t.self && !s5rev() ? '<span class="s5tr__self">Self-transfer required<span class="ads-sr-only">: you make this connection on your own. Allow time to collect your bags and reach your next departure.</span></span>' : ''}</span></p>` : '';
-    return `<section class="s5tr" aria-label="Service ${i + 1}: ${esc(q.name)}"><ol class="s5tr__tl">
+    return `<section class="s5tr${multi ? ' s5tr--multi' : ''}" aria-label="Service ${i + 1}: ${esc(q.name)}"><ol class="s5tr__tl">
       <li class="s5tr__row s5tr__row--start"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b></span>${op ? `<span class="s5tr__op">${esc(op)}</span>` : ''}<span class="s5tr__lab">Departs</span><span class="s5tr__val">${stn(q.from)}<span class="s5tr__t">${tm(q.dep)}</span></span></span></li>
       <li class="s5tr__row s5tr__row--gap"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__val"><span class="s5tr__stops"><b>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'}` : nonstop ? 'Nonstop' : 'Direct'}</b>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</span><span class="s5tr__t">${s5kDur(span)}</span></span></span></li>${mid}
       <li class="s5tr__row s5tr__row--end"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Arrives</span><span class="s5tr__val">${stn(q.to)}<span class="s5tr__t">${tm(q.arr)}</span></span></span></li></ol></section>${lay}`;
@@ -590,10 +590,11 @@ const S5_TD_AMEN = [['wifi', 'Wifi', 'Check email and browse the web with free W
 function s5TripAmenities(t, r) {
   const multi = t.segs > 1;
   const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
-  const si = Math.min(s5().fsvc || 0, segs.length - 1), cur = segs[si], bus = cur.svc === 'bus';
-  const items = bus ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : S5_TD_AMEN;
-  const pick = segs.length > 1 ? `<h4 class="s5fa__h">Service</h4><div class="ads-control ads-control--select s5fa__sel"><select id="s5fa-svc-${t.id}" data-hook="s5fsvc" aria-label="Service">${segs.map((q, i) => `<option value="${i}" ${i === si ? 'selected' : ''}>${q.num} ${esc(q.name)}</option>`).join('')}</select>${ic('chevron-down')}</div>` : '';
-  return `<div class="s5fa s5fa--list">${pick}<ul class="s5am" aria-label="Amenities${segs.length > 1 ? ` on ${cur.num} ${esc(cur.name)}` : ''}">${items.map(([i, n, d]) => `<li class="s5am__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><span class="s5am__d">${d}</span></li>`).join('')}</ul></div>`;
+  const rows = items => `<ul class="s5am">${items.map(([i, n, d]) => `<li class="s5am__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><span class="s5am__d">${d}</span></li>`).join('')}</ul>`;
+  const forSeg = q => q.svc === 'bus' ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : S5_TD_AMEN;
+  if (!multi) return `<div class="s5fa s5fa--list" aria-label="Amenities">${rows(forSeg(segs[0]))}</div>`;
+  // Sprint 5 page 986:142794: with more than one service, each service has its own section (icon, number and name, "Service n") with its amenities
+  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b><span class="s5am-svc__n">Service ${i + 1}</span></h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
 }
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
