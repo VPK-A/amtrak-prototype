@@ -11,15 +11,14 @@ Scope: the designs in two Figma sections of the Sprint 5 and 6 file: “User tes
 | Results | Trip details: self-transfer | 1 (the 4:05 pm two-train trip is marked “Self-transfer required”) |
 | Fare selection | Coach | 2: full scroll, fares side by side; then a preference question |
 | Fare selection | Private room | 2: the same two designs; then a preference question |
-| Messages | Offline toast | 2: above the drawer, under the header; then a preference question |
 | Discounts (optional) | Traveler screen | The tester adds a senior to 2 adults and a child (Disability discount on Traveler 1) |
-| Discounts (optional) | Card labels | 3 wordings on each train card; then a preference question |
+| Discounts (optional) | Card labels | 2 wordings on each train card: named (“Senior discount will be applied +2”) and general (“Your discounts will be applied in your cart”); then a preference question |
 | Discounts (optional) | Sale tag and Sale fare (D7) | The tester goes from the Sale tag on the train list to the Sale fare; questions on what the tag means and how to get the price |
 | Discounts (optional) | Mini cart (D8i, D8d) | Every tester tries both, in either order: simple strikethrough (10:35 am train) and savings drawer (2:15 pm train). The drawer starts closed and opens on a tap; the hub shows how many testers opened it on their own. Same questions after each |
 | Discounts (optional) | How the Sale fare and discounts connect (D9) | The tester opens the drawer to find what one traveler pays; questions on the crossed-out price and what “Total savings” covers |
 | Discounts (optional) | Mini cart preference (D10) | A or B; tapping B opens and closes it |
 
-The main parts (Results, Fare selection, Messages) run in a rotating order. The Discounts part is optional: it is offered after the main parts and the tester can finish instead.
+The main parts (Results, Fare selection) run in either order. The Discounts part is optional: it is offered after the main parts and the tester can finish instead.
 
 The welcome screen has a second button that skips straight to the optional Discounts part. In the test, the app sits 8px under the task box: the room the app leaves for a phone status bar is dropped (`figlayer3.css`).
 
@@ -29,7 +28,7 @@ Every task and question screen has **End test** for a tester who has to leave: a
 
 On fare selection, Continue is never disabled: tapped without a valid fare, it shows an error banner under the header (“Choose a fare before you continue.”, or “Choose a room and a fare before you continue.”). The 10:35 am train offers a private room on fare selection so all three classes show there; its results card keeps the two classes in the design.
 
-Not in the test anymore: station alerts, trip details except the self-transfer, Compare classes, the info toast and the stepped (Aitac) fare design (removed December 23). Those entries stay in `tasks.js`, marked `retired`, so the hub still shows the answers it has and older answer codes can be read; do not delete or reorder them. Also gone: the Compare fares task and the question about a preselected fare (removed in the script doc), the tasks removed in the script doc (reading one alert, finding the price explanation, filters that match no trains), Discount language in the main flow (moved to the optional part), Prices explained B, the “Clear all filters” version, Compare classes A, Pass Rider pricing, and the guided, expand, compare and room-first fare layouts. Their code stays in the test layer, unused.
+Not in the test anymore: station alerts, trip details except the self-transfer, Compare classes, the info and offline toasts (the whole Messages part), the “Savings will be applied in your cart” card label and the stepped (Aitac) fare design (removed December 23). Those entries stay in `tasks.js`, marked `retired`, so the hub still shows the answers it has and older answer codes can be read; do not delete or reorder them. Also gone: the Compare fares task and the question about a preselected fare (removed in the script doc), the tasks removed in the script doc (reading one alert, finding the price explanation, filters that match no trains), Discount language in the main flow (moved to the optional part), Prices explained B, the “Clear all filters” version, Compare classes A, Pass Rider pricing, and the guided, expand, compare and room-first fare layouts. Their code stays in the test layer, unused.
 
 The discount part uses the travelers on the Figma traveler screen: 2 adults, 1 senior and 1 child, with a Disability discount on Traveler 1. That is a senior discount and 2 others, so the named card label reads “Senior discount will be applied +2”. In the first task the tester adds the senior. The mini cart shows the same travelers: $140.00 before savings, $115.50 after on the 10:35 am train, and $112.00 and $92.40 on the 2:15 pm train. “Total savings” holds only the traveler discounts taken off the Sale fare; the drop from a higher fare to Sale is not in it.
 
@@ -50,3 +49,8 @@ Plan and script: https://claude.ai/artifact/AyvVfDTk2f62KwA4ES3S2t
 ## QR code and the Claude app
 
 The QR code's link ends in `#no_universal_links`. claude.ai's iPhone link rules keep links with that ending in the browser, so testers who have the Claude app still get the test in Safari. The test ignores the ending. Android has no such rule: if the app opens there, choose the browser from the link's long-press menu.
+
+
+## Versions
+
+Each design's version is picked from the tester's session id with a mixed hash (`split` in `app.js`), so the version of one design is independent of the others. Before December 23 the versions were tied: full-scroll Coach always came with fares inside the room.

@@ -8,8 +8,9 @@
    vask: { variantId: text } replaces the instruction for one variant; ok(state, memory, variantId) can check by variant.
    The script doc is the source for which tasks and questions run: R2, R4, the R7 task, R10, F2 and the F1 question about a preselected fare were removed there, so they are removed here.
    retired: true on a task or a variant: testers no longer get it. It stays here so the hub can show the answers already collected.
-   added: true marks tasks newer than the first answer codes, so those older codes can still be read (app.js, unpack). Never reorder or delete entries.
-   Parts: R, F and T are the main test (their order rotates). D is optional and is offered after them.
+   The same on a part: it no longer runs, and the hub lists it only if it has answers.
+   added: 1, 2, ... marks tasks added in a later round, so answer codes from each earlier round can still be read (app.js, unpack). Never reorder or delete entries.
+   Parts: R and F are the main test (their order rotates). D is optional and is offered after them. T (messages) is retired.
    Fare selection: every layout opens with only the class of service chosen (FIG.start 'class'); no room and no fare is selected.
    swap: two tasks in a row with the same swap value are shown in either order, by tester. track: records something the tester did, without affecting success.
    options: a third value on a 'pick' option is a second image; tapping the option switches between them.
@@ -19,7 +20,7 @@ var EASE = { id: 'ease', type: 'ease', q: 'How easy was that?' };
 var PARTS = [
   { id: 'R', name: 'Results page', sprint: 'Sprint 5 designs' },
   { id: 'F', name: 'Fare selection', sprint: 'Sprint 6 designs' },
-  { id: 'T', name: 'Messages', sprint: 'Toast placement' },
+  { id: 'T', name: 'Messages', sprint: 'Toast placement', retired: true },
   { id: 'D', name: 'Discounts', sprint: 'Discount exploration (optional)', optional: true, mins: 7 }
 ];
 var AL = [
@@ -51,10 +52,11 @@ var TO = [
    discount on Traveler 1. That gives a senior discount and 2 others (disability, child fare), so the named wording is
    “Senior discount will be applied +2”; the other two are the general wordings from the Figma section. */
 var DPAX = { adult: 2, senior: 1, child: 1 };
+/* “Savings will be applied in your cart” is retired. */
 var DS = [
   { id: 'named', label: 'Named: “Senior discount will be applied +2”', fig: { disc: 'Senior discount will be applied +2', discMode: 'card' } },
   { id: 'general', label: 'General: “Your discounts will be applied in your cart”', fig: { disc: 'Your discounts will be applied in your cart', discMode: 'card' } },
-  { id: 'savings', label: 'General: “Savings will be applied in your cart”', fig: { disc: 'Savings will be applied in your cart', discMode: 'card' } }
+  { id: 'savings', retired: true, label: 'General: “Savings will be applied in your cart”', fig: { disc: 'Savings will be applied in your cart', discMode: 'card' } }
 ];
 /* Asked after each mini cart, word for word the same, so the two can be compared. */
 var MCQ = [
@@ -109,7 +111,7 @@ var TASKS = [
     ask: 'Here are three designs for choosing a fare. Swipe sideways to see them all.', options: [['A', 'fc-stacked.png'], ['B', 'fc-nested.png'], ['C', 'fc-aitac.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to compare fares and choose one?', opts: ['A: fares in one long list', 'B: fares side by side, swipe for more', 'C: choose the class, then its fares on a second screen', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
-  { id: 'F3e', added: true, part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
+  { id: 'F3e', added: 1, part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
     ask: 'Here are two designs for choosing a fare. Swipe sideways to see both.', options: [['A', 'fc-stacked.png'], ['B', 'fc-nested.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to compare fares and choose one?', opts: ['A: fares in one long list', 'B: fares side by side, swipe for more', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
@@ -122,7 +124,7 @@ var TASKS = [
     ask: 'Here are three designs for choosing a room and its fare. Each shows the Bedroom chosen. Swipe sideways to see them all.', options: [['A', 'fr-stacked.png'], ['B', 'fr-nested.png'], ['C', 'fr-aitac.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to choose a room and a fare?', opts: ['A: rooms listed, fares further down', 'B: fares inside the selected room', 'C: choose the room, then its fares on a second screen', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
-  { id: 'F5e', added: true, part: 'F', stories: 'NMA-1715, 1717', item: 'Fare selection, private room: preferred layout', kind: 'pick',
+  { id: 'F5e', added: 1, part: 'F', stories: 'NMA-1715, 1717', item: 'Fare selection, private room: preferred layout', kind: 'pick',
     ask: 'Here are two designs for choosing a room and its fare. Each shows the Bedroom chosen. Swipe sideways to see both.', options: [['A', 'fr-stacked.png'], ['B', 'fr-nested.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to choose a room and a fare?', opts: ['A: rooms listed, fares further down', 'B: fares inside the selected room', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
@@ -133,12 +135,12 @@ var TASKS = [
     qs: [{ id: 'saw', type: 'choice', q: 'Did a message appear?', correct: 0, opts: ['Yes', 'No', 'Not sure'] },
       { id: 'what', type: 'choice', q: 'What did it tell you?', correct: 0, opts: ['Codes can’t be used with points', 'My code was added', 'I am offline', 'I did not read it'] },
       { id: 'ease', type: 'ease', q: 'How easy was the message to notice?' }] },
-  { id: 'T2', part: 'T', stories: 'Toast', item: 'Offline toast', kind: 'look', vkey: 'to', variants: TO, preset: { auto: false },
+  { id: 'T2', retired: true, part: 'T', stories: 'Toast', item: 'Offline toast', kind: 'look', vkey: 'to', variants: TO, preset: { auto: false },
     ask: 'Your phone just lost its connection. Look at the screen.',
     qs: [{ id: 'what', type: 'choice', q: 'What is the app telling you?', correct: 0, opts: ['I am offline and need to connect to continue', 'My search found no trains', 'Nothing has changed', 'Not sure'] },
       { id: 'cover', type: 'choice', q: 'Did the message get in the way of anything you needed?', opts: ['No', 'Yes', 'Not sure'] },
       { id: 'ease', type: 'ease', q: 'How easy was the message to notice?' }] },
-  { id: 'T3', part: 'T', stories: 'Toast', item: 'Offline toast: preferred placement', kind: 'pick',
+  { id: 'T3', retired: true, part: 'T', stories: 'Toast', item: 'Offline toast: preferred placement', kind: 'pick',
     ask: 'Here are two places for the offline message. Swipe sideways to see both.', options: [['A', 'to-bottom.png'], ['B', 'to-top.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Where should this message appear?', opts: ['A: above the buttons at the bottom', 'B: at the top, under the title', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
@@ -156,9 +158,13 @@ var TASKS = [
         opts: ['It comes off later, in my cart; these prices do not include it yet', 'These prices already include it', 'I need to enter a code to get it', 'Not sure'] },
       { id: 'plus', only: ['named'], type: 'choice', q: 'What does “+2” mean?', correct: 0, opts: ['2 more discounts also apply', '2 more travelers get the discount', '$2 off', 'Not sure'] },
       { id: 'ease', type: 'ease', q: 'How confident are you that your discounts will be taken off before you pay?', lo: 'Not confident', hi: 'Very confident' }] },
-  { id: 'D3s', part: 'D', stories: 'NMA-764', item: 'Card labels: preferred wording', kind: 'pick',
+  { id: 'D3s', retired: true, part: 'D', stories: 'NMA-764', item: 'Card labels: preferred wording', kind: 'pick',
     ask: 'Here are three ways to word the discount line on each train. Swipe sideways to see them all.', options: [['A', 'dx-named.png'], ['B', 'dx-general.png'], ['C', 'dx-savings.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2”', 'B: “Your discounts will be applied in your cart”', 'C: “Savings will be applied in your cart”', 'No preference'] },
+      { id: 'why', type: 'text', q: 'Why? (optional)' }] },
+  { id: 'D3t', added: 2, part: 'D', stories: 'NMA-764', item: 'Card labels: preferred wording', kind: 'pick',
+    ask: 'Here are two ways to word the discount line on each train. Swipe sideways to see both.', options: [['A', 'dx-named.png'], ['B', 'dx-general.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which makes you most confident that your discounts will be applied?', opts: ['A: “Senior discount will be applied +2”', 'B: “Your discounts will be applied in your cart”', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
   /* The Sale tag on its own first: one adult, no discounts, so the Sale price is not mixed up with traveler discounts. */
   { id: 'D7', part: 'D', stories: 'NMA-755, 1714', item: 'Sale tag: from the tag to the Sale fare', kind: 'do', auto: true, preset: { outcome: 'results', fig: { fare: 'nested' } },

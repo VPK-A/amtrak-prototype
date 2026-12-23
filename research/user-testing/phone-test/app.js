@@ -53,8 +53,10 @@
   /* ----- prototype frame ----- */
   var frame = $('proto'), ready = false, pending = null, cur = null, list = [], idx = 0, partI = 0, mem = {}, tStart = 0, vdef = null, armed = false;
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
-  var LIVE = TASKS.filter(function (t) { return !t.retired; });
-  function variantOf(t) { if (!t.variants) return null; var l = t.variants.filter(function (v) { return !v.retired; }); return l[hash(rid + (t.vkey || t.id)) % l.length]; }
+  var LIVE = TASKS.filter(function (t) { return !t.retired; }), RUN = PARTS.filter(function (p) { return !p.retired; });
+  /* Which version a tester gets. The hash is mixed so that one design's version says nothing about another's. */
+  function split(key, n) { var x = hash(key + '|' + rid); x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; return (x >>> 0) % n; }
+  function variantOf(t) { if (!t.variants) return null; var l = t.variants.filter(function (v) { return !v.retired; }); return l[split(t.vkey || t.id, l.length)]; }
   function presetOf(t, v) { var p = JSON.parse(JSON.stringify(t.preset || {})); if (v && v.fig) { p.fig = p.fig || {}; for (var k in v.fig) p.fig[k] = v.fig[k]; } return p; }
   function send(preset) { if (!frame.src) frame.src = 'proto.html#full'; if (!ready) { pending = preset; return; } armed = false; frame.contentWindow.postMessage({ ut: 1, type: 'setup', preset: preset }, '*'); }
   window.addEventListener('message', function (e) {
@@ -78,7 +80,7 @@
   /* ----- flow ----- */
   function partTasks(pid) {
     var l = LIVE.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); });
-    for (var i = 0; i + 1 < l.length; i++) if (l[i].swap && l[i].swap === l[i + 1].swap) { if (hash(rid + l[i].swap) % 2) l.splice(i, 2, l[i + 1], l[i]); i++; }
+    for (var i = 0; i + 1 < l.length; i++) if (l[i].swap && l[i].swap === l[i + 1].swap) { if (split(l[i].swap, 2)) l.splice(i, 2, l[i + 1], l[i]); i++; }
     return l;
   }
   function startPart() { list = partTasks(R.order[partI]); idx = 0; runTask(); }
@@ -110,10 +112,10 @@
     idx++; if (idx < list.length) return runTask();
     R.parts.push(R.order[partI]); partI++; save();
     if (partI >= R.order.length) return toFinal();
-    var left = R.order.length - partI, nx = PARTS.filter(function (p) { return p.id === R.order[partI]; })[0];
+    var left = R.order.length - partI, nx = RUN.filter(function (p) { return p.id === R.order[partI]; })[0];
     if (nx && nx.optional) { $('pdText').textContent = 'That was the main test. There is one optional part about ' + nx.name.toLowerCase() + ', about ' + nx.mins + ' minutes. It is fine to finish now.'; return show('partdone'); }
-    left = R.order.slice(partI).filter(function (id) { return !PARTS.some(function (p) { return p.id === id && p.optional; }); }).length;
-    $('pdText').textContent = 'That was part ' + partI + ' of ' + PARTS.filter(function (p) { return !p.optional; }).length + '. ' + (left === 1 ? 'There is one more part, a few minutes.' : 'There are ' + left + ' more parts, a few minutes each.') + ' Every part helps.';
+    left = R.order.slice(partI).filter(function (id) { return !RUN.some(function (p) { return p.id === id && p.optional; }); }).length;
+    $('pdText').textContent = 'That was part ' + partI + ' of ' + RUN.filter(function (p) { return !p.optional; }).length + '. ' + (left === 1 ? 'There is one more part, a few minutes.' : 'There are ' + left + ' more parts, a few minutes each.') + ' Every part helps.';
     show('partdone');
   };
   $('more').onclick = startPart;
@@ -146,9 +148,9 @@
     R.name = $('fName').value.trim().slice(0, 40); R.city = $('fCity').value.trim().slice(0, 60);
     R.dev = window.innerWidth < 760 ? 'phone' : 'wide'; R.t0 = Date.now();
     var n = 0; for (var i = 0; i < rid.length; i++) n += rid.charCodeAt(i);
-    var main = PARTS.filter(function (p) { return !p.optional; }).map(function (p) { return p.id; }), k = n % main.length;
-    R.order = main.slice(k).concat(main.slice(0, k), PARTS.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }));
-    if (optOnly) { R.order = PARTS.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }); R.skipMain = true; }
+    var main = RUN.filter(function (p) { return !p.optional; }).map(function (p) { return p.id; }), k = n % main.length;
+    R.order = main.slice(k).concat(main.slice(0, k), RUN.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }));
+    if (optOnly) { R.order = RUN.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }); R.skipMain = true; }
     partI = 0; startPart();
   };
   $('begin').onclick = function () { begin(false); };
@@ -165,7 +167,8 @@
      its compact capitals-and-digits mode and it can travel as the #name of the test's link: 'QA' + base32. */
   var ROLES = ['rider', 'employee', 'team', 'other'], FREQS = ['often', 'sometimes', 'rarely'];
   var sigOf = function (l) { return l.length * 1000 + l.reduce(function (n, t) { return n + t.qs.length; }, 0); };
-  var SIG = sigOf(TASKS), OLD = TASKS.filter(function (t) { return !t.added; }); // OLD: the task list that codes made before the test was shortened were packed against
+  var SIG = sigOf(TASKS), OLD = TASKS.filter(function (t) { return !t.added; }); // OLD: the first task list
+  var roundOf = function (sig) { for (var g = 0; g < 9; g++) { var l = TASKS.filter(function (t) { return (t.added || 0) <= g; }); if (sigOf(l) === sig) return l; } return null; }; // the task list an answer code was packed against
   var n36 = function (ms) { return Math.max(0, Math.round((ms || 0) / 100)).toString(36); };
   function pack(r) {
     var texts = [], extra = {};
@@ -189,7 +192,7 @@
       (r.order || []).join(' '), (r.parts || []).join(' '), Math.round(r.t0 / 1000), s(r.t1), s(r.submitted), r.name || '', r.city || '', rows, texts, r.overall || {}, extra];
   }
   function unpack(p) {
-    if (!p || p[0] !== 4) throw 0; var L = p[1] === SIG ? TASKS : p[1] === sigOf(OLD) ? OLD : null; if (!L) throw 0;
+    if (!p || p[0] !== 4) throw 0; var L = roundOf(p[1]); if (!L) throw 0;
     var t0 = p[8] * 1000, at = function (s) { return s < 0 ? 0 : t0 + s * 1000; }, f = p[5], texts = p[14].slice(), extra = p[16] || {};
     var r = { v: 3, rid: p[2], role: ROLES[p[3]] || '', freq: FREQS[p[4]] || '', pass: !!(f & 1), order: p[6] ? p[6].split(' ') : [], dev: f & 8 ? 'wide' : 'phone', t0: t0, t1: at(p[9]),
       parts: p[7] ? p[7].split(' ') : [], tasks: {}, overall: p[15] || {} };
@@ -317,6 +320,7 @@
     });
     if (!all.length) { var e = el('tr'), ec = el('td', '', 'No testers yet.'); ec.colSpan = 8; e.appendChild(ec); who.appendChild(e); }
     PARTS.forEach(function (p) {
+      if (p.retired && !all.some(function (r) { return TASKS.some(function (t) { return t.part === p.id && r.tasks[t.id] && r.tasks[t.id].a; }); })) return;
       allLines.push('', (p.sprint + ' · ' + p.name).toUpperCase());
       var hr = el('tr'); var hc = el('th', '', p.sprint + ' · ' + p.name); hc.colSpan = 9; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
       TASKS.filter(function (t) { return t.part === p.id; }).forEach(function (t) {
