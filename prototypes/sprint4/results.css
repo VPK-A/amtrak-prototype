@@ -1328,3 +1328,14 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 /* Sprint 5 page 982:50656: multi-leg route details, 17px service names on the timeline; self-transfer in the summary in the primary color */
 .s5tr--multi .s5tr__svc { font-size: 17px; color: var(--ads-content-text-primary, #051231); }
 .s5ss__self { color: var(--ads-content-text-primary, #051231); }
+
+/* Sprint 5 page 999:122948: the trip summary and the tabs stay put; only the content inside the details card scrolls.
+   When the screen is too short for that (landscape phone, large text), the card keeps 232px and the page scrolls instead. */
+.pane--s5trip .pane__scroll { display: flex; flex-direction: column; }
+.pane--s5trip .pane__body, .ds-next .psheet .pane--s5trip .pane__body { flex: 1 1 0; display: flex; flex-direction: column; }
+.pane--s5trip .s5tp:not(.s5tp--loading) { flex: 1 1 0; }
+.s5tp:not(.s5tp--loading) > .s5tp__wrap { flex: 1 1 0; min-height: 232px; box-sizing: border-box; display: flex; flex-direction: column; }
+.s5tp:not(.s5tp--loading) .s5tp__card { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.s5tp:not(.s5tp--loading) .s5tp__tabs { flex: none; }
+.s5tp:not(.s5tp--loading) .s5tp__panel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.s5tp__panel:focus-visible { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: -2px; }

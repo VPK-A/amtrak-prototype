@@ -305,8 +305,6 @@ function s5Trips(b, leg) {
     const s = (D().s5sel || {}).dep, o = s && s5Trips(b, 'dep').list.find(x => x.id === s.trip);
     if (o) { const arr = o.arr + o.delay, ready = arr + S5_RT_BUFFER; sameDay = { arr, ready, total: list.length, out: o }; list = list.filter(t => t.dep >= ready); }
   }
-  // Sprint 5 review: canceled trips and trips with every class sold out are left out of the results (the
-  // "Every train sold out" outcome keeps its trips, since that state is the point of that outcome)
   // Sprint 5 review keeps canceled and sold-out trips: the Sprint 5 page shows them since 23 December (SR.28, SR.30, SR.31)
   return { from, to, date, list, border: out === 'border' || xb, sameDay };
 }
@@ -331,7 +329,12 @@ function s5BorderTrips(from, to, h, fare) {
 }
 // NMA-748 AC#6: most direct, then earliest scheduled departure, then shortest, then lowest fare. Status and inventory never move a trip.
 const S5_SORTS = { direct: ['Most direct', (a, b) => a.segs - b.segs || a.dep - b.dep || a.dur - b.dur || a.low - b.low], dep: ['Departure time', (a, b) => a.dep - b.dep || a.arr - b.arr], dur: ['Fastest trip', (a, b) => a.dur - b.dur || a.dep - b.dep], fare: ['Lowest fare', (a, b) => a.first - b.first || a.dep - b.dep || a.arr - b.arr] };
-const s5Sorted = (list) => [...list].sort(S5_SORTS[s5().sort][1]);
+// Design decision (Sprint 5 page SR.31, Figma 973:76492; built 23 December 2026): trips that can be booked come first in the
+// chosen sort, then trips with every class sold out, then canceled trips. This differs from NMA-748 BR#6.1 (canceled trips
+// are not moved to the bottom) and is flagged in HANDOFF and the coverage doc. One place to undo it: S5_UNBOOKABLE_LAST.
+const S5_UNBOOKABLE_LAST = true;
+const s5Rank = t => !S5_UNBOOKABLE_LAST ? 0 : t.status === 'canceled' ? 2 : t.low === Infinity ? 1 : 0;
+const s5Sorted = (list) => [...list].sort((a, b) => s5Rank(a) - s5Rank(b) || S5_SORTS[s5().sort][1](a, b));
 const s5Travelers = b => { const it = intentOf(b), n = travelerCount(b); return it === 'standard' || it === 'personal' ? paxSummary(b) : `${n} traveler${n === 1 ? '' : 's'}`; };
 // NMA-761 (approved): the back end returns points prices; the app never converts. This mock shows 1 point as about 2.9 cents.
 const s5Price = (b, usd) => b.pay === 'points' && ['standard', 'personal'].includes(intentOf(b)) ? `${(Math.round(usd / 0.029 / 10) * 10).toLocaleString('en-US')} pts` : `$${usd.toLocaleString('en-US', Number.isInteger(usd) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -618,7 +621,7 @@ SCR.s5trip = (r, ri) => {
   const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
   return Object.assign(base, { foot,
     body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
-      <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
+      <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel" tabindex="0">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
 };
 function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;

@@ -26,7 +26,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/NYP New York .* WAS Washington/.test(t) && /Thu, Nov 5 · 1 adult · 11 trips/.test(t), 'AC1 header: route, date, travelers and number of results');
   ok(c.length === 11, 'AC7 every trip returned is shown (11), none truncated');
   const segs = await ev(() => s5Sorted(s5Trips(D().booking, 'dep').list).map(x => [x.segs, x.dep, x.status, x.low]));
-  ok(segs.every((x, i) => !i || x[1] >= segs[i - 1][1]), 'AC6 default order: earliest departure first (Departure time is the default sort)');
+  { const rk = x => x[2] === 'canceled' ? 2 : x[3] === null || x[3] === Infinity ? 1 : 0; ok(segs.every((x, i) => !i || rk(x) > rk(segs[i - 1]) || (rk(x) === rk(segs[i - 1]) && x[1] >= segs[i - 1][1])), 'AC6 default order: earliest departure first among bookable trips, then sold-out, then canceled (design decision SR.31)'); }
   ok(segs.some(x => x[2] === 'canceled') && segs.some(x => x[3] === Infinity) && segs.findIndex(x => x[3] === Infinity) < segs.length - 1, 'AC6 canceled and sold-out trips keep their sorted place');
   ok(c.some(x => /Canceled/.test(x.text)) && c.some(x => /Delayed 25 min/.test(x.text)), 'AC4 delayed and canceled trips are shown');
   ok(c.some(x => x.cls.length && x.cls.every(k => k[2] === 'Sold out')), 'AC5 a fully sold-out trip is still shown');
@@ -259,7 +259,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- Concept Update 3: rails by type of trip ----
   await open('returning', "TB.s5c = 'c3'"); await find();
   const rails = await ev(() => [...document.querySelectorAll('#device .s5-rail')].map(r => [r.querySelector('.s5-rail__h').firstChild.textContent.trim(), [...r.querySelectorAll('.s5-trip')].map(t => t.dataset.trip).join()]));
-  ok(JSON.stringify(rails) === JSON.stringify([['Direct trains', 't1,t2,t3,t4,t5,t6,t7,t8'], ['Multiple trains', 't9,t11'], ['Trips with a bus', 't10']]), `rails: direct, multiple trains, with a bus; every trip, in the default order (${JSON.stringify(rails)})`);
+  ok(JSON.stringify(rails) === JSON.stringify([['Direct trains', 't1,t2,t3,t4,t7,t8,t6,t5'], ['Multiple trains', 't9,t11'], ['Trips with a bus', 't10']]), `rails: direct, multiple trains, with a bus; every trip, in the default order (${JSON.stringify(rails)})`);
   ok(await ev(() => getComputedStyle(document.querySelector('#device .s5-rail__list')).overflowX === 'auto') && /Proposed · Concept Update 3/.test(await tags()), 'rails scroll sideways; tagged Proposed'); await axe('rails');
   await p.locator(D_ + '.s5-rail [data-trip="t9"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   ok(await stack() === 'ff>handoff>s5faredep' && await p.locator(D_ + '.pane:last-child .s6-bun').count() >= 1, 'a card in a rail works the same (multi-segment opens Accommodations with bundles)');
@@ -535,6 +535,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(!td.loading && td.segs === 2 && td.lay && td.tabs === 'Route Details:true,Amenities:false' && td.bandTop === 112 && td.bandW === 390 && /Seat prices are per traveler/.test(td.cap) && td.btns === 2 && /Departs/.test(td.text) && /Arrives/.test(td.text) && /Service summary/.test(td.text) && /Transfer/.test(td.text) && /layover/.test(td.text) && /Total trip time/.test(td.text), `after 1.7 seconds Trip Details shows the service header edge to edge, Route Details with the Service summary, each service and the transfer, and the classes at the foot (${JSON.stringify(td).slice(0, 200)})`);
   await axe('trip details');
   await p.locator(D_ + '.pane:last-child #s5d-services').click(); await w(400);
+  { const sc = await ev(() => { const q = x => document.querySelector('#device .pane:last-child ' + x), pn = q('.s5tp__panel'), pg = q('.pane__scroll'), top = () => Math.round(q('.s5tp__tabs').getBoundingClientRect().top); const t0 = top(); pn.scrollTop = 200; return { inner: getComputedStyle(pn).overflowY === 'auto', moved: pn.scrollHeight <= pn.clientHeight || pn.scrollTop > 0, tabs: top() === t0, page: pg.scrollHeight <= pg.clientHeight + 1, tab: pn.tabIndex }; }); await ev(() => { document.querySelector('#device .pane:last-child .s5tp__panel').scrollTop = 0; });
+    ok(sc.inner && sc.moved && sc.tabs && sc.page && sc.tab === 0, `Trip Details (Figma 999:122948): only the content inside the card scrolls; the tabs and the trip summary stay put (${JSON.stringify(sc)})`); }
   ok(/Wifi/.test(await txt()) && /Checked baggage/.test(await txt()) && await p.locator(D_ + '.s5am-svc').count() === 2 && await p.locator(D_ + '.s5am-svc .s5am__row').count() === 8 && /Service 2/.test(await txt()) && await p.locator(D_ + '.s5fa__sel, ' + D_ + '.s5fa__item').count() === 0, 'Trip Details: Amenities is the second tab; with two services each has its own section of amenities (TD.11)');
   await p.locator(D_ + '.pane:last-child .pane__foot [data-a="s5-fare"]').first().click(); await w(600);
   ok(/s5combo|s5fare/.test(await stack()), 'Trip Details: choosing a class goes on to fares');
@@ -569,6 +571,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open('returning'); await find();
   const tripIds = () => ev(() => [...new Set([...document.querySelectorAll('#device .pane:last-child [data-trip]')].map(e => e.dataset.trip))].sort().join(','));
   const offIds = await tripIds();
+  const ordOk = await ev(() => ['direct', 'dep', 'dur', 'fare'].every(k => { s5().sort = k; render(); const seen = new Set(), ids = [...document.querySelectorAll('#device .pane:last-child [data-trip]')].map(e => e.dataset.trip).filter(x => !seen.has(x) && seen.add(x)); return ids.slice(-2).join() === 't6,t5'; }) && (s5().sort = 'direct', render(), true));
+  ok(ordOk, 'Design decision (SR.31): in every sort, bookable trips come first, then the sold-out trip (t6), then the canceled trip (t5)');
   ok(/t5/.test(offIds) && /t6/.test(offIds) && await ev(() => !TB.s5rev && !document.querySelector('#tbS5rev').checked), 'Sprint 5 review is off by default: canceled (t5) and sold-out (t6) trips are listed');
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
   const onIds = await tripIds();
