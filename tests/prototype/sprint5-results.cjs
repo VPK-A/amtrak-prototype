@@ -54,7 +54,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-1098 / 1097 / 1095 ----
   ok(/Seat prices are per traveler, one way/.test(await txt()), 'pricing note on the results screen');
   await p.locator(D_ + '[data-topic="s5-pricing"]').click(); await w(400);
-  ok(/Seats/.test(await txt()) && /Rooms/.test(await txt()) && /total for all travelers/.test(await txt()), 'pricing sheet explains seat and room prices'); await axe('pricing sheet');
+  ok(/Seats/.test(await txt()) && /Rooms/.test(await txt()) && /per traveler/.test(await txt()) && /covers everyone in the room/.test(await txt()), 'pricing sheet explains seat and room prices'); await axe('pricing sheet');
   await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);
   ok(await ev(() => TB.s5c == null) && await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1 && await p.locator(D_ + '[data-topic="s5-fares"]').count() === 0, 'Concept Update 1 is the default: Compare classes on results (NMA-756); fare types are on Choose a fare, not results (NMA-1097)');
   ok(!/crosses the U.S.–Canada border/.test(await txt()), 'no border information on a domestic trip');
@@ -170,7 +170,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await p.locator(D_ + '[data-topic="s5-fares"]').count() === 0 && await p.locator(D_ + '[data-topic="s5-classes"]').count() === 1 && /Proposed · Concept Update 1/.test(await tags()), 'Concept 1: Compare classes on results, no fare comparison (NMA-1097 moved to Choose a fare); tagged Proposed');
   await p.locator(D_ + '[data-topic="s5-classes"]').click(); await w(400);
   t = await txt();
-  ok(/Compare classes/.test(t) && /Reclining seat/.test(t) && /What’s included/.test(t) && /Refund policy/.test(t) && await ev(() => [...document.querySelectorAll('#device .s5-cx__tabs [role="tab"]')].map(e => e.childNodes[0].textContent).join()) === 'Coach,Business,First,Private room' && await p.locator(D_ + '#s5cmp-Coach[aria-selected="true"]').count() === 1 && await p.locator(D_ + '.s5-cx__media img').count() === 1 && await stack() === 'ff>handoff', 'Concept 1: Compare classes drawer (Figma 1322:304876) has a tab per class, with a photo, description and what the class offers, without leaving results'); await axe('compare classes');
+  ok(/Compare classes/.test(t) && /No middle seat and plenty of legroom/.test(t) && /1\/3/.test(t) && await p.locator(D_ + '.s5-cx__pager [data-a="s5-cmp-step"]').count() === 2 && /What’s included/.test(t) && /Refund policy/.test(t) && await ev(() => [...document.querySelectorAll('#device .s5-cx__tabs [role="tab"]')].map(e => e.childNodes[0].textContent).join()) === 'Coach,Business,First,Private room' && await p.locator(D_ + '#s5cmp-Coach[aria-selected="true"]').count() === 1 && await p.locator(D_ + '.s5-cx__media img').count() === 1 && await stack() === 'ff>handoff', 'Concept 1: Compare classes drawer (Figma 1322:304876) has a tab per class, with a photo, description and what the class offers, without leaving results'); await axe('compare classes');
   await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   ok(await p.locator(D_ + '.pane:last-child [data-topic="s5-fares"]').count() === 1, 'Concept 1: fare types are compared on Choose a fare');
@@ -518,7 +518,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { s5().filt.tod = ['morning']; render(); }); ok(/Sort and Filter \(1\)/.test(await p.locator(D_ + '.s5fh [data-a="s5-sf-open"]').innerText()), 'Concept 1: Sort & filter carries the count of filters'); await ev(() => { s5().filt = s5NoFilt(); render(); });
   await p.locator(D_ + '.s5fh [data-a="s5-sf-open"]').click(); await w(400); ok(/Sort by/.test(await txt()) && /Time of day/.test(await txt()), 'Sort & filter opens one sheet with sort and filters (NMA-758)'); await ev(() => { nav().info = null; render(); });
   await p.locator(D_ + '.s5fh [data-topic="s5-classes"]').click(); await w(400); t = await txt();
-  ok(/Compare classes/.test(t) && /Standard boarding/.test(t) && !/Compare fares/.test(t), 'Compare classes (NMA-756): boarding by class, no fare comparison inside it');
+  ok(/Compare classes/.test(t) && /2 points per dollar/.test(t) && !/Compare fares/.test(t), 'Compare classes (NMA-756): what the class offers, no fare comparison inside it');
   await p.locator(D_ + '#s5cmp-Rooms').click(); await w(400); t = await txt();
   ok(/Room type/.test(t) && /All Private room amenities/.test(t) && /Fits 2 adults/.test(t) && await ev(() => [...document.querySelectorAll('#device #s5cmp-room option')].map(o => o.textContent).join()) === 'Roomette,Bedroom,Family Room,Accessible Bedroom', 'Compare classes: Private room has a room type select and what each room offers');
   await p.locator(D_ + '#s5cmp-room').selectOption('family'); await w(300);
@@ -535,7 +535,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(!td.loading && td.segs === 2 && td.lay && td.tabs === 'Route Details:true,Amenities:false' && td.bandTop === 112 && td.bandW === 390 && /Seat prices are per traveler/.test(td.cap) && td.btns === 2 && /Departs/.test(td.text) && /Arrives/.test(td.text) && /Service summary/.test(td.text) && /Transfer/.test(td.text) && /layover/.test(td.text) && /Total trip time/.test(td.text), `after 1.7 seconds Trip Details shows the service header edge to edge, Route Details with the Service summary, each service and the transfer, and the classes at the foot (${JSON.stringify(td).slice(0, 200)})`);
   await axe('trip details');
   await p.locator(D_ + '.pane:last-child #s5d-services').click(); await w(400);
-  ok(/Reserved seats/.test(await txt()) && !/Add-ons\s*$/m.test(await ev(() => [...document.querySelectorAll('#device .s5fa__item summary')].map(e => e.textContent.trim()).join('\n'))), 'Trip Details: Amenities is the second tab, with one section per amenity');
+  ok(/Wifi/.test(await txt()) && /Checked baggage/.test(await txt()) && await p.locator(D_ + '.s5am__row').count() === 4 && await p.locator(D_ + '.s5fa__item').count() === 0, 'Trip Details: Amenities is the second tab, a list with a line per amenity (TD.2)');
   await p.locator(D_ + '.pane:last-child .pane__foot [data-a="s5-fare"]').first().click(); await w(600);
   ok(/s5combo|s5fare/.test(await stack()), 'Trip Details: choosing a class goes on to fares');
   await ev(() => { nav().info = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();
@@ -574,7 +574,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const onIds = await tripIds();
   ok(await ev(() => TB.s5rev === true && localStorage.getItem('s4-s5rev') === '1') && !/t5|t6/.test(onIds) && onIds.split(',').length === offIds.split(',').length - 2, `Sprint 5 review on: canceled and sold-out trips are hidden (${onIds})`);
   await p.locator(D_ + '.pane:last-child [data-topic="s5-classes"]').first().click(); await w(500);
-  ok(await p.locator(D_ + '.info-sheet.info-sheet--dlg .s5-moved').count() === 1 && /^Design moved to Sprint 6$/.test((await p.locator(D_ + '.info-body').innerText()).trim()) && await p.locator(D_ + '.s5-cx').count() === 0, 'Sprint 5 review on: Compare classes is a centered dialog with the "Design moved to Sprint 6" placeholder');
+  ok(await p.locator(D_ + '.s5-moved').count() === 0 && await p.locator(D_ + '.s5-cx .s5-cx__tabs [role="tab"]').count() === 4 && await p.locator(D_ + '.s5-cx__car').count() === 1, 'Sprint 5 review on: Compare classes opens with its four tabs (on the Sprint 5 page since 23 December)');
   await ev(() => { nav().info = null; render(); });
   await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(500);
   ok(await stack() === 'ff>handoff' && /Sprint 6/.test(await ev(() => (V().toast || {}).msg || '')), 'Sprint 5 review on: a class button does not open Accommodations');
@@ -589,23 +589,32 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Sprint 5 revised scope: Sprint 6 scenarios, outcomes and controls are hidden while the switch is on
   const revShown = id => ev(i => [...document.querySelector("#" + i).options].filter(o => !o.hidden && !o.disabled).map(o => o.value).join(','), id);
   ok(!/triplink|passrider/.test(await revShown('tbScenario')) && /returning/.test(await revShown('tbScenario')) && /guest/.test(await revShown('tbScenario')), 'Sprint 5 review on: TripLink and Pass Rider scenarios are hidden');
-  ok(await revShown('tbS5') === 'results,single,nodate,nodate-ret,nodate-both,noroute', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
+  ok(await revShown('tbS5') === 'results,single,nodate,nodate-ret,nodate-both,noroute,alerts', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
   ok(await ev(() => ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'].every(i => document.querySelector('#' + i).closest('.ctl__group').hidden)), 'Sprint 5 review on: Sprint 6 and moved-design controls are hidden');
   ok(await ev(() => { const x = document.querySelector('#device .pane:last-child').innerText; return !/Self-transfer/.test(x) && ![...document.querySelectorAll('#device .pane:last-child .ads-badge')].some(b => b.textContent.trim() === 'Sale'); }), 'Sprint 5 review on: no Sale badge or self-transfer flag on the cards');
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(300);
   ok(/passrider/.test(await revShown('tbScenario')) && /alerts/.test(await revShown('tbS5')) && await ev(() => !document.querySelector('#tbS5c').closest('.ctl__group').hidden), 'Sprint 5 review off: every scenario, outcome and control is back');
-  await ev(() => { s5().outcome = 'alerts'; VS[2] = makeVS('passrider'); render(); const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
+  await ev(() => { s5().outcome = 'border'; VS[2] = makeVS('passrider'); render(); const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
   ok(await ev(() => s5().outcome === 'results' && VS[2].sc === 'new' && document.querySelector('#tbS5').value === 'results'), 'Turning Sprint 5 review on moves a Sprint 6 outcome or scenario to the Sprint 5 default');
   // Trip details, discounts and codes, guest points and "no results for the filters" are held back too
   const revOn = () => ev(() => { TB.s5rev = true; });
   await ev(() => { TB.s5vNext = 'f1'; }); await open('rpa', "D().booking.code = { code: 'SAVE10', name: 'Fall sale', benefit: '10% off', kind: 'Promo code' }"); await revOn(); await find();
-  ok(await p.locator(D_ + '.pane:last-child .s5f__head--rev, ' + D_ + '.pane:last-child .s5k__head--rev').count() > 0 && await p.locator(D_ + '.pane:last-child button.s5f__head--btn, ' + D_ + '.pane:last-child [data-a="s5-trip-open"], ' + D_ + '.pane:last-child .s5-details, ' + D_ + '.pane:last-child .s5f__more').count() === 0, 'Sprint 5 review on: trip cards do not open Trip details');
+  ok(await p.locator(D_ + '.pane:last-child .s5f__head--rev, ' + D_ + '.pane:last-child .s5k__head--rev').count() === 0 && await p.locator(D_ + '.pane:last-child button.s5f__head--btn, ' + D_ + '.pane:last-child [data-a="s5-trip-open"], ' + D_ + '.pane:last-child .s5-details').count() > 0, 'Sprint 5 review on: trip cards open Trip details (on the Sprint 5 page since 23 December)');
   ok(await p.locator(D_ + '.pane:last-child .s5-disc, ' + D_ + '.pane:last-child [data-topic="s5-disc"], ' + D_ + '.pane:last-child .s5-strike').count() === 0 && !/SAVE10|Fall sale|Rail Passenger/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: no discounts or codes on results');
   ok(await p.locator(D_ + '.pane:last-child #s5-points').count() === 1, 'Sprint 5 review on: a member keeps Pay with points');
   await ev(() => { s5().filt = { tod: ['night'], route: ['direct'], cls: ['Rooms'], add: [] }; render(); }); await w(300);
-  ok(await p.locator(D_ + '.pane:last-child .s5-moved--list').count() === 1 && await p.locator(D_ + '.pane:last-child [data-a="s5-sf-reset"]').count() >= 1 && !/No trains match your filters/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: filters with no matches show the "Design moved to Sprint 6" placeholder');
+  ok(await p.locator(D_ + '.pane:last-child .s5-moved--list').count() === 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-sf-reset"]').count() >= 1 && /No trains match your filters/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: filters with no matches show "No trains match your filters" (SR.29)');
   await ev(() => { TB.s5vNext = null; TB.s5v = 'f1'; s5().filt = { tod: [], route: [], cls: [], add: [] }; render(); }); await w(300);
-  ok(await p.locator(D_ + '.pane:last-child .s5k__head--rev').count() > 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-trip-open"], ' + D_ + '.pane:last-child .s5k__details').count() === 0 && !/Discounts applied later/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: the current card has no Details link and the price note does not mention discounts');
+  ok(await p.locator(D_ + '.pane:last-child [data-a="s5-trip-open"] .s5k__details').count() > 0 && !/Discounts applied later/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: the current card has its Details link and the price note does not mention discounts');
+  await ev(() => { s5().outcome = 'alerts'; render(); }); await w(300);
+  ok(await p.locator(D_ + '.pane:last-child .s5-alerts--panel .s5-al').count() === 5 && await p.locator(D_ + '.pane:last-child .s5-al__x').count() === 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"][aria-expanded="true"]').count() === 1, 'Sprint 5 review on: alerts show in the panel, one above "More trip alerts (4)" and four under it, none dismissible (SR.7)');
+  await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"]').click(); await w(300);
+  ok(await p.locator(D_ + '.pane:last-child .s5-alerts--panel .s5-al').count() === 1 && await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"][aria-expanded="false"]').count() === 1, 'More trip alerts closes to the first alert');
+  await p.locator(D_ + '.pane:last-child [data-a="s5-alert"]').first().click(); await w(300);
+  ok(await ev(() => !nav().info && /Sprint 6/.test((V().toast || {}).msg || '')), 'Sprint 5 review on: Read more does not open alert details (SR.8 is not on the page)');
+  await ev(() => { V().toast = null; s5().outcome = 'results'; D().booking.trip = 'rt'; D().booking.ret = D().booking.dep; render(); }); await w(300);
+  ok(await p.locator(D_ + '.pane:last-child .s5-moved--list').count() === 1 && /Round-trip results moved to Sprint 6/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: round-trip results show a moved-to-Sprint-6 placeholder (SR.26 and SR.27 are not on the page)');
+  await ev(() => { D().booking.trip = 'ow'; D().booking.ret = null; render(); }); await w(200);
   await open('guest', "D().booking.pay = 'points'"); await revOn(); await find();
   ok(await p.locator(D_ + '.pane:last-child #s5-points').count() === 0 && await ev(() => D().booking.pay === 'cash' && !/ pts/.test(document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: a guest has no Pay with points and sees dollars');
   await ev(() => { TB.s5vNext = null; });
