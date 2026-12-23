@@ -53,7 +53,8 @@
   /* ----- prototype frame ----- */
   var frame = $('proto'), ready = false, pending = null, cur = null, list = [], idx = 0, partI = 0, mem = {}, tStart = 0, vdef = null, armed = false;
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
-  function variantOf(t) { if (!t.variants) return null; return t.variants[hash(rid + (t.vkey || t.id)) % t.variants.length]; }
+  var LIVE = TASKS.filter(function (t) { return !t.retired; });
+  function variantOf(t) { if (!t.variants) return null; var l = t.variants.filter(function (v) { return !v.retired; }); return l[hash(rid + (t.vkey || t.id)) % l.length]; }
   function presetOf(t, v) { var p = JSON.parse(JSON.stringify(t.preset || {})); if (v && v.fig) { p.fig = p.fig || {}; for (var k in v.fig) p.fig[k] = v.fig[k]; } return p; }
   function send(preset) { if (!frame.src) frame.src = 'proto.html#full'; if (!ready) { pending = preset; return; } armed = false; frame.contentWindow.postMessage({ ut: 1, type: 'setup', preset: preset }, '*'); }
   window.addEventListener('message', function (e) {
@@ -76,7 +77,7 @@
   if (location.protocol === 'file:') { window.__cur = function () { return cur && cur.id; }; window.__v = function () { return vdef && vdef.id; }; window.__R = function () { return R; }; window.__pk = function (r) { return unpack(JSON.parse(JSON.stringify(pack(r)))); }; } /* local test hooks only */
   /* ----- flow ----- */
   function partTasks(pid) {
-    var l = TASKS.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); });
+    var l = LIVE.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); });
     for (var i = 0; i + 1 < l.length; i++) if (l[i].swap && l[i].swap === l[i + 1].swap) { if (hash(rid + l[i].swap) % 2) l.splice(i, 2, l[i + 1], l[i]); i++; }
     return l;
   }
@@ -163,7 +164,8 @@
      implied by their order in TASKS; times kept to 0.1 s), deflated, and written in base32 capitals so the QR can hold it in
      its compact capitals-and-digits mode and it can travel as the #name of the test's link: 'QA' + base32. */
   var ROLES = ['rider', 'employee', 'team', 'other'], FREQS = ['often', 'sometimes', 'rarely'];
-  var SIG = TASKS.length * 1000 + TASKS.reduce(function (n, t) { return n + t.qs.length; }, 0);
+  var sigOf = function (l) { return l.length * 1000 + l.reduce(function (n, t) { return n + t.qs.length; }, 0); };
+  var SIG = sigOf(TASKS), OLD = TASKS.filter(function (t) { return !t.added; }); // OLD: the task list that codes made before the test was shortened were packed against
   var n36 = function (ms) { return Math.max(0, Math.round((ms || 0) / 100)).toString(36); };
   function pack(r) {
     var texts = [], extra = {};
@@ -187,13 +189,13 @@
       (r.order || []).join(' '), (r.parts || []).join(' '), Math.round(r.t0 / 1000), s(r.t1), s(r.submitted), r.name || '', r.city || '', rows, texts, r.overall || {}, extra];
   }
   function unpack(p) {
-    if (!p || p[0] !== 4 || p[1] !== SIG) throw 0;
+    if (!p || p[0] !== 4) throw 0; var L = p[1] === SIG ? TASKS : p[1] === sigOf(OLD) ? OLD : null; if (!L) throw 0;
     var t0 = p[8] * 1000, at = function (s) { return s < 0 ? 0 : t0 + s * 1000; }, f = p[5], texts = p[14].slice(), extra = p[16] || {};
     var r = { v: 3, rid: p[2], role: ROLES[p[3]] || '', freq: FREQS[p[4]] || '', pass: !!(f & 1), order: p[6] ? p[6].split(' ') : [], dev: f & 8 ? 'wide' : 'phone', t0: t0, t1: at(p[9]),
       parts: p[7] ? p[7].split(' ') : [], tasks: {}, overall: p[15] || {} };
     r.name = p[11] || ''; r.city = p[12] || ''; if (f & 2) r.ended = true; if (f & 4) r.skipMain = true; if (p[10] >= 0) r.submitted = at(p[10]);
     p[13].split(',').forEach(function (row, i) {
-      if (!row) return; var t = TASKS[i], c = row.split('.'), x = { ok: c[0][0] === '1' ? true : c[0][0] === '0' ? false : null, gave: c[0][1] === '1', ms: parseInt(c[1], 36) * 100, peeks: parseInt(c[0][2], 36), a: {} };
+      if (!row) return; var t = L[i], c = row.split('.'), x = { ok: c[0][0] === '1' ? true : c[0][0] === '0' ? false : null, gave: c[0][1] === '1', ms: parseInt(c[1], 36) * 100, peeks: parseInt(c[0][2], 36), a: {} };
       if (c[2] !== '') x.v = t.variants[+c[2]].id; if (c[3] !== '') x.msOk = parseInt(c[3], 36) * 100;
       t.qs.forEach(function (q, k) { var ch = c[4][k]; if (ch === '~') x.a[q.id] = texts.shift(); else if (ch && ch !== '_') x.a[q.id] = parseInt(ch, 36); });
       var e = extra[t.id]; if (e) Object.keys(e).forEach(function (k) { if (k === '~v') x.v = e[k]; else x.a[k] = e[k]; });
@@ -303,7 +305,7 @@
     all.slice().sort(function (a, b) { return (b.t0 || 0) - (a.t0 || 0); }).forEach(function (r) {
       var n = Object.keys(r.tasks).filter(function (k) { return r.tasks[k] && r.tasks[k].a; }).length;
       var st = r.submitted ? (r.ended ? 'Submitted, ended early' : 'Submitted') : r.t1 ? (r.ended ? 'Ended early, not submitted' : 'Finished, not submitted') : 'In progress or left';
-      var cells = [r.name || '–', r.city || '–', { rider: 'Rides Amtrak', employee: 'Works for Amtrak', team: 'Project team', other: 'None of these' }[r.role] || '–', { often: 'A few times a month or more', sometimes: 'A few times a year', rarely: 'Rarely or never' }[r.freq] || '–', n + ' of ' + TASKS.length, st, r.t0 ? new Date(r.t0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–'];
+      var cells = [r.name || '–', r.city || '–', { rider: 'Rides Amtrak', employee: 'Works for Amtrak', team: 'Project team', other: 'None of these' }[r.role] || '–', { often: 'A few times a month or more', sometimes: 'A few times a year', rarely: 'Rarely or never' }[r.freq] || '–', n + ' of ' + (TASKS.some(function (t) { return t.retired && r.tasks[t.id]; }) ? OLD : LIVE).length, st, r.t0 ? new Date(r.t0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–'];
       var tr = el('tr'); cells.forEach(function (c, i) {
         if (i > 1) return tr.appendChild(el('td', '', String(c)));
         var td = el('td'), inp = el('input'); inp.type = 'text'; inp.maxLength = i ? 60 : 40; inp.value = (i ? r.city : r.name) || ''; inp.setAttribute('aria-label', (i ? 'City' : 'First name') + ' of tester ' + r.rid);
@@ -321,6 +323,7 @@
         var allRecs = all.map(function (r) { return r.tasks[t.id]; }).filter(function (x) { return x && x.a; });
         (t.variants || [null]).forEach(function (vr) {
         var recs = vr ? allRecs.filter(function (x) { return x.v === vr.id; }) : allRecs;
+        var gone = t.retired || (vr && vr.retired); if (gone && !recs.length) return; // no longer in the test: listed only for the answers it has
         var n = recs.length, m = { succ: null, comp: null, ease: null };
         if (t.kind === 'do') m.succ = pct(recs.filter(function (x) { return x.ok === true; }).length, n);
         var cq = t.qs.filter(function (q) { return q.correct != null; });
@@ -328,7 +331,7 @@
         if (t.qs.some(function (q) { return q.id === 'ease'; })) m.ease = median(recs.map(function (x) { return x.a.ease; }).filter(function (v) { return typeof v === 'number'; }));
         var time = median(recs.map(function (x) { return x.msOk || x.ms; }).filter(function (v) { return typeof v === 'number' && v > 0; }));
         var v = t.kind === 'pick' ? ['na', 'Preference'] : verdict(n, m), tr = el('tr');
-        var c1 = el('td'); c1.appendChild(el('div', '', t.item)); if (vr) c1.appendChild(el('div', '', 'Version: ' + vr.label)); c1.appendChild(el('div', 'dist', t.stories)); tr.appendChild(c1);
+        var c1 = el('td'); c1.appendChild(el('div', '', t.item)); if (vr) c1.appendChild(el('div', '', 'Version: ' + vr.label)); if (gone) c1.appendChild(el('div', 'dist', 'No longer in the test')); c1.appendChild(el('div', 'dist', t.stories)); tr.appendChild(c1);
         tr.appendChild(el('td', '', String(n)));
         tr.appendChild(el('td', '', m.succ == null ? '–' : m.succ + '%'));
         tr.appendChild(el('td', '', m.comp == null ? '–' : m.comp + '%'));

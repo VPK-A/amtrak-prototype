@@ -7,6 +7,8 @@
    Tasks whose screens or answer options changed have a new id (new suffix), so earlier answers are not mixed in.
    vask: { variantId: text } replaces the instruction for one variant; ok(state, memory, variantId) can check by variant.
    The script doc is the source for which tasks and questions run: R2, R4, the R7 task, R10, F2 and the F1 question about a preselected fare were removed there, so they are removed here.
+   retired: true on a task or a variant: testers no longer get it. It stays here so the hub can show the answers already collected.
+   added: true marks tasks newer than the first answer codes, so those older codes can still be read (app.js, unpack). Never reorder or delete entries.
    Parts: R, F and T are the main test (their order rotates). D is optional and is offered after them.
    Fare selection: every layout opens with only the class of service chosen (FIG.start 'class'); no room and no fare is selected.
    swap: two tasks in a row with the same swap value are shown in either order, by tester. track: records something the tester did, without affecting success.
@@ -29,16 +31,16 @@ var TD = [
   { id: 'acc', label: 'Amenities that open and close', fig: {} },
   { id: 'list', label: 'Amenities listed with descriptions', fig: { td: 'list' } }
 ];
-/* The three fare selection designs: Full scroll version, Fare selection - direct trip (fares side by side) and Aitac reference (stepped). */
+/* The fare selection designs: Full scroll version and Fare selection - direct trip (fares side by side). Aitac reference (stepped) is retired. */
 var FC = [
   { id: 'stacked', label: 'Full scroll: fares in a list', fig: { fare: 'stacked' } },
   { id: 'nested', label: 'Fares side by side, swipe for more', fig: { fare: 'nested' } },
-  { id: 'aitac', label: 'Stepped: class card, then fares on a second screen', fig: { fare: 'aitac' } }
+  { id: 'aitac', retired: true, label: 'Stepped: class card, then fares on a second screen', fig: { fare: 'aitac' } }
 ];
 var FR = [
   { id: 'stacked', label: 'Full scroll: rooms listed, fares further down', fig: { fare: 'stacked' } },
   { id: 'nested', label: 'Fares inside the selected room', fig: { fare: 'nested' } },
-  { id: 'aitac', label: 'Stepped: room cards, then fares on a second screen', fig: { fare: 'aitac' } }
+  { id: 'aitac', retired: true, label: 'Stepped: room cards, then fares on a second screen', fig: { fare: 'aitac' } }
 ];
 var OFFLINE = 'You’re offline. Connect to the internet to continue.';
 var TO = [
@@ -63,12 +65,12 @@ var MCQ = [
 var tp = function (s) { return s.top || {}; }, ui = function (s) { return (s.fig && s.fig.ui) || {}; }, has = function (s, t) { return s.info.indexOf(t) >= 0; };
 var TASKS = [
   /* ---------- Results page ---------- */
-  { id: 'R1', part: 'R', stories: 'NMA-760', item: 'Station alerts: first impression', kind: 'look', vkey: 'al', variants: AL, preset: {},
+  { id: 'R1', retired: true, part: 'R', stories: 'NMA-760', item: 'Station alerts: first impression', kind: 'look', vkey: 'al', variants: AL, preset: {},
     ask: 'You searched for trains from New York to Boston. Look at this screen as you would when choosing a train. Scroll if you like.',
     qs: [{ id: 'notice', type: 'choice', q: 'Did the screen tell you about any problems with service or at the station?', correct: 0, opts: ['Yes', 'No', 'Not sure'] },
       { id: 'count', type: 'choice', q: 'How many alerts were there?', correct: 2, opts: ['1', '3', '5', 'I did not notice'] },
       { id: 'ease', type: 'ease', q: 'How easy was it to get to the list of trains?' }] },
-  { id: 'R3d', part: 'R', stories: 'NMA-760', item: 'Station alerts: preferred layout', kind: 'pick',
+  { id: 'R3d', retired: true, part: 'R', stories: 'NMA-760', item: 'Station alerts: preferred layout', kind: 'pick',
     ask: 'Here are three ways to show alerts. Swipe sideways to see them all.', options: [['A', 'al-chevron.png'], ['B', 'al-more.png'], ['C', 'al-collapsed.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which would you want when you are choosing a train?', opts: ['A: one alert open, arrow for more', 'B: one alert open, “More trip alerts” row', 'C: all alerts closed behind a “Trip alerts” row', 'No preference'] }] },
   { id: 'R5b', part: 'R', stories: 'New story (from NMA-748, 1094, 755)', item: 'Canceled and sold-out: preferred position', kind: 'pick',
@@ -77,11 +79,11 @@ var TASKS = [
   { id: 'R7q', part: 'R', stories: 'NMA-1098', item: 'Prices explanation: preferred design', kind: 'pick',
     ask: 'Here are two ways to explain the prices. Swipe sideways to see both.', options: [['A', 'px-base.png'], ['B', 'px-guide.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which explains the prices best?', opts: ['A: a popup with one explanation', 'B: a popup split into seats and rooms', 'No preference'] }] },
-  { id: 'R8c', part: 'R', stories: 'NMA-1093', item: 'Trip details: route and amenities', kind: 'do', vkey: 'td', variants: TD, preset: { outcome: 'results' },
+  { id: 'R8c', retired: true, part: 'R', stories: 'NMA-1093', item: 'Trip details: route and amenities', kind: 'do', vkey: 'td', variants: TD, preset: { outcome: 'results' },
     ask: 'Find out if the 10:35 am train has a quiet car.',
     ok: function (s) { return tp(s).s === 's5trip' && tp(s).trip === 't4' && !!s.dtab && s.dtab !== 'route'; },
     qs: [{ id: 'quiet', type: 'choice', q: 'Is there a quiet car?', correct: 0, opts: ['Yes', 'No', 'I could not find it'] }, EASE] },
-  { id: 'R8r', part: 'R', stories: 'NMA-1093', item: 'Trip details: preferred amenities design', kind: 'pick',
+  { id: 'R8r', retired: true, part: 'R', stories: 'NMA-1093', item: 'Trip details: preferred amenities design', kind: 'pick',
     ask: 'Here are two ways to show what is on the train. Swipe sideways to see both.', options: [['A', 'td-acc.png'], ['B', 'td-list.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which would help you most when you are choosing a train?', opts: ['A: each amenity opens for details', 'B: every amenity listed with its details', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
@@ -91,7 +93,7 @@ var TASKS = [
     qs: [{ id: 'self', type: 'choice', q: 'What do you do at the transfer?', correct: 0, opts: ['Get to my next train on my own', 'Stay on the same train', 'Staff take me to my next train', 'I could not find it'] },
       { id: 'where', type: 'choice', q: 'Which city is the transfer in?', correct: 1, opts: ['New York', 'Philadelphia', 'Boston', 'Not sure'] },
       { id: 'worry', type: 'ease', q: 'How sure are you that you could make this transfer?', lo: 'Not sure', hi: 'Very sure' }, EASE] },
-  { id: 'R11c', part: 'R', stories: 'NMA-756', item: 'Compare classes', kind: 'do', preset: { outcome: 'results' },
+  { id: 'R11c', retired: true, part: 'R', stories: 'NMA-756', item: 'Compare classes', kind: 'do', preset: { outcome: 'results' },
     ask: 'You are thinking about a private room. Find out what comes with every private room.',
     ok: function (s) { return has(s, 's5-classes') && s.cmp === 'Rooms'; },
     qs: [{ id: 'incl', type: 'choice', q: 'What comes with every private room?', correct: 0, opts: ['Meals, lounge access and an attendant', 'Only a bed', 'A parking space', 'I could not find it'] },
@@ -103,22 +105,30 @@ var TASKS = [
     ok: function (s) { return tp(s).s === 's5fare' && tp(s).fare === 'Value'; },
     qs: [{ id: 'n', type: 'choice', q: 'How many fares were there?', correct: 2, opts: ['2', '3', '4', 'Not sure'] },
       { id: 'val', type: 'choice', q: 'How much was the Value fare?', correct: 1, opts: ['$35', '$45', '$55', 'Not sure'] }, EASE] },
-  { id: 'F3d', part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
+  { id: 'F3d', retired: true, part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
     ask: 'Here are three designs for choosing a fare. Swipe sideways to see them all.', options: [['A', 'fc-stacked.png'], ['B', 'fc-nested.png'], ['C', 'fc-aitac.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to compare fares and choose one?', opts: ['A: fares in one long list', 'B: fares side by side, swipe for more', 'C: choose the class, then its fares on a second screen', 'No preference'] },
+      { id: 'why', type: 'text', q: 'Why? (optional)' }] },
+  { id: 'F3e', added: true, part: 'F', stories: 'NMA-1772, 1713, 1714', item: 'Fare selection, Coach: preferred layout', kind: 'pick',
+    ask: 'Here are two designs for choosing a fare. Swipe sideways to see both.', options: [['A', 'fc-stacked.png'], ['B', 'fc-nested.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to compare fares and choose one?', opts: ['A: fares in one long list', 'B: fares side by side, swipe for more', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
   { id: 'F4d', part: 'F', stories: 'NMA-1715, 1717', item: 'Fare selection, private room: choosing a room and a fare', kind: 'do', vkey: 'fr', variants: FR, auto: true, preset: { outcome: 'results', open: { trip: 't7', cls: 'Rooms' } },
     ask: 'You chose a private room on the 2:15 pm train. Choose the Bedroom, then the Flex fare.',
     ok: function (s) { return tp(s).s === 's5fare' && tp(s).rtype === 'bedroom' && tp(s).fare === 'Flex'; },
     qs: [{ id: 'cost', type: 'choice', q: 'How much was the Roomette?', correct: 1, opts: ['$124', '$346', '$900', 'Not sure'] },
       { id: 'fare', type: 'choice', q: 'Was it clear the fares were for your room?', opts: ['Yes, right away', 'Yes, after a moment', 'No'] }, EASE] },
-  { id: 'F5d', part: 'F', stories: 'NMA-1715, 1717', item: 'Fare selection, private room: preferred layout', kind: 'pick',
+  { id: 'F5d', retired: true, part: 'F', stories: 'NMA-1715, 1717', item: 'Fare selection, private room: preferred layout', kind: 'pick',
     ask: 'Here are three designs for choosing a room and its fare. Each shows the Bedroom chosen. Swipe sideways to see them all.', options: [['A', 'fr-stacked.png'], ['B', 'fr-nested.png'], ['C', 'fr-aitac.png']],
     qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to choose a room and a fare?', opts: ['A: rooms listed, fares further down', 'B: fares inside the selected room', 'C: choose the room, then its fares on a second screen', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? (optional)' }] },
+  { id: 'F5e', added: true, part: 'F', stories: 'NMA-1715, 1717', item: 'Fare selection, private room: preferred layout', kind: 'pick',
+    ask: 'Here are two designs for choosing a room and its fare. Each shows the Bedroom chosen. Swipe sideways to see both.', options: [['A', 'fr-stacked.png'], ['B', 'fr-nested.png']],
+    qs: [{ id: 'pick', type: 'choice', q: 'Which makes it easiest to choose a room and a fare?', opts: ['A: rooms listed, fares further down', 'B: fares inside the selected room', 'No preference'] },
+      { id: 'why', type: 'text', q: 'Why? (optional)' }] },
 
   /* ---------- Messages (toasts) ---------- */
-  { id: 'T1', part: 'T', stories: 'Toast', item: 'Info toast in its normal place', kind: 'look', preset: { auto: false, pay: 'points', toastDelay: 1200, fig: { toast: { msg: 'Coupon and promotion codes can’t be used with points.', kind: 'info', pos: 'bottom' } } },
+  { id: 'T1', retired: true, part: 'T', stories: 'Toast', item: 'Info toast in its normal place', kind: 'look', preset: { auto: false, pay: 'points', toastDelay: 1200, fig: { toast: { msg: 'Coupon and promotion codes can’t be used with points.', kind: 'info', pos: 'bottom' } } },
     ask: 'You are starting a booking and just turned on “Pay with points”. Look at the screen.',
     qs: [{ id: 'saw', type: 'choice', q: 'Did a message appear?', correct: 0, opts: ['Yes', 'No', 'Not sure'] },
       { id: 'what', type: 'choice', q: 'What did it tell you?', correct: 0, opts: ['Codes can’t be used with points', 'My code was added', 'I am offline', 'I did not read it'] },

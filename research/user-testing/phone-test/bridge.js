@@ -41,7 +41,7 @@
     if (p.pax) Object.assign(b.pax, p.pax);
     if (p.disc) b.disc = p.disc;
     if (p.pay) b.pay = p.pay; // 'points': Pay with points starts switched on
-    s5().outcome = p.outcome || 'alerts';
+    s5().outcome = p.outcome || 'results';
     if (p.filt) s5().filt = Object.assign(s5NoFilt(), p.filt);
     render(); last = '';
     var done = function () { last = ''; parent.postMessage({ ut: 1, type: 'set' }, '*'); post(); };
