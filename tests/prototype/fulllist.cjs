@@ -15,20 +15,20 @@ let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) bad++; console.log((c ? 
         return { all: q('.ss-allhead').length, btn: q('[data-a="ss-full"]').length, rec: codes('Recent stations'), fav: codes('Saved stations'), badge: q('.is-other .ads-badge').map(b => b.closest('li').querySelector('.ads-stationrow__code').textContent + ' ' + b.textContent), colors: [...new Set(q('.ads-stationrow__star[aria-pressed]').map(b => getComputedStyle(b).color))], hint: q('.ss-savehint').length }; });
     };
     let s = await open([], [], '', '', 'from'); ok(s.all && !s.btn && !s.rec.length, `${T} no history: full list, no button`);
-    s = await open(['BHM'], [], 'BHM', '', 'to'); ok(s.all && !s.btn && !s.rec.length, `${T} only recent is From: no Recents, full list`);
-    ok(s.badge.join() === 'BHM Selected as From', `${T} From is marked once in the full list (${s.badge})`); ok(s.colors.length === 1, `${T} one bookmark color (${s.colors})`);
+    s = await open(['BHM'], [], 'BHM', '', 'to'); ok(s.all && !s.btn && s.rec.join() === 'BHM', `${T} only recent is From: it shows in Recents, then the full list`);
+    ok(s.badge.length === 0, `${T} the From station has no tag in the full list (${s.badge})`); ok(s.colors.length === 1, `${T} one bookmark color (${s.colors})`);
     if (theme === 'light') await p.locator('#device').screenshot({ path: `/tmp/fulllist-${dev}.png` });
-    s = await open(['BHM', 'WAS', 'PHL'], [], 'BHM', '', 'to'); ok(s.all && !s.btn && s.rec.join() === 'WAS,PHL', `${T} 2 usable recents: Recents, then full list`);
-    s = await open(['BHM', 'WAS', 'PHL', 'BOS'], [], 'BHM', '', 'to'); ok(!s.all && s.btn === 1 && s.rec.length === 3, `${T} 3 usable: Recents only, View full list`);
+    s = await open(['BHM', 'WAS'], [], 'BHM', '', 'to'); ok(s.all && !s.btn && s.rec.length === 2, `${T} 2 recents: Recents, then full list`);
+    s = await open(['BHM', 'WAS', 'PHL'], [], 'BHM', '', 'to'); ok(!s.all && s.btn === 1 && s.rec.length === 3, `${T} 3 recents, From included: Recents only, View full list`);
     if (theme === 'light') await p.locator('#device').screenshot({ path: `/tmp/fulllist3-${dev}.png` });
     await p.locator('#device [data-a="ss-full"]').click(); await p.waitForTimeout(350); ok(await p.locator('#device .ss-allhead').count() === 1, `${T} View full list opens it`);
     s = await open(['WAS'], ['BOS', 'PHL'], '', '', 'from'); ok(!s.all && s.btn === 1, `${T} saved and recents count together`);
-    s = await open([], ['BHM', 'PHL', 'BOS'], 'BHM', '', 'to'); ok(s.all && !s.btn && s.fav.length === 3 && !s.hint, `${T} a saved From isn't counted but stays in Saved`);
-    s = await open(['WAS', 'BHM'], [], '', 'WAS', 'from'); ok(s.rec.join() === 'BHM' && s.badge.join() === 'WAS Selected as To', `${T} the same when choosing From`);
+    s = await open([], ['BHM', 'PHL', 'BOS'], 'BHM', '', 'to'); ok(!s.all && s.btn === 1 && s.fav.length === 3, `${T} a saved From counts and stays in Saved`);
+    s = await open(['WAS', 'BHM'], [], '', 'WAS', 'from'); ok(s.rec.length === 2 && s.all && s.badge.length === 0, `${T} the same when choosing From`);
     // the whole first-time flow, by tapping
     await open([], [], '', '', 'from'); await p.locator('#device [data-a="choose-station"][data-code="BHM"]').first().click(); await p.waitForTimeout(600);
     ok(await p.locator('#device .ss-allhead').count() === 1 && await p.locator('#device [data-a="ss-full"]').count() === 0, `${T} new user picks From: To opens on the full list`);
-    const badges = await p.locator('#device .is-other .ads-badge').count(); ok(badges === 1, `${T} the station just picked is marked`);
+    const badges = await p.locator('#device .is-other .ads-badge').count(); ok(badges === 0, `${T} the station just picked has no tag`);
     ok(!errs.length, `${T} no page errors ${errs[0] || ''}`); await p.close();
   };
   await Promise.all([run('iphone', 'light'), run('iphone', 'dark'), run('ipad', 'light')]);
