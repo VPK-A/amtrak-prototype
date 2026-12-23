@@ -51,10 +51,14 @@
 .fig .fg--btn .fg-fare__top{padding-left:16px}
 .fig .fg--btn .fg-fare__b{padding-left:16px}
 .fig .fg--btn .fg-room:not(.fg-room--flat) .fg-fare__b{padding-left:16px}
-.fig .fg-pager{align-self:center;display:flex;width:58px;height:26px;box-sizing:border-box;border:1px solid #897f78;border-radius:4px;background:#fff}
-.fig .fg-pager button{flex:1;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#534b45;position:relative}
-.fig .fg-pager button::after{content:"";position:absolute;inset:-9px 0}
-.fig .fg-pager .ads-icon{width:12px;height:12px}
+.fig .fg-pager{align-self:center;display:flex;align-items:center;height:44px;box-sizing:border-box;border:1px solid #897f78;border-radius:4px;background:#fff;overflow:hidden}
+.fig .fg-pager button{flex:none;width:44px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:#fff;color:#064cb0;cursor:pointer}
+.fig .fg-pager button:disabled{background:#f7f4f2;color:#6d645e;cursor:default}
+.fig .fg-pager button:focus-visible{outline:2px solid #064cb0;outline-offset:-2px}
+.fig .fg-pager__n{min-width:96px;padding:0 8px;text-align:center;font-size:13px;line-height:20px;color:#534b45;font-variant-numeric:tabular-nums}
+.fig .fg-card:focus-visible{outline:2px solid #064cb0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.fig .fg-car{scroll-behavior:auto}}
+.fig .fg-pager .ads-icon{width:16px;height:16px}
 /* fare tiles */
 .fig .fg-sec--box{padding:10px 16px 16px}
 .fig .fg-box,.fig .fg-room__box{position:relative;border:1px solid #064cb0;border-radius:4px;padding:16px 12px;display:flex;flex-direction:column;gap:12px;background:#fff}

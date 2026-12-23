@@ -8,7 +8,7 @@ Scope: the designs in two Figma sections of the Sprint 5 and 6 file: “User tes
 | --- | --- | --- |
 | Results | Canceled and sold-out trains | 2: in the list at their time, at the bottom (preference question only) |
 | Results | Trip details: self-transfer | 1 (the 4:05 pm two-train trip is marked “Self-transfer required”) |
-| Fare selection | Coach | 2: full scroll, fares side by side. Every tester tries both, in either order, and is asked to look through all the fares; then a preference question. No recall questions |
+| Fare selection | Coach | 2: full scroll, fares side by side (a carousel: one fare per step, Previous and Next with 44px targets that disable at the ends, "Fare 1 of 3" announced as it moves, arrow keys between fares; updated December 23, after the 20 sessions in the hub). Every tester tries both, in either order, and is asked to look through all the fares; then a preference question. No recall questions |
 | Fare selection | Private room | 2: full scroll, fares inside the selected room. Every tester tries both, in either order; then a preference question. No recall questions |
 | Discounts (optional) | Traveler screen | The tester adds a senior to 2 adults and a child (Disability discount on Traveler 1) |
 | Discounts (optional) | Card labels | 2 wordings on each train card: named (“Senior discount will be applied +2”) and general (“Your discounts will be applied in your cart”); then a preference question |

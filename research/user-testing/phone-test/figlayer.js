@@ -136,8 +136,14 @@
   var radio = function (s) { return FIG.mark === 'button' ? '' : ic(s ? 'radio-selected' : 'radio-unselected'); };
   var sel = function (on, a, v, cls, inner, label) { return '<div class="' + cls + (on ? ' is-sel' : '') + '" role="radio" tabindex="0" aria-checked="' + on + '" data-a="' + a + '" data-v="' + v + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</div>'; };
   var note = '<p class="fg-note"><span>One-way price per traveler. Discounts applied later.</span><button class="ads-icon-btn ads-icon-btn--sm fg-note__i" type="button" data-a="info" data-topic="s5-pricing" aria-label="How prices are shown">' + ic('info-circle', 'ads-icon--sm') + '</button></p>';
-  var pager = '<div class="fg-pager" role="group" aria-label="More fares"><button type="button" data-a="fig-car" data-d="-1" aria-label="Previous fare">' + ic('chevron-left', 'ads-icon--sm') + '</button><button type="button" data-a="fig-car" data-d="1" aria-label="Next fare">' + ic('chevron-right', 'ads-icon--sm') + '</button></div>';
-  A['fig-car'] = function (t) { var c = t.closest('.fg-carwrap').querySelector('[data-car]'), k = c.firstElementChild; c.scrollBy({ left: +t.dataset.d * (k.offsetWidth + 16), behavior: 'smooth' }); };
+  /* Fares side by side, as a carousel: one fare per step, Previous and Next with 44px targets (disabled at the ends),
+     and "Fare 1 of 4" announced politely as the tester swipes, steps or arrows through. */
+  var pager = function (n) { return '<div class="fg-pager" role="group" aria-label="Fare carousel controls"><button type="button" data-a="fig-car" data-d="-1" aria-label="Previous fare">' + ic('chevron-left', 'ads-icon--sm') + '</button><span class="fg-pager__n" aria-live="polite" aria-atomic="true">Fare 1 of ' + n + '</span><button type="button" data-a="fig-car" data-d="1" aria-label="Next fare">' + ic('chevron-right', 'ads-icon--sm') + '</button></div>'; };
+  var carAt = function (c) { var k = c.children, max = c.scrollWidth - c.clientWidth, x = c.scrollLeft, best = 0, i; if (max > 0 && x >= max - 2) return k.length - 1; for (i = 1; i < k.length; i++) if (Math.abs(k[i].offsetLeft - k[0].offsetLeft - x) < Math.abs(k[best].offsetLeft - k[0].offsetLeft - x)) best = i; return best; };
+  var carGo = function (c, i) { var k = c.children; i = Math.max(0, Math.min(k.length - 1, i)); c.scrollTo({ left: k[i].offsetLeft - k[0].offsetLeft, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return i; };
+  var carSync = function (c) { var w = c.closest('.fg-carwrap'), p = w && w.querySelector('.fg-pager'); if (!p) return; var i = carAt(c), n = c.children.length, t = 'Fare ' + (i + 1) + ' of ' + n, lab = p.querySelector('.fg-pager__n'), b = p.querySelectorAll('button'); if (lab.textContent !== t) lab.textContent = t; b[0].disabled = i === 0; b[1].disabled = i === n - 1; };
+  A['fig-car'] = function (t) { var c = t.closest('.fg-carwrap').querySelector('[data-car]'); carGo(c, carAt(c) + +t.dataset.d); };
+  document.addEventListener('keydown', function (e) { var k = e.target.closest && e.target.closest('.fg-car [role="radio"]'); if (!k || ['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return; var c = k.parentNode, all = [].slice.call(c.children), i = all.indexOf(k), j = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : i + (e.key === 'ArrowRight' ? 1 : -1); if (j < 0 || j >= all.length) return; e.preventDefault(); all[j].focus({ preventScroll: true }); carGo(c, j); }, true);
 
   function faresHtml(fares, pick, layout, room) {
     var price = function (f) { return usd(f[2] != null ? f[2] : f[1]); };
@@ -146,10 +152,10 @@
       var s = f[0] === pick;
       return sel(s, 's5-pick', f[0], 'fg-fare', '<span class="fg-fare__top">' + radio(s) + '<b class="fg-fare__n">' + f[0] + '</b><b class="fg-fare__p">' + price(f) + '</b></span>' + (f[0] === 'Sale' && FIG.mark !== 'button' ? '<span class="fg-tag">Sale</span>' : '') + '<div class="fg-fare__b">' + bl(f[0]) + sbtn(s) + '</div>', f[0] + ', ' + price(f));
     }).join('') + '</div>';
-    if (layout === 'nested') return '<div class="fg-carwrap"><div class="fg-car" data-car="f" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
+    if (layout === 'nested') return '<div class="fg-carwrap fg-carwrap--car" role="group" aria-roledescription="carousel" aria-label="Fares"><div class="fg-car" data-car="f" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
       var s = f[0] === pick;
       return sel(s, 's5-pick', f[0], 'fg-card' + (s && !room && FIG.mark === 'bar' ? ' has-bar' : ''), (s && !room ? mark('top') : '') + '<div class="fg-card__in">' + (s && !room ? mark('in') : '') + '<span class="fg-card__top"><b class="fg-fare__n">' + f[0] + saleIc(f[0]) + '</b><b class="fg-fare__p' + (f[0] === 'Sale' ? ' is-sale' : '') + '">' + price(f) + '</b></span>' + bl(f[0]) + sbtn(s) + '</div>', f[0] + ', ' + price(f));
-    }).join('') + '</div>' + pager + '</div>';
+    }).join('') + '</div>' + pager(fares.length) + '</div>';
     return '<div class="fg-carwrap"><div class="fg-tiles" data-car="t" role="radiogroup" aria-label="Fare">' + fares.map(function (f) {
       var s = f[0] === pick;
       return sel(s, 's5-pick', f[0], 'fg-tile' + (s && FIG.mark !== 'none' ? ' has-bar' : ''), (s && FIG.mark !== 'none' ? '<span class="fg-mark fg-mark--bar">Selected</span>' : '') + '<span class="fg-tile__n">' + f[0] + '</span><span class="fg-tile__f">from</span><span class="fg-tile__p' + (f[0] === 'Sale' ? ' is-sale' : '') + '">' + price(f) + '</span>', f[0] + ', ' + price(f));
@@ -306,7 +312,7 @@
 
   /* Keep a fare carousel where the tester left it when the screen redraws */
   var carX = {};
-  document.addEventListener('scroll', function (e) { var c = e.target; if (c && c.dataset && c.dataset.car) carX[c.dataset.car] = c.scrollLeft; }, true);
+  document.addEventListener('scroll', function (e) { var c = e.target; if (c && c.dataset && c.dataset.car) { carX[c.dataset.car] = c.scrollLeft; carSync(c); } }, true);
   var baseRender = render;
   render = function () {
     var r = baseRender.apply(this, arguments);
@@ -314,6 +320,8 @@
       var s = c.querySelector('.is-sel'), x = carX[c.dataset.car] || 0;
       c.scrollLeft = x;
       if (s && (s.offsetLeft - c.offsetLeft < x || s.offsetLeft - c.offsetLeft + s.offsetWidth > x + c.clientWidth)) c.scrollLeft = Math.max(0, s.offsetLeft - c.offsetLeft);
+      [].forEach.call(c.children, function (k, i) { k.setAttribute('aria-posinset', i + 1); k.setAttribute('aria-setsize', c.children.length); });
+      carSync(c);
     });
     return r;
   };
