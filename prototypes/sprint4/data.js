@@ -3,6 +3,7 @@ const TODAY = new Date(2026, 9, 28); // Wed, Oct 28, 2026 (fixed so the calendar
 const WINDOW_DAYS = 335;             // NMA-1060 BR4.1 "verify # of days": unresolved (Q4), configurable here
 const PASS_RENEWS = '2027-01-01';    // NMA-20 BR3: mock renewal date of new passes (the pass file supplies the real one)
 const RECENT_DAYS = 10;              // NMA-984: recent stations are kept this many days (configurable)
+const FULL_LIST_UNDER = 3;           // Select station: with fewer saved and recent stations than this, the full list shows by default (proposed for NMA-600, configurable)
 // Recent stations to show: within the retention period, not already a favorite, most recent first
 const recentList = d => d.rec.filter(x => x.d <= RECENT_DAYS && !d.fav.includes(x.c)).sort((a, b) => a.d - b.d);
 // Favorites, alphabetically by city, then station name (NMA-118)

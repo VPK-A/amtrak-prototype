@@ -64,7 +64,7 @@ One New booking design is in review: the modal from Figma Sprint 4 (node 3295:51
 
 **Select station** (station selector from New booking, Train status and Multi-Ride), matched to Figma Sprint 4 node 3295:51259
 - Header: chevron Back and centered "Select station" (the field being edited is named for screen readers). List / Map tabs (text only). iOS type layer, no grabber.
-- List view: the From / To group with the field being edited outlined (tap the other field to edit it instead; the swap button swaps both stations), "Search station", then Near you (when location is allowed), Saved and Recents (with Clear recents) as full-width sections with 60px rows: code, city, station name, info and bookmark. Recents don't show when a station was used. View full list is pinned in the footer. With no recents (for example after Clear recents), the Recents section is hidden (NMA-984); this differs from Figma 3837:126616, which keeps the heading.
+- List view: the From / To group with the field being edited outlined (tap the other field to edit it instead; the swap button swaps both stations), "Search station", then Near you (when location is allowed), Saved and Recents (with Clear recents) as full-width sections with 60px rows: code, city, station name, info and bookmark. Recents don't show when a station was used. View full list is pinned in the footer. With fewer than 3 saved and recent stations combined (`FULL_LIST_UNDER`, configurable; proposed for NMA-600), the full list by state shows below them by default and View full list isn't shown. The station already chosen for the other end is left out of Recents, isn't counted, and has a "Selected as From" or "Selected as To" badge in the other lists. The bookmark is blue in every list. With no recents (for example after Clear recents), the Recents section is hidden (NMA-984); this differs from Figma 3837:126616, which keeps the heading.
 - Nearby stations (Gabby's feedback; Figma 3849:154376, 3849:164332, 3896:173633): there is no "Nearby stations" link; the location permission decides what shows.
   1. Allowed at launch: nearby stations show by default (found once per session, then shown straight away).
   2. Denied: the default view with a dismissible "Location isn't allowed" warning alert and an "Open settings" link.
@@ -275,7 +275,7 @@ Key: **S** = state shown. Story IDs are in brackets.
 - [x] Maximum booking window, shown as 335 days after departure **(unresolved)** [1060 BR4.1]
 - [x] Station search by code, city, state, station name, facility, alias or ZIP; results start after 1 character; "No results" after more than 2 [600 S3, S7]
 - [x] Ranking order and pseudo-stations are marked **unresolved** [600 S3]
-- [x] Full list grouped under state headers, alphabetical by state name; shown directly when there are no favorites or recents [600 S1]
+- [x] Full list grouped under state headers, alphabetical by state name; shown directly when there are fewer than 3 saved and recent stations combined [600 S1; the number is a proposal, the story only covers none]
 - [x] Search works offline [600]
 - [x] Add or remove a favorite with the bookmark, in every list; favorites come before recents; a favorite leaves Recents [118 S1–S11]
 - [x] Unfavoriting puts the station back in Recents [118 S11]

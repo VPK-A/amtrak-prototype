@@ -132,7 +132,9 @@
    decorative leading icon · content/icon-secondary   navigation chevron · content/icon-secondary
    selected check / chosen favorite · content/icon-brand   info status · content/icon-info (unchanged)
    error · content/icon-error (unchanged)   disabled · content/icon-disabled (unchanged) */
-.ds-next .ads-stationrow__star:not([aria-pressed="true"]) { color: var(--ads-content-icon-secondary); }
+.ds-next .ads-stationrow__star:not([aria-pressed]) { color: var(--ads-content-icon-secondary); }
+/* The bookmark is blue in every station list; Details stays gray */
+.ds-next .ads-stationrow__star[aria-pressed="false"], .ds-next .ss-upd .ads-stationrow__star[aria-pressed="false"] { color: var(--ads-content-icon-brand); }
 .ds-next .ads-stationrow__star[aria-pressed="true"], .ds-next .ss-check { color: var(--ads-content-icon-brand); }
 .ds-next :is(.dcode__info, .ss-details) { color: var(--ads-content-icon-primary); }
 /* List row pressed (proposed extension: the List defines rest, hover, selected and disabled; on touch there is
@@ -742,7 +744,6 @@ body:not(.view-full) .ds-next.device--iphone.device--portrait .dialog-layer { pa
 .ds-next .ss-upd .ads-stationrow:has(> .ads-stationrow__select:disabled) .ss-details { color: var(--ads-color-neutral-500); }
 /* Full list (ST.7), helper under Saved (ST.9), no results (ST.3) */
 .ds-next .ss-upd .ss-allhead { margin-inline: var(--ads-space-20); color: var(--ads-content-text-secondary); }
-.ds-next .ss-upd .ss-allhead ~ .stlist .ads-stationrow__star[aria-pressed="false"] { color: var(--ads-content-icon-brand); }
 .ds-next .ss-savehint { margin: var(--ads-space-12) 0 0; color: var(--ads-content-text-secondary); font-size: var(--ads-type-caption-size); line-height: 1.5; }
 .ds-next .ss-upd .ss-empty { gap: 0; padding: var(--ads-space-16) var(--ads-space-8); }
 .ds-next .ss-upd .ss-empty b { font-weight: var(--ads-font-weight-semibold); }
