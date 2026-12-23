@@ -219,8 +219,7 @@ Left as they are, with the reason:
 
 - "6pm - 12pm" in the gallery's Time of day filter reads as a typo; the prototype keeps "6pm - 12am".
 - Business and First photos are missing in the gallery (empty image frames); the prototype keeps its "Photo from the content source" placeholder. Slides 2 and 3 of every carousel are placeholders too.
-- "Not on these trains" (NMA-756) is not drawn in the gallery; it now sits under the Refund policy link so the drawn layout is unchanged.
-- The Traditional dining icon in TD.2 is not in the icon set; the Cafe icon stands in.
+- "Not on these trains" was removed from Compare classes on 23 December 2026: NMA-756 does not ask for it and the gallery does not draw it. Every class tab shows the same way whether or not these trains carry it.
 - The price note under Pay with points is 13px on SR.1, SR.3, SR.4, SR.5 and SR.12 and 12px on SR.6, SR.7, SR.29 and the Compare classes screens; the prototype uses 13px.
 - SR.2, SR.3 and SR.4 show different sample lists (3 results, 2 results); the prototype has one list, so those were compared card by card.
 
@@ -1405,7 +1404,7 @@ One system with two ways of moving, defined in `motion.js` (tokens `MT` and `EAS
 
 A tab per class (Coach, Business, First, Private room) replaces the comparison table. Each tab has a photo, a description, a bordered list of what the class offers, "What's included", and a Refund policy link that opens a deeper level inside the drawer. Private room adds a room type select and the amenities shared by every room.
 
-- NMA-756 content is kept: every class has a tab, and a class that isn't on these trains says "Not on these trains".
+- NMA-756 content is kept: every class has a tab. (The "Not on these trains" note was removed on 23 December 2026; the story does not ask for it.)
 - Photos come from Figma for Coach and Roomette only. Other classes and rooms show a placeholder.
 - Descriptions for Business, First, Bedroom, Family Room and Accessible Bedroom, and the Refund policy text, are sample copy.
 - Icons added from the Figma library: shower, attendant, AGR rewards.
