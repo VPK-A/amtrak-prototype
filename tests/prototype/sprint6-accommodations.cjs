@@ -154,31 +154,35 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open('guest'); await find(); await cls('t1', 'Coach');
   ok(await p.locator(L + '#s6-points').count() === 0, 'AC#1 signed out: no points switch on Accommodations');
 
-  // ---- NMA-691: sign in to use points ----
-  await open('guest'); await find();
-  await p.locator(L + '#s5-points').click({ force: true }); await w(400);
-  ok(/Sign in to use points/.test(await dlg()) && await ev(() => D().booking.pay === 'cash'), 'AC#4 a guest turning on points on the results is asked to sign in');
-  await dlgBtn('Not now');
-  ok(await ev(() => D().booking.pay === 'cash') && await stack() === 'ff>handoff', 'AC#6 Not now: stays on the results in dollars');
-  await p.locator(L + '#s5-points').click({ force: true }); await w(400); await dlgBtn('Sign in');
-  ok(await ev(() => nav().cover && nav().cover.trigger === 'sign-in'), 'AC#5 Sign in opens the sign-in flow');
-  await ev(() => endVerify(false)); await w(300);
-  ok(await ev(() => D().booking.pay === 'cash' && !D().signedIn) && await stack() === 'ff>handoff', 'AC#5 abandoning sign-in: back on the results, points off');
-  await p.locator(L + '#s5-points').click({ force: true }); await w(400); await dlgBtn('Sign in'); await ev(() => endVerify(true)); await w(400);
-  ok(await ev(() => D().booking.pay === 'points' && D().signedIn) && await stack() === 'ff>handoff' && /pts/.test(await txt()), 'AC#5 signed in: back on the results with prices in points');
-  await open('guest'); await find(); await ev(() => { V().net = 'offline'; render(); }); await w(300);
-  await p.locator(L + '#s5-points').click({ force: true }); await w(400);
-  ok(/Sign in to use points/.test(await dlg()), 'offline: the prompt still shows');
-  await dlgBtn('Sign in');
-  ok(/offline/i.test(await toastTxt()) && !(await ev(() => !!nav().cover)), 'offline: sign-in can’t start; a no-connection message shows');
-  await ev(() => { V().net = 'online'; render(); });
+  // ---- NMA-691 with the design recommendation (24 Dec 2026): points are viewable without signing in; the prompt comes when a class is chosen ----
+  const pickCls = () => p.locator(L + '[data-trip="t4"] .s5-class').first().click();
   await open('guest'); await p.locator(D_ + '#ff-points').click({ force: true }); await w(400);
-  ok(!(await dlg()) && await ev(() => D().booking.pay === 'points'), 'with the Sprint 4 control, Fare Finder keeps the sign-in-after-choosing-a-fare rule');
-  await open('guest'); await ev(() => { delete TB.s6ff; render(); }); await w(200);
-  ok(await ev(() => { const s = document.querySelector('#device #ff-points-h'); return !!s && /^Sign in after you choose a fare to use points\.$/.test(s.innerText) && !!s.querySelector('[data-a="sign-in"]'); }), 'by default a guest sees the NMA-691 concept: a Sign in link, then after you choose a fare to use points.'); await p.locator(D_ + '#ff-points').click({ force: true }); await w(400);
-  ok(/Sign in to use points/.test(await dlg()), 'AC#1 with the NMA-691 control on, Fare Finder asks to sign in');
+  ok(!(await dlg()) && await ev(() => D().booking.pay === 'points') && await ev(() => { const s = document.querySelector('#device #ff-points-h'); return !!s && /^Sign in after you choose a fare to use points\.$/.test(s.innerText) && !!s.querySelector('[data-a="sign-in"]'); }), 'a guest turning on points on Fare Finder is not asked to sign in; the hint has a Sign in link');
+  await find();
+  ok(/pts/.test(await txt()) && await ev(() => D().booking.pay === 'points' && !D().signedIn), 'NMA-761 AC#5: a guest sees results in points without signing in');
+  await ev(() => { D().booking.pay = 'cash'; render(); }); await w(200); await p.locator(L + '#s5-points').click({ force: true }); await w(400);
+  ok(!(await dlg()) && await ev(() => D().booking.pay === 'points'), 'a guest turning on points on the results is not asked to sign in');
+  await pickCls(); await w(400);
+  ok(/Sign in to book with points/.test(await dlg()) && await stack() === 'ff>handoff', 'choosing a class in points asks a guest to sign in');
   await dlgBtn('Not now');
-  ok(await ev(() => D().booking.pay === 'cash') && await stack() === 'ff', 'AC#3 Not now: stays on Fare Finder, points off');
+  ok(await ev(() => D().booking.pay === 'cash') && await stack() === 'ff>handoff', 'Not now: stays on the results, points off, prices in dollars');
+  await p.locator(L + '#s5-points').click({ force: true }); await w(300); await pickCls(); await w(400); await dlgBtn('Sign in');
+  ok(await ev(() => nav().cover && nav().cover.trigger === 'sign-in'), 'Sign in opens the sign-in flow');
+  await ev(() => endVerify(false)); await w(300);
+  ok(await ev(() => D().booking.pay === 'cash' && !D().signedIn) && await stack() === 'ff>handoff', 'abandoning sign-in: back on the results, points off');
+  await p.locator(L + '#s5-points').click({ force: true }); await w(300); await pickCls(); await w(400); await dlgBtn('Sign in'); await ev(() => endVerify(true)); await w(1500);
+  { const st = await stack(), pay = await ev(() => D().booking.pay + '/' + D().signedIn); ok(pay === 'points/true' && /^ff>handoff>s5fare/.test(st), `signed in: Accommodations opens for the chosen class, in points (${st}, ${pay})`); }
+  await open('guest'); await ev(() => { D().booking.pay = 'points'; }); await find(); await ev(() => { V().net = 'offline'; render(); }); await w(300); await pickCls(); await w(400);
+  ok(!(await dlg()) && /offline/i.test(await toastTxt()), 'offline: choosing a class shows the no-connection message, not the prompt');
+  await ev(() => { V().net = 'online'; render(); });
+  // NMA-691 as written stays behind the prototype control
+  await open('guest'); await ev(() => { TB.s6ff = 'prompt'; render(); }); await w(200); await p.locator(D_ + '#ff-points').click({ force: true }); await w(400);
+  ok(/Sign in to use points/.test(await dlg()), 'NMA-691 as written (control): Fare Finder asks when points are turned on');
+  await dlgBtn('Not now');
+  ok(await ev(() => D().booking.pay === 'cash') && await stack() === 'ff', 'as written, Not now: stays on Fare Finder, points off');
+  await find(); await p.locator(L + '#s5-points').click({ force: true }); await w(400);
+  ok(/Sign in to use points/.test(await dlg()) && await ev(() => D().booking.pay === 'cash'), 'NMA-691 as written (control): the results ask when points are turned on');
+  await dlgBtn('Not now'); await ev(() => { delete TB.s6ff; render(); });
 
   // ---- NMA-1815: Back and Revise search, offline ----
   await open(); await find(); await cls('t1', 'Coach');

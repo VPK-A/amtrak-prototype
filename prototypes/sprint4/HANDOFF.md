@@ -1167,7 +1167,7 @@ Choosing a class on the results opens **Accommodations** (it replaces the Sprint
 - NMA-1717: "Seat prices are per traveler, one way. Room prices are for the rooms your travelers need." with an info sheet; the same words as the results.
 - NMA-773 / NMA-1091: the mini cart (total, travelers and rooms) beside Continue; the trip summary shows the bundle, fare and level.
 - NMA-705: Pay with points in the footer for signed-in, points-eligible travelers. Fewer than 100 points on Continue opens "Switch to cash" or "Buy points"; Buy points asks "Leave this booking?" first.
-- NMA-691: a guest turning on points is asked to sign in; success turns points on, abandoning keeps cash.
+- NMA-691, with the design recommendation of 24 December 2026: a guest who turns on points, on Fare Finder or on the results, sees prices in points without signing in (NMA-761 AC#5). The sign-in prompt ("Sign in to book with points": Sign in, Not now) appears when they choose a class of service. Signing in opens Accommodations for that class in points; Not now, or leaving sign-in, keeps them on the results with points off and prices in dollars. Offline, choosing a class shows the no-connection message. NMA-691 as written (ask as soon as points are turned on) is the second option of the "Points for a guest" control. The story needs the rewrite in the Sprint 6 coverage document.
 - NMA-1815: Back returns to the results with the selection kept; the pencil asks "Revise your search?" before going back to the Fare Finder.
 - NMA-1836 (status FUNNEL): the return leg uses the same Accommodations screen and rules.
 
@@ -1183,7 +1183,7 @@ Choosing a class on the results opens **Accommodations** (it replaces the Sprint
 
 - Points balance, signed in (Sprint 6): 12,450 points or 60 points (fewer than 100).
 - Superliner levels (Sprint 6): both available, lower sold out, upper sold out.
-- Points on Fare Finder, guest (Sprint 6): defaults to the Sprint 4 rule (sign in after choosing a fare); the other option asks to sign in when points are turned on (NMA-691).
+- Points for a guest (Sprint 6): defaults to seeing points without signing in and signing in when a class is chosen (design recommendation, 24 December 2026); the other option asks to sign in when points are turned on (NMA-691 as written).
 
 **Conflicts and open questions**
 

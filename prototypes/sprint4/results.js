@@ -1166,7 +1166,7 @@ const s5Money = (b, v) => intentOf(b) === 'pr' ? 'Pass Rider fare' : v == null ?
 // pending: the fare being chosen on the Choose a fare screen (its leg and cost), so the total shows before Continue
 function s5Drawer(b, leg, pending, noToggle) {
   const rt = b.trip === 'rt', pts = s5PtsOk(b), member = D().signedIn;
-  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' && !s5rev() ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in to see prices in points.', subHtml: !member && !(b.code && b.pay !== 'points' && !s5rev()) ? `${S5_PTS_SIGNIN} to see prices in points.` : '', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
+  const toggle = pts && !pending && !noToggle ? pointsRow({ id: 's5-points', title: 'Pay with points', sub: b.code && b.pay !== 'points' && !s5rev() ? 'Promo codes and coupons don’t apply to points.' : member ? `${s6Bal().toLocaleString('en-US')} points available` : 'Sign in after you choose a fare to use points.', subHtml: !member && !(b.code && b.pay !== 'points' && !s5rev()) ? `${S5_PTS_SIGNIN} after you choose a fare to use points.` : '', checked: b.pay === 'points', attrs: 'data-a="s5-points"' }) : '';
   // Results show no sign-in prompt for guests (design call, Dec 8, 2026). This sets aside NMA-975 AC1 (sign in from results);
   // the sign-in flow itself is unchanged and still reachable from the rest of the app.
   const signin = '';
