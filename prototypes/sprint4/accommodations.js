@@ -18,10 +18,12 @@
 // ---------- Prototype controls (Sprint 6) ----------
 const S6_BAL = [['ok', '12,450 points (enough to book)'], ['low', '60 points (fewer than 100)']];
 const S6_LVL = [['both', 'Upper and lower available'], ['nolower', 'Lower level sold out'], ['noupper', 'Upper level sold out']];
-const S6_FFPTS = [['prompt', 'Ask to sign in when turned on (NMA-691, default)'], ['later', 'Sign in after choosing a fare (Sprint 4)']]; // design update 14 Dec 2026: the NMA-691 prompt is the default for guests
+// Design recommendation, 24 Dec 2026: a guest sees prices in points without signing in (NMA-761 AC#5) and is asked to sign in
+// when they choose a class of service. NMA-691 as written asks as soon as points are turned on; that stays as the second option.
+const S6_FFPTS = [['view', 'See points without signing in; sign in when a class is chosen (recommended)'], ['prompt', 'Ask to sign in when points are turned on (NMA-691 as written)']];
 const s6Bal = () => (typeof TB !== 'undefined' && TB.s6bal === 'low') ? 60 : 12450;
 const s6LvlAvail = () => { const v = typeof TB !== 'undefined' && TB.s6lvl; return { upper: v !== 'noupper', lower: v !== 'nolower' }; };
-const s6FfPrompt = () => typeof TB === 'undefined' || TB.s6ff !== 'later';
+const s6FfPrompt = () => typeof TB !== 'undefined' && TB.s6ff === 'prompt';
 (function s6Controls() {
   if (typeof document === 'undefined') return;
   const wire = (id, opts, key) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); el.value = TB[key] || opts[0][0]; el.addEventListener('change', e => { TB[key] = e.target.value; render(); }); };
@@ -181,29 +183,38 @@ function s6LowPoints() {
 }
 
 // ---------- NMA-691: a guest who turns on points is asked to sign in ----------
-// Results always ask (Sprint 6). Fare Finder asks only with the prototype control on: Sprint 4 asks after a fare is chosen.
-function s6SignInForPoints(where, focus) {
+// By default nothing asks when points are turned on: prices show in points, and the prompt comes when a class is chosen.
+// With the prototype control on "NMA-691 as written", Fare Finder and the results ask as soon as points are turned on.
+function s6SignInForPoints(where, focus, fare) {
   const b = D().booking, from = where === 'ff' ? 'Fare Finder' : 'your results';
-  dialog({ title: 'Sign in to use points', body: `Sign in to your Guest Rewards account to see prices in points and book with them. Your search stays as it is${where === 'ff' ? '' : ', and you come back to ' + from}.`, returnFocus: focus,
+  dialog({ title: fare ? 'Sign in to book with points' : 'Sign in to use points', body: fare ? 'Sign in to your Guest Rewards account to book this trip with points. Your search and your choice stay as they are.' : `Sign in to your Guest Rewards account to see prices in points and book with them. Your search stays as it is${where === 'ff' ? '' : ', and you come back to ' + from}.`, returnFocus: focus,
     actions: [['Sign in', 'primary', () => {
       if (V().net === 'offline') { toast('You’re offline. Connect to sign in.', 'error'); return; }
-      startVerify('sign-in'); nav().cover.s6pts = where;
+      startVerify('sign-in'); nav().cover.s6pts = where; nav().cover.s6fare = fare || null;
     }], ['Not now', 'secondary', () => { b.pay = 'cash'; pendingFocus = focus; render(); }]] });
 }
 { const done = endVerify;
   endVerify = function (ok) {
-    const c = nav().cover, want = c && c.trigger === 'sign-in' && c.s6pts;
+    const c = nav().cover, want = c && c.trigger === 'sign-in' && c.s6pts, fare = want && c.s6fare;
     done(ok);
     if (!want) return;
     const b = D().booking;
     // Signed in: points on and the balance from the back end. Abandoned: points stay off, prices in dollars.
-    if (ok && s5PtsOk(b)) { b.pay = 'points'; pendingFocus = want === 'ff' ? '#ff-points' : '#s5-points'; render(); }
+    if (ok && s5PtsOk(b)) { b.pay = 'points'; pendingFocus = want === 'ff' ? '#ff-points' : '#s5-points'; render(); if (fare) A['s5-fare']({ dataset: fare }, fare.ri); }
     else { b.pay = 'cash'; render(); }
   }; }
 { const pts = A['s5-points'];
   A['s5-points'] = t => {
-    if (t.checked && !D().signedIn) { t.checked = false; s6SignInForPoints('results', '#s5-points'); return; }
+    if (s6FfPrompt() && t.checked && !D().signedIn) { t.checked = false; s6SignInForPoints('results', '#s5-points'); return; }
     pts(t);
+  }; }
+// A guest browsing in points is asked to sign in when they choose a class of service. Not now, or leaving sign-in, keeps them
+// on the results with points off and prices in dollars.
+{ const fare = A['s5-fare'];
+  A['s5-fare'] = (t, ri) => {
+    const b = D().booking;
+    if (!s5rev() && V().net !== 'offline' && !D().signedIn && b.pay === 'points' && s5PtsOk(b)) { s6SignInForPoints('results', `[data-a="s5-fare"][data-trip="${t.dataset.trip}"][data-cls="${t.dataset.cls}"]`, { trip: t.dataset.trip, cls: t.dataset.cls, ri }); return; }
+    return fare(t, ri);
   }; }
 { const pts = A['pay-points'];
   if (pts) A['pay-points'] = (t, ri) => {
