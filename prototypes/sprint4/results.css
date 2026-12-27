@@ -1338,3 +1338,12 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5tp:not(.s5tp--loading) .s5tp__tabs { flex: none; }
 .s5tp:not(.s5tp--loading) .s5tp__panel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .s5tp__panel:focus-visible { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: -2px; }
+
+/* Sprint 5 page SR.30, SR.31: a canceled or fully sold-out trip shows its status in the header in place of Details, on a sunken card */
+.s5k__head--off { cursor: default; }
+.s5k__hstatus { margin-inline-start: auto; flex: none; font-size: 13px; font-weight: 600; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.s5k__hstatus.s5k__status--info { color: var(--ads-content-text-info, #1166d7); }
+.s5k:has(> .s5k__head--off), .s5k:has(.s5k__head--off) { background: var(--ads-background-surface-page, #f7f4f2); box-shadow: none; }
+.s5k:has(.s5k__head--off):not(.is-acela) .s5k__head--off { background: transparent; }
+.s5k.ads-card:has(.s5k__head--off), .ds-next .s5k.ads-card:has(.s5k__head--off) { background: var(--ads-background-surface-page, #f7f4f2); }
+.ds-next .s5k:not(.is-acela) .s5k__head--off { background: transparent; }
