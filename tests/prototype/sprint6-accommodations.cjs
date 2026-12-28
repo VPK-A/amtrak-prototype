@@ -17,6 +17,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const txt = () => ev(() => document.querySelector('#device .pane:last-child').innerText.replace(/\s+/g, ' '));
   const foot = () => ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText.replace(/\s+/g, ' '));
   const stack = () => ev(() => nav().sheet ? nav().sheet.stack.map(r => r.s + (r.p.leg || '')).join('>') : '');
+  // Sprint 7 added Traveler information, Add-ons and Seats between Accommodations and the trip summary: step through them
+  const toSum = async () => { for (let i = 0; i < 4; i++) { const more = await ev(() => { const e = [...document.querySelectorAll('#device section.pane [data-a="s7-next"]')].pop(); if (!e) return false; e.click(); return true; }); if (!more) break; await w(400); } };
   const pressed = () => ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-class')].map(b => [b.dataset.v, b.getAttribute('aria-pressed'), b.disabled, b.innerText.replace(/\s+/g, ' ')]));
   const checked = name => ev(n => { const i = document.querySelector(`#device .pane:last-child input[name="${n}"]:checked`); return i ? i.dataset.v : null; }, name);
   const radios = name => ev(n => [...document.querySelectorAll(`#device .pane:last-child input[name="${n}"]`)].map(i => i.dataset.v), name);
@@ -105,6 +107,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await checked('s6lvl') === 'lower', 'the level can be changed offline');
   await ev(() => { V().net = 'online'; render(); }); await w(300);
   await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
+  await toSum();
   ok(await ev(() => D().s5sel.dep.lvl === 'lower') && /Lower level/.test(await txt()), 'the level goes with the trip into the cart and the trip summary');
 
   // ---- NMA-1715: room types ----
@@ -140,7 +143,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(L + '#s6-points').check({ force: true }); await w(300);
   ok(await ev(() => D().booking.pay === 'points') && /pts/.test(await foot()), 'AC#1 switching to points updates the prices and the mini cart');
   await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
-  ok(await stack() === 'ff>handoff>s5faredep>s5sum', 'AC#3 100 or more points: Continue goes on');
+  ok(await stack() === 'ff>handoff>s5faredep>s7trav', 'AC#3 100 or more points: Continue goes on');
   await open('returning', "b.pay = 'points'"); await ev(() => { TB.s6bal = 'low'; }); await find(); await cls('t1', 'Coach');
   await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
   ok(/Not enough points/.test(await dlg()) && /60 points/.test(await dlg()) && await stack() === 'ff>handoff>s5faredep', 'AC#2 fewer than 100 points: told why, and kept on Accommodations');

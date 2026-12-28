@@ -437,7 +437,7 @@ function renderSheet(sh, covered) {
   const page = PAGE_MODE();
   if (page) cls += ' psheet--page';
   // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
-  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
+  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip', 's7trav', 's7addons', 's7seats', 's7map'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
@@ -515,7 +515,7 @@ function wireDevice() {
     if (e.key !== 'Escape') return;
     const n = nav();
     if (n.native) { e.preventDefault(); return; } // OS prompts can't be dismissed with Escape
-    if (n.dialog) { NAV_BACK = !!n.dialog.back; closeDialog(); e.preventDefault(); return; }
+    if (n.dialog) { e.preventDefault(); if (n.dialog.must) return; NAV_BACK = !!n.dialog.back; closeDialog(); return; } // a dialog that needs an answer (Sprint 7 timeout, expired hold) stays
     NAV_BACK = true;
     if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
     else if (n.cover) { A['cover-cancel'](); e.preventDefault(); }

@@ -239,7 +239,7 @@ const s5rev = () => !!TB.s5rev;
 // station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
 const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
 const S5REV_OUTCOME_OUT = ['border', 'hold'];
-const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'];
+const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
 // Review settings only: limits the menus in the prototype controls; no business rule changes
 function s5RevMenus() {
   const on = s5rev(), opt = (id, out) => { const s = $('#' + id); if (s) [...s.options].forEach(o => { o.hidden = o.disabled = on && out(o.value); }); };
@@ -255,7 +255,7 @@ function s5RevApply() {
     if (S5REV_SC_OUT(v.sc)) { VS[n] = Object.assign(makeVS('new'), { net: v.net, entry: v.entry, token: v.token }); if (+n === +TB.v) moved = true; }
     else if (v.s5 && S5REV_OUTCOME_OUT.includes(v.s5.outcome)) v.s5.outcome = 'results'; });
   if (moved) { goLoc('tab:book'); return; }
-  const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum'].includes(x.s)); if (i > 0) sh.stack.length = i;
+  const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum', 's7trav', 's7addons', 's7seats', 's7map'].includes(x.s)); if (i > 0) sh.stack.length = i;
 }
 function s5Trips(b, leg) {
   const from = leg === 'ret' ? b.to : b.from, to = leg === 'ret' ? b.from : b.to, date = leg === 'ret' ? b.ret : b.dep;
@@ -595,9 +595,15 @@ function s5TripAmenities(t, r) {
   const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
   const rows = items => `<ul class="s5am">${items.map(([i, n, d]) => `<li class="s5am__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><span class="s5am__d">${d}</span></li>`).join('')}</ul>`;
   const forSeg = q => q.svc === 'bus' ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : S5_TD_AMEN;
+  // NMA-1092 (Sprint 7): each service also lists the add-ons it offers, under the same card, and a service with nothing
+  // listed says so. Which add-ons a train offers comes from the back end; the names follow the S3P list, the lines are sample content.
+  const s7 = typeof s7On === 'function' && s7On(), acelaQ = q => /Acela/.test(q.name);
+  const addOns = q => q.svc === 'bus' ? [] : acelaQ(q) ? [['pet', 'Small pets in carriers', 'Bring a small cat or dog in a carrier.'], ['backpack', 'Carry-on golf bags', 'Bring golf clubs as a carry-on.']] : [['pet', 'Small pets in carriers', 'Bring a small cat or dog in a carrier.'], ['luggage-cart', 'Carry-on bicycle', 'Reserve a space for your bike.'], ['backpack', 'Carry-on golf bags', 'Bring golf clubs as a carry-on.']];
+  const grp = (l, items) => items.length ? `<p class="s5ss__h s7am__g">${l}</p>${rows(items)}` : '';
+  const svcBody = q => { if (!s7) return rows(forSeg(q)); const am = ['van', 'taxi', 'ferry'].includes(q.svc) ? [] : forSeg(q), ad = addOns(q); return am.length || ad.length ? grp('Amenities', am) + grp('Add-ons', ad) : '<p class="s7am__none">No amenities or add-ons are listed for this service.</p>'; };
   // Sprint 5 gallery TD.2 and TD.11 (982:51520, 993:48119): each service has its own bordered card: icon, number and name,
   // "Service n" when the trip has more than one, then its amenities.
-  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
+  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${svcBody(q)}</section>`).join('')}</div>`;
 }
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
@@ -846,12 +852,16 @@ SCR.handoff = (r, ri) => {
     if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
     // NMA-757 (proposed): fares are held for 30 minutes with no visible timer; the hold resets when the booking changes.
     // When it has run out, Continue refreshes prices and seats before anything goes in the cart.
-    if (s5().outcome === 'hold' && !s5().holdDone) { s5().holdDone = true; dialog({ title: 'Prices have been refreshed', body: `We hold a fare for 30 minutes. It’s been longer than that, so we checked this trip again. Review the price before you continue. ${s5s6('NMA-757')}`, returnFocus: '.pane:last-child [data-a="cart-add"]', actions: [['Review price', 'primary', () => render()]] }); return; }
+    // NMA-757: the hold is created here, when the customer continues with a fare in the cart, and not before (sprint7.js).
+    // An expired hold (the “Fare hold expired” outcome) is reported at the next step that needs it.
     const b = D().booking, sh = sheet(), top = sh.stack[sh.stack.length - 1];
     const leg = top.p.leg === 'ret' ? 'ret' : 'dep', sel = D().s5sel = D().s5sel || {};
-    sel[leg] = { trip: t.dataset.trip, cls: t.dataset.cls, fare: t.dataset.fare, combo: t.dataset.combo != null ? +t.dataset.combo : null, rtype: t.dataset.rtype || null };
+    const next = { trip: t.dataset.trip, cls: t.dataset.cls, fare: t.dataset.fare, combo: t.dataset.combo != null ? +t.dataset.combo : null, rtype: t.dataset.rtype || null };
+    if (typeof s7HoldCreate === 'function' && !s7HoldCreate(leg, leg === 'dep' && !!sel.dep && JSON.stringify(sel.dep) !== JSON.stringify(next))) return;
+    if (leg === 'dep' && sel.dep && JSON.stringify(sel.dep) !== JSON.stringify(next)) D().s7seats = null;
+    sel[leg] = next;
     if (b.trip === 'rt' && leg !== 'ret') { push('handoff', { leg: 'ret', out: t.dataset.trip }, sh.stack.length - 1); return; }
-    add(t, ri); push('s5sum', {}, sh.stack.length - 1);
+    add(t, ri); push(typeof s7On === 'function' && s7On() ? 's7trav' : 's5sum', {}, sh.stack.length - 1);
   }; }
 
 // ---------- Find trains: unsuccessful outcomes (NMA-759) ----------
@@ -1145,7 +1155,7 @@ SCR.s5sum = (r, ri) => {
     return `<div class="ads-summary s5-fsum"><div class="ads-summary__head"><div><p class="ads-summary__title">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)}</p><p class="s5-fsum__route">${esc(ST[res.from].city)} → ${esc(ST[res.to].city)}</p></div>${infoLink(`s5-trip:${tr.id}`, 'Details')}</div><p class="s5-fsum__times">${ic(S5_SVC[tr.svc][0], 'ads-icon--sm')} ${esc(tr.name)} ${tr.num} · <b>${s5time(tr.dep + tr.delay)}</b> → <b>${s5time(tr.arr + tr.delay)}</b></p><p class="s5-fsum__route">${combo ? (s.rtype && combo.rooms ? combo.title.replace(/Private room/g, S5_ROOM_TYPES[s.rtype].name) : combo.title) : room ? `${s5RoomName(s.rtype, s5RoomsFor(b, s.rtype || 'roomette'))} for ${s5Plural(n, 'traveler')}` : `${n} ${s5ClsName(s.cls)} seat${n === 1 ? '' : 's'}`} · ${esc(s.fare)}${s.lvl ? ` · ${s.lvl === 'lower' ? 'Lower' : 'Upper'} level` : ''}${total == null ? '' : ` · ${s5Price(b, total)}`}</p></div>`; };
   snote('Trip summary after Continue: the trip is in the (simulated) cart. Add-ons, seats, traveler details and checkout aren’t part of Sprint 5.');
   return { title: 'Trip summary', kind: 'push', backIcon: true, cls: 'pane--s5',
-    body: `${s5S6()}${alertBox('success', 'In your cart', 'Your trip is held in your cart while you finish booking.')}${legCard('dep')}${legCard('ret')}<div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Add-ons (bags, bikes, pets), seats, traveler details and checkout come next. They aren’t part of Sprint 5.</p></div>` };
+    body: `${s5S6()}${alertBox('success', 'In your cart', 'Your trip is held in your cart while you finish booking.')}${legCard('dep')}${legCard('ret')}${typeof s7On === 'function' && s7On() ? `<h3 class="s5-dsec s7sum__h">Seats</h3><div class="s7sts">${s7SeatCards(b, false)}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Payment and checkout come next. They aren’t part of Sprint 7.</p></div>` : `<div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Add-ons (bags, bikes, pets), seats, traveler details and checkout come next. They aren’t part of Sprint 5.</p></div>`}` };
 };
 
 // =====================================================================

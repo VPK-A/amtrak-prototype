@@ -6356,6 +6356,74 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next .assistform .assist-branch > .assist-mobrow .assist-mobrow__chev { width: 24px; height: 24px; }
 .ds-next.device.device--m .psheet .pane--mobq .mobq:not(.mobq--large) .mobq__card:last-child:has(.ads-choice__supporting) { margin-bottom: 12px; }
 
+/* Sprint 7: Traveler information (assistance), Add-ons policies, Seats and the seat map.
+   Reuses the Assistance summary card, the follow-up question rows, the amenities card, tabs, the photo pager and the
+   class-button colors. Only the layout of these screens and the seat grid is new. */
+.pane--s7 .pane__scroll > * + * { margin-top: var(--ads-space-16, 16px); }
+.s7tv__intro { margin: 0; color: var(--ads-content-text-secondary, #534b45); }
+.s7tvs, .s7sts, .s7ads { display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); }
+.s7tv { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding-bottom: var(--ads-space-16, 16px); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s7tv:last-child { border-bottom: 0; padding-bottom: 0; }
+.s7tv > p, .s7tv__who { margin: 0; }
+.s7tv__ff { display: flex; align-items: center; gap: var(--ads-space-8, 8px); font-size: var(--ads-type-body-small-size, 14px); line-height: 20px; color: var(--ads-content-text-secondary, #534b45); }
+.s7tv__ff .ads-icon { flex: none; width: 16px; height: 16px; }
+.s7tv__qs { display: flex; flex-direction: column; }
+.s7tv__qs .assist-mobrow:first-child { margin-top: 0; }
+.s7tv__rm { align-self: flex-start; min-height: 24px; }
+.s7tv__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ads-space-8, 8px) var(--ads-space-16, 16px); }
+.s7tv__save { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); }
+.s7tv__save p { margin: 0; }
+.s7ad__row { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); min-height: 24px; }
+.s7pol { display: flex; flex-direction: column; }
+.s7am__g { margin: 0 0 -8px; color: var(--ads-content-text-tertiary, #6d645e); }
+.s7am__none { margin: 0; font-size: 13px; line-height: 18px; color: var(--ads-content-text-tertiary, #6d645e); }
+.s7sum__h { margin: 0; }
+.s7st .ads-summary__list li { align-items: flex-start; }
+.s7st p { margin: 0; }
+/* Seat map */
+.s7map__seg { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.s7map__seg span, .s7map__carname span { font-size: var(--ads-type-body-small-size, 14px); color: var(--ads-content-text-secondary, #534b45); }
+.s7map__tabs .ads-tab { flex: 1 1 0; flex-direction: column; gap: 0; height: 56px; line-height: 18px; }
+.s7map__tabseat { font-size: 12px; font-weight: 400; color: var(--ads-content-text-secondary, #534b45); }
+.s7map__panel { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); }
+.s7map__panel > p { margin: 0; }
+.s7map__who { font-size: var(--ads-type-body-small-size, 14px); }
+.s7map__car { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-12, 12px); }
+.s7map__carname { margin: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.s7map__cafe { display: flex; align-items: center; gap: var(--ads-space-4, 4px); font-size: 13px; line-height: 18px; color: var(--ads-content-text-secondary, #534b45); }
+.s7map { list-style: none; margin: 0 auto; padding: var(--ads-space-12, 12px); width: 100%; max-width: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 16px 16px 4px 4px; background: var(--ads-background-surface-default, #fff); }
+.s7map__end { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ads-space-4, 4px) var(--ads-space-12, 12px); padding: var(--ads-space-4, 4px) 0; font-size: 12px; line-height: 16px; color: var(--ads-content-text-secondary, #534b45); }
+.s7map__end span { display: inline-flex; align-items: center; gap: 4px; }
+.s7map__end .ads-icon, .s7map__cafe .ads-icon, .s7key .ads-icon { width: 16px; height: 16px; flex: none; }
+.s7map__row { display: grid; grid-template-columns: 1fr 28px 1fr; align-items: center; gap: var(--ads-space-4, 4px); }
+.s7map__side { display: flex; gap: var(--ads-space-4, 4px); }
+.s7map__side:first-child { justify-content: flex-end; }
+.s7map__n { text-align: center; font-size: 12px; line-height: 16px; color: var(--ads-content-text-tertiary, #6d645e); font-variant-numeric: tabular-nums; }
+.s7map__note { display: flex; justify-content: center; }
+.s7map__note span { padding: 0 var(--ads-space-8, 8px); border-radius: var(--ads-radius-2, 2px); background: var(--ads-background-surface-page, #f7f4f2); font-size: 12px; line-height: 18px; color: var(--ads-content-text-secondary, #534b45); }
+.s7map__row--wc { display: flex; justify-content: flex-start; }
+.s7seat, .ds-next .s7seat { appearance: none; position: relative; box-sizing: border-box; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 48px; height: 48px; margin: 0; padding: 0; border: 1px solid var(--ads-border-action, #064cb0); border-radius: 4px; background: var(--ads-background-surface-default, #fff); color: var(--ads-content-text-action, #064cb0); font: inherit; font-size: 13px; font-weight: 600; line-height: 16px; cursor: pointer; }
+.s7seat .ads-icon { width: 12px; height: 12px; }
+.s7seat:focus-visible { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
+.s7seat[disabled], .s7seat.is-taken { border-color: var(--ads-border-subtle, #ded7d2); background: var(--ads-background-surface-page, #f7f4f2); color: var(--ads-content-text-tertiary, #6d645e); cursor: default; }
+.s7seat.is-taken .s7seat__id { text-decoration: line-through; }
+.s7seat.is-yours { border-width: 2px; border-color: var(--ads-content-text-primary, #051231); background: var(--ads-background-surface-default, #fff); color: var(--ads-content-text-primary, #051231); }
+.s7seat.is-picked { border-color: var(--ads-background-action-primary, #064cb0); background: var(--ads-background-action-primary, #064cb0); color: var(--ads-content-text-on-action, #fff); }
+.s7seat.is-party { border-style: dashed; border-color: var(--ads-border-default, #897f78); color: var(--ads-content-text-primary, #051231); }
+.s7seat__who { font-size: 10px; font-weight: 400; line-height: 12px; }
+.s7seat__dir { display: inline-flex; height: 12px; }
+.s7seat--wc { flex-direction: row; gap: var(--ads-space-8, 8px); width: auto; padding: 0 var(--ads-space-12, 12px); border-style: dashed; }
+.s7seat--wc .ads-icon { width: 16px; height: 16px; }
+.s7seat--key { width: 20px; height: 20px; flex: none; cursor: default; }
+.s7key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--ads-space-8, 8px) var(--ads-space-12, 12px); font-size: 13px; line-height: 20px; color: var(--ads-content-text-secondary, #534b45); }
+.s7key li { display: flex; align-items: center; gap: var(--ads-space-8, 8px); }
+.ctl__s7 .ads-btn { align-self: flex-start; }
+[data-theme="dark"] .s7seat.is-yours { border-color: var(--ads-content-text-primary, #fff); }
+.s7ad .s5am { gap: 0; }
+.s7ad__row { min-height: 44px; }
+.s7st__chg { flex: none; white-space: nowrap; }
+.s7st .ads-summary__title { font-size: var(--ads-type-body-size, 16px); line-height: 22px; }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -6379,6 +6447,10 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6bal">Points balance, signed in (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6bal"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6lvl">Superliner levels (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6lvl"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6ff">Points for a guest (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6ff"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
+      <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS7pb">Trip and price hold (Sprint 7)</label><div class="ads-control ads-control--select"><select id="tbS7pb"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
+      <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS7sc">Seat Choice add-on (Sprint 7)</label><div class="ads-control ads-control--select"><select id="tbS7sc"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
+      <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS7chg">Changing a seat (Sprint 7)</label><div class="ads-control ads-control--select"><select id="tbS7chg"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
+      <div class="ctl__group ctl__s7"><span class="ads-field__label">Booking inactivity (Sprint 7)</span><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" id="tbS7idle">14 minutes pass</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" id="tbS7gone">No answer for 60 seconds</button></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbSsv">Select station design (Sprint 5)</label><div class="ads-control ads-control--select"><select id="tbSsv"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbNet">Network</label><div class="ads-control ads-control--select"><select id="tbNet"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbToken">Session token</label><div class="ads-control ads-control--select"><select id="tbToken"><option value="valid">Valid</option><option value="expired">Expired (asks “Verify it’s you” before Change email)</option></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
@@ -7926,7 +7998,7 @@ function renderSheet(sh, covered) {
   const page = PAGE_MODE();
   if (page) cls += ' psheet--page';
   // Sprint 5: search results and the steps after them open as a full-screen modal, not a drawer
-  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip'].includes(top.s)) cls += ' psheet--full';
+  if (sh.id === 'booking' && ['handoff', 's5fare', 's5combo', 's5sum', 's5trip', 's7trav', 's7addons', 's7seats', 's7map'].includes(top.s)) cls += ' psheet--full';
   // Which way to slide: compare with the depth and top screen at the last render
   const replaced = sh._n === n && sh._top && sh._top !== top;
   if (sh._n != null && (sh._n !== n || replaced) && !splitOK && !selfSplit && !sh._split) {
@@ -8004,7 +8076,7 @@ function wireDevice() {
     if (e.key !== 'Escape') return;
     const n = nav();
     if (n.native) { e.preventDefault(); return; } // OS prompts can't be dismissed with Escape
-    if (n.dialog) { NAV_BACK = !!n.dialog.back; closeDialog(); e.preventDefault(); return; }
+    if (n.dialog) { e.preventDefault(); if (n.dialog.must) return; NAV_BACK = !!n.dialog.back; closeDialog(); return; } // a dialog that needs an answer (Sprint 7 timeout, expired hold) stays
     NAV_BACK = true;
     if (n.info) { A[n.info.stack.length > 1 ? 'info-back' : 'info-close'](); e.preventDefault(); }
     else if (n.cover) { A['cover-cancel'](); e.preventDefault(); }
@@ -10660,7 +10732,7 @@ SCR['assist-mob'] = (r, ri) => {
   const par = mobParent(r), q = r.p.q, src = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after;
   if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '' };
   r.u.guard = false; // leaving is abandoning: nothing to discard
-  const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
+  const who0 = par.s === 'assist' || par.s === 's7trav' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
     ref('628'); const sm = q === 'sa', task = (r.u.d.saTask || '').trim(), sizeOk = !sm || ['small', 'medium'].includes(r.u.d.saSize), ok_ = !!task && sizeOk, showErr = r.u.saErr;
     const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' }); // r.u.taskLeft: the field was left empty (interact.js)
@@ -10674,7 +10746,7 @@ SCR['assist-mob'] = (r, ri) => {
   const a = r.u.d, step = r.u.step || 1, needs = q === 'needs', total = needs && a.mob !== 'aid' ? 2 : 1;
   const set = needs ? (step === 1 ? ['mob', AC.mobLegend, AC.mobOpts] : a.mob === 'amtrak' ? ['mobHelp', AC.mobHelpLegend, AC.mobHelpOpts] : ['mobType', AC.mobTypeLegend, AC.mobTypes]) : ['dev', q === 'sit' ? AC.devSitLegend : AC.devBringLegend, q === 'sit' ? AC.devSitOpts : AC.devBringOpts];
   const [f, legend, opts] = set, chosen = !!a[f], last = step === total;
-  const who = par.s === 'assist' ? assistWho(par) : null, name = who ? assistHeading(who) : prMeName(D()), type = who ? PAX_LABEL[who.type] || '' : 'Adult';
+  const who = par.s === 'assist' || par.s === 's7trav' ? assistWho(par) : null, name = who ? assistHeading(who) : prMeName(D()), type = who ? PAX_LABEL[who.type] || '' : 'Adult';
   const cards = opts.map(([v, l, s]) => `<div class="mobq__card${a[f] === v ? ' is-selected' : ''}${l.length > 36 ? ' mobq__card--two' : ''}">${choice('radio', 'mobq-' + f, f, v, a[f] === v, l, s || '')}</div>`).join('');
   const count = total > 1 ? `<div class="mobq__steps"><span class="ads-body-small">Step ${step} of ${total}</span><div class="mobq__bar" aria-hidden="true">${[1, 2].map(i => `<i class="${i <= step ? 'is-done' : ''}"></i>`).join('')}</div></div>` : '';
   if (q !== 'needs') snote('Open question: the Amtrak.com device screen says “Step 1 of 2”, but the story doesn’t say what step 2 is, so this ends after the device type.');
@@ -12974,7 +13046,7 @@ const s5rev = () => !!TB.s5rev;
 // station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
 const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
 const S5REV_OUTCOME_OUT = ['border', 'hold'];
-const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'];
+const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
 // Review settings only: limits the menus in the prototype controls; no business rule changes
 function s5RevMenus() {
   const on = s5rev(), opt = (id, out) => { const s = $('#' + id); if (s) [...s.options].forEach(o => { o.hidden = o.disabled = on && out(o.value); }); };
@@ -12990,7 +13062,7 @@ function s5RevApply() {
     if (S5REV_SC_OUT(v.sc)) { VS[n] = Object.assign(makeVS('new'), { net: v.net, entry: v.entry, token: v.token }); if (+n === +TB.v) moved = true; }
     else if (v.s5 && S5REV_OUTCOME_OUT.includes(v.s5.outcome)) v.s5.outcome = 'results'; });
   if (moved) { goLoc('tab:book'); return; }
-  const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum'].includes(x.s)); if (i > 0) sh.stack.length = i;
+  const sh = sheet(); if (!sh) return; const i = sh.stack.findIndex(x => ['s5fare', 's5combo', 's5sum', 's7trav', 's7addons', 's7seats', 's7map'].includes(x.s)); if (i > 0) sh.stack.length = i;
 }
 function s5Trips(b, leg) {
   const from = leg === 'ret' ? b.to : b.from, to = leg === 'ret' ? b.from : b.to, date = leg === 'ret' ? b.ret : b.dep;
@@ -13330,9 +13402,15 @@ function s5TripAmenities(t, r) {
   const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
   const rows = items => `<ul class="s5am">${items.map(([i, n, d]) => `<li class="s5am__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><span class="s5am__d">${d}</span></li>`).join('')}</ul>`;
   const forSeg = q => q.svc === 'bus' ? [['luggage', 'Checked baggage', 'Bags travel under the bus. Carry-on bags are always free.']] : S5_TD_AMEN;
+  // NMA-1092 (Sprint 7): each service also lists the add-ons it offers, under the same card, and a service with nothing
+  // listed says so. Which add-ons a train offers comes from the back end; the names follow the S3P list, the lines are sample content.
+  const s7 = typeof s7On === 'function' && s7On(), acelaQ = q => /Acela/.test(q.name);
+  const addOns = q => q.svc === 'bus' ? [] : acelaQ(q) ? [['pet', 'Small pets in carriers', 'Bring a small cat or dog in a carrier.'], ['backpack', 'Carry-on golf bags', 'Bring golf clubs as a carry-on.']] : [['pet', 'Small pets in carriers', 'Bring a small cat or dog in a carrier.'], ['luggage-cart', 'Carry-on bicycle', 'Reserve a space for your bike.'], ['backpack', 'Carry-on golf bags', 'Bring golf clubs as a carry-on.']];
+  const grp = (l, items) => items.length ? `<p class="s5ss__h s7am__g">${l}</p>${rows(items)}` : '';
+  const svcBody = q => { if (!s7) return rows(forSeg(q)); const am = ['van', 'taxi', 'ferry'].includes(q.svc) ? [] : forSeg(q), ad = addOns(q); return am.length || ad.length ? grp('Amenities', am) + grp('Add-ons', ad) : '<p class="s7am__none">No amenities or add-ons are listed for this service.</p>'; };
   // Sprint 5 gallery TD.2 and TD.11 (982:51520, 993:48119): each service has its own bordered card: icon, number and name,
   // "Service n" when the trip has more than one, then its amenities.
-  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${rows(forSeg(q))}</section>`).join('')}</div>`;
+  return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${svcBody(q)}</section>`).join('')}</div>`;
 }
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
@@ -13581,12 +13659,16 @@ SCR.handoff = (r, ri) => {
     if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
     // NMA-757 (proposed): fares are held for 30 minutes with no visible timer; the hold resets when the booking changes.
     // When it has run out, Continue refreshes prices and seats before anything goes in the cart.
-    if (s5().outcome === 'hold' && !s5().holdDone) { s5().holdDone = true; dialog({ title: 'Prices have been refreshed', body: `We hold a fare for 30 minutes. It’s been longer than that, so we checked this trip again. Review the price before you continue. ${s5s6('NMA-757')}`, returnFocus: '.pane:last-child [data-a="cart-add"]', actions: [['Review price', 'primary', () => render()]] }); return; }
+    // NMA-757: the hold is created here, when the customer continues with a fare in the cart, and not before (sprint7.js).
+    // An expired hold (the “Fare hold expired” outcome) is reported at the next step that needs it.
     const b = D().booking, sh = sheet(), top = sh.stack[sh.stack.length - 1];
     const leg = top.p.leg === 'ret' ? 'ret' : 'dep', sel = D().s5sel = D().s5sel || {};
-    sel[leg] = { trip: t.dataset.trip, cls: t.dataset.cls, fare: t.dataset.fare, combo: t.dataset.combo != null ? +t.dataset.combo : null, rtype: t.dataset.rtype || null };
+    const next = { trip: t.dataset.trip, cls: t.dataset.cls, fare: t.dataset.fare, combo: t.dataset.combo != null ? +t.dataset.combo : null, rtype: t.dataset.rtype || null };
+    if (typeof s7HoldCreate === 'function' && !s7HoldCreate(leg, leg === 'dep' && !!sel.dep && JSON.stringify(sel.dep) !== JSON.stringify(next))) return;
+    if (leg === 'dep' && sel.dep && JSON.stringify(sel.dep) !== JSON.stringify(next)) D().s7seats = null;
+    sel[leg] = next;
     if (b.trip === 'rt' && leg !== 'ret') { push('handoff', { leg: 'ret', out: t.dataset.trip }, sh.stack.length - 1); return; }
-    add(t, ri); push('s5sum', {}, sh.stack.length - 1);
+    add(t, ri); push(typeof s7On === 'function' && s7On() ? 's7trav' : 's5sum', {}, sh.stack.length - 1);
   }; }
 
 // ---------- Find trains: unsuccessful outcomes (NMA-759) ----------
@@ -13880,7 +13962,7 @@ SCR.s5sum = (r, ri) => {
     return `<div class="ads-summary s5-fsum"><div class="ads-summary__head"><div><p class="ads-summary__title">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)}</p><p class="s5-fsum__route">${esc(ST[res.from].city)} → ${esc(ST[res.to].city)}</p></div>${infoLink(`s5-trip:${tr.id}`, 'Details')}</div><p class="s5-fsum__times">${ic(S5_SVC[tr.svc][0], 'ads-icon--sm')} ${esc(tr.name)} ${tr.num} · <b>${s5time(tr.dep + tr.delay)}</b> → <b>${s5time(tr.arr + tr.delay)}</b></p><p class="s5-fsum__route">${combo ? (s.rtype && combo.rooms ? combo.title.replace(/Private room/g, S5_ROOM_TYPES[s.rtype].name) : combo.title) : room ? `${s5RoomName(s.rtype, s5RoomsFor(b, s.rtype || 'roomette'))} for ${s5Plural(n, 'traveler')}` : `${n} ${s5ClsName(s.cls)} seat${n === 1 ? '' : 's'}`} · ${esc(s.fare)}${s.lvl ? ` · ${s.lvl === 'lower' ? 'Lower' : 'Upper'} level` : ''}${total == null ? '' : ` · ${s5Price(b, total)}`}</p></div>`; };
   snote('Trip summary after Continue: the trip is in the (simulated) cart. Add-ons, seats, traveler details and checkout aren’t part of Sprint 5.');
   return { title: 'Trip summary', kind: 'push', backIcon: true, cls: 'pane--s5',
-    body: `${s5S6()}${alertBox('success', 'In your cart', 'Your trip is held in your cart while you finish booking.')}${legCard('dep')}${legCard('ret')}<div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Add-ons (bags, bikes, pets), seats, traveler details and checkout come next. They aren’t part of Sprint 5.</p></div>` };
+    body: `${s5S6()}${alertBox('success', 'In your cart', 'Your trip is held in your cart while you finish booking.')}${legCard('dep')}${legCard('ret')}${typeof s7On === 'function' && s7On() ? `<h3 class="s5-dsec s7sum__h">Seats</h3><div class="s7sts">${s7SeatCards(b, false)}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Payment and checkout come next. They aren’t part of Sprint 7.</p></div>` : `<div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Add-ons (bags, bikes, pets), seats, traveler details and checkout come next. They aren’t part of Sprint 5.</p></div>`}` };
 };
 
 // =====================================================================
@@ -14162,6 +14244,342 @@ A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go b
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
 // Sort and filter and Compare classes stay bottom sheets (with the Options menu).
 for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-refund'].includes(k)) INFO[k].dlg = true;
+
+// =====================================================================
+// Sprint 7 (stories assigned to VK, read 28 Dec 2026). Built only from components and patterns already in the
+// prototype; nothing here is an approved design yet. After Continue on Accommodations the flow is
+// Traveler information → Add-ons → Seats → Trip summary.
+// - NMA-618 / NMA-619 / NMA-616 / NMA-1051: assistance on Traveler information (summary, follow-up questions,
+//   information links, Save to profile)
+// - NMA-1937: policies for add-ons (Auto Train and standalone add-ons)
+// - NMA-778 / NMA-779: seat map, assigned seats and seat selection
+// - NMA-1281: booking inactivity timeout      - NMA-757: provisional booking (fare and inventory hold)
+// - NMA-1092: add-ons on Trip details (s5TripAmenities in results.js)
+// Seat maps, assignments, eligibility, policies and hold results are mock data standing in for CORE/S3P, the back end and AEM.
+// Sprint 5 review mode turns all of it off.
+// =====================================================================
+const s7On = () => !s5rev();
+// Configurable values (NMA-1281 BR#1.4, BR#3.4, BR#4.1; NMA-757 AC#2). The hold itself is timed by the back end.
+const S7_CFG = { idleMin: 14, graceSec: 60, maxExtends: 3, holdMin: 30 };
+const S7_PB = [['ok', 'Trip and price are held'], ['fail', 'Hold can’t be created'], ['expired', 'Hold runs out before you finish']];
+const S7_SC = [['no', 'Seat Choice not purchased'], ['yes', 'Seat Choice purchased']];
+const S7_CHG = [['ok', 'Seat change succeeds'], ['fail', 'Seat change fails']];
+(function s7Controls() {
+  if (typeof document === 'undefined') return;
+  const wire = (id, opts, key) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); el.value = TB[key] || opts[0][0]; el.addEventListener('change', e => { TB[key] = e.target.value; render(); }); };
+  wire('tbS7pb', S7_PB, 's7pb'); wire('tbS7sc', S7_SC, 's7sc'); wire('tbS7chg', S7_CHG, 's7chg');
+  const btn = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  btn('tbS7idle', () => { if (!s7InJourney()) { toast('Find trains first: the timeout only applies while booking.', 'info'); return; } s7Warn(); });
+  btn('tbS7gone', () => { if (!s7InJourney()) { toast('Find trains first: the timeout only applies while booking.', 'info'); return; } s7Expire(); });
+})();
+const S7_STEPS = ['s7trav', 's7addons', 's7seats', 's7map'];
+
+// ---------- NMA-757: provisional booking ----------
+// Created when the customer continues from Accommodations with a fare in the cart (AC#1), never before. No timer is
+// shown (AC#12). The back end holds the fare and seats and decides when the hold ends; the app only reacts.
+function s7HoldCreate(leg, changedOut) {
+  if (!s7On()) return true;
+  snote('NMA-757: continuing from Accommodations asks the back end to hold the trip and price (30 minutes, reset by each change to the booking). No timer is shown. Revise search, leaving the booking and an expired session release the hold. Round trip: the hold starts with the departure and is extended when the return is added; changing the departure fare cancels it and makes a new one.');
+  if (TB.s7pb === 'fail') { dialog({ title: 'We couldn’t hold this trip', body: 'Something went wrong while we were holding your trip and price, so you can’t continue with this fare right now. Try again in a moment or choose another fare.', returnFocus: '.pane:last-child [data-a="cart-add"]', actions: [['OK', 'primary', null]] }); return false; }
+  const d = D(); d.s7hold = !d.s7hold || changedOut ? { made: (d.s7hold ? d.s7hold.made : 0) + 1, updates: 0 } : Object.assign(d.s7hold, { updates: d.s7hold.updates + 1 });
+  if (leg === 'ret') d.s7hold.ret = true;
+  return true;
+}
+const s7HoldTouch = () => { const h = D().s7hold; if (h) h.updates++; }; // AC#8: a change to the booking resets the 30 minutes
+const s7HoldDrop = () => { D().s7hold = null; D().s7seats = null; };
+// AC#11: the hold ran out while the session was still active. The back end returns an error and the search starts again.
+function s7HoldGone() {
+  if (!s7On() || !(TB.s7pb === 'expired' || s5().outcome === 'hold')) return false;
+  dialog({ title: 'Your trip is no longer held', body: 'We held your trip and price for a limited time, and that time has run out. Start a new search to see current trains and prices. Your search details are kept.', must: true, actions: [['Start a new search', 'primary', s7Restart]] });
+  return true;
+}
+// Back to Fare Finder with the search criteria kept; choices from the results on are gone (NMA-1281 BR#4.4 to BR#4.6)
+function s7Restart() {
+  const d = D(), sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1;
+  d.s5sel = {}; d.cart = []; s7HoldDrop(); nav().info = null; S7T.extends = 0; s7Clear();
+  if (i < 0) { render(); return; }
+  popTo(i); pendingFocus = '[data-a="find-trains"]'; render();
+}
+
+// ---------- NMA-1281: booking inactivity timeout ----------
+// The timer runs from Find trains to the end of the booking, restarts on any interaction, and is separate from the hold.
+const S7T = { idle: null, grace: null, warn: false, extends: 0 };
+const s7InJourney = () => { const sh = typeof sheet === 'function' && typeof TB !== 'undefined' && VS[TB.v] ? sheet() : null; return !!(sh && sh.stack.some(r => r.s === 'handoff')); };
+function s7Clear() { clearTimeout(S7T.idle); clearTimeout(S7T.grace); S7T.idle = S7T.grace = null; S7T.warn = false; }
+function s7Arm() {
+  if (S7T.warn) return;
+  clearTimeout(S7T.idle); S7T.idle = null;
+  if (!s7On() || !s7InJourney()) return;
+  S7T.idle = setTimeout(s7Warn, S7_CFG.idleMin * 60000);
+}
+function s7Warn() {
+  if (!s7On() || !s7InJourney() || S7T.warn) return;
+  if (S7T.extends >= S7_CFG.maxExtends) return s7Expire(); // BR#3.4: the number of extensions is configurable
+  S7T.warn = true; clearTimeout(S7T.idle);
+  snote(`NMA-1281: after ${S7_CFG.idleMin} minutes without interaction this warning shows. Continue booking restarts the inactivity timer and the hold on the trip; with no answer in ${S7_CFG.graceSec} seconds the session ends. Times, the message and the number of extensions (${S7_CFG.maxExtends}) are configurable.`);
+  dialog({ title: 'Are you still booking?', body: 'Your booking is about to expire because there’s been no activity. Choose Continue booking within 1 minute to keep your trip and everything you’ve entered.', must: true, actions: [['Continue booking', 'primary', s7Extend]] });
+  S7T.grace = setTimeout(s7Expire, S7_CFG.graceSec * 1000);
+}
+function s7Extend() {
+  clearTimeout(S7T.grace); S7T.grace = null; S7T.warn = false; S7T.extends++;
+  s7HoldTouch(); s7Arm(); toast('Your booking is still active.');
+}
+function s7Expire() {
+  s7Clear(); if (!s7InJourney()) return;
+  s7HoldDrop(); // NMA-757 AC#10: an expired session releases the hold
+  dialog({ title: 'Your booking session has expired', body: 'The trains and prices you were looking at are no longer available. Start a new search to see current options. Your search details are kept.', must: true, actions: [['Start a new search', 'primary', s7Restart]] });
+}
+if (typeof document !== 'undefined') ['pointerdown', 'keydown', 'input', 'scroll'].forEach(ev => document.addEventListener(ev, () => setTimeout(s7Arm, 0), true));
+
+// ---------- NMA-618 / NMA-619 / NMA-616 / NMA-1051: assistance on Traveler information ----------
+// Which follow-up questions a traveler gets, from their Fare Finder answers (NMA-618 BR#1.1, BR#2.2, BR#3.1 to BR#3.3).
+const s7MobQ = m => { const x = { cat: m.cat, dis: m.dis || [], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: m.needs || [] }; return mobQ(x) || (m.cat === 'companion' && x.needs.includes('seat') ? 'needs' : null); };
+// Service animal: 'large' (skill or task, required), 'sa' required when a small or medium animal came from the profile,
+// otherwise 'sa' offered and optional. A companion with station assistance alone is asked nothing.
+function s7SaQ(m) {
+  const needs = m.needs || [];
+  if (m.cat === 'disability' && needs.includes('animal')) return { q: 'large', req: true };
+  if (m.animalLater || needs.includes('sa')) return { q: 'sa', req: true };
+  if (m.cat === 'disability' || ((m.cat === 'station' || m.cat === 'companion') && needs.includes('seat'))) return { q: 'sa', req: false };
+  return null;
+}
+const s7MobDone = (m, q) => mobAnswered({ mob: m.mob, mobHelp: m.mobHelp, mobType: m.mobType, dev: m.dev }, q);
+const s7SaDone = (m, q) => q === 'large' ? !!(m.saTask || '').trim() : m.sa === 'yes' && !!(m.saTask || '').trim() && ['small', 'medium'].includes(m.saSize);
+const s7Asked = b => travelerList(b).filter(t => assistCat(b, t.key));
+function s7Missing(b) {
+  const out = [];
+  s7Asked(b).forEach(t => { const m = assistRec(b, t.key).m, mq = s7MobQ(m), sq = s7SaQ(m); if (mq && !s7MobDone(m, mq)) out.push([t.key, 'mob']); if (sq && sq.req && !s7SaDone(m, sq.q)) out.push([t.key, 'sa']); });
+  return out;
+}
+// NMA-1051 AC#5: Save to profile is for the signed-in account holder (matched on Guest Rewards number, first and last
+// name) who has a disability or needs assistance; never a personal companion, another traveler or a guest.
+const s7CanSave = (b, key) => !!D().signedIn && key === holderKey(b) && ['standard', 'personal'].includes(intentOf(b)) && ['disability', 'station'].includes(assistCat(b, key));
+const s7Same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+function s7ProfileCopy(m) { const p = clone(m); if (p.sa === 'yes' && p.saSize && !(p.needs || []).includes('sa') && !(p.needs || []).includes('animal')) p.needs = [...p.needs, 'sa']; p.animalLater = null; return p; }
+function s7QRow(t, kind, o) {
+  const id = `s7q-${t.key}-${kind}`;
+  return `<div class="assist-mobrow${o.err ? ' is-error' : ''}" id="${id}"><div class="assist-mobrow__top"><p class="ads-field-label" id="${id}-l">${o.label}${o.req ? ' <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span>' : ''}</p>${o.tag ? '<span class="ads-tag assist-mobrow__tag">From profile</span>' : ''}</div><button class="assist-mobrow__btn" type="button" data-a="s7-q" data-t="${t.key}" data-q="${o.q}" aria-labelledby="${id}-l ${id}-v" ${o.err ? `aria-describedby="${id}-err"` : ''}>${ic(o.icon)}<span class="assist-mobrow__val${o.done ? '' : ' is-empty'}" id="${id}-v">${o.done ? o.value : o.req ? 'Not answered yet' : 'Not added'}</span>${ic('chevron-right', 'ads-icon--sm assist-mobrow__chev')}</button>${o.err ? `<p class="ads-helper ads-helper--error" id="${id}-err">${ic('alert-diamond')}<span>${o.err}</span></p>` : ''}${o.remove ? `<button class="ads-link ads-link--sm linkbtn s7tv__rm" type="button" data-a="s7-sa-remove" data-t="${t.key}" aria-label="Remove service animal for ${esc(t.label)}">Remove</button>` : ''}</div>`;
+}
+SCR.s7trav = (r, ri) => {
+  const b = D().booking, list = travelerList(b), asked = s7Asked(b), holder = holderKey(b);
+  ref('618', '619', '616', '1051');
+  // An answer saved on the questions page comes back as a draft on this route (the Profile pattern); commit it to that traveler
+  if (r.u.dirty && r.u.d && r.u.key) { const m = assistRec(b, r.u.key).m, x = r.u.d; Object.assign(m, { mob: x.mob || null, mobHelp: x.mob === 'amtrak' ? x.mobHelp || null : null, mobType: x.mob === 'own' ? x.mobType || null : null, dev: x.dev || null, saTask: (x.saTask || '').trim() || null, saSize: x.saSize || null }); if (r.u.q === 'sa' && m.saTask) { m.sa = 'yes'; m.animalLater = null; } s7HoldTouch(); r.u.dirty = false; r.u.d = null; r.u.saved = null; }
+  const miss = r.u.err ? s7Missing(b) : [], bad = (k, q) => miss.some(([a, c]) => a === k && c === q);
+  snote('Sprint 7, not yet designed: Traveler information is built from the Assistance summary card, the follow-up question rows and their pages (Profile), and the accessible travel information links. Names and contact details belong to other stories. NMA-618 AC#6: the answers given in Fare Finder can’t be edited here, because they change which trips are offered; the link goes back to Fare Finder for a new search. NMA-1051: Save to profile is offered only to the signed-in account holder with a disability or an assistance need.');
+  const card = t => {
+    const a = assistRec(b, t.key), on = !!assistCat(b, t.key), m = a.m;
+    const head = `<h3 class="assist-who s7tv__who" id="s7tv-${t.key}">${esc(t.label)}</h3>`;
+    if (!on) return `<section class="s7tv" aria-labelledby="s7tv-${t.key}">${head}<p class="ads-body-small ads-text-secondary">No assistance requested.</p></section>`;
+    const mq = s7MobQ(m), sq = s7SaQ(m), prof = t.key === holder && D().signedIn ? D().assist : null;
+    const mobDone = mq && s7MobDone(m, mq), saDone = sq && s7SaDone(m, sq.q);
+    const rows = (mq ? s7QRow(t, 'mob', { label: AC.mobTitle, icon: 'wheelchair-space', q: mq, req: true, done: mobDone, value: mobDone ? esc(mq === 'sit' ? AC.devShort[m.dev] : mobSummary(m, mq)) : '', err: bad(t.key, 'mob') ? AC.err.mob : '', tag: mobDone && prof && a.fromProfile && s7MobDone(prof, mq) && mobSummary(prof, mq) === mobSummary(m, mq) }) : '')
+      + (sq ? s7QRow(t, 'sa', { label: sq.q === 'large' ? AC.largeAnimal : AC.saSmTitle, icon: 'service-dog', q: sq.q, req: sq.req, done: saDone, value: saDone ? esc(sq.q === 'large' ? m.saTask : `${sizeLabel(m.saSize) || m.saSize}: ${m.saTask}`) : '', err: bad(t.key, 'sa') ? (sq.q === 'large' ? AC.err.saLarge : AC.err.saSm) : '', tag: saDone && prof && a.fromProfile && (prof.saTask || '').trim() === m.saTask, remove: saDone && !sq.req }) : '');
+    const links = [mq ? infoLink('wheelchair-space', 'About wheelchair space') : '', (m.needs || []).includes('seat') ? infoLink('accessible-seats', 'About accessible seats') : '', sq ? infoLink('service-animals', 'About service animals') : '', infoLink('accessible-travel', 'About accessible travel')].filter(Boolean).map(x => `<li>${x}</li>`).join('');
+    const save = s7CanSave(b, t.key) ? (() => { const same = s7Same(s7ProfileCopy(m), D().assist), off = V().net === 'offline';
+      return `<div class="s7tv__save">${r.u.saving ? loadGroup('Saving to your profile', 'cancel-busy', { cls: 'busyrow' }) : `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="s7-save-profile" ${same || off ? 'disabled' : ''} aria-describedby="s7tv-savehint">Save to profile</button>`}<p class="ads-body-small ads-text-secondary" id="s7tv-savehint">${off ? 'You’re offline. Connect to save to your profile.' : same ? 'These answers match your profile.' : 'Saves all of your assistance answers to your profile for next time. Your booking doesn’t change.'}</p></div>`; })() : '';
+    return `<section class="s7tv" aria-labelledby="s7tv-${t.key}">${head}${assistSummaryCard(m, { title: 'Assistance', fromProfile: a.fromProfile, booking: true })}<p class="s7tv__ff">${ic('info-circle', 'ads-icon--sm')}<span>Set in Fare Finder. <button class="ads-link ads-link--sm linkbtn" type="button" data-a="s7-ff" data-t="${t.key}" aria-label="Change assistance for ${esc(t.label)} in Fare Finder">Change in Fare Finder</button></span></p>${rows ? `<div class="s7tv__qs" role="group" aria-label="More about ${esc(t.label)}’s assistance">${rows}</div>` : ''}<ul class="s7tv__links">${links}</ul>${save}</section>`;
+  };
+  const errTop = miss.length ? `<div id="s7tv-err" tabindex="-1">${alertBox('error', miss.length === 1 ? '1 answer is missing' : `${miss.length} answers are missing`, `Answer the ${miss.length === 1 ? 'question' : 'questions'} marked below to continue.`)}</div>` : '';
+  const intro = asked.length ? `<p class="ads-body-small s7tv__intro">${list.length > 1 ? 'Check each traveler’s assistance and answer any questions that are left.' : 'Check your assistance and answer any questions that are left.'}</p>` : '';
+  return { title: 'Traveler information', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'You can review and answer offline. Continuing needs a connection.',
+    body: `${errTop}${intro}<div class="s7tvs">${list.map(card).join('')}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Names, contact details and the rest of Traveler information come from other stories.</p></div>`,
+    foot: `<button class="ads-btn ads-btn--block" type="button" data-a="s7-next" data-to="s7addons">Continue</button>`, footCls: 'ads-actionfooter' };
+};
+A['s7-q'] = (t, ri) => {
+  const r = routeAt(ri), b = D().booking, key = t.dataset.t, m = assistRec(b, key).m, q = t.dataset.q;
+  r.p.t = key; r.u.key = key; r.u.q = q;
+  r.u.d = { mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', saTask: m.saTask || '', saSize: m.saSize || (q === 'sa' && ['small', 'medium'].includes(m.animalLater) ? m.animalLater : '') };
+  push('assist-mob', { pri: +ri, q, edit: true }, +ri);
+  sheet().stack[sheet().stack.length - 1].opener = `#s7q-${key}-${q === 'large' || q === 'sa' ? 'sa' : 'mob'} .assist-mobrow__btn`;
+};
+A['s7-sa-remove'] = (t, ri) => { const m = assistRec(D().booking, t.dataset.t).m; Object.assign(m, { sa: null, saTask: null, saSize: null }); s7HoldTouch(); pendingFocus = `#s7q-${t.dataset.t}-sa .assist-mobrow__btn`; toast('Service animal removed.'); };
+// NMA-618 AC#6: accessible seats, wheelchair space and the other Fare Finder answers can change which trips are offered
+A['s7-ff'] = t => dialog({ title: 'Change this in Fare Finder?', body: 'These answers are part of your search because they can change which trips and seats are available. You’ll go back to Fare Finder and search again. The trips, fares and seats you chose aren’t kept.', returnFocus: `[data-a="s7-ff"][data-t="${t.dataset.t}"]`, actions: [['Go to Fare Finder', 'primary', s7Restart], ['Stay here', 'secondary', null]] });
+A['s7-save-profile'] = (t, ri) => {
+  const r = routeAt(ri), b = D().booking, key = holderKey(b);
+  if (V().net === 'offline') { toast('You’re offline. Connect to save to your profile.', 'error'); return; }
+  if (s7Missing(b).some(([k]) => k === key)) { r.u.err = true; pendingFocus = '#s7tv-err'; render(); return; }
+  r.u.saving = true; r.u.busy = true; render();
+  setTimeout(() => { if (!r.u.busy) { r.u.saving = false; render(); return; } r.u.busy = null; r.u.saving = false; D().assist = s7ProfileCopy(assistRec(b, key).m); pendingFocus = '[data-a="s7-save-profile"]'; toast('Your assistance is saved to your profile.'); }, 900);
+};
+// Continue between the Sprint 7 steps: answers first, then a connection, then the hold
+A['s7-next'] = (t, ri) => {
+  const r = routeAt(ri), b = D().booking, to = t.dataset.to;
+  if (r.s === 's7trav' && s7Missing(b).length) { r.u.err = true; pendingFocus = '#s7tv-err'; render(); return; }
+  if (V().net === 'offline') { toast('You’re offline. Connect to continue.', 'error'); return; }
+  if (s7HoldGone()) return;
+  r.u.err = false;
+  push(to === 's7seats' && !s7SeatStep(b) ? 's5sum' : to, {}, +ri);
+};
+// NMA-1051 AC#2: changing answers that came from the profile in Fare Finder resets that traveler's follow-up answers
+// for this booking; the profile itself is untouched.
+{ const confirm = A['assist-confirm'];
+  A['assist-confirm'] = (t, ri) => {
+    const r = routeAt(ri), b = D().booking, key = (r && r.p.t) || firstKey(b), inv = m => JSON.stringify([m.cat, m.dis, m.wc, m.needs, m.animal]);
+    const was = assistRec(b, key), before = was.fromProfile && was.done ? inv(was.m) : null;
+    const out = confirm(t, ri);
+    if (s7On() && before) { const now = assistRec(D().booking, key); if (!now.fromProfile && now.done && inv(now.m) !== before) Object.assign(now.m, { mob: null, mobHelp: null, mobType: null, dev: null, sa: null, saTask: null, saSize: null, animalLater: null }); }
+    return out;
+  }; }
+
+// ---------- NMA-1937: policies for add-ons ----------
+// Choosing add-ons is NMA-782 (standalone) and NMA-1936 (Auto Train); this story is the policies. Each add-on has a
+// Policy link that opens the supporting information sheet. Policy text comes from AEM: placeholders only.
+const S7_ADDONS = [
+  ['seat', 'seat', 'Seat selection', ['Seat selection rules', 'Restrictions', 'Policies']],
+  ['bag', 'luggage', 'Baggage', ['Baggage rules', 'Restrictions', 'Policies']],
+  ['pet', 'pet', 'Pets', ['Pet rules', 'Restrictions', 'Policies']],
+  ['golf', 'backpack', 'Golf bags', ['Golf bag rules', 'Restrictions', 'Policies']]
+];
+const S7_AUTO = [
+  ['vehicle', 'car', 'Vehicle and check-in', ['Standard vehicles', 'Oversized vehicles', 'Motorcycles', 'Special and prohibited vehicles', 'Tips and other guidelines']],
+  ['offload', 'vehicle-extended', 'Priority offloading', ['Priority offloading guidelines', 'Rules and policy']],
+  ['atbag', 'luggage', 'Baggage and packing for Auto Train', ['Baggage check-in guidelines', 'What to pack', 'Rules and policy']]
+];
+[...S7_ADDONS, ...S7_AUTO].forEach(([k, , name, parts]) => {
+  INFO[`s7-pol-${k}`] = { title: `${name} policy`, body: () => `${snote('NMA-1937: policy content comes from AEM and can be read offline. Placeholders only; no policy wording is invented here.')}<div class="s7pol">${parts.map(p => `<details class="ads-accordion ads-accordion--sm"><summary>${p}${ic('chevron-down')}</summary><div class="ads-accordion__panel"><div class="info-pending"><b>${p}</b><span>Content pending</span></div></div></details>`).join('')}</div>` };
+});
+const s7IsAuto = b => AUTO_TRAIN[b.from] === b.to;
+SCR.s7addons = (r, ri) => {
+  const b = D().booking; ref('1937');
+  snote('Sprint 7, not yet designed: Add-ons reuses the Trip details amenities card. Each add-on has a Policy link (NMA-1937). Choosing and paying for add-ons is NMA-782 and NMA-1936. Auto Train policies show only for a trip between Lorton and Sanford.');
+  const group = (id, title, icon, items) => `<section class="s5am-svc s7ad" aria-labelledby="s7ad-${id}"><h3 class="s5am-svc__h" id="s7ad-${id}">${ic(icon, 'ads-icon--sm')}<b>${title}</b></h3><ul class="s5am">${items.map(([k, i, n]) => `<li class="s5am__row s7ad__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><button class="ads-link ads-link--sm linkbtn" type="button" data-a="info" data-topic="s7-pol-${k}" aria-label="${n} policy">Policy</button></li>`).join('')}</ul></section>`;
+  return { title: 'Add-ons', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'Policies can be read offline. Continuing needs a connection.',
+    body: `<p class="ads-body-small s7tv__intro">Read the policy for an add-on before you choose it.</p><div class="s5fa s5fa--list s5fa--svcs s7ads">${s7IsAuto(b) ? group('auto', 'Auto Train', 'car', S7_AUTO) : ''}${group('more', 'Add-ons', 'plus-circle', S7_ADDONS)}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Choosing add-ons and their prices come from other stories.</p></div>`,
+    foot: `<button class="ads-btn ads-btn--block" type="button" data-a="s7-next" data-to="s7seats">Continue</button>`, footCls: 'ads-actionfooter' };
+};
+
+// ---------- NMA-778 / NMA-779: seats ----------
+// Everything below the "mock CORE/S3P" line is data the back end would send: which segments have assigned seats, the cars
+// in the chosen class, each car's layout, direction and orientation, availability, assignments and who may choose.
+const s7Hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+// The segments of the chosen trips, each with its class of service and fare
+function s7Segs(b) {
+  const sel = D().s5sel || {}, out = [];
+  ['dep', 'ret'].forEach(leg => { const s = sel[leg]; if (!s) return; const res = s5Trips(b, leg), tr = res.list.find(x => x.id === s.trip); if (!tr) return;
+    const combo = s.combo != null ? s5Combos(tr, res, s.cls, b, s.rtype)[s.combo] : null, segs = tr.segs > 1 ? (combo ? combo.segs : s5Segs(tr, res).map(q => ({ ...q, cls: q.offers.includes(s.cls) ? s.cls : 'Coach' }))) : [{ i: 0, name: tr.name, num: tr.num, svc: tr.svc === 'bus' ? 'bus' : 'train', from: ST[res.from], to: ST[res.to], cls: s.cls }];
+    segs.forEach(q => out.push({ id: `${leg}-${q.i}`, leg, name: q.name, num: q.num, svc: q.svc, from: q.from, to: q.to, cls: q.cls, fare: s.fare, n: segs.length })); });
+  return out;
+}
+// --- mock CORE/S3P ---
+// Assigned seating: all of Next Gen Acela (First is Car 1, Business is Cars 2 to 9, Car 9 is the Quiet Car), and Business
+// on the other Northeast Corridor trains (one car, so no car number). Coach has none; rooms are assigned, never chosen.
+function s7Cfg(seg) {
+  if (seg.svc === 'bus' || !['Business', 'First'].includes(seg.cls)) return null;
+  const acela = /Acela/.test(seg.name), seed = s7Hash(seg.id + seg.num);
+  if (acela) return seg.cls === 'First' ? { acela, cars: [1], rows: 11, left: ['A'], right: ['C', 'D'], seed, cafe: 'The Café Car is 2 cars toward the rear.' } : { acela, cars: [2, 3, 4, 5, 6, 7, 8, 9], quiet: 9, rows: 16, left: ['A', 'B'], right: ['C', 'D'], seed, cafe: 'The Café Car is Car 6.' };
+  return { cars: [0], single: true, rows: 15, left: ['A', 'C'], right: ['D', 'F'], seed, cafe: 'The Café Car is the next car toward the rear.' };
+}
+// One car: rows numbered from its A end. A car coupled A-end-forward is drawn row 1 first; coupled the other way it is
+// drawn last row first with its sides swapped, so the front of the train is always at the top (NMA-778 BR#1.3).
+function s7Car(cfg, car) {
+  const seed = cfg.seed + car * 7919, aFront = seed % 3 !== 0, tableAt = 6 + (seed % 3), acc = cfg.rows;
+  const rows = Array.from({ length: cfg.rows }, (_, i) => { const n = i + 1;
+    const mk = L => { const id = `${n}${L}`, h = s7Hash(`${seed}-${id}`); return { id, row: n, L, taken: h % 100 < 38, rear: false, table: n === tableAt || n === tableAt + 1, acc: n === acc, win: L === cfg.left[0] || L === cfg.right[cfg.right.length - 1] }; };
+    return { n, left: cfg.left.map(mk), right: cfg.right.map(mk), tableStart: n === tableAt }; });
+  const draw = aFront ? rows : rows.slice().reverse().map(x => ({ ...x, left: x.right.slice().reverse(), right: x.left.slice().reverse(), tableStart: x.n === tableAt + 1 }));
+  // Facing comes from the consist, not from seat numbers: in a reversed car the table rows swap which one faces backward
+  draw.forEach(x => [...x.left, ...x.right].forEach(s => { s.rear = aFront ? s.row === tableAt : s.row === tableAt + 1; }));
+  return { car, aFront, rows: draw, quiet: cfg.quiet === car, wc: { id: 'WC1', taken: seed % 5 === 0 } };
+}
+const s7Seated = b => travelerList(b).filter(t => !(t.type === 'infant' && t.i <= lapCap(b.pax))); // a lap infant has no seat
+const s7NeedsAcc = (b, key) => { const c = assistCat(b, key), m = c ? assistRec(b, key).m : null; return !!m && ((m.needs || []).includes('seat') || m.wc === true); };
+// Who may choose (NMA-779 AC#2, AC#7): Flex+ included, Value and Flex with Seat Choice, Pass Rider complimentary, Sale never.
+// Accessible seating never needs Seat Choice.
+function s7Eligible(b, seg, key) {
+  if (!s7Cfg(seg)) return false;
+  if (s7NeedsAcc(b, key)) return 'accessible';
+  if (intentOf(b) === 'pr') return 'pass';
+  if (seg.fare === 'Flex+') return 'included';
+  if (['Value', 'Flex'].includes(seg.fare) && TB.s7sc === 'yes') return 'choice';
+  return false;
+}
+const s7Why = (b, seg) => seg.fare === 'Sale' ? 'Seats can’t be chosen with a Sale fare.' : ['Value', 'Flex'].includes(seg.fare) ? 'Add Seat Choice to choose your seats.' : 'Seats can’t be chosen for this fare.';
+// The automatic assignment (NMA-779 AC#1): the party sits together in the first car with room; a traveler who needs an
+// accessible seat gets one, and one who brings a wheelchair gets the wheelchair space.
+function s7Assign(b, seg) {
+  const cfg = s7Cfg(seg); if (!cfg) return null;
+  const st = D().s7seats = D().s7seats || {}; if (st[seg.id]) return st[seg.id];
+  const out = {}, used = new Set(), pax = s7Seated(b);
+  const car = s7Car(cfg, cfg.cars[cfg.seed % cfg.cars.length]), flat = car.rows.slice().sort((a, c) => a.n - c.n).flatMap(x => [...x.left, ...x.right].sort((a, c) => a.L.localeCompare(c.L)));
+  pax.forEach(t => { const m = assistCat(b, t.key) ? assistRec(b, t.key).m : null;
+    if (m && m.wc === true && !(m.needs || []).includes('seat') && !used.has('WC1')) { used.add('WC1'); out[t.key] = { car: car.car, seat: 'WC1', by: 'auto' }; return; }
+    const pool = flat.filter(s => !s.taken && !used.has(s.id) && (s7NeedsAcc(b, t.key) ? s.acc : !s.acc)), s = pool[0] || flat.find(x => !used.has(x.id));
+    used.add(s.id); out[t.key] = { car: car.car, seat: s.id, by: 'auto' }; });
+  return (st[seg.id] = out);
+}
+const s7SeatText = (cfg, a) => !a ? 'No seat' : `${cfg.single ? '' : `Car ${a.car}, `}${a.seat === 'WC1' ? 'Wheelchair space' : `Seat ${a.seat}`}`;
+const s7SegTitle = seg => `${seg.leg === 'ret' ? 'Return' : 'Departure'} · ${seg.num} ${seg.name}`;
+// The seat step shows only when someone may choose a seat on some segment (NMA-779 AC#8). Assigned seats are also on the Trip summary.
+const s7SeatStep = b => s7On() && s7Segs(b).some(seg => s7Seated(b).some(t => s7Eligible(b, seg, t.key)));
+function s7SeatCards(b, change) {
+  return s7Segs(b).map(seg => {
+    const cfg = s7Cfg(seg), route = `${esc(seg.from.city)} → ${esc(seg.to.city)} · ${seg.cls === 'Rooms' ? 'Private room' : seg.cls}`;
+    if (!cfg) return `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(s7SegTitle(seg))}</p><p class="s5-fsum__route">${route}</p></div></div><p class="ads-body-small">${seg.cls === 'Rooms' ? 'Your room is assigned for you. Rooms can’t be chosen.' : seg.svc === 'bus' ? 'This bus doesn’t have assigned seats.' : 'This train doesn’t have assigned seats in Coach. Sit in any open seat.'}</p></div>`;
+    const as = s7Assign(b, seg), pax = s7Seated(b), can = pax.some(t => s7Eligible(b, seg, t.key));
+    const rows = pax.map(t => `<li>${ic(as[t.key].seat === 'WC1' ? 'wheelchair-space' : 'seat')}<span><b>${esc(t.label)}</b>: ${s7SeatText(cfg, as[t.key])}${as[t.key].by === 'you' ? ' <span class="ads-lock">You chose</span>' : ''}</span></li>`).join('');
+    return `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(s7SegTitle(seg))}</p><p class="s5-fsum__route">${route}${cfg.quiet && pax.some(t => as[t.key].car === cfg.quiet) ? ' · Quiet Car' : ''}</p></div>${change && can ? `<button class="ads-link ads-link--sm linkbtn s7st__chg" type="button" data-a="s7-map" data-seg="${seg.id}" aria-label="Change seats, ${esc(s7SegTitle(seg))}">Change seats</button>` : ''}</div><ul class="ads-summary__list">${rows}</ul>${change && !can ? `<p class="ads-body-small ads-text-secondary">Seats are assigned for you. ${s7Why(b, seg)}</p>` : ''}</div>`;
+  }).join('');
+}
+SCR.s7seats = (r, ri) => {
+  const b = D().booking; ref('778', '779');
+  snote('Sprint 7, not yet designed: Seats shows each train’s assigned seats in the Summary card, by traveler and by train (NMA-779 AC#1, NMA-778 BR#3.6). Change seats shows only where someone may choose (Flex+, Seat Choice with Value or Flex, Pass Rider, or an accessibility need). Seat Choice is bought with add-ons (NMA-782); the Sprint 7 control stands in for it.');
+  return { title: 'Seats', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'You can look at your seats offline. Changing a seat needs a connection.',
+    body: `<p class="ads-body-small s7tv__intro">Seats are assigned for you. You can change them where your fare allows.</p><div class="s7sts">${s7SeatCards(b, true)}</div>`,
+    foot: `<button class="ads-btn ads-btn--block" type="button" data-a="s7-next" data-to="s5sum">Continue</button>`, footCls: 'ads-actionfooter' };
+};
+A['s7-map'] = (t, ri) => push('s7map', { seg: t.dataset.seg }, +ri);
+// The seat map: who is choosing (tabs), which car (the pager from Compare classes), the car with the front of the train at
+// the top, a key, and everyone's seats. Selecting changes nothing until Confirm seats comes back from the back end.
+SCR.s7map = (r, ri) => {
+  const b = D().booking, seg = s7Segs(b).find(x => x.id === r.p.seg), cfg = seg && s7Cfg(seg); ref('778', '779');
+  if (!cfg) return { title: 'Choose seats', kind: 'push', backIcon: true, body: '<p class="ads-body-small">Seats can’t be chosen for this train.</p>' };
+  const as = s7Assign(b, seg), pax = s7Seated(b).filter(t => s7Eligible(b, seg, t.key)), off = V().net === 'offline';
+  const pick = r.u.pick = r.u.pick || {}, who = pax.find(t => t.key === r.u.who) || pax[0], now = k => pick[k] || as[k];
+  const carNo = r.u.car != null ? r.u.car : now(who.key).car, car = s7Car(cfg, carNo), ci = cfg.cars.indexOf(carNo), accOnly = s7Eligible(b, seg, who.key) === 'accessible' && !(['Flex+'].includes(seg.fare) || intentOf(b) === 'pr' || (TB.s7sc === 'yes' && seg.fare !== 'Sale'));
+  snote('Sprint 7, not yet designed, and the one new arrangement here: the seat map has no existing component, so it is drawn with the class-button styles (available, unavailable, selected), the tabs, the photo pager and the Summary card. Layout, direction of travel and car orientation come from the consist (mock CORE/S3P), never from seat numbers. A traveler who qualifies only through an accessibility need chooses among accessible seats and the wheelchair space.');
+  const others = k => Object.keys(as).filter(o => o !== k).map(o => ({ key: o, a: pick[o] || as[o] }));
+  const seat = s => { const mine = now(who.key), orig = as[who.key], isPick = pick[who.key] && mine.car === carNo && mine.seat === s.id, isOrig = orig.car === carNo && orig.seat === s.id, party = others(who.key).find(o => o.a.car === carNo && o.a.seat === s.id);
+    const accNo = s.acc && !s7NeedsAcc(b, who.key), blocked = s.taken || !!party || off || (accOnly && !s.acc) || accNo, st = isPick ? 'is-picked' : isOrig ? 'is-yours' : party ? 'is-party' : s.taken ? 'is-taken' : '';
+    const pl = party ? travelerList(b).find(t => t.key === party.key) : null;
+    const label = `Seat ${s.id}, ${s.win ? 'window' : 'aisle'}${s.rear ? ', faces backward' : ', faces forward'}${s.table ? ', at a table' : ''}${s.acc ? ', accessible' : ''}. ${isPick ? 'Selected' : isOrig ? (pick[who.key] ? 'Your current seat' : 'Your seat') : party ? `${pl ? pl.label : 'Another traveler'}’s seat` : s.taken ? 'Unavailable' : accNo ? 'For a traveler who needs an accessible seat' : accOnly && !s.acc ? 'Not an accessible seat' : 'Available'}`;
+    return `<button class="s7seat ${st}${s.acc ? ' is-acc' : ''}" type="button" data-a="s7-pick" data-seat="${s.id}" aria-label="${esc(label)}" aria-pressed="${!!(isPick || (isOrig && !pick[who.key]))}" ${blocked && !isOrig && !isPick ? 'disabled' : ''}><span class="s7seat__id">${s.id}</span>${s.rear ? `<span class="s7seat__dir" aria-hidden="true">${ic('arrow-down', 'ads-icon--sm')}</span>` : ''}${s.acc ? ic('wheelchair', 'ads-icon--sm') : ''}${party && pl ? `<span class="s7seat__who" aria-hidden="true">T${pl.n}</span>` : ''}</button>`; };
+  const rows = car.rows.map(x => `${x.tableStart ? '<li class="s7map__note" role="presentation"><span>Table</span></li>' : ''}<li class="s7map__row"><span class="s7map__side">${x.left.map(seat).join('')}</span><span class="s7map__n" aria-hidden="true">${x.n}</span><span class="s7map__side">${x.right.map(seat).join('')}</span></li>`).join('');
+  const wcMine = now(who.key).car === carNo && now(who.key).seat === 'WC1', wcParty = others(who.key).find(o => o.a.car === carNo && o.a.seat === 'WC1'), wcOk = s7NeedsAcc(b, who.key) && !car.wc.taken && !wcParty && !off;
+  const wc = `<li class="s7map__row s7map__row--wc"><button class="s7seat s7seat--wc${wcMine ? (pick[who.key] ? ' is-picked' : ' is-yours') : car.wc.taken || wcParty ? ' is-taken' : ''}" type="button" data-a="s7-pick" data-seat="WC1" aria-pressed="${wcMine}" aria-label="Wheelchair space. ${wcMine ? 'Your space' : car.wc.taken || wcParty ? 'Unavailable' : s7NeedsAcc(b, who.key) ? 'Available' : 'For a traveler who brings a wheelchair'}" ${wcOk || wcMine ? '' : 'disabled'}>${ic('wheelchair-space', 'ads-icon--sm')}<span>Wheelchair space</span></button></li>`;
+  const end = (items, id) => `<li class="s7map__end" id="${id}">${items.map(([i, l]) => `<span>${ic(i, 'ads-icon--sm')}${l}</span>`).join('')}</li>`;
+  const tabs = pax.length > 1 ? `<div class="ads-tabs s7map__tabs" role="tablist" aria-label="Traveler choosing a seat">${pax.map(t => `<button class="ads-tab" type="button" role="tab" id="s7w-${t.key}" aria-selected="${t.key === who.key}" aria-controls="s7map-panel" tabindex="${t.key === who.key ? 0 : -1}" data-a="s7-who" data-v="${t.key}"><span>Traveler ${t.n}</span><span class="s7map__tabseat">${now(t.key).seat === 'WC1' ? 'Wheelchair space' : now(t.key).seat}</span></button>`).join('')}</div>` : '';
+  const open = car.rows.reduce((a, x) => a + [...x.left, ...x.right].filter(s => !s.taken && !(accOnly && !s.acc) && !(s.acc && !s7NeedsAcc(b, who.key))).length, 0);
+  const step = (d, l, i) => `<button class="s5-cx__step" type="button" data-a="s7-car" data-v="${cfg.cars[ci + d]}" aria-label="${l}"${ci + d < 0 || ci + d >= cfg.cars.length ? ' disabled' : ''}>${ic(i)}</button>`;
+  const pager = cfg.single ? '' : `<div class="s7map__car"><p class="s7map__carname"><b>Car ${carNo}</b>${car.quiet ? ' · Quiet Car' : ''}<span>${open} open seat${open === 1 ? '' : 's'}${cfg.cars.length > 1 ? ` · ${seg.cls} is Cars ${cfg.cars[0]} to ${cfg.cars[cfg.cars.length - 1]}` : ''}</span></p>${cfg.cars.length > 1 ? `<div class="s5-cx__pager" role="group" aria-label="Cars">${step(-1, 'Previous car', 'chevron-left')}<span class="s5-cx__n" aria-live="polite"><span class="ads-sr-only">Car </span>${ci + 1}/${cfg.cars.length}</span>${step(1, 'Next car', 'chevron-right')}</div>` : ''}</div>`;
+  const key = `<ul class="s7key" aria-label="Seat map key"><li><span class="s7seat s7seat--key" aria-hidden="true"></span>Available</li><li><span class="s7seat s7seat--key is-taken" aria-hidden="true"></span>Unavailable</li><li><span class="s7seat s7seat--key is-yours" aria-hidden="true"></span>Your seat</li><li><span class="s7seat s7seat--key is-picked" aria-hidden="true"></span>New choice</li><li>${ic('arrow-down', 'ads-icon--sm')}Faces backward</li><li>${ic('wheelchair', 'ads-icon--sm')}Accessible</li></ul>`;
+  const changed = Object.keys(pick).length > 0;
+  const party = `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">Your seats on this train</p></div></div><ul class="ads-summary__list">${s7Seated(b).map(t => `<li>${ic(now(t.key).seat === 'WC1' ? 'wheelchair-space' : 'seat')}<span><b>${esc(t.label)}</b>: ${s7SeatText(cfg, now(t.key))}${pick[t.key] ? ` <span class="ads-lock">Was ${as[t.key].seat === 'WC1' ? 'wheelchair space' : as[t.key].seat}</span>` : ''}</span></li>`).join('')}</ul></div>`;
+  return { title: 'Choose seats', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s7 pane--s7map', offlineText: 'You can look at the seat map offline. Choosing a seat needs a connection.',
+    body: `<p class="s7map__seg"><b>${esc(s7SegTitle(seg))}</b><span>${esc(seg.from.city)} → ${esc(seg.to.city)} · ${seg.cls}</span></p>${off ? alertBox('warning', 'You’re offline', 'You can look at the seat map. Connect to choose or change a seat.') : ''}${tabs}<div id="s7map-panel" ${pax.length > 1 ? `role="tabpanel" aria-labelledby="s7w-${who.key}"` : ''} class="s7map__panel"><p class="s7map__who">Choosing for <b>${esc(who.label)}</b>${accOnly ? ' · accessible seats and wheelchair space' : ''}</p>${pager}<p class="s7map__cafe">${ic('cafe', 'ads-icon--sm')}${cfg.cafe}</p>
+      <ol class="s7map" aria-label="${cfg.single ? 'Seats' : `Car ${carNo} seats`}, front of the train first">${end([['arrow-up', 'Front of train'], ['gate', 'Exit']], 's7map-front')}${rows}${wc}${end([['toilet', 'Restroom'], ['luggage', 'Luggage'], ['gate', 'Exit']], 's7map-rear')}</ol>${key}</div>${party}`,
+    foot: busyBtn(r, 'Confirm seats', 'Confirming your seats', `data-a="s7-seat-save" ${changed && !off ? '' : 'disabled'}`), footCls: 'ads-actionfooter' };
+};
+A['s7-who'] = (t, ri) => { const r = routeAt(ri); r.u.who = t.dataset.v; r.u.car = null; pendingFocus = `#s7w-${t.dataset.v}`; render(); };
+A['s7-car'] = (t, ri) => { const r = routeAt(ri); r.u.car = +t.dataset.v; pendingFocus = '[data-a="s7-car"]:not([disabled])'; render(); };
+A['s7-pick'] = (t, ri) => {
+  const r = routeAt(ri), b = D().booking, seg = s7Segs(b).find(x => x.id === r.p.seg), cfg = s7Cfg(seg), as = s7Assign(b, seg), pax = s7Seated(b).filter(x => s7Eligible(b, seg, x.key)), who = pax.find(x => x.key === r.u.who) || pax[0];
+  const carNo = r.u.car != null ? r.u.car : (r.u.pick[who.key] || as[who.key]).car, id = t.dataset.seat, orig = as[who.key];
+  if (orig.car === carNo && orig.seat === id) delete r.u.pick[who.key]; else r.u.pick[who.key] = { car: carNo, seat: id, by: 'you' };
+  r.u.car = carNo; pendingFocus = `[data-a="s7-pick"][data-seat="${id}"]`; render();
+};
+// NMA-779 AC#4: the change is confirmed only when the back end says so. If it fails, the last confirmed seats stay.
+A['s7-seat-save'] = (t, ri) => {
+  const r = routeAt(ri), b = D().booking, seg = s7Segs(b).find(x => x.id === r.p.seg), as = s7Assign(b, seg);
+  if (V().net === 'offline') { toast('You’re offline. Connect to change your seat.', 'error'); return; }
+  if (s7HoldGone()) return;
+  r.u.busy = true; render();
+  setTimeout(() => { if (!r.u.busy) return; r.u.busy = null;
+    if (TB.s7chg === 'fail') { r.u.pick = {}; r.u.car = null; pendingFocus = '.s7seat.is-yours'; toast('We couldn’t change your seats. You still have the seats you had before.', 'error'); return; }
+    Object.assign(as, r.u.pick); s7HoldTouch(); toast(Object.keys(r.u.pick).length > 1 ? 'Your seats are confirmed.' : 'Your seat is confirmed.'); popTo(+ri - 1);
+  }, 900);
+};
 
 /* Sprint 4 prototype shell (not part of the app): a compact controller beside the device, collapsed by default
    and opened from a floating button. Opening or closing it never touches the demo state. */
