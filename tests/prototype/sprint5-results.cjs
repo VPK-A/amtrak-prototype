@@ -517,8 +517,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Edit (pencil): from results, the return leg or Choose a fare, back to the filled Fare Finder; Find trains there starts a new search
   await open('returning', "b.to = 'BOS'; b.trip = 'rt'; b.ret = addDays(b.dep, 3)"); await find();
   await ev(() => { s5().sort = 'dur'; }); await p.locator(D_ + '[data-trip="t4"] [data-cls="Coach"]').click(); await w(1500);
-  const fh = await ev(() => { const n = document.querySelector('#device .pane:last-child .ads-navbar'); return { t: n.innerText.replace(/\s+/g, ' '), edit: !!n.querySelector('[data-a="s6-exit"]'), back: !!n.querySelector('.ads-navbar__iconback') }; });
-  ok(await stack() === 'ff>handoff>s5faredep' && /^Fare selection ?Accommodations$/.test(fh.t.trim()) && fh.edit && fh.back, `Accommodations header (Figma 1025:73038): Fare selection, Back, and the X that revises the search (NMA-1815) (${fh.t})`);
+  const fh = await ev(() => { const n = document.querySelector('#device .pane:last-child .ads-navbar'); return { t: n.innerText.replace(/\s+/g, ' '), edit: !!n.querySelector('.s5-nbtn--close[data-a="close"]'), back: !!n.querySelector('.ads-navbar__iconback') }; });
+  ok(await stack() === 'ff>handoff>s5faredep' && /^Fare selection ?Accommodations$/.test(fh.t.trim()) && fh.edit && fh.back, `Accommodations header (Figma 1025:73038): Fare selection, Back, and the X that closes the booking (${fh.t})`);
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(1500);
   ok(await stack() === 'ff>handoff>s5faredep>handoffret' && /^BOS → NYP Return/.test(await ev(() => document.querySelector('#device .pane:last-child .ads-navbar').innerText.replace(/\s+/g, ' '))), 'the return results keep the header, for the return leg');
   await p.locator(D_ + '.pane:last-child [data-a="s5-edit"]').click(); await w(500);

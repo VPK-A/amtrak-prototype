@@ -222,12 +222,9 @@ function s6SignInForPoints(where, focus, fare) {
     return pts(t, ri);
   }; }
 
-// ---------- NMA-1815: Back and Revise search ----------
-// Back (header) returns to this leg's results. Revise search goes to Fare Finder with the search kept and drops the
-// choices made from the results on (the booking flow is cancelled). Both work offline.
-const S6_EXIT_BTN = `<button class="ads-icon-btn s5-nbtn s5-nbtn--edit" type="button" data-a="s6-exit" aria-label="Revise search">${ic('edit')}</button>`;
-A['s6-exit'] = () => dialog({ title: 'Revise your search?', body: 'You’ll go back to Fare Finder with your search filled in. The trips, classes and fares you chose aren’t kept.', returnFocus: '.pane:last-child [data-a="s6-exit"]',
-  actions: [['Revise search', 'primary', () => { D().s5sel = {}; const sh = sheet(), i = sh ? sh.stack.findIndex(r => r.s === 'ff') : -1; if (i < 0) return; popTo(i); pendingFocus = '[data-a="find-trains"]'; render(); }], ['Stay here', 'secondary', null]] });
+// ---------- NMA-1815: Back and close ----------
+// Back (header) returns to this leg's results, where the header's pill revises the search. X closes the booking (design
+// decision, 2026-12-28): the same as every other X in the booking, so it asks first only when the cart has an item.
 
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
 // Sort and filter and Compare classes stay bottom sheets (with the Options menu).
