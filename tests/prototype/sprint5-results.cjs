@@ -16,6 +16,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // Proposed tags can be hidden by a skin (wireframe branch), so they're checked in the markup, not on screen
   const tags = () => ev(() => [...document.querySelectorAll('#device .s5-tag')].map(e => e.textContent).join(' | '));
   const stack = () => ev(() => nav().sheet ? nav().sheet.stack.map(r => r.s + (r.p.leg || '')).join('>') : '');
+  // Sprint 7 added Traveler information, Add-ons and Seats between Accommodations and the trip summary: step through them
+  const toSum = async () => { for (let i = 0; i < 4; i++) { const more = await ev(() => { const e = [...document.querySelectorAll('#device section.pane [data-a="s7-next"]')].pop(); if (!e) return false; e.click(); return true; }); if (!more) break; await w(400); } };
   const cards = () => ev(() => [...document.querySelectorAll('#device .s5-trip')].map(c => ({ id: c.dataset.trip, text: c.innerText.replace(/\s+/g, ' '), cls: [...c.querySelectorAll('.s5-class')].map(b => [b.dataset.cls, b.disabled, b.querySelector('.s5-class__price').textContent]) })));
   const axe = async n => { const v = await ev(async () => (await axe.run('#device .psheet', { resultTypes: ['violations'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok(!v.length, `axe ${n} (${v})`); };
 
@@ -112,11 +114,13 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open(); await find(); await p.locator(D_ + '[data-trip="t4"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   ok(await ev(() => document.querySelector('#device .pane:last-child [data-a="s6-cls"][data-v="Business"]').disabled) && /Sold out/.test(await txt()), 'a sold-out class is shown and disabled');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
-  ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat · Value/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
+  await toSum();
+  ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s7trav>s7addons>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat · Value/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
   await open('returning', "D().booking.trip = 'rt'; D().booking.ret = '2026-11-08'"); await find();
   await p.locator(D_ + '[data-a="s5-fare"]:not([disabled])').first().click(); await w(500); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   ok(await stack() === 'ff>handoff>s5faredep>handoffret' && /WAS Washington .* NYP New York/.test(await txt()) && /Sprint 6 · NMA-1109/.test(await txt()) && !(await ev(() => (D().cart || []).length)), 'round-trip: the return step follows the departure fare, tagged Proposed');
   await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(500); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
+  await toSum();
   ok(/Departure · Thu, Nov 5/.test(await txt()) && /Return · Sun, Nov 8/.test(await txt()), 'the trip summary shows both legs');
 
   // ---- Canadian stations and real border crossings ----
@@ -221,6 +225,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const b1 = (await buns())[1].replace(/ From.*/, '');
   ok(await ev(() => { const i = document.querySelectorAll('#device .pane:last-child .s6-bun input'); return !i[0].checked && i[1].checked; }), `choosing another bundle selects it (${b1})`);
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
+  await toSum();
   ok(await ev(() => (D().cart || []).length === 1) && (await txt()).includes(b1), 'Continue adds it; the trip summary names the bundle');
   // Party size: a private room holds up to 2 travelers; seats are per traveler; totals cover the whole party
   await open('returning', "D().booking.pax.adult = 3"); await find(); c = await cards();
@@ -236,6 +241,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const amt3 = await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);
   ok(/for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)), 'the bundle’s fares are totals for 3 travelers in 2 rooms');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
+  await toSum();
   ok((await txt()).includes(amt3.replace('.00', '')), `the trip summary shows the same total (${amt3})`);
   await open(); await find();
   await p.locator(D_ + '[data-trip="t9"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
@@ -253,6 +259,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   ok(!/Out of scope for Sprint 5/.test(await txt()) && await ev(() => !document.querySelector('#device .pane:last-child .s5-s6')), 'Choose a fare no longer carries the out-of-scope banner (Sprint 6 is in scope)');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
+  await toSum();
   ok(/Sprint 6 · Out of scope for Sprint 5/.test(await txt()), 'and so does the trip summary');
   await open(); await find(); await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
   ok(!/Out of scope for Sprint 5/.test(await txt()), 'nor do bundles');
@@ -341,6 +348,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const bdAmt = await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);
   ok(+bdAmt.replace(/[$,]/g, '') > +rmAmt.replace(/[$,]/g, '') && await ev(() => document.querySelector('#device .pane:last-child [data-a="cart-add"]').dataset.rtype) === 'bedroom', `choosing a Bedroom changes the fares and total (${rmAmt} → ${bdAmt})`);
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
+  await toSum();
   ok(/1 Bedroom for 1 traveler/.test(await txt()) && (await txt()).includes(bdAmt.replace('.00', '')), 'the trip summary names the room type and its total');
   await open('returning', "const b = D().booking; b.pax.adult = 2; b.pax.child = 2"); await find();
   await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
@@ -379,6 +387,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '.pane:last-child [data-a="s6-cls"][data-v="Coach"]').click(); await w(300);
   ok(!(await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-fopt__head span:first-child')].some(e => e.textContent === 'Sale'))), 'a class without a sale has no Sale fare');
   await p.locator(D_ + '.pane:last-child [data-a="s6-cls"][data-v="Business"]').click(); await w(300); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
+  await toSum();
   ok(/Sale/.test(await txt()) && await ev(() => D().s5sel.dep.fare === 'Sale'), 'choosing the Sale fare carries into the cart and summary');
   await open('returning', "const b = D().booking; b.from = 'NYP'; b.to = 'BOS'; window._s5o = window._s5o || s5Trips; s5Trips = (o => (b, l) => { const r = o(b, l); if (r.list.length < 8) return r; r.list.find(t => t.id === 't7').cls.Coach = r.list.find(t => t.id === 't8').cls.Coach; r.list.forEach(t => { t.low = Math.min(...Object.values(t.cls).filter(x => x != null).concat(Infinity)); }); return r; })(s5Trips)"); await find();
   bd = await badges();
@@ -399,10 +408,11 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   ok(!/\d+:\d\d remaining|timer/i.test(await txt()), 'NMA-757: no visible hold timer');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(400);
-  ok(/Prices have been refreshed/.test(await txt()) && /30 minutes/.test(await txt()) && !(await ev(() => (D().cart || []).length)), 'NMA-757: after the 30-minute hold, Continue refreshes prices before anything is added');
-  await p.locator('.pdialog button', { hasText: 'Review price' }).click(); await w(300);
-  await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
-  ok(await ev(() => (D().cart || []).length === 1), 'NMA-757: continuing again adds the refreshed fare');
+  ok(await stack() === 'ff>handoff>s5faredep>s7trav' && await ev(() => (D().cart || []).length === 1 && !!D().s7hold), 'NMA-757 AC#1: the hold is created when Continue adds the fare to the cart, not before');
+  await p.locator(D_ + '.pane:last-child [data-a="s7-next"]').last().click(); await w(400);
+  ok(/Your trip is no longer held/.test(await txt()) && /Start a new search/.test(await txt()), 'NMA-757 AC#11: when the hold runs out the next step says so and offers a new search');
+  await p.locator('.pdialog button', { hasText: 'Start a new search' }).click(); await w(400);
+  ok(await stack() === 'ff' && await ev(() => !D().s7hold && !(D().cart || []).length && D().booking.from === 'NYP'), 'NMA-757 AC#11: the search starts again with its details kept');
   ok(await ev(() => [...document.querySelector('#tbS5').options].length === S5_OUTCOMES.length) && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5"]').textContent)), 'the new control is labelled (Sprint 5)');
   await open('passrider', "const b = D().booking; b.intent = 'pr'; b.prType = 'leisure'"); await find();
   c = await cards();
@@ -537,7 +547,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '.pane:last-child #s5d-services').click(); await w(400);
   { const sc = await ev(() => { const q = x => document.querySelector('#device .pane:last-child ' + x), pn = q('.s5tp__panel'), pg = q('.pane__scroll'), top = () => Math.round(q('.s5tp__tabs').getBoundingClientRect().top); const t0 = top(); pn.scrollTop = 200; return { inner: getComputedStyle(pn).overflowY === 'auto', moved: pn.scrollHeight <= pn.clientHeight || pn.scrollTop > 0, tabs: top() === t0, page: pg.scrollHeight <= pg.clientHeight + 1, tab: pn.tabIndex }; }); await ev(() => { document.querySelector('#device .pane:last-child .s5tp__panel').scrollTop = 0; });
     ok(sc.inner && sc.moved && sc.tabs && sc.page && sc.tab === 0, `Trip Details (Figma 999:122948): only the content inside the card scrolls; the tabs and the trip summary stay put (${JSON.stringify(sc)})`); }
-  ok(/Wifi/.test(await txt()) && /Checked baggage/.test(await txt()) && await p.locator(D_ + '.s5am-svc').count() === 2 && await p.locator(D_ + '.s5am-svc .s5am__row').count() === 8 && await ev(() => { const c = getComputedStyle(document.querySelector('#device .pane:last-child .s5am-svc')); return c.borderTopWidth === '1px' && c.borderRadius === '4px' && c.paddingLeft === '16px'; }) && /Service 2/.test(await txt()) && await p.locator(D_ + '.s5fa__sel, ' + D_ + '.s5fa__item').count() === 0, 'Trip Details: Amenities is the second tab; with two services each has its own bordered card of amenities (TD.11)');
+  ok(/Wifi/.test(await txt()) && /Checked baggage/.test(await txt()) && await p.locator(D_ + '.s5am-svc').count() === 2 && await p.locator(D_ + '.s5am-svc .s5am__row').count() === 14 && /Add-ons/.test(await txt()) && await ev(() => { const c = getComputedStyle(document.querySelector('#device .pane:last-child .s5am-svc')); return c.borderTopWidth === '1px' && c.borderRadius === '4px' && c.paddingLeft === '16px'; }) && /Service 2/.test(await txt()) && await p.locator(D_ + '.s5fa__sel, ' + D_ + '.s5fa__item').count() === 0, 'Trip Details: Amenities is the second tab; with two services each has its own bordered card of amenities (TD.11), and since Sprint 7 its add-ons (NMA-1092)');
   await p.locator(D_ + '.pane:last-child .pane__foot [data-a="s5-fare"]').first().click(); await w(600);
   ok(/s5combo|s5fare/.test(await stack()), 'Trip Details: choosing a class goes on to fares');
   await ev(() => { nav().info = null; TB.s5vNext = 'f1'; }); await open('returning'); await find();

@@ -292,7 +292,7 @@ SCR['assist-mob'] = (r, ri) => {
   const par = mobParent(r), q = r.p.q, src = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after;
   if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '' };
   r.u.guard = false; // leaving is abandoning: nothing to discard
-  const who0 = par.s === 'assist' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
+  const who0 = par.s === 'assist' || par.s === 's7trav' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
     ref('628'); const sm = q === 'sa', task = (r.u.d.saTask || '').trim(), sizeOk = !sm || ['small', 'medium'].includes(r.u.d.saSize), ok_ = !!task && sizeOk, showErr = r.u.saErr;
     const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' }); // r.u.taskLeft: the field was left empty (interact.js)
@@ -306,7 +306,7 @@ SCR['assist-mob'] = (r, ri) => {
   const a = r.u.d, step = r.u.step || 1, needs = q === 'needs', total = needs && a.mob !== 'aid' ? 2 : 1;
   const set = needs ? (step === 1 ? ['mob', AC.mobLegend, AC.mobOpts] : a.mob === 'amtrak' ? ['mobHelp', AC.mobHelpLegend, AC.mobHelpOpts] : ['mobType', AC.mobTypeLegend, AC.mobTypes]) : ['dev', q === 'sit' ? AC.devSitLegend : AC.devBringLegend, q === 'sit' ? AC.devSitOpts : AC.devBringOpts];
   const [f, legend, opts] = set, chosen = !!a[f], last = step === total;
-  const who = par.s === 'assist' ? assistWho(par) : null, name = who ? assistHeading(who) : prMeName(D()), type = who ? PAX_LABEL[who.type] || '' : 'Adult';
+  const who = par.s === 'assist' || par.s === 's7trav' ? assistWho(par) : null, name = who ? assistHeading(who) : prMeName(D()), type = who ? PAX_LABEL[who.type] || '' : 'Adult';
   const cards = opts.map(([v, l, s]) => `<div class="mobq__card${a[f] === v ? ' is-selected' : ''}${l.length > 36 ? ' mobq__card--two' : ''}">${choice('radio', 'mobq-' + f, f, v, a[f] === v, l, s || '')}</div>`).join('');
   const count = total > 1 ? `<div class="mobq__steps"><span class="ads-body-small">Step ${step} of ${total}</span><div class="mobq__bar" aria-hidden="true">${[1, 2].map(i => `<i class="${i <= step ? 'is-done' : ''}"></i>`).join('')}</div></div>` : '';
   if (q !== 'needs') snote('Open question: the Amtrak.com device screen says “Step 1 of 2”, but the story doesn’t say what step 2 is, so this ends after the device type.');
