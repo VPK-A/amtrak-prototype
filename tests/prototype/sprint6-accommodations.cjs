@@ -25,7 +25,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const dlg = () => ev(() => { const d = document.querySelector('#device .pdialog'); return d ? d.innerText.replace(/\s+/g, ' ') : ''; });
   const dlgBtn = async label => { await p.locator(D_ + '.pdialog button', { hasText: label }).first().click(); await w(400); };
   const toastTxt = () => ev(() => (V().toast || {}).msg || '');
-  const axe = async n => { const v = await ev(async () => (await axe.run('#device .psheet', { resultTypes: ['violations'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok(!v.length, `axe ${n} (${v})`); };
+  const axe = async n => { await ev(() => document.querySelectorAll('#device .pane__scroll, #device .pane__body').forEach(e => { e.scrollTop = 0; })); const v = await ev(async () => (await axe.run('#device .psheet', { resultTypes: ['violations'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok(!v.length, `axe ${n} (${v})`); };
   const PWD = "b.assist = { cat: 'disability', dis: ['mobility'], wc: false, needs: [] }; b.assistDone = true; setAsk(b, firstKey(b), true); b.assistOn = true;";
 
   // ---- NMA-1772: from a class on the results to Accommodations ----
@@ -36,7 +36,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await pressed()).find(x => x[0] === 'Coach')[1] === 'true' && (await pressed()).filter(x => x[1] === 'true').length === 1, 'AC#3 the class chosen on the results is selected');
   ok(await checked('s5fare') === 'Value' && (await radios('s5fare'))[0] === 'Value', 'AC#3 the lowest fare in that class is selected');
   ok(!(await ev(() => (D().cart || []).length)) && !(await ev(() => (D().s5sel || {}).dep)), 'AC#3 the defaults aren’t a booking: nothing is in the cart');
-  ok(/Sprint 6 · Accommodations/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-tag').textContent)) && !/Out of scope for Sprint 5/.test(t), 'tagged Sprint 6, not out of scope');
+  ok(!/Out of scope for Sprint 5/.test(t) && /Choose class of service/.test(t) && /Choose a fare/.test(t), 'not marked out of scope; the Figma headings are shown');
 
   // ---- NMA-1712: trip card, Trip details, travelers ----
   ok(await ev(() => !!document.querySelector('#device .pane:last-child .s6-trip .s5k') && !document.querySelector('#device .pane:last-child .s6-trip .s5-class')), 'AC#1 the results trip card, without its class buttons');
