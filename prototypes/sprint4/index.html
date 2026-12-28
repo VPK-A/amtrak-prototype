@@ -6427,6 +6427,96 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .s7st__chg { flex: none; white-space: nowrap; }
 .s7st .ads-summary__title { font-size: var(--ads-type-body-size, 16px); line-height: 22px; }
 
+/* ---------- Sprint 6 Accommodations: Figma 1025:73038 (seats, fares in one column) and 744:111753 (rooms, fares side by side) ---------- */
+.pane--s6acc .pane__body { gap: 0; padding-top: 0; }
+.pane--s6acc .ads-navbar__sub { height: 0; padding: 0; margin: 0; }
+.s7band { margin: 0 calc(-1 * var(--ads-space-20, 20px)); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s7band .s6-trip { margin: 0; }
+.pane--s6acc .s7band .s5k, .ds-next .pane--s6acc .s7band .s5k { border: 0; border-radius: 0; box-shadow: none; background: none; }
+.s7band .s5k__head { padding-inline: var(--ads-space-20, 20px); }
+.s7band .s5k__main { padding-inline: var(--ads-space-20, 20px); }
+.s7band .s6-who { margin: 0; padding: 0 var(--ads-space-20, 20px) var(--ads-space-12, 12px); }
+.pane--s6acc .s6-pts { margin-top: var(--ads-space-12, 12px); padding: var(--ads-space-12, 12px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.pane--s6acc .s6-note { margin: var(--ads-space-16, 16px) 0; }
+.s7card { border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.s7card__sec { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding: var(--ads-space-16, 16px); }
+.s7card__sec + .s7card__sec { border-top: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s7card__sec:empty { display: none; }
+.s7hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
+.s7hd__t { margin: 0; padding: 0; font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s7hd__t--lg { margin-bottom: var(--ads-space-12, 12px); }
+.s7hd .ads-link, .ds-next .s7hd .ads-link { flex: none; font-size: 13px; font-weight: 400; line-height: 1.5; }
+.s7card .s6-notices, .s7card .s6-buns { margin: 0; }
+.s7card .s5-cpanel { gap: var(--ads-space-12, 12px); }
+
+/* Fare, bundle and room cards: name and price, a checklist, and a Select button that shows the radio's state */
+.pane--s6acc .s7fares, .pane--s6acc .s7rooms { gap: var(--ads-space-16, 16px); }
+.pane--s6acc .s7f, .ds-next .pane--s6acc .s7f { position: relative; display: flex; min-height: 0; padding: 0; border: 1px solid var(--ads-border-default, #897f78); border-radius: 4px; background: var(--ads-background-surface-default, #fff); cursor: pointer; }
+.pane--s6acc .s7f.is-selected, .ds-next .pane--s6acc .s7f.is-selected { border-color: var(--ads-border-brand, #064cb0); background: var(--ads-background-surface-selected, #ddedfc); }
+.pane--s6acc .s7f > input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.pane--s6acc .s7f > .ads-choice__control { display: none; }
+.pane--s6acc .s7f:has(> input:focus-visible) { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
+.pane--s6acc .s7f > .ads-choice__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; padding: var(--ads-space-16, 16px); }
+.pane--s6acc .s7f .s5-fopt__head { align-items: flex-start; gap: var(--ads-space-8, 8px); font-size: 17px; line-height: 1.2; color: var(--ads-content-text-primary, #051231); }
+.pane--s6acc .s7f .s5-fopt__price { font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--ads-content-text-link, #064cb0); }
+.pane--s6acc .s7f .s5-fopt__unit { margin-top: 2px; font-size: 12px; line-height: 1.5; }
+.pane--s6acc .s7f .s5-fopt__unit--pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* said once, above the classes */
+.pane--s6acc .s7f .s5-fopt__left { margin-top: var(--ads-space-8, 8px); font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-link, #064cb0); }
+.pane--s6acc .s7f .s5-fopt__save, .pane--s6acc .s7f .s6-room__auto { margin-top: var(--ads-space-8, 8px); font-size: 12px; line-height: 1.5; }
+.s7f__rules { display: flex; flex-direction: column; margin-top: var(--ads-space-16, 16px); }
+.s7f__rules:empty { display: none; }
+.s7f__li, .s7f__bag { display: flex; align-items: flex-start; gap: var(--ads-space-4, 4px); min-height: 24px; padding: 2px 0; box-sizing: border-box; font-size: 13px; line-height: 20px; color: var(--ads-content-text-primary, #051231); }
+.s7f__li > .ads-icon, .s7f__bag > .ads-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ads-content-text-link, #064cb0); }
+.s7f__bag { margin-top: var(--ads-space-8, 8px); color: var(--ads-content-text-info, #1166d7); }
+.s7f__btn { display: flex; align-items: center; justify-content: center; gap: var(--ads-space-8, 8px); height: 36px; margin-top: var(--ads-space-12, 12px); box-sizing: border-box; border: 1px solid var(--ads-border-brand, #064cb0); border-radius: 4px; background: var(--ads-background-surface-default, #fff); font-size: 13px; font-weight: 600; line-height: 1; color: var(--ads-content-text-link-hover, #073b8f); }
+.s7f__btn.is-on { background: var(--ads-background-interactive-secondary-active, #bbdaf9); }
+.s7f__btn .ads-icon { width: 16px; height: 16px; }
+.pane--s6acc .s7f.is-sold { cursor: default; }
+.pane--s6acc .s7f.is-sold .s5-fopt__price { font-size: 13px; color: var(--ads-content-text-secondary, #534b45); }
+
+/* Bundles keep one border around the card and its details */
+.pane--s6acc .s6-bunc > .s7f, .ds-next .pane--s6acc .s6-bunc > .s7f { border: 0; background: none; }
+.pane--s6acc .s6-bunc { border-color: var(--ads-border-default, #897f78); }
+.pane--s6acc .s6-bunc.is-selected { border-color: var(--ads-border-brand, #064cb0); }
+.pane--s6acc .s6-bun .s5-fopt__price { font-size: 17px; }
+.pane--s6acc .s6-bun .s5-fopt__unit--pt { position: static; width: auto; height: auto; clip-path: none; }
+.pane--s6acc .s6-bun .ads-choice__supporting:not(.s7f__btn) { font-size: 13px; line-height: 20px; }
+.pane--s6acc .s6-bun .s5-fopt__head + .ads-choice__supporting { margin-top: var(--ads-space-12, 12px); }
+.pane--s6acc .s6-bun__detail { margin: 0 var(--ads-space-16, 16px) var(--ads-space-4, 4px); }
+
+/* Room types: the selected room opens to its fares */
+.s7room { border: 1px solid var(--ads-border-default, #897f78); border-radius: 4px; background: var(--ads-background-surface-default, #fff); overflow: hidden; }
+.s7room.is-selected { border-color: var(--ads-border-brand, #064cb0); }
+.s7room.is-sold { opacity: .6; }
+.pane--s6acc .s7room > .s7f, .ds-next .pane--s6acc .s7room > .s7f { border: 0; border-radius: 0; opacity: 1; }
+.pane--s6acc .s7room:has(> .s7f > input:focus-visible) { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
+.pane--s6acc .s7room > .s7f:has(> input:focus-visible) { outline: 0; }
+.s7room__fares { display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); padding: var(--ads-space-16, 16px) 0 var(--ads-space-8, 8px); border-top: 1px solid var(--ads-border-brand, #064cb0); background: var(--ads-background-surface-default, #fff); }
+.s7room__fares > .s7hd, .s7room__fares > .s5-brk, .s7room__fares > .s6-prfare { margin-inline: var(--ads-space-16, 16px); }
+.s7car { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); min-width: 0; }
+.pane--s6acc .s7car__track { flex-direction: row; align-items: stretch; gap: var(--ads-space-16, 16px); min-width: 0; padding: 2px var(--ads-space-16, 16px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--ads-space-16, 16px); scrollbar-width: none; overscroll-behavior-x: contain; }
+.s7car__track::-webkit-scrollbar { display: none; }
+.pane--s6acc .s7car__track > .s7f { flex: 0 0 250px; scroll-snap-align: start; }
+.s7car__track .s7f__rules { margin-bottom: var(--ads-space-12, 12px); }
+.s7car__track .s7f__btn { margin-top: auto; }
+.s7car__ctl { display: flex; justify-content: center; gap: var(--ads-space-8, 8px); }
+.s7car__btn, .ds-next .s7car__btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; color: var(--ads-content-text-link, #064cb0); }
+.s7car__btn .ads-icon { width: 24px; height: 24px; }
+.s7all { display: flex; align-items: flex-start; gap: var(--ads-space-4, 4px); margin: 0; font-size: 12px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+.s7all .ads-icon { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.s7all b { font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.pane--s6acc .s6-lvls { margin: 0; }
+.s7hd .ads-link, .ds-next .s7hd .ads-link { margin-block: -12px; } /* keeps the 44px target without pushing the row apart */
+.pane--s6acc .ads-navbar__title, .ds-next .psheet .pane--s6acc .ads-navbar__title { font-size: 17px; font-weight: 600; }
+.pane--s6acc .s7rooms, .pane--s6acc .s7fares, .s7room, .s7room__fares { min-width: 0; max-width: 100%; }
+.s7room { box-sizing: border-box; }
+.ds-next .psheet .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title, .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title { font-size: 17px !important; line-height: 1.2 !important; }
+.device--ipad .s7band, .device--iphone.device--landscape .s7band { margin-inline: 0; }
+.device--ipad .s7band .s5k__head, .device--ipad .s7band .s5k__main, .device--ipad .s7band .s6-who { padding-inline: var(--ads-space-16, 16px); }
+/* Dark: the selected card is a deep blue, so its price, counts, links and icons use the primary text color */
+[data-theme="dark"] .pane--s6acc .s7f.is-selected .s5-fopt__price, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s5-fopt__left, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__bag, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__li > .ads-icon, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__bag > .ads-icon, [data-theme="dark"] .pane--s6acc .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-primary, #fff); }
+[data-theme="dark"] .s7f__btn.is-on { color: var(--ads-content-text-primary, #fff); }
+
 </style>
 </head>
 <body class="ads-root chrome-hidden">
@@ -13913,7 +14003,11 @@ SCR.s5fare = (r, ri) => {
   if (pr) snote('NMA-1819 (Pass Rider): one fare, selected with the class, bundle or room type, so there are no fare types. Business travel is $0; Leisure shows the retail fare, or the discounted fare within 1 hour of departure (NMA-1140). Never in points.');
   const saveTag = !pr && s5Saves(b, tr, cls) ? s5SaveTag() : '';
   const sumMode = fs.rule && s5dm() === 'summary', sumDiv = fs.combo ? 1 : (fs.rooms || seats), sumLab = fs.combo ? unitLabel : fs.rooms ? 'a room' : 'per traveler';
-  const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit">${sumMode ? sumLab : unitLabel}</span></span>`}</span>${saveTag}${n === fares[0][0] && tr.left[cls] && !multi ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}${s5FareRules(n, cls, s5Kind(tr)).map(x => `<span class="ads-choice__supporting">${x}</span>`).join('')}</span></label>`).join('');
+  // Figma Sprint 6 (1025:73038, 744:111753): each fare is a card with its name and price, its rules as a checklist, the
+  // baggage allowance as its own group, and a Select button. The card is still one radio in a group; the button is its visible state.
+  const fareLi = x => /carry-on|checked bag/.test(x) ? `<span class="ads-choice__supporting s7f__bag">${ic('luggage', 'ads-icon--sm')}Baggage allowance</span>${x.split(' · ').map(y => `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>${y.charAt(0).toUpperCase() + y.slice(1)}</span></span>`).join('')}` : `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>${x}</span></span>`;
+  const selBtn = on => `<span class="s7f__btn${on ? ' is-on' : ''}" aria-hidden="true">${on ? `${ic('check-circle', 'ads-icon--sm')}Selected` : 'Select'}</span>`;
+  const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt s7f${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit${(sumMode ? sumLab : unitLabel) === 'per traveler' ? ' s5-fopt__unit--pt' : ''}">${sumMode ? sumLab : unitLabel}</span></span>`}</span>${saveTag}${n === fares[0][0] && tr.left[cls] && !multi ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}<span class="s7f__rules">${s5FareRules(n, cls, s5Kind(tr)).map(fareLi).join('')}</span>${selBtn(n === pick)}</span></label>`).join('');
   const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && !sumMode && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : s5Cents(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
   const money = v => ptsAmt ? s5Price(b, Math.abs(v)) : s5Cents(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
   const blines = pr || !fs.rule || (!sumMode && !was) ? [] : fs.combo ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - pf[2])]] : s5RuleLines(b, tr, cls, fs.rooms ? fs.fares.find(f => f[0] === pick)[1] / fs.rooms : fs.fares.find(f => f[0] === pick)[1] / seats, fs.rooms, rtype);
@@ -13936,36 +14030,46 @@ SCR.s5fare = (r, ri) => {
   const noDrawer = s5CartMode(b); // both pricing options: a round trip shows its total once, with no expanding totals
   const tot = b.trip === 'rt' && leg === 'ret' && !noDrawer ? s5Drawer(b, 'ret', { cost: total }) : '';
   const lvl = s6Level(b, tr, r);
-  let foot = `${tot}${s6PointsRow(b)}${savAcc}<div class="calfoot s5-ffoot"><span><span class="s5-ffoot__label">${b.trip === 'rt' ? (leg === 'ret' ? 'Return' : 'Departure') : 'Price'}</span><b class="s5-ffoot__amt">${was}${savBar ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${money(sv.full)}</s> <span class="ads-sr-only">Now </span>${ic('discount', 'ads-icon--sm s5-ffoot__ic')}` : ''}${sv && sv.net < sv.full ? money(sv.net) : amount}</b><span class="s5-ffoot__sub">${s5PartyLine(b, fs.rooms)}${pr ? (b.prType === 'business' ? ', Pass Rider business travel' : ', Pass Rider fare') : saveTag ? (sv && sv.net < sv.full ? ', savings applied' : ', full price') : fs.rule ? (pf[2] < pf[1] ? ', discounts applied' : '') : total != null && !room ? (disc && np0(fares, cls) ? `, with ${esc(disc.label)}` : ', before discounts') : ''}</span></span><button class="ads-btn" type="button" data-a="cart-add" data-label="${esc(label)}" data-trip="${tr.id}" data-cls="${cls}" data-fare="${pick}"${combo ? ` data-combo="${combo.id}"` : ''}${rtype ? ` data-rtype="${rtype}"` : ''}${lvl.v ? ` data-lvl="${lvl.v}"` : ''}>Continue</button></div>`;
+  let foot = `${tot}${savAcc}<div class="calfoot s5-ffoot s7foot"><span><span class="s5-ffoot__label">${b.trip === 'rt' ? (leg === 'ret' ? 'Return' : 'Departure') : 'Price'}</span><b class="s5-ffoot__amt">${was}${savBar ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${money(sv.full)}</s> <span class="ads-sr-only">Now </span>${ic('discount', 'ads-icon--sm s5-ffoot__ic')}` : ''}${sv && sv.net < sv.full ? money(sv.net) : amount}</b><span class="s5-ffoot__sub">${s5PartyLine(b, fs.rooms)}${pr ? (b.prType === 'business' ? ', Pass Rider business travel' : ', Pass Rider fare') : saveTag ? (sv && sv.net < sv.full ? ', savings applied' : ', full price') : fs.rule ? (pf[2] < pf[1] ? ', discounts applied' : '') : total != null && !room ? (disc && np0(fares, cls) ? `, with ${esc(disc.label)}` : ', before discounts') : ''}</span></span><button class="ads-btn" type="button" data-a="cart-add" data-label="${esc(label)}" data-trip="${tr.id}" data-cls="${cls}" data-fare="${pick}"${combo ? ` data-combo="${combo.id}"` : ''}${rtype ? ` data-rtype="${rtype}"` : ''}${lvl.v ? ` data-lvl="${lvl.v}"` : ''}>Continue</button></div>`;
   if (noDrawer && b.trip === 'rt' && leg === 'ret' && total != null) {
     const tripSv = s5dm() === 'cart' && sv, legNet = sv && sv.net < sv.full ? sv.net : total, legFull = sv ? sv.full : total, net = tripSv ? sv.net : s5R2((s5LegCost(b, 'dep') || 0) + legNet), fullT = tripSv ? sv.full : s5R2((s5LegCost(b, 'dep', null, true) || 0) + legFull), strike = s5dm() === 'static' && fullT > net;
     foot = foot.replace(/<span class="s5-ffoot__label">[\s\S]*?<\/span><b class="s5-ffoot__amt">[\s\S]*?<\/b><span class="s5-ffoot__sub">[\s\S]*?<\/span>/, `<span class="s5-ffoot__label">Trip total</span><b class="s5-ffoot__amt">${strike ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${money(fullT)}</s> <span class="ads-sr-only">Now </span>${ic('discount', 'ads-icon--sm s5-ffoot__ic')}` : ''}${money(net)}</b><span class="s5-ffoot__sub">round trip, ${s5PartyLine(b, 0)}${fullT > net ? ', savings applied' : ''}</span>`);
   }
-  // What the selected class offers: the room types (direct trips), the rooms in a bundle, or the class's features
-  const about = hasRooms ? s5RoomPicker(b, tr, res, cls, null, rtypes, rtype, pr)
-    : bun ? '' : `<ul class="s5-cinfo">${(cls === 'Coach' && tr.unreserved ? ['Unreserved: sit in any open Coach seat', ...S5_CLASS_INFO.Coach.slice(1)] : S5_CLASS_INFO[cls]).map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`;
-  const fareSec = pr ? `<h3 class="ads-group__title s5-dsec">Fare</h3><div class="ads-summary s6-prfare"><p class="ads-summary__title">Pass Rider fare</p><p class="s5-fsum__route">${b.prType === 'business' ? 'Business travel: $0 for every class' : tr.prLate ? 'The discounted fare, within 1 hour of departure' : 'Retail fare, before your Pass Rider discount'}. It’s your only fare, so it’s selected with your ${multi ? 'bundle' : cls === 'Rooms' ? 'room type' : 'class'}.</p>${infoLink('s5-prpolicy', 'Pass Rider pricing')}</div>`
-    : `<fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Fare</legend>${opts}</fieldset>${brk}${infoLink('s5-fares', 'Compare fare types')}`;
-  const base = s5Hdr({ title: 'Accommodations', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s6acc', offlineText: 'You can view and change these options. Continuing needs a connection.', foot, footCls: 'ads-actionfooter',
-    body: `<p class="s5-head__meta">${s5v() === 'f1' ? '' : `${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)} · ${esc(s5Travelers(b))} `}${s5s6('Accommodations')}</p>
-      ${s6TripCard(b, tr, res)}
-      <div class="s6-sec"><div class="s6-sec__head"><h3 class="ads-group__title s5-dsec">Class of service</h3>${infoLink('s5-classes', 'Compare classes')}</div>${s6PriceNote(b, tr)}${s6ClassBtns(b, tr, res, cls, pr)}</div>
-      ${s6Notices(b, tr, res, cls, bun)}
-      ${multi ? s6BundlePicker(b, tr, res, cls, bundles, bun, pr) : ''}
-      <div class="s5-cpanel">${about}${lvl.html}${fareSec}</div>` }, b, res, leg, 'Accommodations');
-  if (base.trail) { base.trail = S5_CLOSE_BTN; base.titleBtn = { a: 's6-exit', label: 'Revise search' }; } // the pill asks before dropping the choices made here
+  // Seats: the fares stack in one column. Rooms: each room type is a card, and the selected one opens to its fares,
+  // side by side with Previous and Next (Figma 744:111753).
+  const fhead = `<div class="s7hd"><h3 class="s7hd__t" id="s7fare-h">Choose a fare</h3>${infoLink('s5-fares', 'Compare fares')}</div>`;
+  const prFare = `<div class="ads-summary s6-prfare"><p class="ads-summary__title">Pass Rider fare</p><p class="s5-fsum__route">${b.prType === 'business' ? 'Business travel: $0 for every class' : tr.prLate ? 'The discounted fare, within 1 hour of departure' : 'Retail fare, before your Pass Rider discount'}. It’s your only fare, so it’s selected with your ${multi ? 'bundle' : cls === 'Rooms' ? 'room type' : 'class'}.</p>${infoLink('s5-prpolicy', 'Pass Rider pricing')}</div>`;
+  const fset = cl => `<fieldset class="ads-fieldset s5-fset s7fares${cl}" aria-labelledby="s7fare-h">${opts}</fieldset>`;
+  const fareSec = pr ? `<div class="s7hd"><h3 class="s7hd__t">Fare</h3></div>${prFare}` : `${fhead}${fset('')}${brk}`;
+  const car = pr ? prFare : `${fhead}<div class="s7car">${fset(' s7car__track')}<div class="s7car__ctl" role="group" aria-label="Fares"><button class="ads-icon-btn s7car__btn" type="button" data-a="s7-fstep" data-d="-1" aria-label="Previous fare">${ic('chevron-left')}</button><button class="ads-icon-btn s7car__btn" type="button" data-a="s7-fstep" data-d="1" aria-label="Next fare">${ic('chevron-right')}</button></div></div>${brk}`;
+  const about = hasRooms ? s5RoomPicker(b, tr, res, cls, null, rtypes, rtype, pr, car) : '';
+  const base = { title: 'Fare selection', titleSub: '<span class="ads-sr-only">Accommodations</span>', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s5res pane--s5hdr pane--s6acc', offlineText: 'You can view and change these options. Continuing needs a connection.', foot, footCls: 'ads-actionfooter',
+    // The X leaves this booking for Fare Finder with the search kept, after asking (NMA-1815; the story leaves the control's label and icon to design)
+    trail: `<button class="ads-icon-btn s5-nbtn s5-nbtn--close" type="button" data-a="s6-exit" aria-label="Close and revise search">${ic('close')}</button>`,
+    body: `<h3 class="ads-sr-only">Accommodations: ${leg === 'ret' ? 'Return' : 'Departure'}, ${fmtShort(res.date)}</h3>
+      <div class="s7band">${s6TripCard(b, tr, res)}</div>
+      ${s6PointsRow(b)}${s6PriceNote(b, tr)}
+      <div class="s7card"><div class="s7card__sec"><div class="s7hd"><h3 class="s7hd__t">Choose class of service</h3>${infoLink('s5-classes', 'Compare classes')}</div>${s6ClassBtns(b, tr, res, cls, pr)}</div>
+      ${s6Notices(b, tr, res, cls, bun) || multi ? `<div class="s7card__sec">${s6Notices(b, tr, res, cls, bun)}${multi ? s6BundlePicker(b, tr, res, cls, bundles, bun, pr) : ''}</div>` : ''}
+      <div class="s7card__sec s5-cpanel">${about}${lvl.html}${hasRooms ? '' : fareSec}</div></div>` };
   return base;
 };
 
 // Room type choice: each type's total for the party (rooms needed × room price, or the combination total), its
 // capacity and features; sold-out types can't be chosen. What's included in every room follows.
-function s5RoomPicker(b, tr, res, cls, comboId, rtypes, rtype, pr) {
+function s5RoomPicker(b, tr, res, cls, comboId, rtypes, rtype, pr, inner = '') {
   const { n } = s5Party(b);
-  const card = ({ k, sold }) => { const t = S5_ROOM_TYPES[k], rooms = s5RoomsFor(b, k), tot = comboId != null ? (s5Combos(tr, res, cls, b, k)[comboId] || {}).total : s5RoomUnit(tr, k) * rooms, cb = comboId != null ? s5Combos(tr, res, cls, b, k)[comboId] : null, rr = !s5Strikes(b) ? null : cb ? { full: cb.total, net: cb.net } : s5RuleTotal(b, tr, 'Rooms', s5RoomUnit(tr, k), rooms);
-    return `<label class="ads-choice ads-radio s5-fopt s5-room${k === rtype ? ' is-selected' : ''}${sold ? ' is-sold' : ''}" for="s5r-${k}"><input type="radio" name="s5rtype" id="s5r-${k}" data-a="s5-rtype" data-v="${k}" ${k === rtype ? 'checked' : ''} ${sold ? 'disabled' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${t.name}</span><span class="s5-fopt__price">${sold ? 'Sold out' : pr ? `${b.prType === 'business' ? '$0' : s5Cents(s5RoomUnit(tr, k) * rooms)} <span class="s5-fopt__unit">for ${s5Plural(rooms, 'room')}</span>` : `${rr ? s5StrikeV(b, rr.full, rr.net) : s5Price(b, tot)} <span class="s5-fopt__unit">${comboId != null ? 'trip total, ' : ''}for ${s5Plural(rooms, 'room')}</span>`}</span></span>${!sold && !pr && s5Saves(b, tr, 'Rooms') ? s5SaveTag() : ''}${!sold && s6RoomLeft(tr, k) ? `<span class="ads-choice__supporting s5-fopt__left">${s6RoomLeft(tr, k)}</span>` : ''}${k === 'accessible' && s6Pwd(b) ? '<span class="ads-choice__supporting s6-room__auto">Selected for you because a traveler has a disability</span>' : ''}<span class="ads-choice__supporting">${t.cap}</span>${t.feats.map(f => `<span class="ads-choice__supporting">${f}</span>`).join('')}${rooms > 1 && !sold ? `<span class="ads-choice__supporting s5-room__need">${s5Plural(n, 'traveler')} need ${rooms} ${t.name}s</span>` : ''}</span></label>`; };
-  return `<fieldset class="ads-fieldset s5-fset"><legend class="ads-group__title s5-dsec">Room type</legend>${rtypes.map(card).join('')}</fieldset>
-    <h4 class="s5-dsec s5-roomall">Included in all rooms</h4><ul class="s5-cinfo">${S5_ROOMS_ALL.map(x => `<li>${ic('check', 'ads-icon--sm')}${x}</li>`).join('')}</ul>`;
+  const icon = f => /wheelchair/i.test(f) ? 'wheelchair-space' : /restroom|shower|sink/i.test(f) ? 'toilet' : 'bedroom';
+  const li = (i, x, c = '') => `<span class="ads-choice__supporting s7f__li${c}">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
+  const card = ({ k, sold }) => { const t = S5_ROOM_TYPES[k], rooms = s5RoomsFor(b, k), tot = comboId != null ? (s5Combos(tr, res, cls, b, k)[comboId] || {}).total : s5RoomUnit(tr, k) * rooms, cb = comboId != null ? s5Combos(tr, res, cls, b, k)[comboId] : null, rr = !s5Strikes(b) ? null : cb ? { full: cb.total, net: cb.net } : s5RuleTotal(b, tr, 'Rooms', s5RoomUnit(tr, k), rooms), sel = k === rtype;
+    return `<div class="s7room${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}"><label class="ads-choice ads-radio s5-fopt s5-room s7f${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}" for="s5r-${k}"><input type="radio" name="s5rtype" id="s5r-${k}" data-a="s5-rtype" data-v="${k}" ${sel ? 'checked' : ''} ${sold ? 'disabled' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${t.name}</span><span class="s5-fopt__price">${sold ? 'Sold out' : pr ? `${b.prType === 'business' ? '$0' : s5Cents(s5RoomUnit(tr, k) * rooms)} <span class="s5-fopt__unit">for ${s5Plural(rooms, 'room')}</span>` : `${rr ? s5StrikeV(b, rr.full, rr.net) : s5Price(b, tot)} <span class="s5-fopt__unit">${comboId != null ? 'trip total, ' : ''}for ${s5Plural(rooms, 'room')}</span>`}</span></span>${!sold && !pr && s5Saves(b, tr, 'Rooms') ? s5SaveTag() : ''}${!sold && s6RoomLeft(tr, k) ? `<span class="ads-choice__supporting s5-fopt__left">${s6RoomLeft(tr, k)}</span>` : ''}${k === 'accessible' && s6Pwd(b) ? '<span class="ads-choice__supporting s6-room__auto">Selected for you because a traveler has a disability</span>' : ''}<span class="s7f__rules">${li('people', t.cap)}${t.feats.map(f => li(icon(f), f)).join('')}${rooms > 1 && !sold ? li('bedroom', `${s5Plural(n, 'traveler')} need ${rooms} ${t.name}s`, ' s5-room__need') : ''}</span></span></label>${sel && inner ? `<div class="s7room__fares">${inner}</div>` : ''}</div>`; };
+  return `<div class="s7hd"><h3 class="s7hd__t" id="s7room-h">Choose a room type</h3>${infoLink('s5-classes', 'Compare room types')}</div><fieldset class="ads-fieldset s5-fset s7rooms" aria-labelledby="s7room-h">${rtypes.map(card).join('')}</fieldset>
+    <p class="s7all">${ic('cafe', 'ads-icon--sm')}<span><b class="s5-roomall">Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</span></p>`;
 }
+// Fares inside a room card sit side by side: Previous and Next move one card, and the place is kept when a fare is chosen
+A['s7-fstep'] = t => { const tr = t.closest('.s7car').querySelector('.s7car__track'), c = tr.querySelector('.s7f'); tr.scrollBy({ left: +t.dataset.d * (c.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+{ const pick = A['s5-pick'];
+  if (pick) A['s5-pick'] = (t, ri) => { const tk = t.closest('.s7car__track'), x = tk ? tk.scrollLeft : null; const out = pick(t, ri); if (x != null) { const n = document.querySelector('#device .pane:last-child .s7car__track'); if (n) n.scrollLeft = x; } return out; }; }
 // Sprint 6: choosing classes, room types and fare types, and the trip summary, are out of scope for Sprint 5
 const s5S6 = () => `<div class="s5-s6">${alertBox('warning', 'Sprint 6 · Out of scope for Sprint 5', 'Classes, room types and fare types are now chosen on Accommodations (Sprint 6). This trip summary isn’t designed yet; it’s shown here to complete the flow.')}</div>`;
 const np0 = (fares, cls) => cls !== 'Rooms' && fares.some(f => f[2] != null && f[2] !== f[1]);
@@ -14140,9 +14244,9 @@ function s6BundlePicker(b, tr, res, cls, bundles, bun, pr) {
     const rt = c.rtype && S5_ROOM_TYPES[c.rtype];
     // Room content stays available inside a bundle (NMA-1715 AC#7, design note): the room type and what every room includes
     const rooms = rt ? `<details class="ads-accordion ads-accordion--sm s6-bun__more"><summary>About the ${rt.name}${ic('chevron-down')}</summary><div class="ads-accordion__panel"><p>${rt.cap}. ${rt.feats.join('. ')}.</p><p><b>Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</p></div></details>` : '';
-    return `<div class="s6-bunc${sel ? ' is-selected' : ''}"><label class="ads-choice ads-radio s5-fopt s6-bun${sel ? ' is-selected' : ''}" for="${id}"><input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${esc(c.title)}</span><span class="s5-fopt__price">${price}</span></span>${c.segs.map(s => `<span class="ads-choice__supporting">${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${s5SegQty(b, s.cls, c.rtype)}</span>`).join('')}</span></label>${sel ? `<div class="s6-bun__detail">${rooms}<details class="ads-accordion ads-accordion--sm s6-bun__more"><summary>Amenities by segment${ic('chevron-down')}</summary><div class="ads-accordion__panel">${c.segs.map(s => `<p><b>${s.from.code} → ${s.to.code}, ${s.cls === 'Rooms' && rt ? rt.name : s5ClsName(s.cls)}:</b> ${S5_EXP[s.cls].short}</p>`).join('')}</div></details></div>` : ''}</div>`;
+    return `<div class="s6-bunc${sel ? ' is-selected' : ''}"><label class="ads-choice ads-radio s5-fopt s7f s6-bun${sel ? ' is-selected' : ''}" for="${id}"><input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${esc(c.title)}</span><span class="s5-fopt__price">${price}</span></span>${c.segs.map(s => `<span class="ads-choice__supporting">${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${s5SegQty(b, s.cls, c.rtype)}</span>`).join('')}<span class="s7f__btn${sel ? ' is-on' : ''}" aria-hidden="true">${sel ? `${ic('check-circle', 'ads-icon--sm')}Selected` : 'Select'}</span></span></label>${sel ? `<div class="s6-bun__detail">${rooms}<details class="ads-accordion ads-accordion--sm s6-bun__more"><summary>Amenities by segment${ic('chevron-down')}</summary><div class="ads-accordion__panel">${c.segs.map(s => `<p><b>${s.from.code} → ${s.to.code}, ${s.cls === 'Rooms' && rt ? rt.name : s5ClsName(s.cls)}:</b> ${S5_EXP[s.cls].short}</p>`).join('')}</div></details></div>` : ''}</div>`;
   };
-  return `<fieldset class="ads-fieldset s5-fset s6-buns"><legend class="ads-group__title s5-dsec">Bundle</legend><p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This trip has ${tr.segs} segments. A bundle sets the class${cls === 'Rooms' ? ' and room type' : ''} on each one, and one fare covers them all.</span></p>${bundles.map(card).join('')}</fieldset>`;
+  return `<fieldset class="ads-fieldset s5-fset s6-buns"><legend class="s7hd__t s7hd__t--lg">Choose a bundle</legend><p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This trip has ${tr.segs} segments. A bundle sets the class${cls === 'Rooms' ? ' and room type' : ''} on each one, and one fare covers them all.</span></p>${bundles.map(card).join('')}</fieldset>`;
 }
 A['s6-bundle'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; pendingFocus = `#s6b-${t.dataset.v}`; render(); };
 

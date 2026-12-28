@@ -65,3 +65,93 @@
 .s7ad__row { min-height: 44px; }
 .s7st__chg { flex: none; white-space: nowrap; }
 .s7st .ads-summary__title { font-size: var(--ads-type-body-size, 16px); line-height: 22px; }
+
+/* ---------- Sprint 6 Accommodations: Figma 1025:73038 (seats, fares in one column) and 744:111753 (rooms, fares side by side) ---------- */
+.pane--s6acc .pane__body { gap: 0; padding-top: 0; }
+.pane--s6acc .ads-navbar__sub { height: 0; padding: 0; margin: 0; }
+.s7band { margin: 0 calc(-1 * var(--ads-space-20, 20px)); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s7band .s6-trip { margin: 0; }
+.pane--s6acc .s7band .s5k, .ds-next .pane--s6acc .s7band .s5k { border: 0; border-radius: 0; box-shadow: none; background: none; }
+.s7band .s5k__head { padding-inline: var(--ads-space-20, 20px); }
+.s7band .s5k__main { padding-inline: var(--ads-space-20, 20px); }
+.s7band .s6-who { margin: 0; padding: 0 var(--ads-space-20, 20px) var(--ads-space-12, 12px); }
+.pane--s6acc .s6-pts { margin-top: var(--ads-space-12, 12px); padding: var(--ads-space-12, 12px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.pane--s6acc .s6-note { margin: var(--ads-space-16, 16px) 0; }
+.s7card { border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.s7card__sec { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding: var(--ads-space-16, 16px); }
+.s7card__sec + .s7card__sec { border-top: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s7card__sec:empty { display: none; }
+.s7hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
+.s7hd__t { margin: 0; padding: 0; font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
+.s7hd__t--lg { margin-bottom: var(--ads-space-12, 12px); }
+.s7hd .ads-link, .ds-next .s7hd .ads-link { flex: none; font-size: 13px; font-weight: 400; line-height: 1.5; }
+.s7card .s6-notices, .s7card .s6-buns { margin: 0; }
+.s7card .s5-cpanel { gap: var(--ads-space-12, 12px); }
+
+/* Fare, bundle and room cards: name and price, a checklist, and a Select button that shows the radio's state */
+.pane--s6acc .s7fares, .pane--s6acc .s7rooms { gap: var(--ads-space-16, 16px); }
+.pane--s6acc .s7f, .ds-next .pane--s6acc .s7f { position: relative; display: flex; min-height: 0; padding: 0; border: 1px solid var(--ads-border-default, #897f78); border-radius: 4px; background: var(--ads-background-surface-default, #fff); cursor: pointer; }
+.pane--s6acc .s7f.is-selected, .ds-next .pane--s6acc .s7f.is-selected { border-color: var(--ads-border-brand, #064cb0); background: var(--ads-background-surface-selected, #ddedfc); }
+.pane--s6acc .s7f > input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.pane--s6acc .s7f > .ads-choice__control { display: none; }
+.pane--s6acc .s7f:has(> input:focus-visible) { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
+.pane--s6acc .s7f > .ads-choice__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; padding: var(--ads-space-16, 16px); }
+.pane--s6acc .s7f .s5-fopt__head { align-items: flex-start; gap: var(--ads-space-8, 8px); font-size: 17px; line-height: 1.2; color: var(--ads-content-text-primary, #051231); }
+.pane--s6acc .s7f .s5-fopt__price { font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--ads-content-text-link, #064cb0); }
+.pane--s6acc .s7f .s5-fopt__unit { margin-top: 2px; font-size: 12px; line-height: 1.5; }
+.pane--s6acc .s7f .s5-fopt__unit--pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* said once, above the classes */
+.pane--s6acc .s7f .s5-fopt__left { margin-top: var(--ads-space-8, 8px); font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-link, #064cb0); }
+.pane--s6acc .s7f .s5-fopt__save, .pane--s6acc .s7f .s6-room__auto { margin-top: var(--ads-space-8, 8px); font-size: 12px; line-height: 1.5; }
+.s7f__rules { display: flex; flex-direction: column; margin-top: var(--ads-space-16, 16px); }
+.s7f__rules:empty { display: none; }
+.s7f__li, .s7f__bag { display: flex; align-items: flex-start; gap: var(--ads-space-4, 4px); min-height: 24px; padding: 2px 0; box-sizing: border-box; font-size: 13px; line-height: 20px; color: var(--ads-content-text-primary, #051231); }
+.s7f__li > .ads-icon, .s7f__bag > .ads-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ads-content-text-link, #064cb0); }
+.s7f__bag { margin-top: var(--ads-space-8, 8px); color: var(--ads-content-text-info, #1166d7); }
+.s7f__btn { display: flex; align-items: center; justify-content: center; gap: var(--ads-space-8, 8px); height: 36px; margin-top: var(--ads-space-12, 12px); box-sizing: border-box; border: 1px solid var(--ads-border-brand, #064cb0); border-radius: 4px; background: var(--ads-background-surface-default, #fff); font-size: 13px; font-weight: 600; line-height: 1; color: var(--ads-content-text-link-hover, #073b8f); }
+.s7f__btn.is-on { background: var(--ads-background-interactive-secondary-active, #bbdaf9); }
+.s7f__btn .ads-icon { width: 16px; height: 16px; }
+.pane--s6acc .s7f.is-sold { cursor: default; }
+.pane--s6acc .s7f.is-sold .s5-fopt__price { font-size: 13px; color: var(--ads-content-text-secondary, #534b45); }
+
+/* Bundles keep one border around the card and its details */
+.pane--s6acc .s6-bunc > .s7f, .ds-next .pane--s6acc .s6-bunc > .s7f { border: 0; background: none; }
+.pane--s6acc .s6-bunc { border-color: var(--ads-border-default, #897f78); }
+.pane--s6acc .s6-bunc.is-selected { border-color: var(--ads-border-brand, #064cb0); }
+.pane--s6acc .s6-bun .s5-fopt__price { font-size: 17px; }
+.pane--s6acc .s6-bun .s5-fopt__unit--pt { position: static; width: auto; height: auto; clip-path: none; }
+.pane--s6acc .s6-bun .ads-choice__supporting:not(.s7f__btn) { font-size: 13px; line-height: 20px; }
+.pane--s6acc .s6-bun .s5-fopt__head + .ads-choice__supporting { margin-top: var(--ads-space-12, 12px); }
+.pane--s6acc .s6-bun__detail { margin: 0 var(--ads-space-16, 16px) var(--ads-space-4, 4px); }
+
+/* Room types: the selected room opens to its fares */
+.s7room { border: 1px solid var(--ads-border-default, #897f78); border-radius: 4px; background: var(--ads-background-surface-default, #fff); overflow: hidden; }
+.s7room.is-selected { border-color: var(--ads-border-brand, #064cb0); }
+.s7room.is-sold { opacity: .6; }
+.pane--s6acc .s7room > .s7f, .ds-next .pane--s6acc .s7room > .s7f { border: 0; border-radius: 0; opacity: 1; }
+.pane--s6acc .s7room:has(> .s7f > input:focus-visible) { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
+.pane--s6acc .s7room > .s7f:has(> input:focus-visible) { outline: 0; }
+.s7room__fares { display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); padding: var(--ads-space-16, 16px) 0 var(--ads-space-8, 8px); border-top: 1px solid var(--ads-border-brand, #064cb0); background: var(--ads-background-surface-default, #fff); }
+.s7room__fares > .s7hd, .s7room__fares > .s5-brk, .s7room__fares > .s6-prfare { margin-inline: var(--ads-space-16, 16px); }
+.s7car { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); min-width: 0; }
+.pane--s6acc .s7car__track { flex-direction: row; align-items: stretch; gap: var(--ads-space-16, 16px); min-width: 0; padding: 2px var(--ads-space-16, 16px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--ads-space-16, 16px); scrollbar-width: none; overscroll-behavior-x: contain; }
+.s7car__track::-webkit-scrollbar { display: none; }
+.pane--s6acc .s7car__track > .s7f { flex: 0 0 250px; scroll-snap-align: start; }
+.s7car__track .s7f__rules { margin-bottom: var(--ads-space-12, 12px); }
+.s7car__track .s7f__btn { margin-top: auto; }
+.s7car__ctl { display: flex; justify-content: center; gap: var(--ads-space-8, 8px); }
+.s7car__btn, .ds-next .s7car__btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; color: var(--ads-content-text-link, #064cb0); }
+.s7car__btn .ads-icon { width: 24px; height: 24px; }
+.s7all { display: flex; align-items: flex-start; gap: var(--ads-space-4, 4px); margin: 0; font-size: 12px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
+.s7all .ads-icon { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.s7all b { font-weight: 600; color: var(--ads-content-text-primary, #051231); }
+.pane--s6acc .s6-lvls { margin: 0; }
+.s7hd .ads-link, .ds-next .s7hd .ads-link { margin-block: -12px; } /* keeps the 44px target without pushing the row apart */
+.pane--s6acc .ads-navbar__title, .ds-next .psheet .pane--s6acc .ads-navbar__title { font-size: 17px; font-weight: 600; }
+.pane--s6acc .s7rooms, .pane--s6acc .s7fares, .s7room, .s7room__fares { min-width: 0; max-width: 100%; }
+.s7room { box-sizing: border-box; }
+.ds-next .psheet .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title, .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title { font-size: 17px !important; line-height: 1.2 !important; }
+.device--ipad .s7band, .device--iphone.device--landscape .s7band { margin-inline: 0; }
+.device--ipad .s7band .s5k__head, .device--ipad .s7band .s5k__main, .device--ipad .s7band .s6-who { padding-inline: var(--ads-space-16, 16px); }
+/* Dark: the selected card is a deep blue, so its price, counts, links and icons use the primary text color */
+[data-theme="dark"] .pane--s6acc .s7f.is-selected .s5-fopt__price, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s5-fopt__left, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__bag, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__li > .ads-icon, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__bag > .ads-icon, [data-theme="dark"] .pane--s6acc .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-primary, #fff); }
+[data-theme="dark"] .s7f__btn.is-on { color: var(--ads-content-text-primary, #fff); }
