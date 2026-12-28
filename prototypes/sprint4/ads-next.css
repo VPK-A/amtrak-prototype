@@ -1155,3 +1155,6 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ds-next .ads-toast--error { background: var(--ads-color-red-700); }
 /* A chosen type with no follow-up questions (I do not need assistance): no space reserved below the label */
 .ds-next .assist-opt.is-selected:not(:has(> .assist-branch)) { padding-bottom: 0; }
+
+/* NMA-697 BR3: the coupon terms link leaves the app, so it carries the external icon */
+.cpn-termslink .ads-icon { width: 14px; height: 14px; margin-inline-start: 4px; vertical-align: -2px; }

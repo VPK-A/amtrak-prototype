@@ -61,8 +61,17 @@ function codeFormatError(b) {
 // Placeholder for the Pass Rider policy (built later, NMA-1081)
 // NMA-21 design request: Privacy Policy placeholder on the Change email pages (URL and content to be confirmed)
 INFO['privacy-policy'] = { title: 'Privacy policy', body: () => `<div class="info-pending"><b>Privacy policy</b><span>Content pending</span></div><p class="info-draft">Placeholder. The Amtrak Privacy Policy link will open here.</p>` };
-// NMA-697 BR3 AC1-AC2: coupon Terms and Conditions (content from AEM; placeholder until it is supplied)
-INFO['coupon-terms'] = { title: 'Terms and conditions', body: () => `<div class="info-pending"><b>Coupon terms and conditions</b><span>Content pending</span></div><p class="info-draft">Placeholder. The coupon Terms and Conditions come from AEM.</p>` };
+// NMA-697 BR3 AC1-AC2: coupon Terms and Conditions open an external web page (confirmed 28 Dec 2026); its address comes from
+// AEM. Until the address is supplied here, the prototype shows a placeholder for leaving the app, as Open settings does.
+const COUPON_TERMS_URL = '';
+const couponTermsLink = label => `<button class="ads-link ads-link--sm linkbtn cpn-termslink" type="button" role="link" data-a="coupon-terms">${label}<span class="ads-sr-only">, opens a web page</span>${ic('external', 'ads-icon--sm')}</button>`;
+A['coupon-terms'] = () => {
+  if (V().net === 'offline') { toast('You’re offline. Connect to view the coupon terms.', 'error'); return; }
+  track('CouponTermsTap', { entryPoint: 'profile' });
+  if (COUPON_TERMS_URL) { window.open(COUPON_TERMS_URL, '_blank', 'noopener'); return; }
+  nav().native = { kind: 'web' }; pendingFocus = '.native [data-native]'; render();
+};
+A['native-web'] = () => { nav().native = null; pendingFocus = '[data-a="coupon-terms"]'; render(); };
 INFO['pr-policy'] = { title: 'Pass Rider policy', body: () => `<div class="info-pending"><b>Pass Rider policy</b><span>Content pending</span></div>` };
 
 // ---------- Booking type (NMA-622, 623, 1016) ----------
