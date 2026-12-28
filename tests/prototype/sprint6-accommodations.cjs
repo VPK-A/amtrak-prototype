@@ -196,12 +196,11 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await stack() === 'ff>handoff>s5faredep' && /offline/i.test(await toastTxt()), 'offline: Continue shows a no-connection message and stays');
   await p.locator(L + '.s6-trip [data-a="s5-trip-open"]').click(); await w(400);
   ok(await stack() === 'ff>handoff>s5faredep' && /offline/i.test(await toastTxt()), 'NMA-1712 offline: Trip details need a connection');
-  await p.locator(L + '[data-a="s6-exit"]').click(); await w(400);
-  ok(/Revise your search\?/.test(await dlg()), 'AC#1 the pencil asks before leaving the booking');
-  await dlgBtn('Stay here');
-  ok(await stack() === 'ff>handoff>s5faredep', 'Stay here keeps Accommodations');
-  await p.locator(L + '[data-a="s6-exit"]').click(); await w(400); await dlgBtn('Revise search');
-  ok(await stack() === 'ff' && await ev(() => D().booking.from === 'NYP' && D().booking.to === 'WAS' && !Object.keys(D().s5sel || {}).length), 'AC#1 Revise search (offline too): Fare Finder with the search kept, the choices dropped');
+  await p.locator(L + '.ads-navbar [data-a="back"]').first().click(); await w(400); await p.locator(L + '.ads-navbar__pill[data-a="s5-edit"]').click(); await w(400);
+  ok(await stack() === 'ff' && await ev(() => D().booking.from === 'NYP' && D().booking.to === 'WAS'), 'AC#1 Revise search (offline too): Back, then the results header, to Fare Finder with the search kept');
+  await ev(() => { V().net = 'online'; render(); }); await open(); await find(); await cls('t1', 'Coach');
+  await p.locator(L + '.ads-navbar .s5-nbtn--close').click(); await w(500);
+  ok(await ev(() => !sheet() && !nav().dialog && nav().tab === 'book' && D().booking.from === 'NYP'), 'X closes the booking, with no question, and the search is kept');
   await ev(() => { V().net = 'online'; render(); });
   await open(); await find(); await cls('t1', 'Coach');
   await p.locator(L + '.ads-navbar [data-a="back"]').first().click(); await w(400);

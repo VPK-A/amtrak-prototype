@@ -1088,7 +1088,7 @@ SCR.s5fare = (r, ri) => {
   const seats = travelerCount(b), room = fs.rooms > 0, total = price == null ? null : fs.total(price);
   const unitLabel = fs.unit === 'party' ? `total ${s5PartyLine(b, fs.rooms)}` : fs.unit === 'room' ? 'a room' : 'per traveler';
   const label = `${stLabel(b.from)} → ${stLabel(b.to)}, ${fmtShort(b.dep)}`;
-  snote('Accommodations (Sprint 6, approved 2026-12-04): NMA-1772 opens it from a class on the results with that class selected and its lowest fare selected (a default, not a booking). NMA-1712: the trip card from the results and the number of travelers; the card opens Trip details (route and amenities), which needs a connection. NMA-1713 and NMA-1819: the classes look and behave as on the results (from-price, Sale, low inventory, Sold out can’t be chosen; classes not offered aren’t shown). NMA-1815: Back returns to the results of this leg; the pencil goes back to Fare Finder with the search kept and drops the choices made here. Offline: everything can be viewed and changed, but Continue and Trip details need a connection.');
+  snote('Accommodations (Sprint 6, approved 2026-12-04): NMA-1772 opens it from a class on the results with that class selected and its lowest fare selected (a default, not a booking). NMA-1712: the trip card from the results and the number of travelers; the card opens Trip details (route and amenities), which needs a connection. NMA-1713 and NMA-1819: the classes look and behave as on the results (from-price, Sale, low inventory, Sold out can’t be chosen; classes not offered aren’t shown). NMA-1815: Back returns to the results of this leg; X closes the booking; the search is revised from the results. Offline: everything can be viewed and changed, but Continue and Trip details need a connection.');
   if (pr) snote('NMA-1819 (Pass Rider): one fare, selected with the class, bundle or room type, so there are no fare types. Business travel is $0; Leisure shows the retail fare, or the discounted fare within 1 hour of departure (NMA-1140). Never in points.');
   const saveTag = !pr && s5Saves(b, tr, cls) ? s5SaveTag() : '';
   const sumMode = fs.rule && s5dm() === 'summary', sumDiv = fs.combo ? 1 : (fs.rooms || seats), sumLab = fs.combo ? unitLabel : fs.rooms ? 'a room' : 'per traveler';
@@ -1133,8 +1133,8 @@ SCR.s5fare = (r, ri) => {
   const car = pr ? prFare : `${fhead}<div class="s7car">${fset(' s7car__track')}<div class="s7car__ctl" role="group" aria-label="Fares"><button class="ads-icon-btn s7car__btn" type="button" data-a="s7-fstep" data-d="-1" aria-label="Previous fare">${ic('chevron-left')}</button><button class="ads-icon-btn s7car__btn" type="button" data-a="s7-fstep" data-d="1" aria-label="Next fare">${ic('chevron-right')}</button></div></div>${brk}`;
   const about = hasRooms ? s5RoomPicker(b, tr, res, cls, null, rtypes, rtype, pr, car) : '';
   const base = { title: 'Fare selection', titleSub: '<span class="ads-sr-only">Accommodations</span>', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s5res pane--s5hdr pane--s6acc', offlineText: 'You can view and change these options. Continuing needs a connection.', foot, footCls: 'ads-actionfooter',
-    // The X leaves this booking for Fare Finder with the search kept, after asking (NMA-1815; the story leaves the control's label and icon to design)
-    trail: `<button class="ads-icon-btn s5-nbtn s5-nbtn--close" type="button" data-a="s6-exit" aria-label="Close and revise search">${ic('close')}</button>`,
+    // X closes the booking; the search is revised from the results (NMA-1815)
+    trail: S5_CLOSE_BTN,
     body: `<h3 class="ads-sr-only">Accommodations: ${leg === 'ret' ? 'Return' : 'Departure'}, ${fmtShort(res.date)}</h3>
       <div class="s7band">${s6TripCard(b, tr, res)}</div>
       ${s6PointsRow(b)}${s6PriceNote(b, tr)}
