@@ -243,3 +243,55 @@
 /* Section headers pin while rows scroll under them: the sunken surface is see-through in dark, so it sits on the card color */
 .ds-next.device.device--m .psheet .ss-v2 .ss-card .ads-stationrow__header { background: linear-gradient(var(--ads-background-surface-sunken), var(--ads-background-surface-sunken)) var(--ads-background-surface-default); }
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow { padding-inline: 16px; }
+
+/* ---------- Minicart user test: savings drawers V1 and V2 (Figma 1088:123184) ---------- */
+.sv { font-size: 13px; color: var(--ads-content-text-primary, #051231); }
+.sv__sum { display: flex; align-items: flex-start; list-style: none; }
+.sv__sum::-webkit-details-marker { display: none; }
+summary.sv__sum { cursor: pointer; }
+summary.sv__sum:focus-visible { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; border-radius: 2px; }
+.sv__lab { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; line-height: 17px; white-space: nowrap; }
+.sv .ads-icon--discount { width: 16px; height: 16px; flex: none; color: var(--ads-content-icon-success, #1d7e38); }
+.sv__chev { flex: none; width: 16px; height: 16px; margin-inline-start: 12px; color: var(--ads-content-icon-primary, #051231); }
+.sv__d[open] .sv__chev { transform: rotate(180deg); }
+.sv__sub, .sv .s5-ffoot__sub { font-size: 12px; line-height: 16px; color: var(--ads-content-text-secondary, #534b45); }
+.sv .s5-was { font-size: inherit; font-weight: 400; color: var(--ads-content-text-secondary, #534b45); }
+/* the rows: 25px apart */
+.sv__list { margin: 0; }
+.sv__row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; line-height: 17px; }
+.sv__row dt { min-width: 0; margin: 0; } .sv__row dd { flex: none; margin: 0; text-align: right; }
+.sv__row--off dt { color: var(--ads-content-text-secondary, #534b45); }
+.sv__row--off dd, .sv__save { color: var(--ads-content-text-success, #1d7e38); }
+.sv .s5-brk__note { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--ads-content-text-secondary, #534b45); }
+/* the trip total beside Continue */
+.sv__foot { gap: 20px; align-items: center; }
+.sv__foot .sv__info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sv .s5-ffoot__label { font-size: 13px; font-weight: 600; line-height: 17px; color: var(--ads-content-text-secondary, #534b45); }
+.sv .s5-ffoot__amt { font-size: 20px; font-weight: 600; line-height: 22px; color: var(--ads-content-text-primary, #051231); }
+.sv .sv__foot .ads-btn { flex: 0 0 148px; width: 148px; min-width: 0; margin: 0; }
+.sv__d { border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.sv__d + .sv__foot { margin-top: 8px; }
+.sv__d[open] { padding-bottom: 9px; }
+/* V1: the trip total is the drawer's handle; closed, Continue takes the full width */
+.sv--v1 .sv__amt { margin-inline-start: auto; text-align: right; }
+.sv--v1 .sv__line { display: flex; align-items: center; justify-content: flex-end; gap: 4px; line-height: 22px; }
+.sv--v1 .sv__line b { font-size: 20px; font-weight: 600; }
+.sv--v1 .sv__sub { display: block; padding-top: 2px; }
+.sv--v1 .sv__chev { margin-top: 14px; }
+.sv--v1 .sv__d:not([open]) { padding-bottom: 8px; }
+.sv--v1 .sv__list { padding-top: 12px; }
+.sv--v1.sv--none .sv__foot, .sv--v1 .sv__d:not([open]) + .sv__foot { margin-top: 12px; }
+.sv--v1.sv--none .sv__info, .sv--v1 .sv__d:not([open]) + .sv__foot .sv__info { display: none; }
+.sv--v1.sv--none .sv__foot .ads-btn, .sv--v1 .sv__d:not([open]) + .sv__foot .ads-btn { flex: 1 1 100%; width: 100%; }
+.sv--v1 .sv__d:not([open]) + .sv__foot { margin-top: 15px; }
+/* V2: the total savings is the handle */
+.sv--v2 .sv__sum { align-items: center; min-height: 34px; padding-top: 2px; box-sizing: border-box; }
+.sv--v2 .sv__save { margin-inline-start: auto; font-weight: 600; }
+.sv--v2 .sv__chev { margin-inline-start: 4px; }
+.sv--v2 .sv__list { padding-top: 4px; }
+.sv--v2.sv--none .sv__foot .ads-btn { flex-basis: 169px; width: 169px; }
+.sv__list { max-height: 250px; overflow-y: auto; } /* a larger party scrolls; the last row shows cut in half, as the cue */
+.sv--v2 .sv__list { max-height: 242px; }
+/* On the selected card's blue the green line is under 4.5:1, so its text is the primary color and only the icon stays green */
+[data-theme="light"] .pane--s6acc .s7f.is-selected .s5-fopt__save { color: var(--ads-content-text-primary, #051231); }
+[data-theme="light"] .pane--s6acc .s7f.is-selected .s5-fopt__save .ads-icon { color: var(--ads-content-icon-success, #1d7e38); }

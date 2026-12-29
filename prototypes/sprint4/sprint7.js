@@ -22,6 +22,8 @@ const S7_CHG = [['ok', 'Seat change succeeds'], ['fail', 'Seat change fails']];
   const wire = (id, opts, key) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); el.value = TB[key] || opts[0][0]; el.addEventListener('change', e => { TB[key] = e.target.value; render(); }); };
   wire('tbS6bun', S6_BUN, 's6bun'); wire('tbS7pb', S7_PB, 's7pb'); wire('tbS7sc', S7_SC, 's7sc'); wire('tbS7chg', S7_CHG, 's7chg');
   const btn = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  // The travelers in the Figma minicart screens: an adult with the military discount, a senior, and a 10% promo code
+  btn('tbSvEx', () => { const b = D().booking; b.pax = { adult: 1, senior: 1, ya: 0, youth: 0, child: 0, infant: 0 }; b.disc = 'military'; b.pay = 'cash'; b.code = clone(PROMO_CODES.find(c => c.code === 'T100')); b.codeText = 'T100'; b.codeState = 'applied'; render(); toast('Example loaded: military adult, senior and a 10% promo code. Choose a seat to see the savings.', 'success'); });
   btn('tbS7idle', () => { if (!s7InJourney()) { toast('Find trains first: the timeout only applies while booking.', 'info'); return; } s7Warn(); });
   btn('tbS7gone', () => { if (!s7InJourney()) { toast('Find trains first: the timeout only applies while booking.', 'info'); return; } s7Expire(); });
 })();

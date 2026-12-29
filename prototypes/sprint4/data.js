@@ -920,7 +920,8 @@ const PROMO_CODES = [
   { code: 'S315', kind: 'Promo code', name: 'Student offer', benefit: '15% off Coach and Business', pct: 15, cls: ['Coach', 'Business'] },
   { code: 'A125', kind: 'Promo code', name: 'Acela offer', benefit: '10% off Acela Business and First', pct: 10, cls: ['Business', 'First'], train: 'Acela' },
   { code: 'H207', kind: 'Promo code', name: 'Sleeper getaway', benefit: '$40 off a private room', off: 40, cls: ['Rooms'] },
-  { code: 'C225', kind: 'Promo code', name: 'Bring a friend', benefit: 'A second traveler rides free in Coach', companion: true, cls: ['Coach'] }
+  { code: 'C225', kind: 'Promo code', name: 'Bring a friend', benefit: 'A second traveler rides free in Coach', companion: true, cls: ['Coach'] },
+  { code: 'T100', kind: 'Promo code', name: 'Promo code', benefit: '10% off', pct: 10 } // the minicart test example
 ];
 // Every saved coupon is a 14-character coupon code (type: Coupon code)
 // Used and expired coupons in My coupons (NMA-697 BR1, BR4 AC3: one line per use, newest first)

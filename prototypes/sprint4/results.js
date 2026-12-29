@@ -34,8 +34,8 @@ const s5c = () => { const v = typeof TB !== 'undefined' && TB.s5c; return S5_CON
 // the full price struck through. The discount is the applied promo code or coupon (not in points, NMA-761 AC#3) or,
 // failing that, the traveler's discount type. More than one traveler keeps the current pattern. Percentages are
 // sample values; the back end prices discounts. Rooms are already priced with discounts (NMA-1098), so they don't change.
-const S5_DISC_MODES = [['static', 'Full price on cards, strikethrough by the price (default)'], ['cart', 'Full price on cards, savings in the price drawer']];
-const s5dm = () => (typeof TB !== 'undefined' && TB.s5d) || 'static'; // earlier explorations (current, strike, rules, rooms, summary) stay in code for the tests that cover their rules
+const S5_DISC_MODES = [['static', 'No drawer: strikethrough by the price (default)'], ['v1', 'V1: Trip total drawer, price breakdown'], ['v2', 'V2: Total savings drawer, savings only']];
+const s5dm = () => (typeof TB !== 'undefined' && TB.s5d) || 'static'; // 'cart' (the first drawer) and earlier explorations (current, strike, rules, rooms, summary) stay in code for the tests that cover their rules
 const S5_TDISC_PCT = { military: 10, rpa: 10, senior: 10, pwd: 10, companion: 10, childfare: 50 };
 // NMA-764 (Ready for Design): the discounts that apply to this search, by name. Promo codes and coupons show their
 // description, not a general term; traveler discounts show each type once; several can apply together (AC7).
@@ -122,7 +122,8 @@ function s5RuleLines(b, tr, cls, unit, rooms, rtype) {
 // Full-price variant (prototype control “Full price on cards, savings in the price drawer”): search results and Choose a fare show
 // full prices with no strikethrough; an indicator says savings are applied in the cart wherever a traveler discount or
 // a code applies to that class. No discounted amounts are shown before the cart.
-const s5CartMode = b => ['cart', 'static'].includes(s5dm()) && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
+const s5DrawerV = () => ['v1', 'v2'].includes(s5dm()) ? s5dm() : '';
+const s5CartMode = b => ['cart', 'static', 'v1', 'v2'].includes(s5dm()) && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
 const s5Saves = (b, tr, cls) => s5CartMode(b) && ((x => !!x && !x.na)(s5CodeFor(b, tr, cls, 1, [1, 1])) || paxList(b).some(t => s5RulePct(b, t, cls, tr) > 0));
 const s5SaveTag = () => `<span class="ads-choice__supporting s5-fopt__save">${ic('discount', 'ads-icon--sm')}Discount applicable</span>`;
 
@@ -243,7 +244,7 @@ const s5rev = () => !!TB.s5rev;
 // station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
 const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
 const S5REV_OUTCOME_OUT = ['border', 'hold'];
-const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6bun', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
+const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbSvEx', 'tbS6bal', 'tbS6lvl', 'tbS6bun', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
 // Review settings only: limits the menus in the prototype controls; no business rule changes
 function s5RevMenus() {
   const on = s5rev(), opt = (id, out) => { const s = $('#' + id); if (s) [...s.options].forEach(o => { o.hidden = o.disabled = on && out(o.value); }); };
@@ -764,6 +765,7 @@ SCR.handoff = (r, ri) => {
   else if (s5CartMode(b)) snote('Full price on cards, savings in the price drawer (director’s direction, prototype control): search results and the fare and room options show full prices with no strikethrough, and keep the “Discount will be applied to cart” line where a traveler discount or code applies. On Choose a fare, a “Savings applied” drawer above the price opens a breakdown: each traveler type with its discount, any code, and the Total with the full price struck through. The price beside Continue is that total, and the cart holds it. Conflict to resolve: NMA-1098 says room prices already include discounts; here rooms are full price on cards.');
   if (s5dm() === 'summary' && s5Rules(b)) snote('Full price with a price breakdown (prototype control): nothing is struck through. Search results and the fare options show full prices. Choose a fare adds a price breakdown for the selected fare, one line per traveler type with its discount (or the rooms and each room discount), and the price footer is the breakdown’s total. The discount rules are the same as the strikethrough option. Conflict to resolve: NMA-1098 says room prices already include discounts.');
   else if (s5Rules(b)) snote(`Discount pricing by traveler type (design exploration, prototype control${s5dm() === 'rooms' ? ', rooms only: seat prices are unchanged' : ''}): `+'prices show the full price struck through and the price after each traveler’s discount, by class, from the passenger type matrix. Seats: Child 50% Coach and Acela Business, 10% non-Acela Business and Acela First; Senior 10%; lap infants free; Adult, Young adult and Youth none (Cascades and Downeaster exceptions). Rooms: each eligible traveler takes 5% (Child or Senior) off one room’s price, so 2 children in a Family Room is 10% off one room. Military, RPA, PWD and Companion use a sample 10% on seats and nothing on rooms: not in the matrix, to confirm. One discount per traveler: the higher of their traveler-type rate and the discount chosen for them. Sale fares are discounted too. Multi-segment trips are discounted segment by segment, at each segment’s class and train. Choose a fare shows a price breakdown. A coupon or promo code is taken after the traveler discounts, on top of them: a percentage of the discounted price, dollars off, or the lowest-priced paying traveler free; a code limited to a class or train gives nothing elsewhere. Not included: codes on multi-segment trips. Conflict to resolve: NMA-1098 says seat prices are shown before discounts and room prices with discounts included. Amounts come from the back end.');
+  if (s5DrawerV() && s5CartMode(b)) snote('Minicart user test (prototype control “Savings drawer”): cards show full prices. On Fare selection, V1 opens from the trip total and shows each traveler’s price with their discounts; V2 opens from the total savings and shows only the savings. With no discount, neither has a drawer. Each discount is rounded up to a whole dollar.');
   if (s5dm() === 'strike') snote('Discount pricing concept (design exploration): with one traveler, seat prices show the full price struck through and the price with the applied promo code or coupon, or the traveler’s discount type. Codes don’t apply in points, so points show only a traveler discount. More than one traveler keeps the current pattern (“applies” on the card, prices before discounts). Rooms already include discounts (NMA-1098). Conflict to resolve: NMA-1098 says seat prices are shown before discounts. Discount amounts are sample values from the back end.');
   if (s5c() === 'c1') snote('Concept Update 1 (selected direction, 2026-11-20): “Compare classes” on results compares seat, legroom, food and drink, lounge, boarding and points for each class, plus the private room types. It is now NMA-756 (approved 2026-12-03), which replaces the cancelled NMA-1169. Fare types are compared on Choose a fare, which matches NMA-1097’s new entry point (the Accommodations screen). Concepts 3 and 4 use the same Compare classes link.');
   if (it === 'pr') snote('NMA-1140 (Ready for Design): Business travel shows $0 for every class offered; Leisure shows retail fares, with the Pass Rider policy behind the info button. Within 1 hour of departure the back end returns the discounted fare. Classes offered (for example no Acela First on business travel) come from the back end.');
@@ -1011,7 +1013,7 @@ function s5Combos(t, res, k, b, rtype) {
   // (seats and rooms mode only); a room segment takes each eligible traveler's rate off one room's share
   const rules = s5Rules(b) || s5CartMode(b), pax = rules ? paxList(b) : [];
   const segOff = (s, c, x) => { if (c !== 'Rooms' && s5dm() === 'rooms') return 0; const share = (s.arr - s.dep) / ride, cc = c === 'Rooms' || t.cls[c] != null ? c : 'Coach', u = c === 'Rooms' ? s5RoomUnit(t, s5RtAt(rtype, s.i)) : t.cls[cc]; return share * u * s5RulePct(b, x, cc, { name: s.name }) / 100; };
-  const mk = pick => { const ss = segs.map(s => { const c = pick(s); return { ...s, cls: c, rt: c === 'Rooms' ? s5RtAt(rtype, s.i) : null }; }), total = Math.round(ss.reduce((a, s) => a + segCost(s, s.cls), 0)), rates = total ? pax.map(x => ss.reduce((a, s) => a + segOff(s, s.cls, x), 0) / total) : [], netOf = v => Math.max(0, v - rates.reduce((a, q) => a + s5Up(v * q), 0)); return { segs: ss, total, net: netOf(total), netOf, rooms: ss.some(s => s.cls === 'Rooms') ? rooms : 0 }; };
+  const mk = pick => { const ss = segs.map(s => { const c = pick(s); return { ...s, cls: c, rt: c === 'Rooms' ? s5RtAt(rtype, s.i) : null }; }), total = Math.round(ss.reduce((a, s) => a + segCost(s, s.cls), 0)), rates = total ? pax.map(x => ss.reduce((a, s) => a + segOff(s, s.cls, x), 0) / total) : [], netOf = v => Math.max(0, v - rates.reduce((a, q) => a + s5Up(v * q), 0)); return { segs: ss, total, net: netOf(total), netOf, offsOf: v => rates.map(q => s5Up(v * q)), rooms: ss.some(s => s.cls === 'Rooms') ? rooms : 0 }; };
   // Design decision (December 28, 2026): a bundle keeps the class chosen on every train. Another seat class fills in only
   // on a train where that class is sold out or not offered. Rooms and seats are never mixed (every train on the sample trip has rooms).
   const full = mk(s => s.offers.includes(k) ? k : 'Coach');
@@ -1092,6 +1094,39 @@ A['s5-edit'] = (t, ri) => {
 // Reached from a class on the results. The trip card and travelers, the classes (the one chosen on the results is
 // selected), bundles on a multi-segment trip, room types, the level on a double-decker train, the fares (the lowest is
 // selected) and the mini cart beside Continue. Helpers are in accommodations.js.
+// ---------- Minicart user test (Figma 1088:123184): two ways to show savings on Fare selection ----------
+// V1 opens from the trip total and lists every traveler's price with their discounts under it. V2 opens from the total
+// savings and lists only the savings, which add up to that total. With no savings, neither has a drawer.
+// Each row: [label, amount, 'price' or 'off'].
+function s7SavRows(b, o) {
+  const pax = paxList(b), name = t => PAX.find(x => x[0] === t.type)[1].toLowerCase(), room = o.cls === 'Rooms', rows = [];
+  const offs = o.combo ? o.combo.offsOf(o.unit) : pax.map(t => s5Up(o.unit * s5RulePct(b, t, o.cls, o.tr) / 100));
+  const offName = t => { const segs = o.combo ? o.combo.segs.map(x => s5RuleOf(b, t, x.cls, { name: x.name })) : [s5RuleOf(b, t, o.cls, o.tr)], r = segs.find(x => x.pct) || segs[0], same = segs.every(x => x.pct === r.pct); return r.pct === 100 && same ? `${r.label}, free` : `${r.label} discount${same ? `, ${r.pct}% off` : ''}`; };
+  if (room) rows.push([o.combo ? o.combo.title : s5RoomName(o.rtype, o.rooms), o.combo ? o.unit : o.unit * o.rooms, 'price']);
+  pax.forEach((t, i) => {
+    const each = o.combo ? Math.floor(o.unit / pax.length) + (i < o.unit % pax.length ? 1 : 0) : o.unit;
+    if (!room) rows.push([`Traveler ${i + 1}, ${name(t)}`, each, 'price']);
+    if (offs[i]) rows.push([offName(t), offs[i], 'off']);
+  });
+  const cd = o.combo ? null : s5RuleTotal(b, o.tr, o.cls, o.unit, o.rooms).code;
+  if (cd && cd.amt) rows.push([`${b.code.name || 'Promo code'}, ${b.code.benefit}`, cd.amt, 'off']);
+  return rows;
+}
+function s7Minicart(b, o) {
+  const v = s5DrawerV(), ret = b.trip === 'rt' && o.leg === 'ret', dNet = ret ? s5LegCost(b, 'dep') || 0 : 0, dFull = ret ? s5LegCost(b, 'dep', null, true) || 0 : 0;
+  const full = s5R2(o.full + dFull), net = s5R2(o.net + dNet), save = s5R2(full - net), m = o.money;
+  const lab = b.trip === 'rt' && !ret ? 'Departure' : 'Trip total', party = `${ret ? 'round trip, ' : ''}${s5PartyLine(b, o.rooms)}`;
+  const was = `<s class="s5-was"><span class="ads-sr-only">Was </span>${m(full)}</s>`, note = o.note || '';
+  const info = `<span class="sv__info"><span class="s5-ffoot__label">${lab}</span><b class="s5-ffoot__amt">${m(net)}</b><span class="s5-ffoot__sub">${save ? `${was} ` : ''}${party}</span></span>`;
+  const head = `<span class="sv__lab">${lab}</span><span class="sv__amt"><span class="sv__line">${save ? `${was} <span class="ads-sr-only">Now </span>` : ''}<b>${m(net)}</b>${save ? ic('discount', 'ads-icon--sm') : ''}</span><span class="sv__sub">${party}</span></span>`;
+  if (!save) return `<div class="sv sv--${v} sv--none">${note}${v === 'v1' ? `<div class="sv__sum">${head}</div>` : ''}<div class="calfoot s5-ffoot sv__foot">${info}${o.btn}</div></div>`;
+  let rows = s7SavRows(b, o);
+  if (ret) rows = [['Departure', dFull, 'price'], ...(dFull > dNet ? [['Departure savings', dFull - dNet, 'off']] : []), ...rows.map(x => x[2] === 'price' ? [`Return: ${x[0].charAt(0).toLowerCase()}${x[0].slice(1)}`, x[1], x[2]] : x)];
+  if (v === 'v2') rows = rows.filter(x => x[2] === 'off');
+  const list = `<dl class="sv__list" aria-label="${v === 'v1' ? 'Price breakdown' : 'Savings'}"${rows.length > 10 ? ' tabindex="0"' : ''}>${rows.map(([l, a, k]) => `<div class="sv__row sv__row--${k}"><dt>${esc(l)}</dt><dd>${v === 'v1' && k === 'off' ? '−' : ''}${m(a)}</dd></div>`).join('')}</dl>`;
+  const sum = v === 'v1' ? head : `<span class="sv__lab">${ic('discount', 'ads-icon--sm')}Total savings</span><b class="sv__save">${m(save)}</b>`;
+  return `<div class="sv sv--${v}"><details class="sv__d"${s5().savOpen ? ' open' : ''}><summary class="sv__sum">${sum}${ic('chevron-down', 'ads-icon--sm sv__chev')}</summary>${list}${note}</details><div class="calfoot s5-ffoot sv__foot">${info}${o.btn}</div></div>`;
+}
 SCR.s5fare = (r, ri) => {
   const b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(x => x.id === r.p.trip), it = intentOf(b), pr = it === 'pr';
   ref('1772', '1712', '1713', '1714', '1715', '1717', '773', '1091', '1097', '1109');
@@ -1135,7 +1170,7 @@ SCR.s5fare = (r, ri) => {
   const svCode = s5CodeNote(b, tr, cls, combo ? null : pf[1], fs.rooms);
   const svWas = sv && sv.net < sv.full ? `<s class="s5-was"><span class="ads-sr-only">Was </span>${money(sv.full)}</s> <span class="ads-sr-only">Now </span>` : '';
   const savBar = sv && svWas && s5dm() === 'static';
-  const savAcc = s5dm() === 'static' ? '' : sv ? `<div class="s5-drawer"><details class="ads-accordion ads-accordion--sm s5-totacc s5-savacc"${s5().savOpen ? ' open' : ''}><summary><span class="s5-totacc__sum"><span class="s5-savacc__lab">${ic('discount', 'ads-icon--sm')}<span class="s5-sav--closed">Savings applied</span><span class="s5-sav--open">Total savings</span></span>${svWas ? `<b class="s5-sav--closed">${svWas}${money(sv.net)}</b><b class="s5-sav--open">${money(s5R2(sv.full - sv.net))}</b>` : ''}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="s5-tot" aria-label="Price breakdown for ${esc(pick)}">${sv.lines.map(x => x[2] != null && x[2] > x[1] ? `<div class="s5-tot__row"><dt>${esc(x[0])}</dt><dd><s class="s5-was"><span class="ads-sr-only">Was </span>${money(x[2])}</s> <span class="ads-sr-only">Now </span>${money(x[1])}</dd></div>` : brow(x)).join('')}<div class="s5-tot__row s5-tot__row--total"><dt>Total</dt><dd>${money(sv.net)}</dd></div></dl>${svCode}</div></details></div>` : '';
+  const savAcc = s5dm() === 'static' || s5DrawerV() ? '' : sv ? `<div class="s5-drawer"><details class="ads-accordion ads-accordion--sm s5-totacc s5-savacc"${s5().savOpen ? ' open' : ''}><summary><span class="s5-totacc__sum"><span class="s5-savacc__lab">${ic('discount', 'ads-icon--sm')}<span class="s5-sav--closed">Savings applied</span><span class="s5-sav--open">Total savings</span></span>${svWas ? `<b class="s5-sav--closed">${svWas}${money(sv.net)}</b><b class="s5-sav--open">${money(s5R2(sv.full - sv.net))}</b>` : ''}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="s5-tot" aria-label="Price breakdown for ${esc(pick)}">${sv.lines.map(x => x[2] != null && x[2] > x[1] ? `<div class="s5-tot__row"><dt>${esc(x[0])}</dt><dd><s class="s5-was"><span class="ads-sr-only">Was </span>${money(x[2])}</s> <span class="ads-sr-only">Now </span>${money(x[1])}</dd></div>` : brow(x)).join('')}<div class="s5-tot__row s5-tot__row--total"><dt>Total</dt><dd>${money(sv.net)}</dd></div></dl>${svCode}</div></details></div>` : '';
   const amount = total == null ? 'Pass Rider fare' : ptsAmt ? s5Price(b, total) : dollars(total);
   const noDrawer = s5CartMode(b); // both pricing options: a round trip shows its total once, with no expanding totals
   const tot = b.trip === 'rt' && leg === 'ret' && !noDrawer ? s5Drawer(b, 'ret', { cost: total }).replace(/(\$[\d,]+)\.00(?!\d)/g, '$1') : ''; // whole dollars, like the rest of the footer
@@ -1145,6 +1180,7 @@ SCR.s5fare = (r, ri) => {
     const tripSv = s5dm() === 'cart' && sv, legNet = sv && sv.net < sv.full ? sv.net : total, legFull = sv ? sv.full : total, net = tripSv ? sv.net : s5R2((s5LegCost(b, 'dep') || 0) + legNet), fullT = tripSv ? sv.full : s5R2((s5LegCost(b, 'dep', null, true) || 0) + legFull), strike = s5dm() === 'static' && fullT > net;
     foot = foot.replace(/<span class="s5-ffoot__label">[\s\S]*?<\/span><b class="s5-ffoot__amt">[\s\S]*?<\/b><span class="s5-ffoot__sub">[\s\S]*?<\/span>/, `<span class="s5-ffoot__label">Trip total</span><b class="s5-ffoot__amt">${strike ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${money(fullT)}</s> <span class="ads-sr-only">Now </span>${ic('discount', 'ads-icon--sm s5-ffoot__ic')}` : ''}${money(net)}</b><span class="s5-ffoot__sub">round trip, ${s5PartyLine(b, 0)}${fullT > net ? ', savings applied' : ''}</span>`);
   }
+  if (s5DrawerV() && noDrawer && total != null) foot = s7Minicart(b, { tr, cls, combo, rtype, unit: pf[1], rooms: fs.rooms, seats, leg, full: sv ? sv.full : total, net: sv ? sv.net : total, money, note: svCode, btn: foot.match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/)[0] });
   // Seats: the fares stack in one column. Rooms: each room type is a card, and the selected one opens to its fares,
   // side by side with Previous and Next (Figma 744:111753).
   const roomBun = !!(bun && bun.rooms), trains = tr.segs === 2 ? 'both trains' : `all ${tr.segs} trains`;
@@ -1254,4 +1290,4 @@ A['s5-points'] = t => {
   if (on && b.code) { toast('Prices are in points. Your promo code isn’t used with points.', 'info'); done(); return; }
   done();
 };
-document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('s5-savacc')) s5().savOpen = e.target.open; else if (e.target.classList && e.target.classList.contains('s5-totacc')) s5().totOpen = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.classList && (e.target.classList.contains('s5-savacc') || e.target.classList.contains('sv__d'))) s5().savOpen = e.target.open; else if (e.target.classList && e.target.classList.contains('s5-totacc')) s5().totOpen = e.target.open; }, true);

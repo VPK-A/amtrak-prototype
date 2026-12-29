@@ -17,7 +17,7 @@ const D = '#device ';
   ok(r.code.net === 27, `senior with a 10% code at $35: $4, then $4 more, $27 (${r.code.net})`);
   ok(r.whole.net === 36, 'a discount that is already whole doesn’t change ($40, $4 off)');
   // On the screens, in each discount design
-  for (const mode of ['static', 'cart', 'rules', 'summary']) for (const [t, c, n] of [['t1', 'Coach', 'direct seat'], ['t9', 'Business', 'seat bundle'], ['t7', 'Rooms', 'direct room'], ['t11', 'Rooms', 'room bundle']]) {
+  for (const mode of ['static', 'cart', 'v1', 'v2', 'rules', 'summary']) for (const [t, c, n] of [['t1', 'Coach', 'direct seat'], ['t9', 'Business', 'seat bundle'], ['t7', 'Rooms', 'direct room'], ['t11', 'Rooms', 'room bundle']]) {
     await open(mode, 'b.pax.senior = 1; b.pax.child = 1'); let bad = cents(await txt()); await pick(t, c); const fare = await txt(); bad = bad.concat(cents(fare));
     const amt = await ev(() => { const e = [...document.querySelectorAll('#device .pane:last-child .s5-ffoot__amt')].pop().cloneNode(true); e.querySelectorAll('s, .ads-sr-only').forEach(x => x.remove()); return e.textContent.trim(); });
     await p.locator(D + '.pane:last-child [data-a="cart-add"]').click(); await w(300); const sel = await ev(() => { const s = D().s5sel.dep, b = D().booking, res = s5Trips(b, 'dep'); return '$' + s5SelTotal(b, res.list.find(x => x.id === s.trip), res, s).toLocaleString('en-US'); });
