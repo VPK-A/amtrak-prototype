@@ -6428,26 +6428,35 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .s7st .ads-summary__title { font-size: var(--ads-type-body-size, 16px); line-height: 22px; }
 
 /* ---------- Sprint 6 Accommodations: Figma 1025:73038 (seats, fares in one column) and 744:111753 (rooms, fares side by side) ---------- */
-.pane--s6acc .pane__body { gap: 0; padding-top: 0; }
+.pane--s6acc.pane--s6acc .pane__body, .ds-next .psheet .pane--s6acc.pane--s6acc .pane__body { gap: 0; padding-top: 0 !important; } /* the trip band meets the header */
+.device--iphone.device--portrait .psheet--full .pane--s6acc.pane--s5res.pane--s5res .ads-navbar { padding: 8px 20px 17px; } /* buttons at 57, rule at 112, as on Select station */
 .pane--s6acc .ads-navbar__sub { height: 0; padding: 0; margin: 0; }
 .s7band { margin: 0 calc(-1 * var(--ads-space-20, 20px)); background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
 .s7band .s6-trip { margin: 0; }
 .pane--s6acc .s7band .s5k, .ds-next .pane--s6acc .s7band .s5k { border: 0; border-radius: 0; box-shadow: none; background: none; }
-.s7band .s5k__head { padding-inline: var(--ads-space-20, 20px); }
+.pane--s6acc.pane--s6acc .s7band .s5k__head { padding-inline: var(--ads-space-20, 20px); }
+/* Station names wrap here; the results cards shorten them */
+.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn { height: auto; margin: 0; padding: 0; overflow: visible; white-space: normal; text-overflow: clip; line-height: 1.5; text-box: trim-both cap alphabetic; }
+.pane--s6acc .s7band .s5k__trip { height: auto; align-items: flex-start; }
 .s7band .s5k__main { padding-inline: var(--ads-space-20, 20px); }
 .s7band .s6-who { margin: 0; padding: 0 var(--ads-space-20, 20px) var(--ads-space-12, 12px); }
-.pane--s6acc .s6-pts { margin-top: var(--ads-space-12, 12px); padding: var(--ads-space-12, 12px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
-.pane--s6acc .s6-note { margin: var(--ads-space-16, 16px) 0; }
+.pane--s6acc .s6-pts { margin-top: var(--ads-space-16, 16px); padding: var(--ads-space-12, 12px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.pane--s6acc.pane--s6acc .s6-note { min-height: 16px; margin: var(--ads-space-16, 16px) 0; font-size: 12px; line-height: 16px; color: var(--ads-content-text-secondary, #534b45); }
+.pane--s6acc.pane--s6acc .s6-note .s5n__t { font-size: 12px; line-height: 16px; }
+.pane--s6acc.pane--s6acc .s6-note .s5n__i { margin-inline-start: 0; vertical-align: -4px; margin-block: -14px; color: var(--ads-content-icon-secondary, #534b45); }
+.pane--s6acc.pane--s6acc .s6-note .s5n__i .ads-icon { color: inherit; }
+.pane--s6acc.pane--s6acc .s6-pts .ads-pointsrow__sub, .ds-next .psheet .pane--s6acc.pane--s6acc .s6-pts .ads-pointsrow__sub { font-size: 12px; line-height: 16px; }
 .s7card { border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
-.s7card__sec { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); padding: var(--ads-space-16, 16px); }
+.s7card__sec { display: flex; flex-direction: column; gap: 0; padding: 10px 15px var(--ads-space-16, 16px); }
+.s7card__sec > .s6-notices, .s7card__sec > .s7info, .s7card__sec > .s6-lvls, .s7card__sec > .s7all, .s7card__sec > .s5-brk { margin-top: var(--ads-space-16, 16px); }
 .s7card__sec + .s7card__sec { border-top: 1px solid var(--ads-border-subtle, #ded7d2); }
 .s7card__sec:empty { display: none; }
-.s7hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
+.s7hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; margin-bottom: 10px; }
 .s7hd__t { margin: 0; padding: 0; font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-primary, #051231); }
 .s7hd__t--lg { margin-bottom: var(--ads-space-12, 12px); }
 .s7hd .ads-link, .ds-next .s7hd .ads-link { flex: none; font-size: 13px; font-weight: 400; line-height: 1.5; }
-.s7card .s6-notices, .s7card .s6-buns { margin: 0; }
-.s7card .s5-cpanel { gap: var(--ads-space-12, 12px); }
+.s7card .s6-notices { margin: 6px 0 0; }
+.s7card .s5-cpanel { gap: 0; }
 
 /* Fare, bundle and room cards: name and price, a checklist, and a Select button that shows the radio's state */
 .pane--s6acc .s7fares, .pane--s6acc .s7rooms { gap: var(--ads-space-16, 16px); }
@@ -6457,18 +6466,18 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .pane--s6acc .s7f > .ads-choice__control { display: none; }
 .pane--s6acc .s7f:has(> input:focus-visible) { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
 .pane--s6acc .s7f > .ads-choice__label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; padding: var(--ads-space-16, 16px); }
-.pane--s6acc .s7f .s5-fopt__head { align-items: flex-start; gap: var(--ads-space-8, 8px); font-size: 17px; line-height: 1.2; color: var(--ads-content-text-primary, #051231); }
-.pane--s6acc .s7f .s5-fopt__price { font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--ads-content-text-link, #064cb0); }
+.pane--s6acc .s7f .s5-fopt__head { align-items: flex-start; gap: var(--ads-space-8, 8px); margin-top: -3px; font-size: 17px; line-height: 1.2; color: var(--ads-content-text-primary, #051231); }
+.pane--s6acc .s7f .s5-fopt__price { font-size: 20px; line-height: 20px; font-weight: 600; color: var(--ads-content-text-link, #064cb0); }
 .pane--s6acc .s7f .s5-fopt__unit { margin-top: 2px; font-size: 12px; line-height: 1.5; }
 .pane--s6acc .s7f .s5-fopt__unit--pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* said once, above the classes */
 .pane--s6acc .s7f .s5-fopt__left { margin-top: var(--ads-space-8, 8px); font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-link, #064cb0); }
 .pane--s6acc .s7f .s5-fopt__save, .pane--s6acc .s7f .s6-room__auto { margin-top: var(--ads-space-8, 8px); font-size: 12px; line-height: 1.5; }
-.s7f__rules { display: flex; flex-direction: column; margin-top: var(--ads-space-16, 16px); }
+.s7f__rules { display: flex; flex-direction: column; margin-top: 13px; }
 .s7f__rules:empty { display: none; }
 .s7f__li, .s7f__bag { display: flex; align-items: flex-start; gap: var(--ads-space-4, 4px); min-height: 24px; padding: 2px 0; box-sizing: border-box; font-size: 13px; line-height: 20px; color: var(--ads-content-text-primary, #051231); }
 .s7f__li > .ads-icon, .s7f__bag > .ads-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ads-content-text-link, #064cb0); }
 .s7f__bag { margin-top: var(--ads-space-8, 8px); color: var(--ads-content-text-info, #1166d7); }
-.s7f__btn { display: flex; align-items: center; justify-content: center; gap: var(--ads-space-8, 8px); height: 36px; margin-top: var(--ads-space-12, 12px); box-sizing: border-box; border: 1px solid var(--ads-border-brand, #064cb0); border-radius: 4px; background: var(--ads-background-surface-default, #fff); font-size: 13px; font-weight: 600; line-height: 1; color: var(--ads-content-text-link-hover, #073b8f); }
+.s7f__btn { display: flex; align-items: center; justify-content: center; gap: var(--ads-space-8, 8px); height: 36px; margin-top: var(--ads-space-16, 16px); box-sizing: border-box; border: 1px solid var(--ads-border-brand, #064cb0); border-radius: 4px; background: var(--ads-background-surface-default, #fff); font-size: 13px; font-weight: 600; line-height: 1; color: var(--ads-content-text-link-hover, #073b8f); }
 .s7f__btn.is-on { background: var(--ads-background-interactive-secondary-active, #bbdaf9); }
 .s7f__btn .ads-icon { width: 16px; height: 16px; }
 .pane--s6acc .s7f.is-sold { cursor: default; }
@@ -6480,7 +6489,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .pane--s6acc .s6-bun .s5-fopt__price { text-align: right; white-space: nowrap; }
 .pane--s6acc .s6-bun .s5-fopt__unit:not(.s5-fopt__unit--pt) { display: block; white-space: normal; max-width: 130px; margin-inline-start: auto; }
 .s6-bun__cap { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-link, #064cb0); }
-.s7card__sec--bun > .s6-buns + .s7hd { margin-top: var(--ads-space-20, 20px); }
+.s7card__sec--bun > .s6-buns + .s7hd { margin-top: 26px; }
 .s7info { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .s6-lvls { min-width: 0; margin: 0; padding: 0; border: 0; }
 .s6-lvls__t { margin: 0; padding: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ads-content-text-secondary, #534b45); }
@@ -6493,6 +6502,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .s7foot .s5-ffoot__amt { grid-area: 1 / 2; text-align: right; font-size: 20px; font-weight: 600; line-height: 1.3; color: var(--ads-content-text-link, #064cb0); }
 .s7foot .s5-ffoot__sub { grid-area: 2 / 1 / 3 / 3; }
 .s7foot.s5-ffoot .ads-btn { grid-area: 3 / 1 / 4 / 3; width: 100%; margin-top: var(--ads-space-12, 12px); }
+.s7foot .s5-ffoot__sub { font-size: 12px; line-height: 16px; }
 
 /* Room types: the selected room opens to its fares */
 .s7room { border: 1px solid var(--ads-border-default, #897f78); border-radius: 4px; background: var(--ads-background-surface-default, #fff); overflow: hidden; }
@@ -6501,10 +6511,12 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .pane--s6acc .s7room > .s7f, .ds-next .pane--s6acc .s7room > .s7f { border: 0; border-radius: 0; opacity: 1; }
 .pane--s6acc .s7room:has(> .s7f > input:focus-visible) { outline: 2px solid var(--ads-border-focus, #064cb0); outline-offset: 2px; }
 .pane--s6acc .s7room > .s7f:has(> input:focus-visible) { outline: 0; }
-.s7room__fares { display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); padding: var(--ads-space-16, 16px) 0 var(--ads-space-8, 8px); border-top: 1px solid var(--ads-border-brand, #064cb0); background: var(--ads-background-surface-default, #fff); }
+.s7room__fares { display: flex; flex-direction: column; gap: 0; padding: 10px 0 var(--ads-space-8, 8px); border-top: 1px solid var(--ads-border-brand, #064cb0); background: var(--ads-background-surface-default, #fff); }
+.s7room > .s7f.is-selected > .ads-choice__label { padding-bottom: var(--ads-space-8, 8px); }
+.s7room__fares > .s5-brk { margin-top: var(--ads-space-16, 16px); }
 .s7room__fares > .s7hd, .s7room__fares > .s5-brk, .s7room__fares > .s6-prfare { margin-inline: var(--ads-space-16, 16px); }
 .s7car { display: flex; flex-direction: column; gap: var(--ads-space-8, 8px); min-width: 0; }
-.pane--s6acc .s7car__track { flex-direction: row; align-items: stretch; gap: var(--ads-space-16, 16px); min-width: 0; padding: 2px var(--ads-space-16, 16px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--ads-space-16, 16px); scrollbar-width: none; overscroll-behavior-x: contain; }
+.pane--s6acc .s7car__track { flex-direction: row; align-items: stretch; gap: var(--ads-space-16, 16px); min-width: 0; padding: 0 var(--ads-space-16, 16px) 2px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--ads-space-16, 16px); scrollbar-width: none; overscroll-behavior-x: contain; }
 .s7car__track::-webkit-scrollbar { display: none; }
 .pane--s6acc .s7car__track > .s7f { flex: 0 0 250px; scroll-snap-align: start; }
 .s7car__track .s7f__rules { margin-bottom: var(--ads-space-12, 12px); }
@@ -6512,22 +6524,86 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .s7car__ctl { display: flex; justify-content: center; gap: var(--ads-space-8, 8px); }
 .s7car__btn, .ds-next .s7car__btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; color: var(--ads-content-text-link, #064cb0); }
 .s7car__btn .ads-icon { width: 24px; height: 24px; }
+.s7car__btn[aria-disabled="true"], .ds-next .s7car__btn[aria-disabled="true"] { color: var(--ads-content-icon-tertiary, #897f78); cursor: default; }
 .s7all { display: flex; align-items: flex-start; gap: var(--ads-space-4, 4px); margin: 0; font-size: 12px; line-height: 1.5; color: var(--ads-content-text-secondary, #534b45); }
 .s7all .ads-icon { flex: none; width: 16px; height: 16px; margin-top: 1px; }
 .s7all b { font-weight: 600; color: var(--ads-content-text-primary, #051231); }
-.pane--s6acc .s6-lvls { margin: 0; }
+.pane--s6acc .s7card__sec > .s6-lvls { margin-top: 18px; }
 .s7hd .ads-link, .ds-next .s7hd .ads-link { margin-block: -12px; } /* keeps the 44px target without pushing the row apart */
 .pane--s6acc .ads-navbar__title, .ds-next .psheet .pane--s6acc .ads-navbar__title { font-size: 17px; font-weight: 600; }
 .pane--s6acc .s7rooms, .pane--s6acc .s7fares, .s7room, .s7room__fares { min-width: 0; max-width: 100%; }
 .s7room { box-sizing: border-box; }
 .ds-next .psheet .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title, .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title { font-size: 17px !important; line-height: 1.2 !important; }
 .device--ipad .s7band, .device--iphone.device--landscape .s7band { margin-inline: 0; }
-.device--ipad .s7band .s5k__head, .device--ipad .s7band .s5k__main, .device--ipad .s7band .s6-who { padding-inline: var(--ads-space-16, 16px); }
+.device--ipad .pane--s6acc.pane--s6acc .s7band :is(.s5k__head, .s5k__main, .s6-who), .device--iphone.device--landscape .pane--s6acc.pane--s6acc .s7band :is(.s5k__head, .s5k__main, .s6-who) { padding-inline: var(--ads-space-16, 16px); }
+/* iPad: the footer lines up with the card above it */
+.device--ipad .pane--s6acc .pane__foot > * { width: 100%; max-width: 612px; margin-inline: auto; box-sizing: border-box; }
+.device--ipad .pane--s6acc.pane--s6acc .pane__foot { padding-inline: 20px !important; }
+.device--ipad.device--landscape .pane--s6acc .pane__foot > * { max-width: 586px; }
 /* Dark: the selected card is a deep blue, so its price, counts, links and icons use the primary text color */
 [data-theme="dark"] .pane--s6acc .s7f.is-selected .s5-fopt__price, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s5-fopt__left, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__bag, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__li > .ads-icon, [data-theme="dark"] .pane--s6acc .s7f.is-selected .s7f__bag > .ads-icon, [data-theme="dark"] .pane--s6acc .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-primary, #fff); }
 [data-theme="dark"] .s7f__btn.is-on { color: var(--ads-content-text-primary, #fff); }
 [data-theme="dark"] .pane--s6acc .s7f.is-selected .s6-bun__cap { color: var(--ads-content-text-primary, #fff); }
 .pane--s6acc .s7car__track > .s7f, .ds-next .pane--s6acc .s7car__track > .s7f { align-items: stretch; }
+/* Classes on this screen, as in the Figma Fare Selection component: a gray border at rest; selected has one brand border and brand prices */
+.pane--s6acc .s6-cos .s5-class:not(.is-selected):not(:disabled), .ds-next .pane--s6acc .s6-cos .s5-class:not(.is-selected):not(:disabled) { border-color: var(--ads-border-default, #897f78); }
+.pane--s6acc .s6-cos .s5-class.is-selected, .ds-next .pane--s6acc .s6-cos .s5-class.is-selected { box-shadow: none; }
+[data-theme="light"] .pane--s6acc .s6-cos .s5-class.is-selected :is(.s5-class__price, .s5-class__from, .s5-class__amt) { color: var(--ads-content-text-link, #064cb0); }
+[data-theme="light"] .pane--s6acc .s6-cos .s5-class.is-selected .s5-class__name { color: var(--ads-content-text-secondary, #534b45); }
+
+/* ---------- Select station: pinned header, search and keyboard ---------- */
+/* The pinned block ends with the tabs (it was 4px short, so the From / To card showed above the tab line) */
+.ds-next.device.device--m .psheet .ss-upd .ss-stick > .ss-views.ss-views { margin-bottom: 0; }
+.ds-next.device.device--m .psheet .ss-upd:not(.ss-upd--map) .ss-stick { z-index: 5; margin-bottom: var(--ads-space-20); } /* above Clear stations while it scrolls */
+/* While searching, the field keeps a gap under the tabs when it's pinned */
+.ds-next.device.device--m .psheet .ss-v2.is-kb .ss-stick { margin-bottom: var(--ads-space-8); }
+.ds-next.device.device--m .psheet .ss-v2.is-kb .ss-search--sq { padding-top: var(--ads-space-12); }
+/* The field moves in one motion: the fold starts and ends where the resting layouts are. --ss-fold is what leaves with the card */
+.ss-v2 { --ss-fold: 16px; }
+.ss-v2.has-clearst { --ss-fold: 41px; }
+.ss-v2.kb-anim-in.ss-lay-a .ss-collapse { animation-name: ss-fold; }
+.ss-v2.kb-anim-out.ss-lay-a .ss-collapse { animation-name: ss-unfold; }
+.ss-v2.kb-anim-out .ss-clearst { animation: ss-late var(--kb-ms) ease; }
+@keyframes ss-fold { from { grid-template-rows: 1fr; opacity: 1; margin-bottom: var(--ss-fold); visibility: visible; } 60% { opacity: 0; } to { grid-template-rows: 0fr; opacity: 0; margin-bottom: 0; } }
+@keyframes ss-unfold { from { grid-template-rows: 0fr; opacity: 0; margin-bottom: calc(-1 * var(--ss-fold)); } 40% { opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; margin-bottom: 0; } }
+@keyframes ss-late { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
+/* Nothing shows below the keyboard's rounded corners */
+.ios-kb::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; z-index: -1; background: #e0e0e2; }
+.ios-kb { isolation: isolate; }
+.ds-next.device.device--m .psheet .ss-upd .ss-allhead { margin-inline: 0; padding-inline: 16px; }
+.device--iphone.device--portrait .psheet--full .pane--s6acc.pane--s5res .pane__foot { padding-top: 16px; }
+/* Trip band: the middle column wraps, so a long note never meets the station name */
+.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn { max-width: 112px; }
+.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__col--z .s5k__stn { margin-inline-start: auto; }
+.device--ipad .pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn { max-width: 180px; }
+.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__self { height: auto; max-width: 88px; text-align: center; white-space: normal; line-height: 1.5; }
+/* No shadow under the class buttons */
+.pane--s6acc.pane--s6acc .s6-cos, .ds-next .pane--s6acc.pane--s6acc .s6-cos { box-shadow: none; }
+/* A price with no "from" (Pass Rider) sits right under the class name */
+.pane--s6acc.pane--s6acc .s6-cos .s5-class:not(:disabled):not(:has(.s5-class__from)) { justify-content: center; }
+.pane--s6acc.pane--s6acc .s6-cos .s5-class:not(:disabled) .s5-class__price:not(:has(.s5-class__from)) { height: auto; }
+/* Fares side by side: they fill the row when they all fit (iPad), and the arrows only show when there is more to see */
+.pane--s6acc .s7car__track > .s7f { flex-grow: 1; }
+.s7car.is-all .s7car__ctl { display: none; }
+.s7car.is-all { padding-bottom: var(--ads-space-8, 8px); }
+/* Steps after Fare selection keep the same header height, so Back and the title don't move */
+.device--iphone.device--portrait .psheet--full .pane--s5:not(.pane--s5res):not(.pane--s5trip) > .ads-navbar, .device--iphone.device--portrait .psheet--full .pane--s5:not(.pane--s5res):not(.pane--s5trip) .ads-navbar { box-sizing: border-box; height: 62px; padding-top: 4px; }
+.s6-lvls > .ads-link, .ds-next .s6-lvls > .ads-link { margin-block: -8px -14px; } /* a 44px target without the extra space */
+.s7room__fares > .s6-prfare { margin-block: 6px 8px; }
+/* iPad and landscape: one header height through the booking, clear of the status bar */
+.ds-next.device--ipad .psheet.psheet--full, .ds-next.device--ipad.device--landscape .psheet.psheet--full { padding-top: 50px !important; }
+.ds-next.device--ipad .psheet.psheet--full .pane--s5.pane--s5 .ads-navbar { box-sizing: border-box; height: 62px; min-height: 0; padding: 0 20px 11px; align-items: center; }
+.ds-next.device--iphone.device--landscape .psheet.psheet--full .pane--s5.pane--s5 .ads-navbar { box-sizing: border-box; height: 62px; min-height: 0; padding: 0 20px; align-items: center; }
+/* iPhone landscape: iOS hides the status bar, so it can't cover the booking header; the footer is one row */
+.ds-next.device--iphone.device--landscape:has(.psheet--full) .dev-status { visibility: hidden; }
+.device--iphone.device--landscape .s7foot.s5-ffoot { grid-template-columns: minmax(0, 1fr) auto 150px; align-items: center; }
+.device--iphone.device--landscape .s7foot.s5-ffoot .ads-btn { grid-area: 1 / 3 / 3 / 4; margin-top: 0; min-width: 0; }
+.device--iphone.device--landscape .s7foot .s5-ffoot__amt { grid-area: 1 / 2 / 3 / 3; }
+.device--iphone.device--landscape .s7foot .s5-ffoot__sub { grid-area: 2 / 1; }
+.device--iphone.device--landscape .pane--s6acc .pane__foot { padding-block: 12px 20px; }
+/* Section headers pin while rows scroll under them: the sunken surface is see-through in dark, so it sits on the card color */
+.ds-next.device.device--m .psheet .ss-v2 .ss-card .ads-stationrow__header { background: linear-gradient(var(--ads-background-surface-sunken), var(--ads-background-surface-sunken)) var(--ads-background-surface-default); }
+.ds-next.device.device--m .psheet .ss-upd .ss-placerow { padding-inline: 16px; }
 
 </style>
 </head>
@@ -8850,6 +8926,7 @@ const stationFocus = () => !IPAD();
 const SELMODE = { v: 'pair' }; // design decision: From / To in the selector, stays open (the single-field option was retired)
 const selPair = () => SELMODE.v === 'pair';
 const selHeading = (f, ctx) => selPair() || ctx === 'ts' ? 'Select station' : f === 'from' ? 'Select departure station' : 'Select arrival station'; // single field: the heading names it
+const tgHasStation = r => { const t = r.p.ctx === 'ts' || !selPair() ? null : selTarget(r.p.ctx || 'ff'); return !!(v1() && t && (t.from || t.to)); };
 SCR.stations = (r, ri) => {
   if (rich()) return stationsClear(r, ri);
   const f = r.p.field;
@@ -8857,7 +8934,7 @@ SCR.stations = (r, ri) => {
   const why = (v1() || v2()) && D().booking.notice ? /* shown while station search continues to the other station */ `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${D().booking.notice}</p></div></div>` : '';
   const kbOk = stationFocus() && r.u.view !== 'map'; if (!kbOk) r.u.kb = false;
   const anim = kbOk && r.u.kbAnim ? ' kb-anim-' + r.u.kbAnim : ''; r.u.kbAnim = null; // one-shot: typing redraws don't replay it
-  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (ssCardPin() ? ' ss-v3' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
+  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (ssCardPin() ? ' ss-v3' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (tgHasStation(r) ? ' has-clearst' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
   const foot = (typeof mapFoot === 'function' ? mapFoot(r) : null) || (r.u.view !== 'map' && r.u.fullFoot ? `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="ss-full">View full list</button>` : null), fo = foot ? { foot, footCls: 'ads-actionfooter' } : {};
   return stationFocus() ? Object.assign({ title: heading, kind: 'focus', headInBody: true, cls: 'pane--focus ' + cls, body, banner: false }, fo) : Object.assign({ title: heading, kind: 'push', cls, body, banner: false }, fo);
 };
@@ -14025,6 +14102,7 @@ SCR.s5fare = (r, ri) => {
   // Pass Rider (NMA-1819, NMA-1140): one fare, chosen with the class. Business travel is $0; Leisure is the fare the back end returns.
   const fares = pr ? [['Pass Rider fare', s6PrUnit(b, tr, cls, combo, rtype)]] : fs.rule ? fs.fares : fs.fares.map(([n, p]) => [n, p, noDisc ? p : s5Net(b, p, cls)]), pick = r.u.fare && fares.some(f => f[0] === r.u.fare) ? r.u.fare : fares[0][0], pf = fares.find(f => f[0] === pick) || fares[0], price = pf[2] != null ? pf[2] : pf[1], disc = s5Disc(b);
   const seats = travelerCount(b), room = fs.rooms > 0, total = price == null ? null : fs.total(price);
+  const dollars = v => s5Cents(v).replace(/\.00$/, ''); // whole dollars on this screen
   const unitLabel = fs.unit === 'party' ? `total ${s5PartyLine(b, fs.rooms)}` : fs.unit === 'room' ? 'a room' : 'per traveler';
   const label = `${stLabel(b.from)} → ${stLabel(b.to)}, ${fmtShort(b.dep)}`;
   snote('Accommodations (Sprint 6, approved 2026-12-04): NMA-1772 opens it from a class on the results with that class selected and its lowest fare selected (a default, not a booking). NMA-1712: the trip card from the results and the number of travelers; the card opens Trip details (route and amenities), which needs a connection. NMA-1713 and NMA-1819: the classes look and behave as on the results (from-price, Sale, low inventory, Sold out can’t be chosen; classes not offered aren’t shown). NMA-1815: Back returns to the results of this leg; X closes the booking; the search is revised from the results. Offline: everything can be viewed and changed, but Continue and Trip details need a connection.');
@@ -14035,9 +14113,9 @@ SCR.s5fare = (r, ri) => {
   // baggage allowance as its own group, and a Select button. The card is still one radio in a group; the button is its visible state.
   const fareLi = x => /carry-on|checked bag/.test(x) ? `${b.pay === 'points' ? '' : `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>100% Guest Rewards points earned</span></span>`}<span class="ads-choice__supporting s7f__bag">${ic('luggage', 'ads-icon--sm')}Baggage allowance</span>${['1 free personal item', ...x.split(' · ')].map(y => `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>${y.charAt(0).toUpperCase() + y.slice(1)}</span></span>`).join('')}` : `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>${x}</span></span>`;
   const selBtn = on => `<span class="s7f__btn${on ? ' is-on' : ''}" aria-hidden="true">${on ? `${ic('check-circle', 'ads-icon--sm')}Selected` : 'Select'}</span>`;
-  const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt s7f${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit${(sumMode ? sumLab : unitLabel) === 'per traveler' || (multi && seats === 1) ? ' s5-fopt__unit--pt' : ''}">${sumMode ? sumLab : unitLabel}</span></span>`}</span>${saveTag}${n === fares[0][0] && tr.left[cls] && !multi ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}<span class="s7f__rules">${s5FareRules(n, cls, s5Kind(tr)).map(fareLi).join('')}</span>${selBtn(n === pick)}</span></label>`).join('');
+  const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt s7f${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit${(sumMode ? sumLab : unitLabel) === 'per traveler' || (multi && seats === 1) || (!multi && fs.rooms === 1) ? ' s5-fopt__unit--pt' : ''}">${sumMode ? sumLab : unitLabel}</span></span>`}</span>${saveTag}${n === fares[0][0] && tr.left[cls] && !multi ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}<span class="s7f__rules">${s5FareRules(n, cls, s5Kind(tr)).map(fareLi).join('')}</span>${selBtn(n === pick)}</span></label>`).join('');
   const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && !sumMode && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : whole(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
-  const whole = v => s5Cents(v).replace(/\.00$/, ''), money = v => ptsAmt ? s5Price(b, Math.abs(v)) : whole(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
+  const whole = dollars, money = v => ptsAmt ? s5Price(b, Math.abs(v)) : whole(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
   const blines = pr || !fs.rule || (!sumMode && !was) ? [] : fs.combo ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - pf[2])]] : s5RuleLines(b, tr, cls, fs.rooms ? fs.fares.find(f => f[0] === pick)[1] / fs.rooms : fs.fares.find(f => f[0] === pick)[1] / seats, fs.rooms, rtype);
   const brk = blines.length ? `<div class="ads-summary s5-brk"><p class="ads-summary__title">Price breakdown · ${esc(pick)}</p><dl class="s5-tot">${blines.map(x => brow(x)).join('')}${brow(['Total', pf[2]], ' s5-tot__row--total')}</dl>${s5CodeNote(b, tr, cls, fs.combo ? null : pf[1] / (fs.rooms || seats), fs.rooms)}</div>` : '';
   // Mini cart (NMA-773, NMA-1091): beside Continue, drawn on the device from the choices on this screen and updated with
@@ -14078,7 +14156,7 @@ SCR.s5fare = (r, ri) => {
     body: `<h3 class="ads-sr-only">Accommodations: ${leg === 'ret' ? 'Return' : 'Departure'}, ${fmtShort(res.date)}</h3>
       <div class="s7band">${s6TripCard(b, tr, res)}</div>
       ${s6PointsRow(b)}${s6PriceNote(b, tr, multi ? (cls === 'Rooms' ? 'rooms' : 'seats') : '', trains)}
-      <div class="s7card"><div class="s7card__sec"><div class="s7hd"><h3 class="s7hd__t">Choose class of service</h3>${infoLink('s5-classes', 'Compare classes')}</div>${s6ClassBtns(b, tr, res, cls, pr)}${multi && cls !== 'Rooms' ? s6ClassInfo(cls) : ''}${lvl.html}</div>
+      <div class="s7card"><div class="s7card__sec"><div class="s7hd"><h3 class="s7hd__t">Choose a class of service</h3>${infoLink('s5-classes', 'Compare classes')}</div>${s6ClassBtns(b, tr, res, cls, pr)}${multi && cls !== 'Rooms' ? s6ClassInfo(cls) : ''}${lvl.html}</div>
       ${s6Notices(b, tr, res, cls, bun) ? `<div class="s7card__sec">${s6Notices(b, tr, res, cls, bun)}</div>` : ''}
       <div class="s7card__sec s5-cpanel${multi ? ' s7card__sec--bun' : ''}">${multi ? s6BundlePicker(b, tr, res, cls, bundles, bun, pr, car) : about}${hasRooms || roomBun ? '' : fareSec}</div></div>` };
   return base;
@@ -14091,10 +14169,26 @@ function s5RoomPicker(b, tr, res, cls, comboId, rtypes, rtype, pr, inner = '') {
   const icon = f => /wheelchair/i.test(f) ? 'wheelchair-space' : /restroom|shower|sink/i.test(f) ? 'toilet' : 'bedroom';
   const li = (i, x, c = '') => `<span class="ads-choice__supporting s7f__li${c}">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
   const card = ({ k, sold }) => { const t = S5_ROOM_TYPES[k], rooms = s5RoomsFor(b, k), tot = comboId != null ? (s5Combos(tr, res, cls, b, k)[comboId] || {}).total : s5RoomUnit(tr, k) * rooms, cb = comboId != null ? s5Combos(tr, res, cls, b, k)[comboId] : null, rr = !s5Strikes(b) ? null : cb ? { full: cb.total, net: cb.net } : s5RuleTotal(b, tr, 'Rooms', s5RoomUnit(tr, k), rooms), sel = k === rtype;
-    return `<div class="s7room${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}"><label class="ads-choice ads-radio s5-fopt s5-room s7f${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}" for="s5r-${k}"><input type="radio" name="s5rtype" id="s5r-${k}" data-a="s5-rtype" data-v="${k}" ${sel ? 'checked' : ''} ${sold ? 'disabled' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${t.name}</span><span class="s5-fopt__price">${sold ? 'Sold out' : pr ? `${b.prType === 'business' ? '$0' : s5Cents(s5RoomUnit(tr, k) * rooms)} <span class="s5-fopt__unit">for ${s5Plural(rooms, 'room')}</span>` : `${rr ? s5StrikeV(b, rr.full, rr.net) : s5Price(b, tot)} <span class="s5-fopt__unit">${comboId != null ? 'trip total, ' : ''}for ${s5Plural(rooms, 'room')}</span>`}</span></span>${!sold && !pr && s5Saves(b, tr, 'Rooms') ? s5SaveTag() : ''}${!sold && s6RoomLeft(tr, k) ? `<span class="ads-choice__supporting s5-fopt__left">${s6RoomLeft(tr, k)}</span>` : ''}${k === 'accessible' && s6Pwd(b) ? '<span class="ads-choice__supporting s6-room__auto">Selected for you because a traveler has a disability</span>' : ''}<span class="s7f__rules">${li('people', t.cap)}${t.feats.map(f => li(icon(f), f)).join('')}${rooms > 1 && !sold ? li('bedroom', `${s5Plural(n, 'traveler')} need ${rooms} ${t.name}s`, ' s5-room__need') : ''}</span></span></label>${sel && inner ? `<div class="s7room__fares">${inner}</div>` : ''}</div>`; };
+    return `<div class="s7room${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}"><label class="ads-choice ads-radio s5-fopt s5-room s7f${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}" for="s5r-${k}"><input type="radio" name="s5rtype" id="s5r-${k}" data-a="s5-rtype" data-v="${k}" ${sel ? 'checked' : ''} ${sold ? 'disabled' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${t.name}</span><span class="s5-fopt__price">${sold ? 'Sold out' : pr ? `${b.prType === 'business' ? '$0' : s5Cents(s5RoomUnit(tr, k) * rooms).replace(/\.00$/, '')} <span class="s5-fopt__unit${rooms === 1 && comboId == null ? ' s5-fopt__unit--pt' : ''}">for ${s5Plural(rooms, 'room')}</span>` : `${rr ? s5StrikeV(b, rr.full, rr.net) : s5Price(b, tot)} <span class="s5-fopt__unit${rooms === 1 && comboId == null ? ' s5-fopt__unit--pt' : ''}">${comboId != null ? 'trip total, ' : ''}for ${s5Plural(rooms, 'room')}</span>`}</span></span>${!sold && !pr && s5Saves(b, tr, 'Rooms') ? s5SaveTag() : ''}${!sold && s6RoomLeft(tr, k) ? `<span class="ads-choice__supporting s5-fopt__left">${s6RoomLeft(tr, k)}</span>` : ''}${k === 'accessible' && s6Pwd(b) ? '<span class="ads-choice__supporting s6-room__auto">Selected for you because a traveler has a disability</span>' : ''}<span class="s7f__rules">${li('people', t.cap)}${t.feats.map(f => li(icon(f), f)).join('')}${rooms > 1 && !sold ? li('bedroom', `${s5Plural(n, 'traveler')} need ${rooms} ${t.name}s`, ' s5-room__need') : ''}</span></span></label>${sel && inner ? `<div class="s7room__fares">${inner}</div>` : ''}</div>`; };
   return `<div class="s7hd"><h3 class="s7hd__t" id="s7room-h">Choose a room type</h3>${infoLink('s5-classes', 'Compare room types')}</div><fieldset class="ads-fieldset s5-fset s7rooms" aria-labelledby="s7room-h">${rtypes.map(card).join('')}</fieldset>
     <p class="s7all">${ic('cafe', 'ads-icon--sm')}<span><b class="s5-roomall">Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</span></p>`;
 }
+// Choosing a room type or a room bundle closes one card and opens another. The tapped card stays under the finger, then
+// the list glides so the card and the start of its fares can be seen.
+function s7Hold(act) {
+  return (t, ri) => {
+    const lab = t.closest('label'), id = t.id, y = lab ? lab.getBoundingClientRect().top : null; act(t, ri); if (y == null) return;
+    const el = document.querySelector(`#device label[for="${id}"]`), sc = el && el.closest('.pane__scroll'); if (!sc) return;
+    const z = sc.getBoundingClientRect().height / sc.offsetHeight || 1; sc.scrollTop += (el.getBoundingClientRect().top - y) / z;
+    const v = sc.getBoundingClientRect(), box = (el.closest('.s7room') || el).getBoundingClientRect(), top = (box.top - v.top) / z, over = (box.bottom - v.bottom) / z + 16;
+    const by = top < 16 ? top - 16 : over > 0 ? Math.min(over, top - 16) : 0;
+    if (Math.abs(by) > 1) sc.scrollBy({ top: by, behavior: motionOff() ? 'auto' : 'smooth' });
+  };
+}
+const s7Ends = tr => { const w = tr.closest('.s7car'), [a, b] = w ? w.querySelectorAll('.s7car__btn') : []; if (!a) return; a.setAttribute('aria-disabled', tr.scrollLeft < 2); b.setAttribute('aria-disabled', tr.scrollLeft > tr.scrollWidth - tr.clientWidth - 2); w.classList.toggle('is-all', tr.scrollWidth <= tr.clientWidth + 2); };
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('s7car__track')) s7Ends(e.target); }, true);
+{ const before = render; render = function () { before(); document.querySelectorAll('#device .s7car__track').forEach(s7Ends); }; }
+A['s5-rtype'] = s7Hold(A['s5-rtype']);
 // Fares inside a room card sit side by side: Previous and Next move one card, and the place is kept when a fare is chosen
 A['s7-fstep'] = t => { const tr = t.closest('.s7car').querySelector('.s7car__track'), c = tr.querySelector('.s7f'); tr.scrollBy({ left: +t.dataset.d * (c.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 { const pick = A['s5-pick'];
@@ -14223,7 +14317,7 @@ function s6ClassBtns(b, tr, res, cls, pr) {
     const p = tr.cls[k], off = p == null, sel = k === cls, name = s5ClsName(k), left = !off && tr.left[k], sale = !off && ctx.sale && tr.sale.includes(k);
     // On the Figma results layout the buttons read exactly as they do on the cards: "from" over the amount, "N left at this price"
     const fig = s5v() === 'f1', amt = v => fig ? `<span class="s5-class__amt">${v}</span>` : v;
-    const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p)) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
+    const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p).replace(/\.00$/, '')) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
     const leftTxt = left ? (fig ? `${left} left at this price` : s5Left(k, left)) : '';
     return `<button class="ads-btn ads-btn--secondary s5-class s6-class${sel ? ' is-selected' : ''}" type="button" data-a="s6-cls" data-v="${k}" aria-pressed="${sel}" ${off ? 'disabled' : ''}><span class="s5-class__name">${fig && k === 'Rooms' ? 'Private room' : name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale</span>' : ''}${left ? `<span class="s5-class__left">${leftTxt}</span>` : ''}</button>`;
   };
@@ -14274,7 +14368,7 @@ function s6BundlePicker(b, tr, res, cls, bundles, bun, pr, inner = '') {
   const n = travelerCount(b), li = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
   const card = c => {
     const sel = c.key === bun.key, id = `s6b-${c.key}`, unit = c.rooms ? `total ${s5PartyLine(b, c.rooms)}` : 'per traveler';
-    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total)) : s5Price(b, c.rooms ? c.total : c.perTraveler);
+    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total).replace(/\.00$/, '')) : s5Price(b, c.rooms ? c.total : c.perTraveler);
     const price = `<span class="ads-sr-only">From </span>${amt} <span class="s5-fopt__unit${n === 1 || c.rooms || !pr ? ' s5-fopt__unit--pt' : ''}">${pr && !c.rooms ? `total ${s5PartyLine(b, 0)}` : unit}</span>`;
     const head = cap => `<span class="s5-fopt__head"><span>${esc(c.title)}${cap ? `<span class="s6-bun__cap">${cap}</span>` : ''}</span><span class="s5-fopt__price">${price}</span></span>`;
     const radio = `<input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span>`;
@@ -14292,7 +14386,7 @@ function s6BundlePicker(b, tr, res, cls, bundles, bun, pr, inner = '') {
   const rooms = bundles.some(c => c.rooms);
   return `<div class="s7hd"><h3 class="s7hd__t" id="s6bun-h">Choose a bundle</h3>${rooms ? infoLink('s5-classes', 'Compare room types') : ''}</div><fieldset class="ads-fieldset s5-fset s6-buns" aria-labelledby="s6bun-h">${bundles.map(card).join('')}</fieldset>${rooms ? `<p class="s7all">${ic('cafe', 'ads-icon--sm')}<span><b class="s5-roomall">Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</span></p>` : ''}`;
 }
-A['s6-bundle'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; pendingFocus = `#s6b-${t.dataset.v}`; render(); };
+A['s6-bundle'] = s7Hold((t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; pendingFocus = `#s6b-${t.dataset.v}`; render(); });
 
 // ---------- NMA-1715: room types ----------
 // Low inventory for a room type, as the back end sends it (here: the results' class-level count on the cheapest open type)

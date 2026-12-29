@@ -441,6 +441,7 @@ const stationFocus = () => !IPAD();
 const SELMODE = { v: 'pair' }; // design decision: From / To in the selector, stays open (the single-field option was retired)
 const selPair = () => SELMODE.v === 'pair';
 const selHeading = (f, ctx) => selPair() || ctx === 'ts' ? 'Select station' : f === 'from' ? 'Select departure station' : 'Select arrival station'; // single field: the heading names it
+const tgHasStation = r => { const t = r.p.ctx === 'ts' || !selPair() ? null : selTarget(r.p.ctx || 'ff'); return !!(v1() && t && (t.from || t.to)); };
 SCR.stations = (r, ri) => {
   if (rich()) return stationsClear(r, ri);
   const f = r.p.field;
@@ -448,7 +449,7 @@ SCR.stations = (r, ri) => {
   const why = (v1() || v2()) && D().booking.notice ? /* shown while station search continues to the other station */ `<div class="ads-alert ads-alert--info" role="status">${ic('info-circle', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__description ads-body-small">${D().booking.notice}</p></div></div>` : '';
   const kbOk = stationFocus() && r.u.view !== 'map'; if (!kbOk) r.u.kb = false;
   const anim = kbOk && r.u.kbAnim ? ' kb-anim-' + r.u.kbAnim : ''; r.u.kbAnim = null; // one-shot: typing redraws don't replay it
-  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (ssCardPin() ? ' ss-v3' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
+  const cls = 'ss-upd' + (ssInset() ? ' ss-v2' : '') + (ssCardPin() ? ' ss-v3' : '') + (r.u.view === 'map' ? ' ss-upd--map' : '') + (tgHasStation(r) ? ' has-clearst' : '') + (kbOk ? ` ss-kbwrap ss-lay-a${r.u.kb ? ' is-kb' : ''}${anim}` : ''), heading = selHeading(f, r.p.ctx), body = stationSearch(r, ri, f, false).replace('<!--why-->', lead + why) + (kbOk ? iosKeyboard(!!r.u.kbShift) : '');
   const foot = (typeof mapFoot === 'function' ? mapFoot(r) : null) || (r.u.view !== 'map' && r.u.fullFoot ? `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="ss-full">View full list</button>` : null), fo = foot ? { foot, footCls: 'ads-actionfooter' } : {};
   return stationFocus() ? Object.assign({ title: heading, kind: 'focus', headInBody: true, cls: 'pane--focus ' + cls, body, banner: false }, fo) : Object.assign({ title: heading, kind: 'push', cls, body, banner: false }, fo);
 };

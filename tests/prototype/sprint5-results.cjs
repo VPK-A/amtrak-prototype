@@ -103,7 +103,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- Choose a fare (proposed; follows the current app: class, fare options, price, Continue) ----
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   t = await txt();
-  ok(await stack() === 'ff>handoff>s5faredep' && /Accommodations/.test(t) && /Choose class of service/.test(t) && !(await ev(() => (D().cart || []).length)), 'choosing a class opens Accommodations (Sprint 6 NMA-1772); nothing in the cart yet');
+  ok(await stack() === 'ff>handoff>s5faredep' && /Accommodations/.test(t) && /Choose a class of service/.test(t) && !(await ev(() => (D().cart || []).length)), 'choosing a class opens Accommodations (Sprint 6 NMA-1772); nothing in the cart yet');
   ok(/171 Northeast Regional/.test(t) && /6:10am/.test(t) && /8:44am/.test(t) && await ev(() => document.querySelector('#device .pane:last-child .s6-class[aria-pressed="true"]').dataset.v === 'Coach'), 'the trip summary and the chosen class are shown');
   ok(/Value/.test(t) && /Flex/.test(t) && /30% cancellation fee/.test(t) && /Full refund/.test(t) && /per traveler/.test(t), 'fare options show their price and rules');
   const amt = () => ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);

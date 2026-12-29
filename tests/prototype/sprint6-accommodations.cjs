@@ -36,7 +36,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await pressed()).find(x => x[0] === 'Coach')[1] === 'true' && (await pressed()).filter(x => x[1] === 'true').length === 1, 'AC#3 the class chosen on the results is selected');
   ok(await checked('s5fare') === 'Value' && (await radios('s5fare'))[0] === 'Value', 'AC#3 the lowest fare in that class is selected');
   ok(!(await ev(() => (D().cart || []).length)) && !(await ev(() => (D().s5sel || {}).dep)), 'AC#3 the defaults aren’t a booking: nothing is in the cart');
-  ok(!/Out of scope for Sprint 5/.test(t) && /Choose class of service/.test(t) && /Choose a fare/.test(t), 'not marked out of scope; the Figma headings are shown');
+  ok(!/Out of scope for Sprint 5/.test(t) && /Choose a class of service/.test(t) && /Choose a fare/.test(t), 'not marked out of scope; the Figma headings are shown');
 
   // ---- NMA-1712: trip card, Trip details, travelers ----
   ok(await ev(() => !!document.querySelector('#device .pane:last-child .s6-trip .s5k') && !document.querySelector('#device .pane:last-child .s6-trip .s5-class')), 'AC#1 the results trip card, without its class buttons');
