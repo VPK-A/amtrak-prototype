@@ -14,6 +14,7 @@
    added: 1, 2, ... marks tasks added in a later round, so answer codes from each earlier round can still be read (app.js, unpack). Never reorder or delete entries.
    Parts: S, X and M are the test. S is always first (first: true); X and M follow in either order. R, F, T and D are earlier rounds.
    Fare selection: every layout opens with only the class of service chosen (FIG.start 'class'); no room and no fare is selected.
+   In the December 29 round it opens with the lowest fare selected, as in the Figma frames (study.js).
    swap: two tasks in a row with the same swap value are shown in either order, by tester. track: records something the tester did, without affecting success.
    options: a third value on a 'pick' option is a second image; tapping the option switches between them.
    auto: true on a 'do' task whose goal is a choice (a fare, a room, a save): once ok() is true the test moves on to the questions by itself.

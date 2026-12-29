@@ -12,7 +12,10 @@ About 10 minutes, nine tasks in three parts. Sale runs first, because the other 
 | Self-transfer wording (X1 to X3) | Is the self-transfer easy to notice and understand, and which wording is preferred? | Three wordings from Figma 1088:137027: V1 “Self-transfer”, V2 “Between stations”, V3 “Change stations”. Each tester uses one, on the list and in Trip details, then sees all three side by side |
 | Mini cart versions (M1 to M3) | Is each mini cart easy to use and understand, and which is preferred? | Two versions from Figma 1088:123184: V1 opens from the trip total, V2 opens from the total savings. Every tester uses both, in either order, on different trains, then compares them |
 
-- Only the 12:20 pm trip is a self-transfer in the test. In the Figma list the 9:50 am trip carries the label too; here it is a normal transfer, so an answer shows whether people can tell the two apart.
+- Screens and content follow the Figma section “User Testing” (1110:40203). Both trips with a transfer carry the label, as in the frames; the questions are about the 12:20 pm trip.
+- V2 and V3 say “1hr 10min walk” in Trip details and V1 says “1hr 10min”, as in the frames. Keep that in mind when comparing how sure people are about the transfer.
+- The list stays in time order, so the overnight 9:40 pm trip is last; the frames show it first.
+- Fare selection opens with the lowest fare selected, as in the frames. The prototype itself opens with no fare selected.
 - The mini cart amounts come from the prototype’s own rules: two travelers, military and senior discounts and a 10% promo code. 10:35 am: $70 to $55. 2:15 pm: $96 to $77.
 - “Done” turns green only when the tester has had the answer on screen: the Sale fare’s cancellation rule (S2), a fare with a full refund (S3), the transfer line of the 12:20 pm trip (X2), an open mini cart (M1, M2).
 - Answers, and the pictures in the two preference tasks, are shown in a different order for each tester. “Not sure” is always last. Answers are stored by their place in `tasks.js`, so the hub adds them up correctly.

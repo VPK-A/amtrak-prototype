@@ -4,7 +4,6 @@ html.study .device .ads-sheet-header{padding-top:8px!important;min-height:0!impo
 html.study .device.device--iphone.device--portrait .ads-appheader{padding-top:8px!important}
 /* Self-transfer frames (Figma 1088:137027): station names and the longer sentence wrap instead of being cut off; the trip header text is dark */
 html.study .s5tr__lay .s5tr__stn>span{overflow:visible;white-space:normal;text-box:none;line-height:20px}
-html.study .s5tr__lay .s5tr__self{text-box:none;line-height:18px;margin-top:-8px;max-width:180px}
 html.study .s5ss__c b{line-height:20px}
 html.study .s5tp__head .s5k__type,html.study .s5tp__head .s5k__self{color:var(--ads-content-text-primary,#051231)}
 /* Not in the user-test frames, so not on screen: points and the price note on the Washington list (1088:137027), and the “Discount will be applied to cart” line above the mini cart (1088:123184) */
@@ -12,8 +11,43 @@ html.study[data-to="WAS"] .pane .s5c--pay,html.study[data-to="WAS"] .pane .s5n{d
 html.study .s5tp__head .s5k__tags,html.study .s7band .s5k__tags{display:none}
 /* The app moves focus to each new screen’s title; show that ring only to people using a keyboard */
 html.study:not(.kbd) .device :focus-visible{outline-color:transparent!important;box-shadow:none}
-html.study .s5ss__self{color:var(--ads-content-text-link,#064cb0)}
 html.study .s5tr__stn>span{overflow:visible;white-space:normal;text-overflow:clip}
 html.study[data-to="WAS"] .s5k.is-acela .s5k__head.s5k__head--page{background:var(--ads-background-surface-default,#fff);border-bottom-color:var(--ads-border-subtle,#ded7d2)}
 html.study[data-to="WAS"] .s5k.is-acela .s5tp__band,html.study[data-to="WAS"] .s5tp__head.is-acela .s5tp__band{background:var(--ads-background-surface-default,#fff)}
 html.study .s5tr__op,html.study .s5-fopt__save{display:none}
+
+/* ---------- Figma section “User Testing” (1110:40203) ---------- */
+/* Cards: “1 Transfer” and its label are dark; the Sale tag has the rounded inner corner */
+html.study .device .s5k .s5k__type,html.study .device .s5k .s5k__self{color:var(--ads-content-text-primary,#051231)}
+html.study .device .s5k .s5-class__sale{border-radius:0 4px 0 8px}
+/* Trip details: a line under the service names; the transfer reads like a service, with its own heading */
+html.study .s5tp__head .s5tp__band{border-bottom:1px solid var(--ads-border-subtle,#ded7d2)}
+html.study .s5tr__stn{max-width:160px}
+/* The transfer icon in the frames (icon/trip-interruption) */
+html.study .st-xi,html.study .s5ss__list .st-xi{--ads-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.8467 5.16992C12.0166 5.16995 12.1632 5.23172 12.2867 5.35511L14.4962 7.56343C14.558 7.6252 14.602 7.69224 14.6277 7.7643C14.6534 7.83632 14.6663 7.91363 14.6663 7.99593C14.6663 8.07824 14.6535 8.15553 14.6277 8.22756C14.602 8.29959 14.5579 8.36668 14.4962 8.42842L12.2716 10.6518C12.148 10.7754 12.0037 10.8343 11.8389 10.8292C11.6741 10.824 11.5298 10.7597 11.4062 10.6361C11.2931 10.5127 11.2339 10.3688 11.2288 10.2043C11.2236 10.0396 11.2827 9.89527 11.4062 9.77176L12.5649 8.61361H8.87084L9.58419 7.37825H12.5649L11.4062 6.2201C11.2929 6.10688 11.2366 5.96525 11.2366 5.79544C11.2366 5.62558 11.2929 5.47864 11.4062 5.35511C11.5298 5.23157 11.6768 5.16992 11.8467 5.16992Z'/%3E%3Cpath d='M6.30713 5.32193C6.49033 5.2415 6.65766 5.24532 6.80925 5.33279C6.96089 5.42029 7.04748 5.56337 7.06936 5.76227C7.09124 5.96115 7.0426 6.16379 6.92332 6.3703L4.81827 10.0148C4.699 10.2212 4.54765 10.3645 4.36444 10.4449C4.1812 10.5254 4.01392 10.5221 3.86232 10.4347C3.71071 10.3472 3.62411 10.204 3.6022 10.0052C3.58032 9.80632 3.62898 9.60366 3.74825 9.39717L5.85329 5.75262C5.97258 5.54614 6.12388 5.40242 6.30713 5.32193Z'/%3E%3Cpath d='M8.63909 5.32193C8.8223 5.2415 8.98962 5.24532 9.14121 5.33279C9.29285 5.42029 9.37944 5.56337 9.40132 5.76227C9.4232 5.96115 9.37456 6.16379 9.25528 6.3703L7.15023 10.0148C7.03096 10.2212 6.87961 10.3645 6.6964 10.4449C6.51316 10.5254 6.34589 10.5221 6.19428 10.4347C6.04267 10.3472 5.95607 10.204 5.93416 10.0052C5.91228 9.80632 5.96094 9.60366 6.08021 9.39717L8.18525 5.75262C8.30454 5.54614 8.45584 5.40242 8.63909 5.32193Z'/%3E%3Cpath d='M3.30769 8.61361H1.951C1.7759 8.61361 1.62889 8.55405 1.51044 8.43566C1.39218 8.31734 1.33304 8.17077 1.33301 7.99593C1.33301 7.82095 1.39203 7.67397 1.51044 7.55559C1.62889 7.4372 1.7759 7.37825 1.951 7.37825H4.02164L3.30769 8.61361Z'/%3E%3C/svg%3E");color:var(--ads-content-text-info,#1166d7)}
+html.study .s5ss__list b,html.study .s5ss__list .ads-icon:not(.st-xi){color:var(--ads-content-text-primary,#051231)}
+html.study .s5ss__list .s5ss__c{max-width:164px;margin-inline-end:auto}
+html.study .s5ss__self{color:var(--ads-content-text-primary,#051231)}
+html.study .st-more{font-size:12px;font-weight:400;line-height:18px;color:var(--ads-content-text-secondary,#534b45)}
+html.study .s5ss__c .st-more{color:var(--ads-content-text-tertiary,#6d645e)}
+html.study .s5ss__list li.st-x:has(.st-more) .st-xi{align-self:flex-start;margin-top:2px}
+html.study .s5tr__lay .s5tr__svc{font-size:17px;color:var(--ads-content-text-primary,#051231)}
+html.study .s5tr__lay .s5tr__track::after{top:6px}
+html.study .s5tr__lay .s5tr__stn>.s5tr__self,html.study .s5tr__lay .s5tr__stn>.st-more{display:block;margin:-4px 0 0;padding:0;font-size:12px;line-height:18px;text-box:none}
+html.study .s5tr__lay .s5tr__stn>.s5tr__self{color:var(--ads-content-text-primary,#051231)}
+html.study .s5tr__lay .s5tr__stn>.st-more{margin-top:-10px}
+/* Fare selection: no traveler line under the trip, and the chosen class as a card above the fares */
+html.study .s7band .s6-who{display:none}
+html.study .pane--s6acc .s7card.st-nonote{margin-top:16px}
+html.study .pane--s6acc .st-cls{margin-top:16px;cursor:default}
+html.study .st-fh{align-items:flex-end}
+html.study .st-fh .s7hd__t{font-size:13px}
+html.study .st-fn{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--ads-content-text-secondary,#534b45)}
+html.study .s5tr__lay .s5tr__val{align-items:baseline}
+html.study .s5tr__lay .s5tr__t{text-box:none;line-height:20px}
+html.study .s5tr__lay .s5tr__val{margin-top:-6px}
+html.study .s5tr__lay .s5tr__stn>.s5tr__self{margin-top:-9px}
+html.study .pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn{width:auto;max-width:116px}
+/* V1: with the breakdown open, the total stays at the top and Continue keeps its full width */
+html.study .sv--v1 .sv__foot .sv__info{display:none}
+html.study .sv.sv--v1 .sv__foot .ads-btn{flex:1 1 100%;width:100%}
