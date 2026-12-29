@@ -38,6 +38,17 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.click(D_ + 'input[name="ph-region"][value="us"]', { force: true }); await w(300);
   await p.fill(D_ + '#ph-mobile', '2154445358'); await w(200); await p.click(D_ + '.pane__foot [data-a="edit-save"]'); await w(1200);
   ok(await top() === 'profile' && await ev(() => D().profile.phone.mobile) === '2154445358', 'Phone: Save stores a change and returns');
+  // Clear after Add phone number (user, December 29, 2026): empty added fields go away and the button comes back; typed ones are emptied; before Add, Clear works as before
+  await open('row-phone'); const CL = D_ + '.pane__foot [data-a="ed-clear"]', mob = () => ev(() => (document.querySelector('#device #ph-mobile') || {}).value), foc = () => ev(() => (document.activeElement.dataset || {}).a || document.activeElement.id); const m0 = await mob();
+  await p.click(D_ + '[data-a="ph-more"]'); await w(300); await p.click(CL); await w(300);
+  ok(await p.locator(D_ + '#ph-home').count() === 0 && await p.locator(D_ + '[data-a="ph-more"]').count() === 1 && m0 && await mob() === m0 && await foc() === 'ph-more', 'Phone: Clear with the added fields empty removes them, brings Add phone number back and keeps the mobile number');
+  await p.click(D_ + '[data-a="ph-more"]'); await w(300); await p.fill(D_ + '#ph-home', '2155550100'); await p.fill(D_ + '#ph-ext', '12'); await w(200); await p.click(CL); await w(300);
+  ok(await p.locator(D_ + '#ph-home').count() === 1 && await p.inputValue(D_ + '#ph-home') === '' && await p.inputValue(D_ + '#ph-ext') === '' && m0 && await mob() === m0 && await p.locator(D_ + '[data-a="ph-more"]').count() === 0, 'Phone: Clear with something typed in the added fields empties them and keeps them open');
+  await p.click(CL); await w(300);
+  ok(await p.locator(D_ + '#ph-home').count() === 0 && await p.locator(D_ + '[data-a="ph-more"]').count() === 1 && m0 && await mob() === m0, 'Phone: Clear again removes the added fields');
+  await p.click(CL); await w(300);
+  ok(await ev(() => sheet().stack.at(-1).u.d.mobile) === '' && await foc() === 'ed-clear', 'Phone: before Add phone number, Clear empties the editor as before');
+  await ev(() => { const r = sheet().stack.at(-1); r.u.dirty = false; popTo(sheet().stack.length - 2); render(); }); await w(300);
   // Billing address
   await open('row-address');
   const req = await ev(() => ['ad-country', 'ad-street', 'ad-city', 'ad-state', 'ad-zip'].every(id => document.querySelector(`#device label[for="${id}"] .ads-field__marker--required`)) && !!document.querySelector('#device label[for="ad-apt"] .ads-field__marker--optional'));

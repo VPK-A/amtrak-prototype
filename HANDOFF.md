@@ -44,3 +44,9 @@
 - "Load 2 travelers, 3 discounts" sets the travelers in the Figma screens: a military adult, a senior and promo code T100 (10%).
 - On bundles the promo code is still applied in the cart, not in the drawer; the drawer says so.
 - `s7Minicart`, `s7SavRows` in results.js; `tests/prototype/savings-drawer.cjs`.
+
+## Phone editor: Clear after Add phone number (user, 2026-12-29)
+
+- After Add phone number: with something typed in Home, Business or Extension, Clear empties those three fields and leaves them open. With them empty, Clear takes them away and Add phone number comes back (focus moves to it). The mobile number is not touched in either case.
+- Before Add phone number, Clear works as on every editor (`ed-clear` in screens.js). That clear also unselects the Number type, which then shows the International fields; left as it was.
+- `tests/prototype/profile-editors.cjs` covers this.
