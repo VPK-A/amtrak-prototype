@@ -75,8 +75,8 @@ A['s6-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; 
 // ---------- NMA-1717: what a price means (the same words as the results, NMA-1098) ----------
 function s6PriceNote(b, tr, bundle, trains) {
   const it = intentOf(b), pts = b.pay === 'points' && s5PtsOk(b), pr = it === 'pr';
-  const txt = pr ? (b.prType === 'business' ? 'Pass Rider business travel' : tr.prLate ? 'Pass Rider fares, discounted within 1 hour of departure' : 'Retail fares, before your Pass Rider discount')
-    : bundle === 'rooms' ? `${s5Plural(travelerCount(b), 'traveler')}, ${trains}${pts ? ', in points' : ''}${s5Strikes(b) ? '' : ', before discounts'}.`
+  const txt = pr ? (b.prType === 'business' ? 'Pass Rider business travel' : tr.prLate ? 'Pass Rider fares, discounted within 1 hour of departure' : 'Retail fares')
+    : bundle === 'rooms' ? `${s5Plural(travelerCount(b), 'traveler')}, ${trains}${pts ? ', in points' : ''}.`
     : bundle === 'seats' ? `One-way price${pts ? ' in points' : ''} per traveler.`
     : `${pts ? 'Prices in points' : 'Seat prices are'} per traveler, one way. Room prices are for the rooms your travelers need.`;
   if (s5v() === 'f1') return `<p class="s5n s6-note"><span class="s5n__t"><span>${txt}</span><button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${pr ? 's5-prpolicy' : 's5-pricing'}" aria-label="${pr ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button></span></p>`;
