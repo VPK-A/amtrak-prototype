@@ -23,3 +23,11 @@
 - Choosing a room or room bundle keeps the tapped card in place, then glides it up (`s7Hold`).
 - One header height (62px) from the results through seats, on iPhone and iPad.
 - `tests/prototype/layout-glitches.cjs` covers these.
+
+## Discount rounding (2026-12-29)
+
+- Each discount rounds up to a whole dollar before it's taken off: traveler by traveler first, then a coupon or promo code on what's left (`s5Up`). 2 seniors at $35: $4 off each, $62.
+- In a bundle, each traveler gets one discount for the whole bundle, rounded up once.
+- Prices show without cents (`s5Cents`), Pass Rider included.
+- A discounted bundle now keeps its savings after Fare selection (the later totals used the full price).
+- `tests/prototype/discount-rounding.cjs` covers this. The back end owns the real calculation, so confirm the order and rounding with Amtrak.
