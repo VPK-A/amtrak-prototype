@@ -288,6 +288,10 @@ summary.sv__sum:focus-visible { outline: 2px solid var(--ads-border-focus, #064c
 .sv--v2 .sv__sum { align-items: center; min-height: 34px; padding-top: 2px; box-sizing: border-box; }
 .sv--v2 .sv__save { margin-inline-start: auto; font-weight: 600; }
 .sv--v2 .sv__chev { margin-inline-start: 4px; }
+/* no fare chosen yet: the hint lines up with the label, and the message sits between the heading and the fares */
+.sv--none .sv__amt .sv__sub:only-child { line-height: 17px; padding-top: 0; }
+.s7ferr { margin: 0 0 12px; }
+.device .psheet .s7room__fares > .s7ferr.s7ferr.s7ferr.s7ferr { width: calc(100% - 32px); margin-inline: 16px; }
 .sv--v2 .sv__list { padding-top: 4px; }
 .sv--v2.sv--none .sv__foot .ads-btn { flex-basis: 169px; width: 169px; }
 .sv__list { max-height: 250px; overflow-y: auto; } /* a larger party scrolls; the last row shows cut in half, as the cue */

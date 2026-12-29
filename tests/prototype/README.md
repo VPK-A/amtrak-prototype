@@ -4,6 +4,7 @@ Browser checks for the Sprint 4 prototype (`prototypes/sprint4/index.html`). The
 
 | Suite | Covers |
 |---|---|
+| `fare-choice.cjs` | No fare is preselected on fare selection; Continue asks for one; a Pass Rider's one fare stays selected |
 | `price-note.cjs` | “Discounts applied later.” on search results only when a discount or code applies; no “before discounts” on fare selection |
 | `final.cjs` | Refinements 1–15, Profile stories (19–23, 992), saved preferences (43, 566, 26–28), email artifacts, eligibility and booking-type rules |
 | `cov.cjs` | Trip setup, station memory, points, coupon code, assistance indication and prefill, employee and corporate modes |

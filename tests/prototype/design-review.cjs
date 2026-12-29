@@ -10,6 +10,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../../prototypes/sprint4/index.html')).href);
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a), D_ = '#device ';
+  const low = async () => { await ev(() => { const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
   const click = async (s, ms = 450) => { await p.locator(D_ + s).first().click(); await w(ms); };
   const txt = () => ev(() => document.querySelector('#device').innerText.replace(/\s+/g, ' '));
   const top = () => ev(() => { const sh = sheet(); return sh ? sh.stack.map(r => r.s).join('>') : 'none'; });
@@ -149,9 +150,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // 5 Exit with an item in the cart
   await click('[data-a="open-booking"]', 500); await click('[data-a="find-trains"]', 1000);
   // Sprint 5 (proposed, NMA-1109 and fare selection): a round trip chooses the departure class and fare, then the return, before anything is in the cart
-  await click('[data-a="s5-fare"]:not([disabled])', 600); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
+  await click('[data-a="s5-fare"]:not([disabled])', 600); await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   ok(await top() === 'ff>handoff>s5fare>handoff', 'round trip: continuing from the departure fare opens the Return step');
-  await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(600); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
+  await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(600); await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   ok(await ev(() => (D().cart || []).length) === 1, 'a sample train is in the cart');
   for (let i = 0; i < 6 && await top() !== 'ff'; i++) { await p.locator(D_ + '.pane:last-child .ads-navbar [data-a="back"]').click(); await w(600); }
   ok(await top() === 'ff' && !(await dlg()), 'Back from results with a cart: Fare Finder, no dialog');

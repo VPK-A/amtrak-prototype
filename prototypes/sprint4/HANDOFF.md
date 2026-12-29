@@ -2,6 +2,13 @@
 
 ## Review scope (current)
 
+**No fare preselected (Dec 29, 2026; NMA-1772, changed Dec 24).**
+- **Fare selection:** regular and corporate travelers choose a fare; none is selected when the screen opens, or after they change the class, room type or bundle. A Pass Rider's one fare stays selected.
+- **Until a fare is chosen:** the footer reads "Choose a fare to see your total" and has no amount. Continue shows "Choose a fare before you continue." above the fares.
+- **Unchanged:** the class from the results, the lowest room type or bundle, and the level are still selected. The story only changes the fare.
+- **Conflict to settle:** NMA-773 and NMA-1091 still describe a mini cart that opens with preselected items.
+- **Checks:** `tests/prototype/fare-choice.cjs`.
+
 **Price note (Dec 29, 2026).**
 - **Search results:** "Discounts applied later." shows only when a traveler discount or a code lowers a price on the list.
 - **Fare selection:** no "before discounts" wording in the price note, the total or the Pass Rider fare box ("Retail fares").
@@ -1171,7 +1178,7 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 
 Choosing a class on the results opens **Accommodations** (it replaces the Sprint 5 "Choose a fare" proposal and the class combinations screen). Tag on screen: "Sprint 6 · Accommodations". Stories, all approved 2026-12-04 unless noted:
 
-- NMA-1772: the class chosen on the results is selected, with its lowest fare.
+- NMA-1772: the class chosen on the results is selected. No fare is selected (changed 2026-12-24).
 - NMA-1712: the trip card as on the results (no class buttons), Trip details, and a travelers line. Offline, opening Trip details shows a toast.
 - NMA-1713 / NMA-1819: Class of service buttons (Sold out disabled, Sale and low-inventory tags), Compare classes. Multi-segment trips show **bundles** inline, one per room type, cheapest first, each listing every segment, with About the room and Amenities by segment. Pass Rider sees one Pass Rider fare (business travel $0) and no fare radios.
 - NMA-1714: fare types per class or bundle; unreserved Coach and partner bus notices.

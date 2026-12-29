@@ -11,6 +11,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   await p.addScriptTag({ content: AXE });
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a), D_ = '#device ', L = D_ + '.pane:last-child ';
+  const low = async () => { await ev(() => { const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
   const open = async (sc = 'returning', js = '', th = 'light') => { await ev(([sc, js, th]) => { TB.v = 1; TB.dev = 'iphone'; TB.orient = 'portrait'; TB.theme = th; TB.s5v = 'f1'; TB.s5d = 'static'; TB.s6bal = 'ok'; TB.s6lvl = 'both'; TB.s6ff = 'later'; VS[1] = makeVS(sc); V().toast = null; V().net = 'online'; goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; b.dep = '2026-11-05'; if (js) eval(js); render(); }, [sc, js, th]); await w(300); };
   const find = async () => { await p.locator(D_ + '[data-a="find-trains"]').click(); await w(1200); };
   const cls = async (trip, k) => { await p.locator(`${L}.s5-trip[data-trip="${trip}"] [data-a="s5-fare"][data-cls="${k}"]`).click(); await w(500); };
@@ -34,7 +35,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await stack() === 'ff>handoff>s5faredep', 'AC#3 a class on the results opens Accommodations');
   ok(await ev(() => /Accommodations/.test(document.querySelector('#device .pane:last-child .ads-navbar').innerText) || /Accommodations/.test(document.querySelector('#device .pane:last-child .ads-navbar').textContent)), 'the screen is named Accommodations');
   ok((await pressed()).find(x => x[0] === 'Coach')[1] === 'true' && (await pressed()).filter(x => x[1] === 'true').length === 1, 'AC#3 the class chosen on the results is selected');
-  ok(await checked('s5fare') === 'Value' && (await radios('s5fare'))[0] === 'Value', 'AC#3 the lowest fare in that class is selected');
+  ok(!(await checked('s5fare')) && (await radios('s5fare'))[0] === 'Value', 'the lowest fare comes first and no fare is selected (changed 2026-12-24)');
   ok(!(await ev(() => (D().cart || []).length)) && !(await ev(() => (D().s5sel || {}).dep)), 'AC#3 the defaults aren’t a booking: nothing is in the cart');
   ok(!/Out of scope for Sprint 5/.test(t) && /Choose a class of service/.test(t) && /Choose a fare/.test(t), 'not marked out of scope; the Figma headings are shown');
 
@@ -52,7 +53,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(pc.map(x => x[0]).join() === 'Coach,Business' && /from \$\d+/.test(pc[0][3]) && /from \$\d+/.test(pc[1][3]), 'AC#1 and AC#3 offered classes in order, each with its starting price');
   ok(/ 2 left at this price$/.test(pc[0][3]) && / 4 left at this price$/.test(pc[1][3]) && !/Only/.test(pc[0][3]), 'AC#1 low inventory as on the results');
   await p.locator(L + '[data-a="s6-cls"][data-v="Business"]').click(); await w(400);
-  ok((await pressed()).find(x => x[0] === 'Business')[1] === 'true' && await checked('s5fare') === 'Value', 'NMA-773 AC1 another class can be chosen; its lowest fare is selected');
+  ok((await pressed()).find(x => x[0] === 'Business')[1] === 'true' && !(await checked('s5fare')), 'NMA-773 AC1 another class can be chosen; no fare is selected');
   const f1 = await foot(); await p.locator(L + 'label[for="s5f-Flex"]').click(); await w(400);
   ok(await checked('s5fare') === 'Flex' && (await foot()) !== f1, 'NMA-773 AC2/AC3 choosing a fare updates the mini cart');
   ok(/Trip total \$[\d,]+ for 1 traveler/.test(await foot()), 'NMA-1091 the mini cart shows the total for the travelers');
@@ -84,7 +85,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/Roomette \+ Roomette \+ Roomette/.test(await txt()) && /2 Roomettes from New York to/.test(await txt()) && !/Coach seat/.test(await txt()), 'a bundle names its room type and the rooms needed');
   ok(/total for 3 travelers, 2 rooms/.test(await txt()) && /2 rooms on each train/.test(await txt()) && /Included in all rooms/.test(await txt()), 'NMA-1717 a bundle price is the total for the party; room content is kept in the bundle');
   await p.locator(`${L}label[for="s6b-${bk[1]}"]`).click(); await w(400);
-  ok(await checked('s6bundle') === bk[1] && await checked('s5fare') === 'Value', 'choosing another bundle selects its lowest fare');
+  ok(await checked('s6bundle') === bk[1] && !(await checked('s5fare')), 'choosing another bundle: no fare is selected');
   await axe('bundles');
   // Bundle states (Figma, December 28, 2026)
   const bun = async (st, trip, k, js = '') => { await ev(x => { TB.s6bun = x; }, st); await open('returning', js); await find(); await cls(trip, k); return txt(); };
@@ -96,7 +97,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await titles()).join() === 'Business + Coach' && /Business is sold out on train 195/.test(bt), 'seat bundle: Coach fills in only where Business is sold out, and says so');
   bt = await bun('mix', 't11', 'Rooms');
   ok((await titles()).join() === 'Bedroom + Roomette + Roomette,Bedroom + Family + Family' && /Same room not available/.test(bt), 'room bundles mix room types only when no type is left on every train');
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
   ok(await ev(() => /bedroom\+roomette/.test(JSON.stringify(D().s5sel))), 'a mixed room bundle can be continued with');
   await ev(() => { TB.s6bun = 'ok'; }); await open(); await find(); await cls('t11', 'Rooms'); await ev(() => { TB.s6bun = 'rooms'; render(); }); await w(300); bt = await txt();
   ok((await titles()).join() === 'Coach + Coach + Coach' && /Private room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private room is sold out and can’t be chosen');
@@ -121,7 +122,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(L + 'label[for="s6l-lower"]').click(); await w(300);
   ok(await checked('s6lvl') === 'lower', 'the level can be changed offline');
   await ev(() => { V().net = 'online'; render(); }); await w(300);
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
   await toSum();
   ok(await ev(() => D().s5sel.dep.lvl === 'lower') && /Lower level/.test(await txt()), 'the level goes with the trip into the cart and the trip summary');
 
@@ -155,17 +156,17 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
 
   // ---- NMA-705: points on Accommodations ----
   ok(await p.locator(L + '#s6-points').count() === 1 && /12,450 points available/.test(await txt()), 'AC#1 signed in: Pay with points on Accommodations');
-  await p.locator(L + '#s6-points').check({ force: true }); await w(300);
+  await p.locator(L + '#s6-points').check({ force: true }); await w(300); await low();
   ok(await ev(() => D().booking.pay === 'points') && /pts/.test(await foot()), 'AC#1 switching to points updates the prices and the mini cart');
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
   ok(await stack() === 'ff>handoff>s5faredep>s7trav', 'AC#3 100 or more points: Continue goes on');
   await open('returning', "b.pay = 'points'"); await ev(() => { TB.s6bal = 'low'; }); await find(); await cls('t1', 'Coach');
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
   ok(/Not enough points/.test(await dlg()) && /60 points/.test(await dlg()) && await stack() === 'ff>handoff>s5faredep', 'AC#2 fewer than 100 points: told why, and kept on Accommodations');
   await dlgBtn('Switch to cash');
   ok(await ev(() => D().booking.pay === 'cash') && await stack() === 'ff>handoff>s5faredep' && !/pts/.test(await foot()), 'AC#2 Switch to cash: the same fare in dollars, points off');
   await p.locator(L + '#s6-points').check({ force: true }); await w(300);
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(500); await dlgBtn('Buy points');
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(500); await dlgBtn('Buy points');
   ok(/Leave this booking\?/.test(await dlg()), 'AC#2 Buy points first says the booking won’t be kept');
   await dlgBtn('Leave and buy points');
   ok(!(await ev(() => !!nav().sheet)), 'AC#2 leaving to buy points ends the booking');
@@ -207,7 +208,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { V().net = 'offline'; render(); }); await w(300);
   await p.locator(L + '[data-a="s6-cls"][data-v="Business"]').click(); await w(300);
   ok((await pressed()).find(x => x[0] === 'Business')[1] === 'true', 'offline: classes and fares can still be changed');
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
   ok(await stack() === 'ff>handoff>s5faredep' && /offline/i.test(await toastTxt()), 'offline: Continue shows a no-connection message and stays');
   await p.locator(L + '.s6-trip [data-a="s5-trip-open"]').click(); await w(400);
   ok(await stack() === 'ff>handoff>s5faredep' && /offline/i.test(await toastTxt()), 'NMA-1712 offline: Trip details need a connection');
@@ -224,7 +225,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-1836 round trip ----
   await open('returning', "b.trip = 'rt'; b.ret = '2026-11-08'"); await find(); await cls('t1', 'Coach');
   ok(await stack() === 'ff>handoff>s5faredep' && /Departure/.test(await foot()), 'round trip: Accommodations for the departure');
-  await p.locator(L + '[data-a="cart-add"]').click(); await w(800);
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(800);
   ok(await stack() === 'ff>handoff>s5faredep>handoffret', 'Continue goes on to the return results (NMA-1109)');
   await cls('t2', 'Business');
   ok(await stack() === 'ff>handoff>s5faredep>handoffret>s5fareret' && (await pressed()).find(x => x[0] === 'Business')[1] === 'true' && /Trip total/.test(await foot()), 'the return gets the same Accommodations, with the trip total in the mini cart');
