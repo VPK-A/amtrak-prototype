@@ -47,7 +47,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.click(CL); await w(300);
   ok(await p.locator(D_ + '#ph-home').count() === 0 && await p.locator(D_ + '[data-a="ph-more"]').count() === 1 && m0 && await mob() === m0, 'Phone: Clear again removes the added fields');
   await p.click(CL); await w(300);
-  ok(await ev(() => sheet().stack.at(-1).u.d.mobile) === '' && await foc() === 'ed-clear', 'Phone: before Add phone number, Clear empties the editor as before');
+  ok(await ev(() => sheet().stack.at(-1).u.d.mobile) === '' && await foc() === 'ed-clear' && await mob() === '' && await p.isChecked(D_ + 'input[name="ph-region"][value="us"]') && await p.locator(D_ + '#ph-intl').count() === 0 && await p.locator(D_ + '[data-a="ph-more"]').count() === 1, 'Phone: before Add phone number, Clear empties the number and keeps US/Canada selected');
+  await p.click(D_ + 'input[name="ph-region"][value="intl"]', { force: true }); await w(300); await p.fill(D_ + '#ph-intl', '2071234567'); await w(200); const cc0 = await p.inputValue(D_ + '#ph-cc'); await p.click(CL); await w(300);
+  ok(await p.isChecked(D_ + 'input[name="ph-region"][value="us"]') && await mob() === '' && await ev(() => sheet().stack.at(-1).u.d.intl) === '' && await ev(() => sheet().stack.at(-1).u.d.cc) === cc0 && !!cc0, 'Phone: Clear from International empties the number and goes back to US/Canada, country code kept');
   await ev(() => { const r = sheet().stack.at(-1); r.u.dirty = false; popTo(sheet().stack.length - 2); render(); }); await w(300);
   // Billing address
   await open('row-address');

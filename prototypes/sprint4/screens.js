@@ -1129,7 +1129,8 @@ A['ed-clear'] = (t, ri) => { const r = edRoute(ri), d = r.u.d || {};
     if (K.some(k => d[k])) { K.forEach(k => { d[k] = ''; }); if (r.u.err) K.forEach(k => { delete r.u.err[k]; }); r.u.dirty = JSON.stringify(d) !== JSON.stringify(D().profile.phone); pendingFocus = '[data-a="ed-clear"]'; }
     else { r.u.more = false; if (r.u.err) K.forEach(k => { delete r.u.err[k]; }); pendingFocus = '[data-a="ph-more"]'; }
     render(); return; }
-  Object.keys(d).forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); r.u.err = null; r.u.dirty = true; pendingFocus = '[data-a="ed-clear"]'; render(); };
+  const keep = r.p.field === 'phone' ? { region: 'us', cc: d.cc } : null; // Phone: the numbers are emptied, the Number type goes back to US/Canada and the country code is kept (user, 2026-12-29)
+  Object.keys(d).forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); if (keep) Object.assign(d, keep); r.u.err = null; r.u.dirty = true; pendingFocus = '[data-a="ed-clear"]'; render(); };
 // Which route an editor action targets: a pushed editor, or V3's inline editor inside Profile
 function edRoute(ri) { const r = routeAt(ri); return r && r.s === 'profile' ? r.u.edit : r; }
 A['edit-inline-cancel'] = (t, ri) => { const r = routeAt(ri), f = r.u.inline; r.u.inline = null; r.u.edit = null; pendingFocus = `[data-k="row-${f}"]`; render(); };

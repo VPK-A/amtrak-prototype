@@ -48,5 +48,5 @@
 ## Phone editor: Clear after Add phone number (user, 2026-12-29)
 
 - After Add phone number: with something typed in Home, Business or Extension, Clear empties those three fields and leaves them open. With them empty, Clear takes them away and Add phone number comes back (focus moves to it). The mobile number is not touched in either case.
-- Before Add phone number, Clear works as on every editor (`ed-clear` in screens.js). That clear also unselects the Number type, which then shows the International fields; left as it was.
+- Before Add phone number, Clear empties the numbers and sets the Number type to US/Canada (it used to unselect the type, which showed the International fields). The country code is kept. Other editors' Clear is unchanged (`ed-clear` in screens.js).
 - `tests/prototype/profile-editors.cjs` covers this.
