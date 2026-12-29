@@ -11,7 +11,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   await p.addScriptTag({ content: AXE });
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a), D_ = '#device ', L = D_ + '.pane:last-child ';
-  const low = async () => { await ev(() => { const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
+  const low = async () => { await ev(() => { const r = document.querySelectorAll('#device section.pane'), q = r[r.length - 1], h = q && q.querySelector('input[name="s5rtype"]:not(:disabled), input[name="s6bundle"]:not(:disabled)'); if (h && !q.querySelector('input[name="s5rtype"]:checked, input[name="s6bundle"]:checked')) h.click(); const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
   const open = async (sc = 'returning', js = '', th = 'light') => { await ev(([sc, js, th]) => { TB.v = 1; TB.dev = 'iphone'; TB.orient = 'portrait'; TB.theme = th; TB.s5v = 'f1'; TB.s5d = 'static'; TB.s6bal = 'ok'; TB.s6lvl = 'both'; TB.s6ff = 'later'; VS[1] = makeVS(sc); V().toast = null; V().net = 'online'; goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; b.dep = '2026-11-05'; if (js) eval(js); render(); }, [sc, js, th]); await w(300); };
   const find = async () => { await p.locator(D_ + '[data-a="find-trains"]').click(); await w(1200); };
   const cls = async (trip, k) => { await p.locator(`${L}.s5-trip[data-trip="${trip}"] [data-a="s5-fare"][data-cls="${k}"]`).click(); await w(500); };
@@ -42,7 +42,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-1712: trip card, Trip details, travelers ----
   ok(await ev(() => !!document.querySelector('#device .pane:last-child .s6-trip .s5k') && !document.querySelector('#device .pane:last-child .s6-trip .s5-class')), 'AC#1 the results trip card, without its class buttons');
   ok(/171 Northeast Regional/.test(t) && /6:10am/.test(t) && /8:44am/.test(t), 'AC#1 the card shows the trip chosen (train, departure, arrival)');
-  ok(/Travelers: 1 adult|1 adult/.test(t) && await ev(() => /1 adult/.test(document.querySelector('#device .pane:last-child .s6-who').innerText)), 'AC#3 the number of travelers from Fare Finder');
+  ok(/Travelers: 1 adult|1 adult/.test(t) && await ev(() => /1 adult/.test(document.querySelector('#device .pane:last-child .s6-who').textContent)), 'AC#3 the number of travelers from Fare Finder');
   await p.locator(L + '.s6-trip [data-a="s5-trip-open"]').click(); await w(2200);
   ok(await stack() === 'ff>handoff>s5faredep>s5tripdep' && /Route Details/.test(await txt()) && /Amenities/.test(await txt()), 'AC#2 the card opens Trip details: route and amenities');
   await p.locator(L + '[data-a="back"]').first().click(); await w(400);
@@ -68,7 +68,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-1714: fares, comparison, unreserved, partner ----
   await open(); await find(); await cls('t1', 'Coach');
   ok((await radios('s5fare')).join() === 'Value,Flex,Flex+', 'AC#1 up to four fares, lowest to highest');
-  ok(/carry-on free/.test(await txt()) && await p.locator(L + '[data-topic="s5-fares"]').count() === 1, 'AC#3 bags on each fare, and Compare fare types');
+  ok(/1 free carry-on bag, \$20\/additional bag/.test(await txt()) && /2 free checked bags/.test(await txt()) && await p.locator(L + '[data-topic="s5-fares"]').count() === 1, 'AC#3 bags on each fare, and Compare fare types');
   await open('returning', "b.from = 'SAC'; b.to = 'EMY'"); await find(); await cls('t1', 'Coach');
   ok(/Coach is unreserved on this train/.test(await txt()), 'AC#5 unreserved Coach is called out');
   await open(); await find(); await cls('t10', 'Coach');
@@ -79,32 +79,32 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open('returning', "b.pax = { adult: 3, senior: 0, ya: 0, youth: 0, child: 0, infant: 0 }"); await find(); await cls('t11', 'Rooms');
   let bk = await radios('s6bundle');
   ok(bk.length === 3 && bk.some(k => /^roomette-/.test(k)) && bk.some(k => /^bedroom-/.test(k)), 'bundles are listed on Accommodations, one per room type');
-  ok(await checked('s6bundle') === bk[0], 'the lowest bundle is selected');
+  ok(!(await checked('s6bundle')), 'no bundle is chosen for the customer (Figma 1142:86696)');
   const prices = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun .s5-fopt__price')].map(e => +e.textContent.replace(/[^\d.]/g, '').replace(/\..*$/, '')));
   ok(prices.every((x, i) => !i || x >= prices[i - 1]), 'bundles go from the lowest price');
-  ok(/Roomette \+ Roomette \+ Roomette/.test(await txt()) && /2 Roomettes from New York to/.test(await txt()) && !/Coach seat/.test(await txt()), 'a bundle names its room type and the rooms needed');
-  ok(/total for 3 travelers, 2 rooms/.test(await txt()) && /2 rooms on each train/.test(await txt()) && /Included in all rooms/.test(await txt()), 'NMA-1717 a bundle price is the total for the party; room content is kept in the bundle');
+  ok(/Roomette bundle/.test(await txt()) && /NYP → to PHL: 2 Roomettes/.test((await txt()).replace(/\s+/g, ' ')) && !/Coach seat/.test(await txt()), 'a bundle names its room type and the rooms needed');
+  ok(/total for 3 travelers, 2 rooms/.test(await txt()) && /One-way price for 3 travelers, all 3 trains\./.test(await txt()) && /Upgraded bedding, pillows, towels & linens/.test(await txt()), 'NMA-1717 a bundle price is the total for the party; what the rooms include is shown');
   await p.locator(`${L}label[for="s6b-${bk[1]}"]`).click(); await w(400);
   ok(await checked('s6bundle') === bk[1] && !(await checked('s5fare')), 'choosing another bundle: no fare is selected');
   await axe('bundles');
   // Bundle states (Figma, December 28, 2026)
   const bun = async (st, trip, k, js = '') => { await ev(x => { TB.s6bun = x; }, st); await open('returning', js); await find(); await cls(trip, k); return txt(); };
-  const titles = () => ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun .s5-fopt__head > span:first-child')].map(e => e.firstChild.textContent));
+  const titles = () => ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun .s5-fopt__head > span:first-child, #device .pane:last-child .s7bun__t')].map(e => e.firstChild.textContent));
   let bt = await bun('ok', 't9', 'Business');
-  ok((await titles()).join() === 'Business + Business' && /Complimentary non-alcoholic drinks/.test(bt) && /One-way price per traveler/.test(bt) && !/sold out on train/.test(bt), 'seat bundle: the same class on every train, with what the class includes');
+  ok((await titles()).join() === 'Business bundle' && /Complimentary non-alcoholic drinks/.test(bt) && /One-way price per traveler/.test(bt) && !/sold out on train/.test(bt), 'seat bundle: the same class on every train, with what the class includes');
   await axe('seat bundle');
   bt = await bun('seat', 't9', 'Business');
-  ok((await titles()).join() === 'Business + Coach' && /Business is sold out on train 195/.test(bt), 'seat bundle: Coach fills in only where Business is sold out, and says so');
+  ok((await titles()).join() === 'Business & coach bundle' && /Business is sold out on train 195/.test(bt), 'seat bundle: Coach fills in only where Business is sold out, and says so');
   bt = await bun('mix', 't11', 'Rooms');
-  ok((await titles()).join() === 'Bedroom + Roomette + Roomette,Bedroom + Family + Family' && /Same room not available/.test(bt), 'room bundles mix room types only when no type is left on every train');
+  ok((await titles()).join() === 'Bedroom & roomette bundle,Bedroom & family room bundle' && /Same room not available/.test(bt), 'room bundles mix room types only when no type is left on every train');
   await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
   ok(await ev(() => /bedroom\+roomette/.test(JSON.stringify(D().s5sel))), 'a mixed room bundle can be continued with');
   await ev(() => { TB.s6bun = 'ok'; }); await open(); await find(); await cls('t11', 'Rooms'); await ev(() => { TB.s6bun = 'rooms'; render(); }); await w(300); bt = await txt();
-  ok((await titles()).join() === 'Coach + Coach + Coach' && /Private room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private room is sold out and can’t be chosen');
+  ok((await titles()).join() === 'Coach bundle' && /Private room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private room is sold out and can’t be chosen');
   await ev(() => { TB.s6bun = 'ok'; });
 
   // ---- NMA-1716: Superliner level ----
-  ok(/Seating level On the Capitol Limited 29/.test(await txt()) && (await radios('s6lvl')).join() === 'upper,lower' && await checked('s6lvl') === 'upper', 'AC#3 both levels offered, upper preselected');
+  ok(/Seat level/.test(await txt()) && /For 29 Capitol Limited/.test(await txt()) && (await radios('s6lvl')).join() === 'upper,lower' && await checked('s6lvl') === 'upper', 'AC#3 both levels offered, upper preselected');
   await p.locator(L + 'label[for="s6l-lower"]').click(); await w(300);
   ok(await checked('s6lvl') === 'lower', 'AC#3 the customer can choose the lower level');
   await ev(() => { TB.s6lvl = 'nolower'; render(); }); await w(300);
@@ -130,13 +130,13 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open(); await find(); await cls('t7', 'Rooms');
   let rt = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-room')].map(o => [o.querySelector('input').dataset.v, o.querySelector('input').disabled, o.innerText.replace(/\s+/g, ' ')]));
   ok(rt.map(x => x[0]).join() === 'roomette,bedroom,family' && rt[2][1] && /Sold out/.test(rt[2][2]), 'AC#1/AC#2 room types; a sold-out type shows Sold out and can’t be chosen');
-  ok(/Only 1 Roomette left at this price/.test(rt[0][2]), 'AC#2 low inventory on a room type');
+  ok(!/left at this price/.test(rt.map(x => x[2]).join(' ')) && /1 left at this price/.test(await p.locator(L + '.s6-cos').innerText()), 'AC#2 low inventory shows on the class, not on a room type (user, December 29, 2026)');
   ok(/\$[\d,]+ for 1 room/.test(rt[0][2]) && /\$[\d,]+ for 1 room/.test(rt[1][2]), 'AC#3 a starting price for each room type');
   ok(!rt.some(x => x[0] === 'accessible'), 'AC#8 no Accessible Bedroom when the back end doesn’t offer one');
   await open('returning', PWD); await find(); await cls('t7', 'Rooms');
   ok(await checked('s5rtype') === 'accessible' && /Selected for you because a traveler has a disability/.test(await txt()), 'AC#8 an Accessible Bedroom is assigned to a party with a disability');
   await open('returning', "b.dep = TODAY_S"); await find(); await cls('t7', 'Rooms');
-  ok((await radios('s5rtype')).includes('accessible') && await checked('s5rtype') === 'roomette', 'AC#8 within 24 hours anyone can choose an Accessible Bedroom (not preselected)');
+  ok((await radios('s5rtype')).includes('accessible') && !(await checked('s5rtype')), 'AC#8 within 24 hours anyone can choose an Accessible Bedroom (not preselected)');
   await open('returning', "b.pax = { adult: 3, senior: 0, ya: 0, youth: 0, child: 0, infant: 0 }"); await find(); await cls('t7', 'Rooms');
   ok(/3 travelers need 2 Roomettes/.test(await txt()) && await p.locator(L + 'input[type="number"], ' + L + '[data-a="room-count"]').count() === 0, 'AC#9 the rooms needed are set for the customer and can’t be changed');
 
@@ -152,7 +152,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
 
   // ---- NMA-1717: pricing explanation ----
   await open(); await find(); await cls('t1', 'Coach');
-  ok(/Seat prices are per traveler, one way/.test(await txt()) && await p.locator(L + '[data-topic="s5-pricing"]').count() === 1, 'AC#1/AC#3 the same pricing words and sheet as the results');
+  ok(/One-way price per traveler\./.test(await txt()) && await p.locator(L + '[data-topic="s5-pricing"]').count() === 1, 'AC#1/AC#3 what a price means, with the same sheet as the results');
 
   // ---- NMA-705: points on Accommodations ----
   ok(await p.locator(L + '#s6-points').count() === 1 && /12,450 points available/.test(await txt()), 'AC#1 signed in: Pay with points on Accommodations');

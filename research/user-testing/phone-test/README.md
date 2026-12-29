@@ -20,7 +20,7 @@ About 10 minutes, nine tasks in three parts. Sale runs first, because the other 
 - “Done” turns green only when the tester has had the answer on screen: the Sale fare’s cancellation rule (S2), a fare with a full refund (S3), the transfer line of the 12:20 pm trip (X2), an open mini cart (M1, M2).
 - Answers, and the pictures in the two preference tasks, are shown in a different order for each tester. “Not sure” is always last. Answers are stored by their place in `tasks.js`, so the hub adds them up correctly.
 - **Start over** puts the app back to the start of the task. The hub shows how many testers used it. **End test** saves the answers so far and opens the thank-you screen.
-- Points and the price note are hidden on the Washington list, and the “Discount will be applied to cart” and “Discount applicable” lines are hidden, as in the Figma frames.
+- Points and the price note are hidden on the Washington list, as in the Figma frames. Fare selection shows no discount tag (the prototype has none either), and the class list is left out because the class card already says it.
 
 ## Results
 

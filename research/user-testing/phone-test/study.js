@@ -32,7 +32,7 @@
   s5Trips = function (b, leg) {
     var res = baseTrips(b, leg), make = LISTS[res.from + '-' + res.to]; if (!make) return res;
     var by = {}; res.list.forEach(function (t) { by[t.id] = t; });
-    res.list = make(by, function (src, o) { return Object.assign({}, src, { status: 'ok', delay: 0, left: {}, sale: [], add: [], isNew: false, roomSold: [], access: false }, o); });
+    res.list = make(by, function (src, o) { return Object.assign({}, src, { status: 'ok', delay: 0, left: {}, sale: [], add: [], isNew: false, roomSold: [], roomSale: (o.sale || []).indexOf('Rooms') >= 0 ? ['roomette'] : [], access: false }, o); });
     res.list.forEach(function (t) {
       var open = Object.keys(t.cls).filter(function (k) { return t.cls[k] != null; });
       t.routes = Array.from(new Set(t.segNames || [t.name])); t.arr = t.dep + t.dur; t.days = Math.floor(t.arr / 1440); t.border = false;
@@ -82,28 +82,21 @@
   });
 
   /* ---------- Fare selection, as in the mini cart frames ---------- */
-  var FEE = { Sale: '50%', Value: '30%' };
   var INCL = { Coach: [['seat', 'No middle seat and plenty of legroom'], ['shower', 'Shared restroom & shower facilities'], ['agr-rewards', '2 points per dollar']], Business: [['seat', 'Extra legroom and a reserved seat'], ['cafe', 'Complimentary non-alcoholic drinks'], ['agr-rewards', '3 points per dollar']] };
   var li = function (i, x) { return '<span class="ads-choice__supporting s7f__li">' + ic(i, 'ads-icon--sm') + '<span>' + x + '</span></span>'; };
-  var rules = function (n, pts) {
-    var plus = n === 'Flex+', top = FEE[n] ? [FEE[n] + ' cancellation fee applies'] : ['Changes permitted', 'No cancellation fee'];
-    if (!pts) top.push('100% AGR points earned');
-    var bags = ['1 free personal item'].concat(plus ? ['2 free carry-on bags', '2 free checked bags, $20/additional bag'] : ['1 free carry-on bag, $20/additional bag']);
-    var row = function (x) { return li('check', x); };
-    return top.map(row).join('') + '<span class="ads-choice__supporting s7f__bag">' + ic('luggage', 'ads-icon--sm') + 'Baggage allowance</span>' + bags.map(row).join('');
-  };
   var baseFare = SCR.s5fare;
   SCR.s5fare = function (r) {
     var o = baseFare.apply(this, arguments), d = tpl(o.body), first = d.content.querySelector('input[name="s5fare"]');
     /* The frames open with the lowest fare selected */
     if (first && !d.content.querySelector('input[name="s5fare"]:checked')) { r.u.fare = first.dataset.v; o = baseFare.apply(this, arguments); d = tpl(o.body); }
     var q = function (s) { return d.content.querySelector(s); }, b = D().booking, cls = r.p.cls, pts = b.pay === 'points', disc = !!(b.disc || b.code || (b.pax && (b.pax.senior || b.pax.child)));
-    d.content.querySelectorAll('label.s7f').forEach(function (l) { var i = l.querySelector('input[name="s5fare"]'), u = l.querySelector('.s7f__rules'); if (i && u && (FEE[i.dataset.v] || /^Flex/.test(i.dataset.v))) u.innerHTML = rules(i.dataset.v, pts); });
     var ch = q('.s7card .s7hd__t'); if (ch && /class of service/.test(ch.textContent)) ch.textContent = 'Choose class of service';
     var sub = q('.s6-pts .ads-pointsrow__sub'); if (sub) sub.textContent = s6Bal().toLocaleString('en-US') + ' points available';
     var note = q('.s6-note'); if (note) { if (disc) note.remove(); else if (cls !== 'Rooms') note.querySelector('.s5n__t > span').textContent = pts ? 'One-way price in points per traveler.' : 'One-way price per traveler.'; if (disc) q('.s7card').classList.add('st-nonote'); }
     var on = q('input[name="s5fare"]:checked'), hd = q('#s7fare-h');
     if (INCL[cls] && on && hd) {
+      /* The card says what the class includes, so the app's own list isn't shown twice */
+      d.content.querySelectorAll('.s7card__sec .s7info, .s7card__sec .s7inc__h, .s7card__sec .s7inc__t').forEach(function (e) { var up = e.parentElement; e.remove(); if (!up.children.length) up.remove(); });
       var head = on.closest('label').querySelector('.s5-fopt__head').outerHTML, sec = q('.s7card__sec');
       sec.insertAdjacentHTML('beforeend', '<div class="s7f is-selected st-cls" role="group" aria-label="Your choice"><div class="ads-choice__label">' + head + '<span class="s7f__rules">' + INCL[cls].map(function (x) { return li(x[0], x[1]); }).join('') + '</span><span class="s7f__btn is-on">' + ic('check-circle', 'ads-icon--sm') + 'Selected</span></div></div>');
       var row = hd.parentElement; row.classList.add('st-fh'); var wrap = document.createElement('div'); hd.replaceWith(wrap); wrap.appendChild(hd); wrap.insertAdjacentHTML('beforeend', '<p class="st-fn">' + (pts ? 'One-way price in points per traveler.' : 'One-way price per traveler.') + '</p>');

@@ -8,7 +8,7 @@ const FILE = 'file://' + path.resolve(__dirname, '../../prototypes/sprint4/index
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('ok   ' + m); } else { fail++; console.log('FAIL ' + m); } };
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a);
-  const low = async () => { await ev(() => { const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
+  const low = async () => { await ev(() => { const r = document.querySelectorAll('#device section.pane'), q = r[r.length - 1], h = q && q.querySelector('input[name="s5rtype"]:not(:disabled), input[name="s6bundle"]:not(:disabled)'); if (h && !q.querySelector('input[name="s5rtype"]:checked, input[name="s6bundle"]:checked')) h.click(); const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
   await p.goto(FILE); await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const stack = () => ev(() => sheet() ? sheet().stack.map(r => r.s).join('>') : '');
   const txt = () => ev(() => [...document.querySelectorAll('#device section.pane')].pop().innerText.replace(/\s+/g, ' '));
