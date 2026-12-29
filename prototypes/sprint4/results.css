@@ -690,8 +690,6 @@
 .s5-brk { margin-top: var(--ads-space-16); }
 .s5-brk .s5-tot { margin-top: var(--ads-space-8); gap: var(--ads-space-4); }
 .s5-brk__note { margin: var(--ads-space-8) 0 0; font-size: var(--ads-type-caption-size); color: var(--ads-content-text-secondary); }
-/* Full price variant: "Savings applied in cart" on a fare or room type */
-.ads-choice__supporting.s5-fopt__save { display: flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
 /* Savings applied in cart: the expanding breakdown above the price */
 .s5-savacc__lab { display: inline-flex; align-items: center; gap: var(--ads-space-4); color: var(--ads-content-text-success, #1d7e38); font-weight: var(--ads-font-weight-semibold); }
 .s5-savacc .s5-was { font-weight: var(--ads-font-weight-regular); }
@@ -883,7 +881,6 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 /* ---------- Sprint 6 · Accommodations (accommodations.js) ---------- */
 .s6-trip { margin-bottom: var(--ads-space-8); }
 .s6-trip .s5k__main { padding-bottom: var(--ads-space-12); }
-.s6-who { display: flex; align-items: center; gap: var(--ads-space-8); margin: 0 0 var(--ads-space-16); font-size: 13px; line-height: 1.5; color: var(--ads-content-text-secondary); }
 .s6-sec { display: flex; flex-direction: column; gap: var(--ads-space-8); margin-bottom: var(--ads-space-16); }
 .s6-sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ads-space-8); }
 .s6-sec__head .s5-dsec { margin: 0; }

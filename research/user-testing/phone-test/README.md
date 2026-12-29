@@ -21,7 +21,15 @@ Scope: the designs in two Figma sections of the Sprint 5 and 6 file: “User tes
 | Discounts (optional) | Mini cart | 2: 01 Inline savings, 02 Savings breakdown; then a preference question across inline, collapsed and expanded |
 | Discounts (optional) | Sale tag, discounts across the flow | Questions on the fare selection screen |
 
-The main parts (Results, Fare selection, Messages) run in a rotating order. The Discounts part is optional: it is offered after the main parts and the tester can finish instead.
+- Screens and content follow the Figma section “User Testing” (1110:40203). Both trips with a transfer carry the label, as in the frames; the questions are about the 12:20 pm trip.
+- All three wordings say “1hr 10min walk” in Trip details, so the time does not sway the comparison.
+- The list stays in time order, so the overnight 9:40 pm trip is last; the frames show it first.
+- Fare selection opens with the lowest fare selected, as in the frames. The prototype itself opens with no fare selected.
+- The mini cart amounts come from the prototype’s own rules: two travelers, military and senior discounts and a 10% promo code. 10:35 am: $70 to $55. 2:15 pm: $96 to $77.
+- “Done” turns green only when the tester has had the answer on screen: the Sale fare’s cancellation rule (S2), a fare with a full refund (S3), the transfer line of the 12:20 pm trip (X2), an open mini cart (M1, M2).
+- Answers, and the pictures in the two preference tasks, are shown in a different order for each tester. “Not sure” is always last. Answers are stored by their place in `tasks.js`, so the hub adds them up correctly.
+- **Start over** puts the app back to the start of the task. The hub shows how many testers used it. **End test** saves the answers so far and opens the thank-you screen.
+- Points and the price note are hidden on the Washington list, as in the Figma frames. Fare selection shows no discount tag (the prototype has none either), and the class list is left out because the class card already says it.
 
 The welcome screen has a second button that skips straight to the optional Discounts part. In the test, the app sits 8px under the task box: the room the app leaves for a phone status bar is dropped (`figlayer3.css`).
 
