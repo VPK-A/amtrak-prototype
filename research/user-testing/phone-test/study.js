@@ -57,11 +57,11 @@
 
   /* ---------- Self-transfer wording ---------- */
   var NAMED = 'North Philadelphia to 30th Street Station', NAMED_L = 'North Philadelphia Station to 30th Street Station', CITY = 'Philadelphia, PA';
-  /* sum: the row in the service summary (bold, dark, gray). line: under the city in the Transfer step (dark, gray), and what follows the time. */
+  /* sum: the row in the service summary (bold, dark, gray). line: under the city in the Transfer step (dark, gray). */
   var SX = {
-    self: { card: 'Self-transfer', sum: ['Transfer', 'Self-transfer required', NAMED], line: ['Self-transfer required', NAMED_L], time: '' },
-    between: { card: 'Between stations', sum: [CITY, 'Transfer between stations', ''], line: ['Transfer between stations', 'You will need to arrange your own transportation between stations'], time: ' walk' },
-    change: { card: 'Change stations', sum: [NAMED, 'Change stations', ''], line: ['Change stations', NAMED_L], time: ' walk' }
+    self: { card: 'Self-transfer', sum: ['Transfer', 'Self-transfer required', NAMED], line: ['Self-transfer required', NAMED_L] },
+    between: { card: 'Between stations', sum: [CITY, 'Transfer between stations', ''], line: ['Transfer between stations', 'You will need to arrange your own transportation between stations'] },
+    change: { card: 'Change stations', sum: [NAMED, 'Change stations', ''], line: ['Change stations', NAMED_L] }
   };
   var XI = '<span class="ads-icon ads-icon--sm st-xi" aria-hidden="true"></span>';
   var tpl = function (h) { var d = document.createElement('template'); d.innerHTML = h; return d; };
@@ -72,7 +72,7 @@
     /* The frames show each service from departure to arrival, without its stops */
     d.content.querySelectorAll('.s5tr__row--gap, .s5tr__row--stop').forEach(function (e) { e.remove(); });
     var c = q('.s5ss__c'); if (c) { c.parentElement.classList.add('st-x'); c.previousElementSibling.outerHTML = XI; c.innerHTML = '<b>' + w.sum[0] + '</b><span class="s5ss__self">' + w.sum[1] + '</span>' + (w.sum[2] ? '<span class="st-more">' + w.sum[2] + '</span>' : ''); }
-    var y = q('.s5tr__lay .s5tr__body'); if (y) { var time = q('.s5tr__lay .s5tr__t').textContent.replace(/ layover$/, '') + w.time;
+    var y = q('.s5tr__lay .s5tr__body'); if (y) { var time = q('.s5tr__lay .s5tr__t').textContent.replace(/ layover$/, '') + ' walk';
       y.innerHTML = '<span class="s5tr__svc">' + XI + '<b>Transfer</b></span><span class="s5tr__val"><span class="s5tr__stn"><span>' + CITY + '</span><span class="s5tr__self">' + w.line[0] + '</span><span class="st-more">' + w.line[1] + '</span></span><span class="s5tr__t">' + time + '</span></span>'; }
     return d.innerHTML;
   };
