@@ -2,7 +2,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  var rid = LS.get('ut_rid'); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set('ut_rid', rid); }
+  /* Each round has its own key, so someone who took an earlier round gets a new id and their earlier answers stay as they are. */
+  var RID = 'ut_rid_r5', rid = LS.get(RID); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set(RID, rid); }
   var R = { v: 3, rid: rid, role: '', freq: '', pass: false, order: [], dev: '', t0: 0, t1: 0, parts: [], tasks: {}, overall: {} };
   var db = null, user = null, uid = null, canEdit = false, isOwner = false, dbP = Promise.resolve(null);
   var screens = ['gate', 'welcome', 'task', 'qs', 'partdone', 'final', 'thanks', 'results'];
@@ -15,12 +16,19 @@
   }
 
   /* ----- question widgets ----- */
+  /* The order answers and pictures are shown in, by tester. mix: every answer except a last “Not sure”. rot: the first n, to match the pictures. */
+  function shuffled(n, key) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { var j = split(key + i, i + 1), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function orderOf(q) {
+    var n = q.opts.length, k = q.rot || (q.mix ? n - (/^Not sure$/.test(q.opts[n - 1]) ? 1 : 0) : 0), a = k ? shuffled(k, cur ? cur.id + (q.rot ? '' : q.id) : q.id) : [];
+    for (var i = a.length; i < n; i++) a.push(i); return a;
+  }
   function choice(q, ans, onChange) {
     var f = el('fieldset'); f.appendChild(el('legend', '', q.q)); f.setAttribute('role', 'radiogroup');
-    q.opts.forEach(function (o, i) {
-      var b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+    var seq = orderOf(q);
+    seq.forEach(function (i, at) {
+      var o = q.opts[i], b = el('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
       b.appendChild(el('span', 'dot')); b.appendChild(el('span', '', o));
-      b.onclick = function () { ans[q.id] = i; [].forEach.call(f.querySelectorAll('.opt'), function (x, j) { x.setAttribute('aria-checked', j === i ? 'true' : 'false'); }); onChange(); };
+      b.onclick = function () { ans[q.id] = i; [].forEach.call(f.querySelectorAll('.opt'), function (x, j) { x.setAttribute('aria-checked', j === at ? 'true' : 'false'); }); onChange(); };
       f.appendChild(b);
     });
     return f;
@@ -51,7 +59,7 @@
   }
 
   /* ----- prototype frame ----- */
-  var frame = $('proto'), ready = false, pending = null, cur = null, list = [], idx = 0, partI = 0, mem = {}, tStart = 0, vdef = null, armed = false;
+  var frame = $('proto'), ready = false, pending = null, cur = null, list = [], idx = 0, partI = 0, mem = {}, tStart = 0, vdef = null, armed = false, redo = false;
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
   var LIVE = TASKS.filter(function (t) { return !t.retired; }), RUN = PARTS.filter(function (p) { return !p.retired; });
   /* Which version a tester gets. The hash is mixed so that one design's version says nothing about another's. */
@@ -62,13 +70,13 @@
   window.addEventListener('message', function (e) {
     if (e.source !== frame.contentWindow) return; var m = e.data; if (!m || m.ut !== 1) return;
     if (m.type === 'ready') { ready = true; if (pending) { var p = pending; pending = null; send(p); } }
-    if (m.type === 'set') { armed = true; $('load').hidden = true; tStart = Date.now(); }
-    if (m.type === 'state' && armed && cur && cur.kind === 'do' && !$('task').hidden) onState(m.state);
+    if (m.type === 'set') { armed = true; $('load').hidden = true; if (!redo) tStart = Date.now(); redo = false; }
+    if (m.type === 'state' && armed && cur && (cur.kind === 'do' || cur.track) && !$('task').hidden) onState(m.state);
   });
   function onState(s) {
     var rec = R.tasks[cur.id]; if (!rec) return;
     try { if (cur.track && $('back').hidden && cur.track.on(s)) rec.a[cur.track.id] = 1; } catch (e) {}
-    if (rec.ok) return;
+    if (rec.ok || cur.kind !== 'do') return;
     if (location.protocol === 'file:') window.__s = s;
     var hit = false; try { hit = !!(cur.ok && cur.ok(s, mem, vdef && vdef.id)); } catch (e) {}
     if (hit) { rec.ok = true; rec.msOk = Date.now() - tStart; $('done').classList.add('hit'); $('done').textContent = 'Done, next'; $('live').textContent = cur.auto ? 'Recorded. Moving to the questions.' : 'Recorded. Tap Done when you are ready.';
@@ -87,15 +95,15 @@
   function runTask() {
     cur = list[idx]; vdef = variantOf(cur); mem = {};
     R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, a: {} }; if (vdef) R.tasks[cur.id].v = vdef.id; if (cur.track) R.tasks[cur.id].a[cur.track.id] = 0;
-    $('meta1').textContent = 'Part ' + (partI + 1) + ' · Task ' + (idx + 1) + ' of ' + list.length; $('meta2').textContent = 'Test ' + rid;
+    $('meta1').textContent = 'Part ' + (partI + 1) + ' · ' + (idx + 1) + ' of ' + list.length; $('meta2').textContent = 'Test ' + rid;
     $('bar').style.width = Math.round(idx / list.length * 100) + '%';
     $('ask').textContent = (vdef && cur.vask && cur.vask[vdef.id]) || cur.ask; $('live').textContent = '';
     var passive = cur.kind !== 'do';
-    $('skip').hidden = passive; $('done').className = 'go'; $('done').textContent = passive ? 'Answer questions' : 'Done';
+    $('redo').hidden = cur.kind === 'pick'; $('skip').hidden = passive; $('done').className = 'go'; $('done').textContent = passive ? 'Answer questions' : 'Done';
     $('back').hidden = true; $('done').hidden = false;
     var opts = $('opts'), pick = cur.kind === 'pick'; opts.textContent = ''; opts.hidden = !pick; frame.hidden = pick;
     show('task');
-    if (pick) { $('load').hidden = true; cur.options.forEach(function (o) { var f = el('figure'); f.appendChild(el('figcaption', '', 'Option ' + o[0])); var i = el('img'); i.src = 'img/' + o[1]; i.alt = 'Option ' + o[0]; if (!o[2]) f.appendChild(i); else { var b = el('button', 'flip'), pre = new Image(); pre.src = 'img/' + o[2]; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Option ' + o[0] + ', savings row. Tap to open or close'); i.alt = ''; b.appendChild(i); b.onclick = function () { var op = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(op)); i.src = 'img/' + o[op ? 2 : 1]; }; f.appendChild(b); } opts.appendChild(f); }); }
+    if (pick) { $('load').hidden = true; var pics = cur.rot ? shuffled(cur.options.length, cur.id).map(function (n) { return cur.options[n]; }) : cur.options; opts.scrollLeft = 0; opts.scrollTop = 0; pics.forEach(function (o) { var nm = cur.rot ? o[0] : 'Option ' + o[0], f = el('figure'); f.appendChild(el('figcaption', '', nm)); var i = el('img'); i.src = 'img/' + o[1]; i.alt = nm; if (!o[2]) f.appendChild(i); else { var b = el('button', 'flip'), pre = new Image(); pre.src = 'img/' + o[2]; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', nm + '. Tap to open or close'); i.alt = ''; b.appendChild(i); b.onclick = function () { var op = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(op)); i.src = 'img/' + o[op ? 2 : 1]; }; f.appendChild(b); } opts.appendChild(f); }); }
     else { $('load').hidden = false; send(presetOf(cur, vdef)); }
     tStart = Date.now();
   }
@@ -104,6 +112,7 @@
     if (cur.kind !== 'do') rec.ok = null;
     $('qTitle').textContent = 'Task ' + (idx + 1) + ' of ' + list.length; build($('qHost'), cur.qs.filter(function (q) { return !q.only || q.only.indexOf(rec.v) >= 0; }), rec.a, $('qNext')); show('qs');
   }
+  $('redo').onclick = function () { if (!armed) return; redo = true; R.tasks[cur.id].a.redo = (R.tasks[cur.id].a.redo || 0) + 1; $('load').hidden = false; send(presetOf(cur, vdef)); };
   $('done').onclick = function () { endTask(false); };
   $('skip').onclick = function () { endTask(true); };
   $('peek').onclick = function () { R.tasks[cur.id].peeks++; $('skip').hidden = true; $('done').hidden = true; $('back').hidden = false; $('qs').hidden = true; $('task').hidden = false; };
@@ -147,15 +156,14 @@
     R.role = ['rider', 'employee', 'team', 'other'][who.role]; R.freq = ['often', 'sometimes', 'rarely'][who.freq]; R.pass = false;
     R.name = $('fName').value.trim().slice(0, 40); R.city = $('fCity').value.trim().slice(0, 60);
     R.dev = window.innerWidth < 760 ? 'phone' : 'wide'; R.t0 = Date.now();
-    var n = 0; for (var i = 0; i < rid.length; i++) n += rid.charCodeAt(i);
-    var main = RUN.filter(function (p) { return !p.optional; }).map(function (p) { return p.id; }), k = n % main.length;
-    R.order = main.slice(k).concat(main.slice(0, k), RUN.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }));
+    var ids = function (l) { return l.map(function (p) { return p.id; }); }, main = RUN.filter(function (p) { return !p.optional; }), rest = ids(main.filter(function (p) { return !p.first; })), k = split('parts', rest.length);
+    R.order = ids(main.filter(function (p) { return p.first; })).concat(rest.slice(k), rest.slice(0, k), RUN.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }));
     if (optOnly) { R.order = RUN.filter(function (p) { return p.optional; }).map(function (p) { return p.id; }); R.skipMain = true; }
     partI = 0; startPart();
   };
   $('begin').onclick = function () { begin(false); };
   $('beginOpt').onclick = function () { if (!$('begin').disabled) begin(true); };
-  new MutationObserver(function () { $('beginOpt').disabled = $('begin').disabled; }).observe($('begin'), { attributes: true }); $('beginOpt').disabled = $('begin').disabled;
+  new MutationObserver(function () { $('beginOpt').disabled = $('begin').disabled; }).observe($('begin'), { attributes: true }); $('beginOpt').disabled = $('begin').disabled; $('beginOpt').hidden = !RUN.some(function (p) { return p.optional; });
   $('here').onclick = function () { show('welcome'); };
   if (window.innerWidth >= 760) show('gate'); else show('welcome');
 
@@ -298,6 +306,8 @@
     if (m.ease != null) { if (m.ease < 3) bad = true; else if (m.ease < 4) mid = true; }
     return bad ? ['bad', 'Redesign'] : mid ? ['warn', 'Revise'] : ['ok', 'Approve'];
   }
+  /* The tasks a tester's round had: this round, the one that ended December 23 (retired: 2), or the first one */
+  function roundTasks(r) { var had = function (f) { return TASKS.some(function (t) { return f(t) && r.tasks[t.id]; }); }; return had(function (t) { return !t.retired; }) ? LIVE : had(function (t) { return t.retired && t.retired !== 2; }) ? OLD : TASKS.filter(function (t) { return t.retired === 2; }); }
   function render(all) {
     lastAll = all; if (document.activeElement !== $('hSum')) $('hSum').value = meta.summary || '';
     var fin = all.filter(function (r) { return r.t1; }).length;
@@ -308,7 +318,7 @@
     all.slice().sort(function (a, b) { return (b.t0 || 0) - (a.t0 || 0); }).forEach(function (r) {
       var n = Object.keys(r.tasks).filter(function (k) { return r.tasks[k] && r.tasks[k].a; }).length;
       var st = r.submitted ? (r.ended ? 'Submitted, ended early' : 'Submitted') : r.t1 ? (r.ended ? 'Ended early, not submitted' : 'Finished, not submitted') : 'In progress or left';
-      var cells = [r.name || '–', r.city || '–', { rider: 'Rides Amtrak', employee: 'Works for Amtrak', team: 'Project team', other: 'None of these' }[r.role] || '–', { often: 'A few times a month or more', sometimes: 'A few times a year', rarely: 'Rarely or never' }[r.freq] || '–', n + ' of ' + (TASKS.some(function (t) { return t.retired && r.tasks[t.id]; }) ? OLD : LIVE).length, st, r.t0 ? new Date(r.t0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–'];
+      var cells = [r.name || '–', r.city || '–', { rider: 'Rides Amtrak', employee: 'Works for Amtrak', team: 'Project team', other: 'None of these' }[r.role] || '–', { often: 'A few times a month or more', sometimes: 'A few times a year', rarely: 'Rarely or never' }[r.freq] || '–', n + ' of ' + roundTasks(r).length, st, r.t0 ? new Date(r.t0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '–'];
       var tr = el('tr'); cells.forEach(function (c, i) {
         if (i > 1) return tr.appendChild(el('td', '', String(c)));
         var td = el('td'), inp = el('input'); inp.type = 'text'; inp.maxLength = i ? 60 : 40; inp.value = (i ? r.city : r.name) || ''; inp.setAttribute('aria-label', (i ? 'City' : 'First name') + ' of tester ' + r.rid);
@@ -321,8 +331,8 @@
     if (!all.length) { var e = el('tr'), ec = el('td', '', 'No testers yet.'); ec.colSpan = 8; e.appendChild(ec); who.appendChild(e); }
     PARTS.forEach(function (p) {
       if (p.retired && !all.some(function (r) { return TASKS.some(function (t) { return t.part === p.id && r.tasks[t.id] && r.tasks[t.id].a; }); })) return;
-      allLines.push('', (p.sprint + ' · ' + p.name).toUpperCase());
-      var hr = el('tr'); var hc = el('th', '', p.sprint + ' · ' + p.name); hc.colSpan = 9; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
+      var pn = p.sprint + ' · ' + p.name + (p.retired ? ' (earlier round)' : ''); allLines.push('', pn.toUpperCase());
+      var hr = el('tr'); var hc = el('th', '', pn); hc.colSpan = 9; hc.style.paddingTop = '18px'; hc.style.fontSize = '13px'; hc.style.color = 'var(--fg)'; hr.appendChild(hc); body.appendChild(hr);
       TASKS.filter(function (t) { return t.part === p.id; }).forEach(function (t) {
         var allRecs = all.map(function (r) { return r.tasks[t.id]; }).filter(function (x) { return x && x.a; });
         (t.variants || [null]).forEach(function (vr) {
@@ -335,7 +345,7 @@
         if (t.qs.some(function (q) { return q.id === 'ease'; })) m.ease = median(recs.map(function (x) { return x.a.ease; }).filter(function (v) { return typeof v === 'number'; }));
         var time = median(recs.map(function (x) { return x.msOk || x.ms; }).filter(function (v) { return typeof v === 'number' && v > 0; }));
         var v = t.kind === 'pick' ? ['na', 'Preference'] : verdict(n, m), tr = el('tr');
-        var c1 = el('td'); c1.appendChild(el('div', '', t.item)); if (vr) c1.appendChild(el('div', '', 'Version: ' + vr.label)); if (gone) c1.appendChild(el('div', 'dist', 'No longer in the test')); c1.appendChild(el('div', 'dist', t.stories)); tr.appendChild(c1);
+        var c1 = el('td'); c1.appendChild(el('div', '', t.item)); if (vr) c1.appendChild(el('div', '', 'Version: ' + vr.label)); if (gone && !p.retired) c1.appendChild(el('div', 'dist', 'No longer in the test')); c1.appendChild(el('div', 'dist', t.stories)); tr.appendChild(c1);
         tr.appendChild(el('td', '', String(n)));
         tr.appendChild(el('td', '', m.succ == null ? '–' : m.succ + '%'));
         tr.appendChild(el('td', '', m.comp == null ? '–' : m.comp + '%'));
@@ -354,10 +364,14 @@
         tr.appendChild(cv);
         var cd = el('td', 'dist');
         if (t.track) cd.appendChild(el('div', '', t.track.label + ': ' + recs.filter(function (x) { return x.a[t.track.id] === 1; }).length + ' of ' + n));
+        var again = recs.filter(function (x) { return x.a.redo; }).length; if (again) cd.appendChild(el('div', '', 'Used Start over: ' + again + ' of ' + n));
         t.qs.forEach(function (q) {
           if (q.type === 'choice') {
             var cnt = q.opts.map(function () { return 0; }); recs.forEach(function (x) { var a = x.a[q.id]; if (typeof a === 'number' && cnt[a] != null) cnt[a]++; });
             cd.appendChild(el('div', '', q.q + ' ' + q.opts.map(function (o, i) { return (q.correct === i ? '✓ ' : '') + o + ': ' + cnt[i]; }).join(' · ')));
+          } else if (q.type === 'ease' && q.id !== 'ease' && !t.retired) {
+            var rate = recs.map(function (x) { return x.a[q.id]; }).filter(function (v) { return typeof v === 'number'; });
+            if (rate.length) cd.appendChild(el('div', '', q.q + ' Median ' + median(rate) + ' of 5 (' + q.lo + ' to ' + q.hi.toLowerCase() + ')'));
           } else if (q.type === 'text') {
             recs.forEach(function (x) { var a = x.a[q.id]; if (typeof a === 'string' && a) notes.appendChild(el('li', '', t.item + (vr ? ' (' + vr.label + ')' : '') + ': “' + a.slice(0, 500) + '”')); });
           }

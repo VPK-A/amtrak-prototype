@@ -17,6 +17,7 @@
       disc: b.disc || '', pax: JSON.parse(JSON.stringify(b.pax || {})),
       sort: f.sort, filt: JSON.parse(JSON.stringify(f.filt || {})),
       dtab: f.dtab || '', cmp: f.cmpTab || '',
+      on: window.studyState ? studyState() : {}, // the fare that is selected (also when the app selected it) and whether the mini cart is open
       fig: window.FIG ? { alOpen: FIG.alOpen, cf: FIG.cf, ui: JSON.parse(JSON.stringify(FIG.ui || {})) } : null,
       dlg: dlg ? dlg.innerText.replace(/\s+/g, ' ').slice(0, 80) : ''
     };
@@ -29,8 +30,9 @@
   var timer = null;
   new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(post, 120); })
     .observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+  document.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(post, 120); }, true); // scrolling can bring the answer into view
   function setup(p) {
-    TB.theme = 'light'; TB.s5rev = false; TB.full = true;
+    TB.theme = 'light'; TB.s5rev = false; TB.full = true; TB.s5v = 'f1'; TB.s6bun = 'ok';
     VS[1] = makeVS(p.scenario || 'guest'); V().toast = null; V().net = 'online';
     if (window.figSet) figSet(Object.assign({ alerts: 'more', cx: 'inplace', fare: 'stacked', mark: 'button', newTrain: false, disc: '', discMode: 'card' }, p.fig || {}));
     goLoc('ff');
@@ -40,8 +42,9 @@
     if (p.senior) b.pax.senior = p.senior;
     if (p.pax) Object.assign(b.pax, p.pax);
     if (p.disc) b.disc = p.disc;
+    if (p.code) { var pc = PROMO_CODES.find(function (c) { return c.code === p.code; }); if (pc) { b.code = clone(pc); b.codeText = pc.code; b.codeState = 'applied'; } }
     if (p.pay) b.pay = p.pay; // 'points': Pay with points starts switched on
-    s5().outcome = p.outcome || 'results';
+    s5().outcome = p.outcome || 'results'; s5().savOpen = false;
     if (p.filt) s5().filt = Object.assign(s5NoFilt(), p.filt);
     render(); last = '';
     var done = function () { last = ''; parent.postMessage({ ut: 1, type: 'set' }, '*'); post(); };

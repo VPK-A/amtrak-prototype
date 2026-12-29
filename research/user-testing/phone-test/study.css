@@ -1,0 +1,19 @@
+/* The test page has its own bar above the app, so the room the app leaves for a phone status bar is dropped: the header row starts 8px below the task box. */
+html.study .device .psheet.psheet--full{padding-top:3px!important}
+html.study .device .ads-sheet-header{padding-top:8px!important;min-height:0!important;height:auto!important}
+html.study .device.device--iphone.device--portrait .ads-appheader{padding-top:8px!important}
+/* Self-transfer frames (Figma 1088:137027): station names and the longer sentence wrap instead of being cut off; the trip header text is dark */
+html.study .s5tr__lay .s5tr__stn>span{overflow:visible;white-space:normal;text-box:none;line-height:20px}
+html.study .s5tr__lay .s5tr__self{text-box:none;line-height:18px;margin-top:-8px;max-width:180px}
+html.study .s5ss__c b{line-height:20px}
+html.study .s5tp__head .s5k__type,html.study .s5tp__head .s5k__self{color:var(--ads-content-text-primary,#051231)}
+/* Not in the user-test frames, so not on screen: points and the price note on the Washington list (1088:137027), and the “Discount will be applied to cart” line above the mini cart (1088:123184) */
+html.study[data-to="WAS"] .pane .s5c--pay,html.study[data-to="WAS"] .pane .s5n{display:none}
+html.study .s5tp__head .s5k__tags,html.study .s7band .s5k__tags{display:none}
+/* The app moves focus to each new screen’s title; show that ring only to people using a keyboard */
+html.study:not(.kbd) .device :focus-visible{outline-color:transparent!important;box-shadow:none}
+html.study .s5ss__self{color:var(--ads-content-text-link,#064cb0)}
+html.study .s5tr__stn>span{overflow:visible;white-space:normal;text-overflow:clip}
+html.study[data-to="WAS"] .s5k.is-acela .s5k__head.s5k__head--page{background:var(--ads-background-surface-default,#fff);border-bottom-color:var(--ads-border-subtle,#ded7d2)}
+html.study[data-to="WAS"] .s5k.is-acela .s5tp__band,html.study[data-to="WAS"] .s5tp__head.is-acela .s5tp__band{background:var(--ads-background-surface-default,#fff)}
+html.study .s5tr__op,html.study .s5-fopt__save{display:none}
