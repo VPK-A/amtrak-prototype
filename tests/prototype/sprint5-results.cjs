@@ -198,14 +198,14 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await strikeOf('t1')).every(x => !x[0]), 'Current: no strikethrough; prices before discounts');
   await open('returning', code + "; TB.s5d = 'strike'"); await find();
   let sk = await strikeOf('t1');
-  ok(sk.every(x => x[0] && Math.round(+x[0].slice(1) * 0.8) === +x[1].slice(1)), `Strikethrough: one traveler with a 20% code shows the full price struck through and the code price (${JSON.stringify(sk)})`);
+  ok(sk.every(x => x[0] && +x[0].slice(1) - Math.ceil(+x[0].slice(1) * 0.2) === +x[1].slice(1)), `Strikethrough: one traveler with a 20% code shows the full price struck through and the code price (${JSON.stringify(sk)})`);
   ok(/Seat prices include Code FALL/.test(await txt()) && /Price includes Code FALL/.test(await txt()) && /Proposed · Discount pricing/.test(await tags()), 'the results and cards name the discount; tagged Proposed');
   ok(await ev(() => /with Code FALL/.test(document.querySelector('#device [data-trip="t1"] .s5-class').textContent)), 'screen readers hear the discount on each class');
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   ok(await ev(() => document.querySelector('#device .pane:last-child .s5-fopt .s5-strike') !== null) && /with Code FALL/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent) === sk[0][1], 'Choose a fare carries the struck-through fare and the discounted total');
   await open('returning', "D().booking.disc = 'military'; TB.s5d = 'strike'"); await find();
   sk = await strikeOf('t1');
-  ok(sk.every(x => x[0] && Math.round(+x[0].slice(1) * 0.9) === +x[1].slice(1)) && /Seat prices include Military/.test(await txt()), 'a traveler discount type (Military) also shows as strikethrough');
+  ok(sk.every(x => x[0] && +x[0].slice(1) - Math.ceil(+x[0].slice(1) * 0.1) === +x[1].slice(1)) && /Seat prices include Military/.test(await txt()), 'a traveler discount type (Military) also shows as strikethrough');
   await open('returning', code + "; D().booking.pax.adult = 2; TB.s5d = 'strike'"); await find();
   ok((await strikeOf('t1')).every(x => !x[0]) && /Code FALL applies/.test(await txt()), 'more than one traveler keeps the current pattern');
   await open('returning', code + "; D().booking.pay = 'points'; TB.s5d = 'strike'"); await find();
@@ -416,7 +416,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => [...document.querySelector('#tbS5').options].length === S5_OUTCOMES.length) && /\(Sprint 5\)/.test(await ev(() => document.querySelector('label[for="tbS5"]').textContent)), 'the new control is labelled (Sprint 5)');
   await open('passrider', "const b = D().booking; b.intent = 'pr'; b.prType = 'leisure'"); await find();
   c = await cards();
-  ok(/^\$\d+\.\d\d$/.test(c[0].cls[0][2]) && /Retail fares, before your Pass Rider discount/.test(await txt()) && !/Pass Rider fare/.test(await txt()), 'NMA-1140 Leisure: retail fares, with the policy');
+  ok(/^\$\d+$/.test(c[0].cls[0][2]) && /Retail fares, before your Pass Rider discount/.test(await txt()) && !/Pass Rider fare/.test(await txt()), 'NMA-1140 Leisure: retail fares, with the policy');
   await p.locator(D_ + '[data-topic="s5-prpolicy"]').click(); await w(400);
   ok(/Pass Rider pricing/.test(await txt()) && /Within 1 hour of departure/.test(await txt()), 'NMA-1140: the Pass Rider policy opens from results');
   await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);

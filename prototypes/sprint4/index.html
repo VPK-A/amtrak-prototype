@@ -13060,18 +13060,22 @@ function s5DiscList(b, pts) {
 INFO['s5-disc'] = { title: 'Your discounts', body: () => {
   const b = D().booking, list = s5DiscList(b, b.pay === 'points');
   if (V().net === 'offline') return offlineAlert('Connect to see the details of your discounts.') + '<p>Your discount details show here when you’re back online.</p>';
-  return `${list.length ? `<dl class="cpn-dl">${list.map(([l, r]) => `<dt>${esc(l)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>` : '<p>No discounts apply to this search.</p>'}<p class="ads-body-small">Discounts apply to eligible travelers, trains and classes. Canceled and sold-out trips don’t show a discount.</p><p class="info-draft">Sample rules. Eligibility and descriptions come from the back end.</p>${snote('NMA-764 (Ready for Design): the trip card names each discount that applies, including more than one at a time, on every segment. Open conflict: NMA-1098 says seat prices are shown before discounts, and NMA-1140 says Pass Rider leisure shows retail fares while NMA-764 AC3 asks to show the Pass Rider discount as applied.')}`;
+  return `${list.length ? `<dl class="cpn-dl">${list.map(([l, r]) => `<dt>${esc(l)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>` : '<p>No discounts apply to this search.</p>'}<p class="ads-body-small">Discounts apply to eligible travelers, trains and classes. Canceled and sold-out trips don’t show a discount. Each discount is rounded up to a whole dollar.</p><p class="info-draft">Sample rules. Eligibility and descriptions come from the back end.</p>${snote('NMA-764 (Ready for Design): the trip card names each discount that applies, including more than one at a time, on every segment. Open conflict: NMA-1098 says seat prices are shown before discounts, and NMA-1140 says Pass Rider leisure shows retail fares while NMA-764 AC3 asks to show the Pass Rider discount as applied.')}`;
 } };
+const s5R2 = v => Math.round(v * 100) / 100;
+// Each discount rounds up to a whole dollar, traveler by traveler, before it's taken off (Amtrak, December 2026).
+// A code or coupon comes after the traveler discounts and rounds up on its own.
+const s5Up = v => Math.ceil(v - 1e-6);
 function s5Disc(b) {
   if (s5rev()) return null;
   if (s5dm() !== 'strike' || !['standard', 'personal'].includes(intentOf(b)) || travelerCount(b) !== 1) return null;
   const pts = b.pay === 'points';
   if (b.code && b.codeState !== 'ineligible' && !pts) {
     const ben = (b.code.benefit || ''), pc = ben.match(/(\d+)%/), off = ben.match(/\$(\d+)/);
-    return { label: `Code ${b.code.code || b.codeText}`, net: p => Math.max(0, pc ? Math.round(p * (100 - +pc[1]) / 100) : off ? p - +off[1] : Math.round(p * 0.9)) };
+    return { label: `Code ${b.code.code || b.codeText}`, net: p => Math.max(0, pc ? p - s5Up(p * +pc[1] / 100) : off ? p - +off[1] : p - s5Up(p * 0.1)) };
   }
   const t = paxList(b)[0], k = t && tdiscOf(b, t), pct = S5_TDISC_PCT[k];
-  return pct ? { label: TDISC_LABEL[k], net: p => Math.round(p * (100 - pct) / 100) } : null;
+  return pct ? { label: TDISC_LABEL[k], net: p => p - s5Up(p * pct / 100) } : null;
 }
 // Price after the concept's discount (seats only); unchanged in the current design
 const s5Net = (b, p, cls) => { const d = s5Disc(b); return d && p != null && cls !== 'Rooms' ? d.net(p) : p; };
@@ -13083,8 +13087,8 @@ const s5Strike = (b, p, cls) => { const n = s5Net(b, p, cls); return n !== p ? `
 // Cascades; Youth 13–15 100% Coach on Cascades only; Senior 10% seats (50% Coach on the Downeaster), 5% Private rooms;
 // Adult and Young adult none. Military, RPA, PWD and Companion aren't in the matrix: the prototype's sample 10% on
 // seats and nothing on rooms (to confirm). Rooms: each eligible traveler takes their rate off ONE room's price, not the
-// party total (1 adult + 1 child in a $1,794 Bedroom: 5% = $89.70 off; 2 adults + 2 children in a $1,794 Family Room:
-// 2 × 5% = $179.40 off). Lap infants don't change a room's price. Promo codes and coupons aren't part of this mode.
+// party total (1 adult + 1 child in a $1,794 Bedroom: 5% rounds up to $90 off; 2 adults + 2 children in a $1,794 Family Room:
+// 2 × $90 = $180 off). Lap infants don't change a room's price. Promo codes and coupons aren't part of this mode.
 const s5Rules = b => !s5rev() && ['rules', 'rooms', 'summary'].includes(s5dm()) && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
 // The discount one traveler gets in a class: their traveler-type rate (Child, Senior, lap infant, Youth on Cascades) or
 // the discount chosen for them (Military, RPA, PWD, Companion), whichever is higher. They don't add together.
@@ -13109,12 +13113,12 @@ function s5RuleLines(b, tr, cls, unit, rooms, rtype) {
   if (cls === 'Rooms') {
     out.push([s5RoomName(rtype, rooms), unit * rooms]);
     const g = {}; pax.forEach(t => { const r = s5RuleOf(b, t, cls, tr); if (r.pct) { const key = `${r.label}|${r.pct}`; g[key] = (g[key] || 0) + 1; } });
-    Object.entries(g).forEach(([key, c]) => { const [l, pc] = key.split('|'); out.push([`${l} discount: ${c > 1 ? `${c} × ` : ''}${pc}% of ${rooms > 1 ? 'one room' : 'the room'}`, -s5R2(c * unit * pc / 100)]); });
+    Object.entries(g).forEach(([key, c]) => { const [l, pc] = key.split('|'); out.push([`${l} discount: ${c > 1 ? `${c} × ` : ''}${pc}% of ${rooms > 1 ? 'one room' : 'the room'}`, -c * s5Up(unit * pc / 100)]); });
     const cd = s5RuleTotal(b, tr, cls, unit, rooms).code; if (cd && cd.amt) out.push([cd.label, -cd.amt]);
     return out;
   }
   const g = {}; pax.forEach(t => { const r = s5RuleOf(b, t, cls, tr), key = `${paxName(t)}|${r.pct ? r.label : ''}|${r.pct}`; g[key] = (g[key] || 0) + 1; });
-  Object.entries(g).forEach(([key, c]) => { const [nm, l, pc] = key.split('|'); out.push([`${c} ${(c > 1 ? PAX_PLURAL[PAX.find(x => x[1] === nm)[0]] : nm).toLowerCase()}${+pc ? ` · ${l === nm ? '' : `${l}, `}${+pc === 100 ? 'free' : `${pc}% off`}` : ''}`, s5R2(c * unit * (100 - pc) / 100), +pc ? s5R2(c * unit) : null]); });
+  Object.entries(g).forEach(([key, c]) => { const [nm, l, pc] = key.split('|'); out.push([`${c} ${(c > 1 ? PAX_PLURAL[PAX.find(x => x[1] === nm)[0]] : nm).toLowerCase()}${+pc ? ` · ${l === nm ? '' : `${l}, `}${+pc === 100 ? 'free' : `${pc}% off`}` : ''}`, s5R2(c * (unit - s5Up(unit * pc / 100))), +pc ? s5R2(c * unit) : null]); });
   const cd = s5RuleTotal(b, tr, cls, unit, rooms).code; if (cd && cd.amt) out.push([cd.label, -cd.amt]);
   return out;
 }
@@ -13124,7 +13128,7 @@ function s5RuleLines(b, tr, cls, unit, rooms, rtype) {
 const s5CartMode = b => ['cart', 'static'].includes(s5dm()) && ['standard', 'personal'].includes(intentOf(b)) && !!b.pax;
 const s5Saves = (b, tr, cls) => s5CartMode(b) && ((x => !!x && !x.na)(s5CodeFor(b, tr, cls, 1, [1, 1])) || paxList(b).some(t => s5RulePct(b, t, cls, tr) > 0));
 const s5SaveTag = () => `<span class="ads-choice__supporting s5-fopt__save">${ic('discount', 'ads-icon--sm')}Discount applicable</span>`;
-const s5R2 = v => Math.round(v * 100) / 100;
+
 // A coupon or promo code, taken after the traveler discounts (it stacks on top of them): a percentage of the
 // discounted price, dollars off the trip, or the lowest-priced paying traveler free. A code limited to a class or train
 // gives nothing elsewhere; a code the mock back end has no rule for is “applied in your cart”. Never in points.
@@ -13136,14 +13140,14 @@ function s5CodeFor(b, tr, cls, net, paxNets) {
   if (badCls || badTrain) return { amt: 0, na: true, note: `${nm} (${c.benefit}) doesn’t apply to this ${badCls ? 'class' : 'train'}.` };
   const paying = (paxNets || []).filter(v => v > 0).sort((x, y) => x - y);
   if (c.companion && paying.length < 2) return { amt: 0, na: true, note: `${nm} needs two paying travelers.` };
-  const amt = c.pct ? net * c.pct / 100 : c.off ? Math.min(c.off, net) : paying[0];
+  const amt = c.pct ? Math.min(net, s5Up(net * c.pct / 100)) : c.off ? Math.min(c.off, net) : paying[0];
   return { amt: s5R2(amt), label: `${nm}: ${c.benefit}` };
 }
 const s5CodeNote = (b, tr, cls, unit, rooms) => { const c = b.code; if (!c || s5rev() || b.codeState === 'ineligible' || b.pay === 'points') return ''; const note = unit == null ? `${c.name || `Code ${c.code || b.codeText}`} is applied in your cart. It isn’t included here.` : (s5RuleTotal(b, tr, cls, unit, rooms).code || {}).note; return note ? `<p class="s5-brk__note">${esc(note)}</p>` : ''; };
 // One fare for the whole party: unit is one seat's or one room's price. Full and discounted totals; the code comes last.
 function s5RuleTotal(b, tr, cls, unit, rooms) {
   const pax = paxList(b), room = cls === 'Rooms', full = room ? unit * rooms : unit * pax.length;
-  const offs = pax.map(t => unit * s5RulePct(b, t, cls, tr) / 100), pre = Math.max(0, full - offs.reduce((a, x) => a + x, 0));
+  const offs = pax.map(t => s5Up(unit * s5RulePct(b, t, cls, tr) / 100)), pre = Math.max(0, full - offs.reduce((a, x) => a + x, 0));
   const code = s5CodeFor(b, tr, cls, pre, room ? [] : offs.map(x => unit - x));
   return { full: s5R2(full), net: s5R2(Math.max(0, pre - (code ? code.amt : 0))), code };
 }
@@ -13341,7 +13345,8 @@ const s5Sorted = (list) => [...list].sort((a, b) => s5Rank(a) - s5Rank(b) || S5_
 const s5Travelers = b => { const it = intentOf(b), n = travelerCount(b); return it === 'standard' || it === 'personal' ? paxSummary(b) : `${n} traveler${n === 1 ? '' : 's'}`; };
 // NMA-761 (approved): the back end returns points prices; the app never converts. This mock shows 1 point as about 2.9 cents.
 const s5Price = (b, usd) => b.pay === 'points' && ['standard', 'personal'].includes(intentOf(b)) ? `${(Math.round(usd / 0.029 / 10) * 10).toLocaleString('en-US')} pts` : `$${usd.toLocaleString('en-US', Number.isInteger(usd) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const s5Cents = v => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+// Amtrak shows whole dollars. Fares are whole and discounts round up (s5Up), so cents only ever show if a back-end price has them
+const s5Cents = v => `$${v.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
 // ---------- Supporting content (configurable: comes from AEM, never hard-coded in the app) ----------
 const S5_PRICE_GUIDE = `<div class="s5-pg"><p><b>Seats · per traveler</b><br>Coach, Business and First show the lowest one-way fare for one traveler. Eligible discounts apply in your cart.</p><p><b>Rooms · per room</b><br>The price covers everyone in the room for one way. Eligible discounts are already included.</p></div>`; // Figma Sprint 5 gallery SR.6 (872:42779)
@@ -14008,8 +14013,8 @@ function s5Combos(t, res, k, b, rtype) {
   // Traveler-type discounts, segment by segment: a seat segment takes each traveler's rate for that class and train
   // (seats and rooms mode only); a room segment takes each eligible traveler's rate off one room's share
   const rules = s5Rules(b) || s5CartMode(b), pax = rules ? paxList(b) : [];
-  const segOff = (s, c) => { if (!rules || (c !== 'Rooms' && s5dm() === 'rooms')) return 0; const share = (s.arr - s.dep) / ride, cc = c === 'Rooms' || t.cls[c] != null ? c : 'Coach', u = c === 'Rooms' ? s5RoomUnit(t, s5RtAt(rtype, s.i)) : t.cls[cc]; return pax.reduce((a, x) => a + share * u * s5RulePct(b, x, cc, { name: s.name }) / 100, 0); };
-  const mk = pick => { const ss = segs.map(s => { const c = pick(s); return { ...s, cls: c, rt: c === 'Rooms' ? s5RtAt(rtype, s.i) : null }; }), total = Math.round(ss.reduce((a, s) => a + segCost(s, s.cls), 0)), off = ss.reduce((a, s) => a + segOff(s, s.cls), 0); return { segs: ss, total, net: s5R2(Math.max(0, total - off)), rooms: ss.some(s => s.cls === 'Rooms') ? rooms : 0 }; };
+  const segOff = (s, c, x) => { if (c !== 'Rooms' && s5dm() === 'rooms') return 0; const share = (s.arr - s.dep) / ride, cc = c === 'Rooms' || t.cls[c] != null ? c : 'Coach', u = c === 'Rooms' ? s5RoomUnit(t, s5RtAt(rtype, s.i)) : t.cls[cc]; return share * u * s5RulePct(b, x, cc, { name: s.name }) / 100; };
+  const mk = pick => { const ss = segs.map(s => { const c = pick(s); return { ...s, cls: c, rt: c === 'Rooms' ? s5RtAt(rtype, s.i) : null }; }), total = Math.round(ss.reduce((a, s) => a + segCost(s, s.cls), 0)), rates = total ? pax.map(x => ss.reduce((a, s) => a + segOff(s, s.cls, x), 0) / total) : [], netOf = v => Math.max(0, v - rates.reduce((a, q) => a + s5Up(v * q), 0)); return { segs: ss, total, net: netOf(total), netOf, rooms: ss.some(s => s.cls === 'Rooms') ? rooms : 0 }; };
   // Design decision (December 28, 2026): a bundle keeps the class chosen on every train. Another seat class fills in only
   // on a train where that class is sold out or not offered. Rooms and seats are never mixed (every train on the sample trip has rooms).
   const full = mk(s => s.offers.includes(k) ? k : 'Coach');
@@ -14028,8 +14033,8 @@ function s5CardPrice(b, t, res, k) {
 // Fare options for a choice, and what they cost the party: unit is 'traveler', 'room' or 'party' (a combination)
 function s5FareSet(b, tr, res, cls, combo, rtype) {
   const { n, rooms } = s5Party(b, rtype);
-  if (combo) { const d = s5Fares(cls, 0, s5SaleOn(b, tr, cls) && combo.segs.some(s => s.cls === cls), 'reserved'), ratio = s5Rules(b) && combo.net < combo.total ? combo.net / combo.total : 1, fares = d.map(([nm, x]) => [nm, combo.total + (cls === 'First' ? 0 : x * (combo.rooms ? combo.rooms : n))]);
-    return ratio < 1 ? { unit: 'party', rule: true, combo: true, rooms: combo.rooms, fares: fares.map(([nm, v]) => [nm, v, s5R2(v * ratio)]), total: v => v } : { unit: 'party', rooms: combo.rooms, fares, total: v => v }; }
+  if (combo) { const d = s5Fares(cls, 0, s5SaleOn(b, tr, cls) && combo.segs.some(s => s.cls === cls), 'reserved'), cut = s5Rules(b) && combo.net < combo.total, fares = d.map(([nm, x]) => [nm, combo.total + (cls === 'First' ? 0 : x * (combo.rooms ? combo.rooms : n))]);
+    return cut ? { unit: 'party', rule: true, combo: true, rooms: combo.rooms, fares: fares.map(([nm, v]) => [nm, v, combo.netOf(v)]), total: v => v } : { unit: 'party', rooms: combo.rooms, fares, total: v => v }; }
   const room = cls === 'Rooms';
   if (s5Rules(b) && (room || s5dm() !== 'rooms')) { const u = room ? s5RoomUnit(tr, rtype) : tr.cls[cls]; return { unit: 'party', rule: true, rooms: room ? rooms : 0, fares: s5Fares(cls, u, s5SaleOn(b, tr, cls), s5Kind(tr)).map(([nm, x]) => { const v = s5RuleTotal(b, tr, cls, x, rooms); return [nm, v.full, v.net]; }), total: v => v }; }
   return { unit: room ? 'room' : 'traveler', rooms: room ? rooms : 0, fares: s5Fares(cls, room ? s5RoomUnit(tr, rtype) : tr.cls[cls], s5SaleOn(b, tr, cls), s5Kind(tr)), total: v => v * (room ? rooms : n) };
@@ -14104,7 +14109,7 @@ SCR.s5fare = (r, ri) => {
   // Pass Rider (NMA-1819, NMA-1140): one fare, chosen with the class. Business travel is $0; Leisure is the fare the back end returns.
   const fares = pr ? [['Pass Rider fare', s6PrUnit(b, tr, cls, combo, rtype)]] : fs.rule ? fs.fares : fs.fares.map(([n, p]) => [n, p, noDisc ? p : s5Net(b, p, cls)]), pick = r.u.fare && fares.some(f => f[0] === r.u.fare) ? r.u.fare : fares[0][0], pf = fares.find(f => f[0] === pick) || fares[0], price = pf[2] != null ? pf[2] : pf[1], disc = s5Disc(b);
   const seats = travelerCount(b), room = fs.rooms > 0, total = price == null ? null : fs.total(price);
-  const dollars = v => s5Cents(v).replace(/\.00$/, ''); // whole dollars on this screen
+  const dollars = s5Cents;
   const unitLabel = fs.unit === 'party' ? `total ${s5PartyLine(b, fs.rooms)}` : fs.unit === 'room' ? 'a room' : 'per traveler';
   const label = `${stLabel(b.from)} → ${stLabel(b.to)}, ${fmtShort(b.dep)}`;
   snote('Accommodations (Sprint 6, approved 2026-12-04): NMA-1772 opens it from a class on the results with that class selected and its lowest fare selected (a default, not a booking). NMA-1712: the trip card from the results and the number of travelers; the card opens Trip details (route and amenities), which needs a connection. NMA-1713 and NMA-1819: the classes look and behave as on the results (from-price, Sale, low inventory, Sold out can’t be chosen; classes not offered aren’t shown). NMA-1815: Back returns to the results of this leg; X closes the booking; the search is revised from the results. Offline: everything can be viewed and changed, but Continue and Trip details need a connection.');
@@ -14116,14 +14121,14 @@ SCR.s5fare = (r, ri) => {
   const fareLi = x => /carry-on|checked bag/.test(x) ? `${b.pay === 'points' ? '' : `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>100% Guest Rewards points earned</span></span>`}<span class="ads-choice__supporting s7f__bag">${ic('luggage', 'ads-icon--sm')}Baggage allowance</span>${['1 free personal item', ...x.split(' · ')].map(y => `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>${y.charAt(0).toUpperCase() + y.slice(1)}</span></span>`).join('')}` : `<span class="ads-choice__supporting s7f__li">${ic('check', 'ads-icon--sm')}<span>${x}</span></span>`;
   const selBtn = on => `<span class="s7f__btn${on ? ' is-on' : ''}" aria-hidden="true">${on ? `${ic('check-circle', 'ads-icon--sm')}Selected` : 'Select'}</span>`;
   const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt s7f${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit${(sumMode ? sumLab : unitLabel) === 'per traveler' || (multi && seats === 1) || (!multi && fs.rooms === 1) ? ' s5-fopt__unit--pt' : ''}">${sumMode ? sumLab : unitLabel}</span></span>`}</span>${saveTag}${n === fares[0][0] && tr.left[cls] && !multi ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}<span class="s7f__rules">${s5FareRules(n, cls, s5Kind(tr)).map(fareLi).join('')}</span>${selBtn(n === pick)}</span></label>`).join('');
-  const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && !sumMode && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : whole(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
-  const whole = dollars, money = v => ptsAmt ? s5Price(b, Math.abs(v)) : whole(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
+  const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && !sumMode && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : dollars(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
+  const money = v => ptsAmt ? s5Price(b, Math.abs(v)) : dollars(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
   const blines = pr || !fs.rule || (!sumMode && !was) ? [] : fs.combo ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - pf[2])]] : s5RuleLines(b, tr, cls, fs.rooms ? fs.fares.find(f => f[0] === pick)[1] / fs.rooms : fs.fares.find(f => f[0] === pick)[1] / seats, fs.rooms, rtype);
   const brk = blines.length ? `<div class="ads-summary s5-brk"><p class="ads-summary__title">Price breakdown · ${esc(pick)}</p><dl class="s5-tot">${blines.map(x => brow(x)).join('')}${brow(['Total', pf[2]], ' s5-tot__row--total')}</dl>${s5CodeNote(b, tr, cls, fs.combo ? null : pf[1] / (fs.rooms || seats), fs.rooms)}</div>` : '';
   // Mini cart (NMA-773, NMA-1091): beside Continue, drawn on the device from the choices on this screen and updated with
   // every change. The two cart options are the "Discount pricing" control: "Savings applied" opens a breakdown
   // (expandable); "no drawer" shows the full price struck through and the total (non-expandable).
-  let sv = pr || !saveTag || pf[1] == null ? null : combo ? (() => { const net = s5R2(pf[1] * (combo.total ? combo.net / combo.total : 1)); return { full: pf[1], net, lines: net < pf[1] ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - net)]] : [[combo.title, pf[1]]] }; })() : { full: fs.total(pf[1]), net: s5RuleTotal(b, tr, cls, pf[1], fs.rooms).net, lines: s5RuleLines(b, tr, cls, pf[1], fs.rooms, rtype) };
+  let sv = pr || !saveTag || pf[1] == null ? null : combo ? (() => { const net = combo.netOf(pf[1]); return { full: pf[1], net, lines: net < pf[1] ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - net)]] : [[combo.title, pf[1]]] }; })() : { full: fs.total(pf[1]), net: s5RuleTotal(b, tr, cls, pf[1], fs.rooms).net, lines: s5RuleLines(b, tr, cls, pf[1], fs.rooms, rtype) };
   // Round trip, on the return: the drawer covers the whole trip (the departure as one line, then this leg's lines), so it
   // matches the trip total beside Continue
   if (sv && s5dm() === 'cart' && b.trip === 'rt' && leg === 'ret') {
@@ -14134,7 +14139,7 @@ SCR.s5fare = (r, ri) => {
   const svWas = sv && sv.net < sv.full ? `<s class="s5-was"><span class="ads-sr-only">Was </span>${money(sv.full)}</s> <span class="ads-sr-only">Now </span>` : '';
   const savBar = sv && svWas && s5dm() === 'static';
   const savAcc = s5dm() === 'static' ? '' : sv ? `<div class="s5-drawer"><details class="ads-accordion ads-accordion--sm s5-totacc s5-savacc"${s5().savOpen ? ' open' : ''}><summary><span class="s5-totacc__sum"><span class="s5-savacc__lab">${ic('discount', 'ads-icon--sm')}<span class="s5-sav--closed">Savings applied</span><span class="s5-sav--open">Total savings</span></span>${svWas ? `<b class="s5-sav--closed">${svWas}${money(sv.net)}</b><b class="s5-sav--open">${money(s5R2(sv.full - sv.net))}</b>` : ''}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="s5-tot" aria-label="Price breakdown for ${esc(pick)}">${sv.lines.map(x => x[2] != null && x[2] > x[1] ? `<div class="s5-tot__row"><dt>${esc(x[0])}</dt><dd><s class="s5-was"><span class="ads-sr-only">Was </span>${money(x[2])}</s> <span class="ads-sr-only">Now </span>${money(x[1])}</dd></div>` : brow(x)).join('')}<div class="s5-tot__row s5-tot__row--total"><dt>Total</dt><dd>${money(sv.net)}</dd></div></dl>${svCode}</div></details></div>` : '';
-  const amount = total == null ? 'Pass Rider fare' : ptsAmt ? s5Price(b, total) : whole(total);
+  const amount = total == null ? 'Pass Rider fare' : ptsAmt ? s5Price(b, total) : dollars(total);
   const noDrawer = s5CartMode(b); // both pricing options: a round trip shows its total once, with no expanding totals
   const tot = b.trip === 'rt' && leg === 'ret' && !noDrawer ? s5Drawer(b, 'ret', { cost: total }).replace(/(\$[\d,]+)\.00(?!\d)/g, '$1') : ''; // whole dollars, like the rest of the footer
   const lvl = s6Level(b, tr, r);
@@ -14171,7 +14176,7 @@ function s5RoomPicker(b, tr, res, cls, comboId, rtypes, rtype, pr, inner = '') {
   const icon = f => /wheelchair/i.test(f) ? 'wheelchair-space' : /restroom|shower|sink/i.test(f) ? 'toilet' : 'bedroom';
   const li = (i, x, c = '') => `<span class="ads-choice__supporting s7f__li${c}">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
   const card = ({ k, sold }) => { const t = S5_ROOM_TYPES[k], rooms = s5RoomsFor(b, k), tot = comboId != null ? (s5Combos(tr, res, cls, b, k)[comboId] || {}).total : s5RoomUnit(tr, k) * rooms, cb = comboId != null ? s5Combos(tr, res, cls, b, k)[comboId] : null, rr = !s5Strikes(b) ? null : cb ? { full: cb.total, net: cb.net } : s5RuleTotal(b, tr, 'Rooms', s5RoomUnit(tr, k), rooms), sel = k === rtype;
-    return `<div class="s7room${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}"><label class="ads-choice ads-radio s5-fopt s5-room s7f${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}" for="s5r-${k}"><input type="radio" name="s5rtype" id="s5r-${k}" data-a="s5-rtype" data-v="${k}" ${sel ? 'checked' : ''} ${sold ? 'disabled' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${t.name}</span><span class="s5-fopt__price">${sold ? 'Sold out' : pr ? `${b.prType === 'business' ? '$0' : s5Cents(s5RoomUnit(tr, k) * rooms).replace(/\.00$/, '')} <span class="s5-fopt__unit${rooms === 1 && comboId == null ? ' s5-fopt__unit--pt' : ''}">for ${s5Plural(rooms, 'room')}</span>` : `${rr ? s5StrikeV(b, rr.full, rr.net) : s5Price(b, tot)} <span class="s5-fopt__unit${rooms === 1 && comboId == null ? ' s5-fopt__unit--pt' : ''}">${comboId != null ? 'trip total, ' : ''}for ${s5Plural(rooms, 'room')}</span>`}</span></span>${!sold && !pr && s5Saves(b, tr, 'Rooms') ? s5SaveTag() : ''}${!sold && s6RoomLeft(tr, k) ? `<span class="ads-choice__supporting s5-fopt__left">${s6RoomLeft(tr, k)}</span>` : ''}${k === 'accessible' && s6Pwd(b) ? '<span class="ads-choice__supporting s6-room__auto">Selected for you because a traveler has a disability</span>' : ''}<span class="s7f__rules">${li('people', t.cap)}${t.feats.map(f => li(icon(f), f)).join('')}${rooms > 1 && !sold ? li('bedroom', `${s5Plural(n, 'traveler')} need ${rooms} ${t.name}s`, ' s5-room__need') : ''}</span></span></label>${sel && inner ? `<div class="s7room__fares">${inner}</div>` : ''}</div>`; };
+    return `<div class="s7room${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}"><label class="ads-choice ads-radio s5-fopt s5-room s7f${sel ? ' is-selected' : ''}${sold ? ' is-sold' : ''}" for="s5r-${k}"><input type="radio" name="s5rtype" id="s5r-${k}" data-a="s5-rtype" data-v="${k}" ${sel ? 'checked' : ''} ${sold ? 'disabled' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${t.name}</span><span class="s5-fopt__price">${sold ? 'Sold out' : pr ? `${b.prType === 'business' ? '$0' : s5Cents(s5RoomUnit(tr, k) * rooms)} <span class="s5-fopt__unit${rooms === 1 && comboId == null ? ' s5-fopt__unit--pt' : ''}">for ${s5Plural(rooms, 'room')}</span>` : `${rr ? s5StrikeV(b, rr.full, rr.net) : s5Price(b, tot)} <span class="s5-fopt__unit${rooms === 1 && comboId == null ? ' s5-fopt__unit--pt' : ''}">${comboId != null ? 'trip total, ' : ''}for ${s5Plural(rooms, 'room')}</span>`}</span></span>${!sold && !pr && s5Saves(b, tr, 'Rooms') ? s5SaveTag() : ''}${!sold && s6RoomLeft(tr, k) ? `<span class="ads-choice__supporting s5-fopt__left">${s6RoomLeft(tr, k)}</span>` : ''}${k === 'accessible' && s6Pwd(b) ? '<span class="ads-choice__supporting s6-room__auto">Selected for you because a traveler has a disability</span>' : ''}<span class="s7f__rules">${li('people', t.cap)}${t.feats.map(f => li(icon(f), f)).join('')}${rooms > 1 && !sold ? li('bedroom', `${s5Plural(n, 'traveler')} need ${rooms} ${t.name}s`, ' s5-room__need') : ''}</span></span></label>${sel && inner ? `<div class="s7room__fares">${inner}</div>` : ''}</div>`; };
   return `<div class="s7hd"><h3 class="s7hd__t" id="s7room-h">Choose a room type</h3>${infoLink('s5-classes', 'Compare room types')}</div><fieldset class="ads-fieldset s5-fset s7rooms" aria-labelledby="s7room-h">${rtypes.map(card).join('')}</fieldset>
     <p class="s7all">${ic('cafe', 'ads-icon--sm')}<span><b class="s5-roomall">Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</span></p>`;
 }
@@ -14223,7 +14228,8 @@ function s5SelTotal(b, tr, res, s, full) {
   const combo = s.combo != null ? s5Combos(tr, res, s.cls, b, s.rtype)[s.combo] : null, fs = s5FareSet(b, tr, res, s.cls, combo, s.rtype);
   const f = fs.fares.find(x => x[0] === s.fare) || fs.fares[0], v = fs.rule ? f[2] : fs.rooms ? f[1] : s5Net(b, f[1], s.cls);
   if (full) return fs.total(f[1]);
-  if (s5CartMode(b) && !combo && !fs.rule) return s5RuleTotal(b, tr, s.cls, f[1], fs.rooms).net; // the cart holds the price with savings
+  if (s5CartMode(b) && combo && !fs.rule) return combo.netOf(f[1]);
+  if (s5CartMode(b) && !fs.rule) return s5RuleTotal(b, tr, s.cls, f[1], fs.rooms).net; // the cart holds the price with savings
   return fs.total(v);
 }
 const s5Money = (b, v) => intentOf(b) === 'pr' ? 'Pass Rider fare' : v == null ? '—' : b.pay === 'points' && s5PtsOk(b) ? s5Price(b, v) : s5Cents(v);
@@ -14319,7 +14325,7 @@ function s6ClassBtns(b, tr, res, cls, pr) {
     const p = tr.cls[k], off = p == null, sel = k === cls, name = s5ClsName(k), left = !off && tr.left[k], sale = !off && ctx.sale && tr.sale.includes(k);
     // On the Figma results layout the buttons read exactly as they do on the cards: "from" over the amount, "N left at this price"
     const fig = s5v() === 'f1', amt = v => fig ? `<span class="s5-class__amt">${v}</span>` : v;
-    const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p).replace(/\.00$/, '')) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
+    const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p)) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
     const leftTxt = left ? (fig ? `${left} left at this price` : s5Left(k, left)) : '';
     return `<button class="ads-btn ads-btn--secondary s5-class s6-class${sel ? ' is-selected' : ''}" type="button" data-a="s6-cls" data-v="${k}" aria-pressed="${sel}" ${off ? 'disabled' : ''}><span class="s5-class__name">${fig && k === 'Rooms' ? 'Private room' : name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale</span>' : ''}${left ? `<span class="s5-class__left">${leftTxt}</span>` : ''}</button>`;
   };
@@ -14370,7 +14376,7 @@ function s6BundlePicker(b, tr, res, cls, bundles, bun, pr, inner = '') {
   const n = travelerCount(b), li = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
   const card = c => {
     const sel = c.key === bun.key, id = `s6b-${c.key}`, unit = c.rooms ? `total ${s5PartyLine(b, c.rooms)}` : 'per traveler';
-    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total).replace(/\.00$/, '')) : s5Price(b, c.rooms ? c.total : c.perTraveler);
+    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total)) : s5Price(b, c.rooms ? c.total : c.perTraveler);
     const price = `<span class="ads-sr-only">From </span>${amt} <span class="s5-fopt__unit${n === 1 || c.rooms || !pr ? ' s5-fopt__unit--pt' : ''}">${pr && !c.rooms ? `total ${s5PartyLine(b, 0)}` : unit}</span>`;
     const head = cap => `<span class="s5-fopt__head"><span>${esc(c.title)}${cap ? `<span class="s6-bun__cap">${cap}</span>` : ''}</span><span class="s5-fopt__price">${price}</span></span>`;
     const radio = `<input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span>`;

@@ -64,7 +64,7 @@ function s6ClassBtns(b, tr, res, cls, pr) {
     const p = tr.cls[k], off = p == null, sel = k === cls, name = s5ClsName(k), left = !off && tr.left[k], sale = !off && ctx.sale && tr.sale.includes(k);
     // On the Figma results layout the buttons read exactly as they do on the cards: "from" over the amount, "N left at this price"
     const fig = s5v() === 'f1', amt = v => fig ? `<span class="s5-class__amt">${v}</span>` : v;
-    const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p).replace(/\.00$/, '')) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
+    const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p)) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
     const leftTxt = left ? (fig ? `${left} left at this price` : s5Left(k, left)) : '';
     return `<button class="ads-btn ads-btn--secondary s5-class s6-class${sel ? ' is-selected' : ''}" type="button" data-a="s6-cls" data-v="${k}" aria-pressed="${sel}" ${off ? 'disabled' : ''}><span class="s5-class__name">${fig && k === 'Rooms' ? 'Private room' : name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale</span>' : ''}${left ? `<span class="s5-class__left">${leftTxt}</span>` : ''}</button>`;
   };
@@ -115,7 +115,7 @@ function s6BundlePicker(b, tr, res, cls, bundles, bun, pr, inner = '') {
   const n = travelerCount(b), li = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
   const card = c => {
     const sel = c.key === bun.key, id = `s6b-${c.key}`, unit = c.rooms ? `total ${s5PartyLine(b, c.rooms)}` : 'per traveler';
-    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total).replace(/\.00$/, '')) : s5Price(b, c.rooms ? c.total : c.perTraveler);
+    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total)) : s5Price(b, c.rooms ? c.total : c.perTraveler);
     const price = `<span class="ads-sr-only">From </span>${amt} <span class="s5-fopt__unit${n === 1 || c.rooms || !pr ? ' s5-fopt__unit--pt' : ''}">${pr && !c.rooms ? `total ${s5PartyLine(b, 0)}` : unit}</span>`;
     const head = cap => `<span class="s5-fopt__head"><span>${esc(c.title)}${cap ? `<span class="s6-bun__cap">${cap}</span>` : ''}</span><span class="s5-fopt__price">${price}</span></span>`;
     const radio = `<input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span>`;
