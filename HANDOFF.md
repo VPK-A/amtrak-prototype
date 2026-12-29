@@ -6,3 +6,12 @@
 - Rooms: each room type is a card. The selected room opens to its fares, side by side, with Previous and Next. The place in the row is kept when a fare is chosen.
 - Not in the Figma, kept for the stories: the traveler count under the trip (NMA-1712), low inventory lines, "Included in all rooms" (NMA-1715), seating level, notices, and the price footer.
 - Changed with the layout: the class feature list is gone (Compare classes has it); the X closes the booking (design decision, 2026-12-28), so Revise search (NMA-1815) is reached with Back, from the results header; the points switch moved from the footer to the top.
+
+## Bundles (Figma nsTlYekW8eVXCRex2ijXuK, section 3677:39798)
+
+- Seat bundles: the class on every train, what the class includes, one card with each train's seat, then the fares in one column. When the class is sold out on a train, Coach fills in there and the card says so.
+- Room bundles: one card per room type, with the fares inside the selected card. Two room types are mixed only when no type is left on every train. Rooms and seats are never mixed (design decision, 2026-12-28). NMA-1713 AC#4 still allows "Roomette in the first segment, Coach in the second", so that story needs a note.
+- Seating level (NMA-1716) sits under the class, on double-decker trains only. The helper text and the "Upper or lower level?" link cover AC#6.
+- Footer on Fare selection: "Trip total", whole dollars, Continue at full width.
+- Review control "Bundles (Sprint 6)": same class or room on every train, Business sold out on one train, no same room left, rooms sold out on one train.
+- Sample trip t11 now ends on the Cardinal, so every train on it has rooms.
