@@ -31,3 +31,10 @@
 - Prices show without cents (`s5Cents`), Pass Rider included.
 - A discounted bundle now keeps its savings after Fare selection (the later totals used the full price).
 - `tests/prototype/discount-rounding.cjs` covers this. The back end owns the real calculation, so confirm the order and rounding with Amtrak.
+
+## Savings drawer switcher (minicart test, Figma 1088:123184, 2026-12-29)
+
+- Prototype controls > Savings drawer: no drawer (default), V1 (opens from the trip total; every traveler's price with their discounts), V2 (opens from the total savings; savings only). With no discount, neither has a drawer.
+- "Load 2 travelers, 3 discounts" sets the travelers in the Figma screens: a military adult, a senior and promo code T100 (10%).
+- On bundles the promo code is still applied in the cart, not in the drawer; the drawer says so.
+- `s7Minicart`, `s7SavRows` in results.js; `tests/prototype/savings-drawer.cjs`.
