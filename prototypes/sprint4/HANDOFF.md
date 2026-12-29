@@ -2,6 +2,11 @@
 
 ## Review scope (current)
 
+**Price note (Dec 29, 2026).**
+- **Search results:** "Discounts applied later." shows only when a traveler discount or a code lowers a price on the list.
+- **Fare selection:** no "before discounts" wording in the price note, the total or the Pass Rider fare box ("Retail fares").
+- **Checks:** `tests/prototype/price-note.cjs`.
+
 **Badges and pricing sheet (Dec 14, 2026).**
 - **New train on sold-out and canceled trips:** hidden, per the NMA-755 business rules (no badge on fully sold-out or canceled trips, even when eligible). A trip with only one class sold out keeps it.
 - **Pricing sheet:** the cart-mode text now says "Discount will be applied to cart", matching the cards. The fare option tag on Choose a fare still reads "Discount applicable".
@@ -1368,7 +1373,7 @@ The results screen (Concept 1, the default) now mirrors the "Trip Card - Final" 
 - **New train:** a flag in the card's top left corner instead of a pill beside the name.
 - **More than one service:** "+ 1 service" (or "+ 2 services") instead of "+ additional service", on the card and on the trip details page.
 - **Card frame:** subtle border (#ded7d2) with the small elevation shadow.
-- **Price note:** "One-way price per traveler. Discounts applied later." with the number of results on its own line below. The points, discount and Pass Rider variants of the note are unchanged.
+- **Price note:** "One-way price per traveler." with "Discounts applied later." added only when a traveler discount or a code lowers a price on the list (Dec 29, 2026), and the number of results on its own line below. The points, discount and Pass Rider variants of the note are unchanged.
 - **Filter band:** "Compare classes" and "Sort & Filter" are regular weight.
 - **Header pill:** no edit icon on results. The pill still opens Edit search.
 
