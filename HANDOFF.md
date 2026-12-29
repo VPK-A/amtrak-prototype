@@ -15,3 +15,11 @@
 - Footer on Fare selection: "Trip total", whole dollars, Continue at full width.
 - Review control "Bundles (Sprint 6)": same class or room on every train, Business sold out on one train, no same room left, rooms sold out on one train.
 - Sample trip t11 now ends on the Cardinal, so every train on it has rooms.
+
+## Layout and motion fixes (2026-12-29)
+
+- Select station: the pinned header ends with the tabs; Clear stations scrolls under it; the search field moves in one motion when search opens or closes; it keeps a gap under the tabs while pinned; nothing shows below the keyboard; pinned section headers are opaque in dark.
+- Fare selection: spacing follows the Figma Fare Selection component (section heading 20px below the rule, content at 41px, 16px sides, 24px rows). Station names wrap. The carousel arrows turn off at the ends and hide when every fare fits.
+- Choosing a room or room bundle keeps the tapped card in place, then glides it up (`s7Hold`).
+- One header height (62px) from the results through seats, on iPhone and iPad.
+- `tests/prototype/layout-glitches.cjs` covers these.
