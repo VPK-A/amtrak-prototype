@@ -181,9 +181,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => { TB.s5c = 'c2'; return s5c(); }) === 'c1' && await ev(() => { TB.s5c = null; return s5c(); }) === 'c1', 'retired concepts (Current, Concept Update 2) fall back to Concept Update 1'); await ev(() => { TB.s5c = null; });
 
   // ---- Discount pricing concept (exploration): strikethrough for one traveler ----
-  ok(await ev(() => [...document.querySelector('#tbS5d').options].map(o => o.value).join()) === 'static,v1,v2' && /Savings drawer/.test(await ev(() => document.querySelector('label[for="tbS5d"]').textContent)), 'savings drawer switcher: no drawer (default), V1 and V2');
+  ok(await ev(() => [...document.querySelector('#tbS5d').options].map(o => o.value).join()) === 'v1,v2,static' && /Savings drawer/.test(await ev(() => document.querySelector('label[for="tbS5d"]').textContent)), 'savings drawer switcher: V1 (default), V2 and no drawer');
   // The two pricing options: strikethrough by the price (default, nothing opens) and the price drawer
-  ok(await ev(() => { const v = TB.s5d; delete TB.s5d; const d = s5dm(); TB.s5d = v; return d; }) === 'static', 'discount pricing defaults to strikethrough by the price');
+  ok(await ev(() => { const v = TB.s5d; delete TB.s5d; const d = s5dm(); TB.s5d = v; return d; }) === 'v1', 'the savings drawer starts with V1');
   await open('returning', "b.pax.senior = 1; TB.s5d = 'static'"); await find();
   ok(!(await ev(() => document.querySelectorAll('#device .s5-class s').length)), 'default pricing: cards show full prices, nothing struck through');
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);

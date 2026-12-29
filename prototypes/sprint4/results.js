@@ -34,8 +34,8 @@ const s5c = () => { const v = typeof TB !== 'undefined' && TB.s5c; return S5_CON
 // the full price struck through. The discount is the applied promo code or coupon (not in points, NMA-761 AC#3) or,
 // failing that, the traveler's discount type. More than one traveler keeps the current pattern. Percentages are
 // sample values; the back end prices discounts. Rooms are already priced with discounts (NMA-1098), so they don't change.
-const S5_DISC_MODES = [['static', 'No drawer: strikethrough by the price (default)'], ['v1', 'V1: Trip total drawer, price breakdown'], ['v2', 'V2: Total savings drawer, savings only']];
-const s5dm = () => (typeof TB !== 'undefined' && TB.s5d) || 'static'; // 'cart' (the first drawer) and earlier explorations (current, strike, rules, rooms, summary) stay in code for the tests that cover their rules
+const S5_DISC_MODES = [['v1', 'V1: Trip total drawer, price breakdown (default)'], ['v2', 'V2: Total savings drawer, savings only'], ['static', 'No drawer: strikethrough by the price']];
+const s5dm = () => (typeof TB !== 'undefined' && TB.s5d) || 'v1'; // 'cart' (the first drawer) and earlier explorations (current, strike, rules, rooms, summary) stay in code for the tests that cover their rules
 const S5_TDISC_PCT = { military: 10, rpa: 10, senior: 10, pwd: 10, companion: 10, childfare: 50 };
 // NMA-764 (Ready for Design): the discounts that apply to this search, by name. Promo codes and coupons show their
 // description, not a general term; traveler discounts show each type once; several can apply together (AC7).
