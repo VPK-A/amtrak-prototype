@@ -1,7 +1,7 @@
 // =====================================================================
 // Sprint 6 · Accommodations (stories assigned to VK, approved 2026-12-04). The screen itself is SCR.s5fare in
 // results.js; this file holds its parts and the Sprint 6 behavior around it:
-// - NMA-1772 a class on the results opens Accommodations with that class and its lowest fare selected
+// - NMA-1772 a class on the results opens Accommodations with that class selected; the traveler chooses the fare
 // - NMA-1712 the trip card (as on the results), Trip details, and the number of travelers
 // - NMA-1713 / NMA-1819 classes of service and bundles, as on the results; Pass Rider prices
 // - NMA-1714 fares per class or bundle, compare fare types, unreserved Coach, partner services
@@ -70,7 +70,7 @@ function s6ClassBtns(b, tr, res, cls, pr) {
   };
   return `<div class="s5k s6-cos"><div class="s5-classes s6-classes" role="group" aria-label="Class of service">${S5_CLASS_ORDER.filter(k => k in tr.cls).map(btn).join('')}</div></div>`;
 }
-A['s6-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; r.u.fare = null; r.u.bk = null; r.u.rtype = null; pendingFocus = `.pane:last-child [data-a="s6-cls"][data-v="${t.dataset.v}"]`; render(); };
+A['s6-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; r.u.fare = null; r.u.fareErr = false; r.u.bk = null; r.u.rtype = null; pendingFocus = `.pane:last-child [data-a="s6-cls"][data-v="${t.dataset.v}"]`; render(); };
 
 // ---------- NMA-1717: what a price means (the same words as the results, NMA-1098) ----------
 function s6PriceNote(b, tr, bundle, trains) {
@@ -133,7 +133,7 @@ function s6BundlePicker(b, tr, res, cls, bundles, bun, pr, inner = '') {
   const rooms = bundles.some(c => c.rooms);
   return `<div class="s7hd"><h3 class="s7hd__t" id="s6bun-h">Choose a bundle</h3>${rooms ? infoLink('s5-classes', 'Compare room types') : ''}</div><fieldset class="ads-fieldset s5-fset s6-buns" aria-labelledby="s6bun-h">${bundles.map(card).join('')}</fieldset>${rooms ? `<p class="s7all">${ic('cafe', 'ads-icon--sm')}<span><b class="s5-roomall">Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</span></p>` : ''}`;
 }
-A['s6-bundle'] = s7Hold((t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; pendingFocus = `#s6b-${t.dataset.v}`; render(); });
+A['s6-bundle'] = s7Hold((t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; r.u.fareErr = false; pendingFocus = `#s6b-${t.dataset.v}`; render(); });
 
 // ---------- NMA-1715: room types ----------
 // Low inventory for a room type, as the back end sends it (here: the results' class-level count on the cheapest open type)

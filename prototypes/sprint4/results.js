@@ -1068,9 +1068,11 @@ SCR.s5combo = (r, ri) => {
       <h3 class="ads-group__title s5-dsec">Choose a ${room ? 'room' : s5ClsName(r.p.cls)} combination</h3>
       ${combos.length ? `<ul class="s5-combos">${combos.map(comboCard).join('')}</ul>` : alertBox('info', 'No combinations available', 'Go back to choose another class.')}` }, b, res, leg, 'Choose your classes');
 };
-A['s5-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; r.u.fare = null; pendingFocus = `#s5c-${t.dataset.v}`; render(); };
-A['s5-pick'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.fare = t.dataset.v; render(); };
-A['s5-rtype'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.rtype = t.dataset.v; r.u.fare = null; pendingFocus = `#s5r-${t.dataset.v}`; render(); };
+A['s5-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; r.u.fare = null; r.u.fareErr = false; pendingFocus = `#s5c-${t.dataset.v}`; render(); };
+A['s5-pick'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.fare = t.dataset.v; r.u.fareErr = false; render(); };
+// Continue with no fare chosen (NMA-1772): the message shows above the fares and takes the focus. The next choice clears it.
+A['s5-needfare'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.fareErr = true; pendingFocus = '#s5-fareerr'; render(); };
+A['s5-rtype'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.rtype = t.dataset.v; r.u.fare = null; r.u.fareErr = false; pendingFocus = `#s5r-${t.dataset.v}`; render(); };
 // Concept 1 header, shared by search results and fare selection: route codes, leg, date and travelers, with Back and Edit.
 // Edit always returns to the filled Fare Finder (not one step back), so from the return leg or Choose a fare it skips the
 // screens in between. Find trains there starts a new search: sort, filters and the trips chosen so far are reset.
@@ -1132,7 +1134,7 @@ function s7Minicart(b, o) {
 SCR.s5fare = (r, ri) => {
   const b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(x => x.id === r.p.trip), it = intentOf(b), pr = it === 'pr';
   ref('1772', '1712', '1713', '1714', '1715', '1717', '773', '1091', '1097', '1109');
-  if (tr.cls[r.p.cls] == null) { const open = S5_CLASS_ORDER.find(k => tr.cls[k] != null); if (open) { r.p.cls = open; r.u.bk = r.u.fare = r.u.rtype = null; } } // the class sold out while the screen was open
+  if (tr.cls[r.p.cls] == null) { const open = S5_CLASS_ORDER.find(k => tr.cls[k] != null); if (open) { r.p.cls = open; r.u.bk = r.u.fare = r.u.rtype = null; r.u.fareErr = false; } } // the class sold out while the screen was open
   const cls = r.p.cls, multi = tr.segs > 1;
   // Bundles (multi-segment, NMA-1713 AC#4): the back end defines them; a bundle with rooms names its room type (NMA-1715 AC#6)
   const bundles = multi ? s6Bundles(tr, res, cls, b) : [], bun = multi ? (bundles.find(x => x.key === r.u.bk) || bundles[0]) : null;
@@ -1141,12 +1143,12 @@ SCR.s5fare = (r, ri) => {
   const combo = bun ? s5Combos(tr, res, cls, b, rtype || undefined)[bun.id] : null, fs = s5FareSet(b, tr, res, cls, combo, rtype);
   const noDisc = fs.rooms > 0; // room prices already include discounts (NMA-1098)
   // Pass Rider (NMA-1819, NMA-1140): one fare, chosen with the class. Business travel is $0; Leisure is the fare the back end returns.
-  const fares = pr ? [['Pass Rider fare', s6PrUnit(b, tr, cls, combo, rtype)]] : fs.rule ? fs.fares : fs.fares.map(([n, p]) => [n, p, noDisc ? p : s5Net(b, p, cls)]), pick = r.u.fare && fares.some(f => f[0] === r.u.fare) ? r.u.fare : fares[0][0], pf = fares.find(f => f[0] === pick) || fares[0], price = pf[2] != null ? pf[2] : pf[1], disc = s5Disc(b);
+  const fares = pr ? [['Pass Rider fare', s6PrUnit(b, tr, cls, combo, rtype)]] : fs.rule ? fs.fares : fs.fares.map(([n, p]) => [n, p, noDisc ? p : s5Net(b, p, cls)]), pick = r.u.fare && fares.some(f => f[0] === r.u.fare) ? r.u.fare : pr ? fares[0][0] : null, pf = fares.find(f => f[0] === pick) || fares[0], price = pf[2] != null ? pf[2] : pf[1], disc = s5Disc(b);
   const seats = travelerCount(b), room = fs.rooms > 0, total = price == null ? null : fs.total(price);
   const dollars = s5Cents;
   const unitLabel = fs.unit === 'party' ? `total ${s5PartyLine(b, fs.rooms)}` : fs.unit === 'room' ? 'a room' : 'per traveler';
   const label = `${stLabel(b.from)} → ${stLabel(b.to)}, ${fmtShort(b.dep)}`;
-  snote('Accommodations (Sprint 6, approved 2026-12-04): NMA-1772 opens it from a class on the results with that class selected and its lowest fare selected (a default, not a booking). NMA-1712: the trip card from the results and the number of travelers; the card opens Trip details (route and amenities), which needs a connection. NMA-1713 and NMA-1819: the classes look and behave as on the results (from-price, Sale, low inventory, Sold out can’t be chosen; classes not offered aren’t shown). NMA-1815: Back returns to the results of this leg; X closes the booking; the search is revised from the results. Offline: everything can be viewed and changed, but Continue and Trip details need a connection.');
+  snote('Accommodations (Sprint 6, approved 2026-12-04): NMA-1772 opens it from a class on the results with that class selected. No fare is selected for regular and corporate travelers, so they choose one (changed 2026-12-24); a Pass Rider’s one fare is selected. NMA-1712: the trip card from the results and the number of travelers; the card opens Trip details (route and amenities), which needs a connection. NMA-1713 and NMA-1819: the classes look and behave as on the results (from-price, Sale, low inventory, Sold out can’t be chosen; classes not offered aren’t shown). NMA-1815: Back returns to the results of this leg; X closes the booking; the search is revised from the results. Offline: everything can be viewed and changed, but Continue and Trip details need a connection.');
   if (pr) snote('NMA-1819 (Pass Rider): one fare, selected with the class, bundle or room type, so there are no fare types. Business travel is $0; Leisure shows the retail fare, or the discounted fare within 1 hour of departure (NMA-1140). Never in points.');
   const saveTag = !pr && s5Saves(b, tr, cls) ? s5SaveTag() : '';
   const sumMode = fs.rule && s5dm() === 'summary', sumDiv = fs.combo ? 1 : (fs.rooms || seats), sumLab = fs.combo ? unitLabel : fs.rooms ? 'a room' : 'per traveler';
@@ -1157,8 +1159,8 @@ SCR.s5fare = (r, ri) => {
   const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt s7f${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit${(sumMode ? sumLab : unitLabel) === 'per traveler' || (multi && seats === 1) || (!multi && fs.rooms === 1) ? ' s5-fopt__unit--pt' : ''}">${sumMode ? sumLab : unitLabel}</span></span>`}</span>${saveTag}${n === fares[0][0] && tr.left[cls] && !multi ? `<span class="ads-choice__supporting s5-fopt__left">${s5Left(cls, tr.left[cls])}</span>` : ''}<span class="s7f__rules">${s5FareRules(n, cls, s5Kind(tr)).map(fareLi).join('')}</span>${selBtn(n === pick)}</span></label>`).join('');
   const ptsAmt = b.pay === 'points' && ['standard', 'personal'].includes(it), was = fs.rule && !sumMode && pf[2] < pf[1] ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${ptsAmt ? s5Price(b, pf[1]) : dollars(pf[1])}</s> <span class="ads-sr-only">Now </span>` : '';
   const money = v => ptsAmt ? s5Price(b, Math.abs(v)) : dollars(Math.abs(v)), brow = ([l, v], c = '') => `<div class="s5-tot__row${c}"><dt>${esc(l)}</dt><dd>${v < 0 ? '−' : ''}${money(v)}</dd></div>`;
-  const blines = pr || !fs.rule || (!sumMode && !was) ? [] : fs.combo ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - pf[2])]] : s5RuleLines(b, tr, cls, fs.rooms ? fs.fares.find(f => f[0] === pick)[1] / fs.rooms : fs.fares.find(f => f[0] === pick)[1] / seats, fs.rooms, rtype);
-  const brk = blines.length ? `<div class="ads-summary s5-brk"><p class="ads-summary__title">Price breakdown · ${esc(pick)}</p><dl class="s5-tot">${blines.map(x => brow(x)).join('')}${brow(['Total', pf[2]], ' s5-tot__row--total')}</dl>${s5CodeNote(b, tr, cls, fs.combo ? null : pf[1] / (fs.rooms || seats), fs.rooms)}</div>` : '';
+  const blines = pr || !pick || !fs.rule || (!sumMode && !was) ? [] : fs.combo ? [[combo.title, pf[1]], ['Traveler discounts, by segment and class', -s5R2(pf[1] - pf[2])]] : s5RuleLines(b, tr, cls, fs.rooms ? fs.fares.find(f => f[0] === pick)[1] / fs.rooms : fs.fares.find(f => f[0] === pick)[1] / seats, fs.rooms, rtype);
+  const brk = pick && blines.length ? `<div class="ads-summary s5-brk"><p class="ads-summary__title">Price breakdown · ${esc(pick)}</p><dl class="s5-tot">${blines.map(x => brow(x)).join('')}${brow(['Total', pf[2]], ' s5-tot__row--total')}</dl>${s5CodeNote(b, tr, cls, fs.combo ? null : pf[1] / (fs.rooms || seats), fs.rooms)}</div>` : '';
   // Mini cart (NMA-773, NMA-1091): beside Continue, drawn on the device from the choices on this screen and updated with
   // every change. The two cart options are the "Discount pricing" control: "Savings applied" opens a breakdown
   // (expandable); "no drawer" shows the full price struck through and the total (non-expandable).
@@ -1183,10 +1185,16 @@ SCR.s5fare = (r, ri) => {
     foot = foot.replace(/<span class="s5-ffoot__label">[\s\S]*?<\/span><b class="s5-ffoot__amt">[\s\S]*?<\/b><span class="s5-ffoot__sub">[\s\S]*?<\/span>/, `<span class="s5-ffoot__label">Trip total</span><b class="s5-ffoot__amt">${strike ? `<s class="s5-was s5-ffoot__was"><span class="ads-sr-only">Was </span>${money(fullT)}</s> <span class="ads-sr-only">Now </span>${ic('discount', 'ads-icon--sm s5-ffoot__ic')}` : ''}${money(net)}</b><span class="s5-ffoot__sub">round trip, ${s5PartyLine(b, 0)}${fullT > net ? ', savings applied' : ''}</span>`);
   }
   if (s5DrawerV() && noDrawer && total != null) foot = s7Minicart(b, { tr, cls, combo, rtype, unit: pf[1], rooms: fs.rooms, seats, leg, full: sv ? sv.full : total, net: sv ? sv.net : total, money, note: svCode, btn: foot.match(/<button class="ads-btn" type="button" data-a="cart-add"[\s\S]*?<\/button>/)[0] });
+  // No fare chosen yet: the footer has no amount, and Continue asks for a fare
+  if (!pick) {
+    const fl = b.trip === 'rt' && leg !== 'ret' ? 'Departure' : 'Trip total', v = s5DrawerV(), fs1 = v === 'v2' && noDrawer ? 'Choose a fare' : 'Choose a fare to see your total', btn = '<button class="ads-btn" type="button" data-a="s5-needfare">Continue</button>';
+    foot = v && noDrawer ? `<div class="sv sv--${v} sv--none">${v === 'v1' ? `<div class="sv__sum"><span class="sv__lab">${fl}</span><span class="sv__amt"><span class="sv__sub">${fs1}</span></span></div>` : ''}<div class="calfoot s5-ffoot sv__foot"><span class="sv__info"><span class="s5-ffoot__label">${fl}</span><span class="s5-ffoot__sub">${fs1}</span></span>${btn}</div></div>`
+      : `<div class="calfoot s5-ffoot s7foot"><span><span class="s5-ffoot__label">${fl}</span><span class="s5-ffoot__sub">${fs1}</span></span>${btn}</div>`;
+  }
   // Seats: the fares stack in one column. Rooms: each room type is a card, and the selected one opens to its fares,
   // side by side with Previous and Next (Figma 744:111753).
   const roomBun = !!(bun && bun.rooms), trains = tr.segs === 2 ? 'both trains' : `all ${tr.segs} trains`;
-  const fhead = `<div class="s7hd"><h3 class="s7hd__t" id="s7fare-h">${roomBun ? `Fare for ${trains}` : 'Choose a fare'}</h3>${infoLink('s5-fares', 'Compare fares')}</div>`;
+  const fhead = `<div class="s7hd"><h3 class="s7hd__t" id="s7fare-h">${roomBun ? `Fare for ${trains}` : 'Choose a fare'}</h3>${infoLink('s5-fares', 'Compare fares')}</div>${!pick && r.u.fareErr ? alertBox('error', '', 'Choose a fare before you continue.').replace('class="ads-alert ', 'id="s5-fareerr" tabindex="-1" class="s7ferr ads-alert ') : ''}`;
   const prFare = `<div class="ads-summary s6-prfare"><p class="ads-summary__title">Pass Rider fare</p><p class="s5-fsum__route">${b.prType === 'business' ? 'Business travel: $0 for every class' : tr.prLate ? 'The discounted fare, within 1 hour of departure' : 'Retail fare'}. It’s your only fare, so it’s selected with your ${multi ? 'bundle' : cls === 'Rooms' ? 'room type' : 'class'}.</p>${infoLink('s5-prpolicy', 'Pass Rider pricing')}</div>`;
   const fset = cl => `<fieldset class="ads-fieldset s5-fset s7fares${cl}" aria-labelledby="s7fare-h">${opts}</fieldset>`;
   const fareSec = pr ? `<div class="s7hd"><h3 class="s7hd__t">Fare</h3></div>${prFare}` : `${fhead}${fset('')}${brk}`;

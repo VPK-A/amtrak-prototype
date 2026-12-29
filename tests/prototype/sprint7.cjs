@@ -8,6 +8,7 @@ const FILE = 'file://' + path.resolve(__dirname, '../../prototypes/sprint4/index
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   let pass = 0, fail = 0; const ok = (c, m) => { if (c) { pass++; console.log('ok   ' + m); } else { fail++; console.log('FAIL ' + m); } };
   const w = ms => p.waitForTimeout(ms), ev = (f, a) => p.evaluate(f, a);
+  const low = async () => { await ev(() => { const P = [...document.querySelectorAll('#device section.pane')].pop(), i = P && P.querySelector('input[name="s5fare"]'); if (i && !P.querySelector('input[name="s5fare"]:checked')) i.click(); }); await w(150); }; // no fare is preselected (NMA-1772): choose the lowest
   await p.goto(FILE); await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
   const stack = () => ev(() => sheet() ? sheet().stack.map(r => r.s).join('>') : '');
   const txt = () => ev(() => [...document.querySelectorAll('#device section.pane')].pop().innerText.replace(/\s+/g, ' '));
@@ -16,7 +17,7 @@ const FILE = 'file://' + path.resolve(__dirname, '../../prototypes/sprint4/index
   const has = sel => ev(s => !!document.querySelector('#device section.pane:last-of-type ' + s), sel);
   const open = async (sc, js = '') => { await ev(([sc, js]) => { TB.s5rev = false; s5RevApply(); TB.v = 1; TB.dev = 'iphone'; TB.s5v = 'f1'; TB.theme = 'light'; TB.s7pb = 'ok'; TB.s7sc = 'no'; TB.s7chg = 'ok'; VS[1] = makeVS(sc); goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; b.dep = addDays(TODAY_S, 3); s5().sort = 'dep'; if (js) new Function(js)(); render(); }, [sc, js]); await w(200); };
   const find = async () => { await p.locator('#device [data-a="find-trains"]').click(); await w(1300); };
-  const choose = async (trip, cls, fare) => { await click(`[data-trip="${trip}"] [data-a="s5-fare"][data-cls="${cls}"]`); await w(600); if (fare) { await ev(f => { const el = [...document.querySelectorAll('#device section.pane input[type=radio]')].find(x => x.dataset.v === f || x.value === f); if (el) el.click(); }, fare); await w(300); } await click('[data-a="cart-add"]'); await w(500); };
+  const choose = async (trip, cls, fare) => { await click(`[data-trip="${trip}"] [data-a="s5-fare"][data-cls="${cls}"]`); await w(600); if (fare) { await ev(f => { const el = [...document.querySelectorAll('#device section.pane input[type=radio]')].find(x => x.dataset.v === f || x.value === f); if (el) el.click(); }, fare); await w(300); } await low(); await click('[data-a="cart-add"]'); await w(500); };
   const next = async () => { await click('[data-a="s7-next"]'); await w(400); };
   const ASSIST = "const b = D().booking; b.pax.adult = 2; b.assist = { cat: 'disability', dis: ['mobility'], wc: false, needs: ['seat', 'animal'], animal: 'large' }; b.assistDone = true; b.assistOn = true; b.assistFromProfile = false; b.ask = { 'adult-1': true, 'adult-2': true }; b.ta = { 'adult-2': { m: { cat: 'companion', dis: [], wc: null, needs: ['station'] }, done: true } };";
 
@@ -141,10 +142,10 @@ const FILE = 'file://' + path.resolve(__dirname, '../../prototypes/sprint4/index
   ok(await ev(() => S7_CFG.idleMin === 14 && S7_CFG.graceSec === 60 && S7_CFG.holdMin === 30), 'NMA-1281 BR#1.4, BR#4.1: 14 minutes, 60 seconds and 30 minutes are settings, not fixed in the code paths');
 
   // ---------- NMA-757: failures ----------
-  await open('returning', "TB.s7pb = 'fail';"); await ev(() => { TB.s7pb = 'fail'; }); await find(); await click('[data-trip="t3"] [data-a="s5-fare"][data-cls="Coach"]'); await w(600); await click('[data-a="cart-add"]'); await w(400);
+  await open('returning', "TB.s7pb = 'fail';"); await ev(() => { TB.s7pb = 'fail'; }); await find(); await click('[data-trip="t3"] [data-a="s5-fare"][data-cls="Coach"]'); await w(600); await low(); await click('[data-a="cart-add"]'); await w(400);
   ok(await stack() === 'ff>handoff>s5fare' && /couldn’t hold this trip/.test(await dlg()) && await ev(() => !(D().cart || []).length), 'NMA-757 AC#14: when the hold can’t be created the customer can’t go on');
   await p.locator('.pdialog [data-dlg="0"]').click(); await w(200);
-  await ev(() => { TB.s7pb = 'expired'; }); await click('[data-a="cart-add"]'); await w(400); await next();
+  await ev(() => { TB.s7pb = 'expired'; }); await low(); await click('[data-a="cart-add"]'); await w(400); await next();
   ok(/no longer held/.test(await dlg()), 'NMA-757 AC#11: a hold that runs out is reported at the next step');
   await p.locator('.pdialog [data-dlg="0"]').click(); await w(400);
   ok(await stack() === 'ff', 'NMA-757 AC#11: and the search starts again');
