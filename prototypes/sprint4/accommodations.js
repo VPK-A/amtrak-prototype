@@ -73,9 +73,11 @@ function s6ClassBtns(b, tr, res, cls, pr) {
 A['s6-cls'] = (t, ri) => { const r = sheet().stack[+ri]; r.p.cls = t.dataset.v; r.u.fare = null; r.u.bk = null; r.u.rtype = null; pendingFocus = `.pane:last-child [data-a="s6-cls"][data-v="${t.dataset.v}"]`; render(); };
 
 // ---------- NMA-1717: what a price means (the same words as the results, NMA-1098) ----------
-function s6PriceNote(b, tr) {
+function s6PriceNote(b, tr, bundle, trains) {
   const it = intentOf(b), pts = b.pay === 'points' && s5PtsOk(b), pr = it === 'pr';
   const txt = pr ? (b.prType === 'business' ? 'Pass Rider business travel' : tr.prLate ? 'Pass Rider fares, discounted within 1 hour of departure' : 'Retail fares, before your Pass Rider discount')
+    : bundle === 'rooms' ? `${s5Plural(travelerCount(b), 'traveler')}, ${trains}${pts ? ', in points' : ''}${s5Strikes(b) ? '' : ', before discounts'}.`
+    : bundle === 'seats' ? `One-way price${pts ? ' in points' : ''} per traveler.`
     : `${pts ? 'Prices in points' : 'Seat prices are'} per traveler, one way. Room prices are for the rooms your travelers need.`;
   if (s5v() === 'f1') return `<p class="s5n s6-note"><span class="s5n__t"><span>${txt}</span><button class="ads-icon-btn ads-icon-btn--sm s5n__i" type="button" data-a="info" data-topic="${pr ? 's5-prpolicy' : 's5-pricing'}" aria-label="${pr ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button></span></p>`;
   return `<p class="s5-tools__note s6-note">${txt} <button class="ads-icon-btn ads-icon-btn--sm" type="button" data-a="info" data-topic="${pr ? 's5-prpolicy' : 's5-pricing'}" aria-label="${pr ? 'Pass Rider pricing' : 'How prices are shown'}">${ic('info-circle', 'ads-icon--sm')}</button></p>`;
@@ -94,29 +96,42 @@ function s6Notices(b, tr, res, cls, bun) {
 // The back end defines the bundles (this mock builds them from the segments). A bundle with rooms names its room type
 // (NMA-1715 AC#6), so each room type is its own bundle. Sold-out bundles aren't returned; no low-inventory signal.
 // Ordered from the lowest price, which is selected (NMA-1772 AC#3).
+// Seats: the class chosen on every train; Coach fills in on a train where it's sold out. Rooms: one bundle for each room
+// type that's left on every train. Only when no type is left on all of them, bundles mix two room types.
 function s6Bundles(tr, res, cls, b) {
-  const base = s5Combos(tr, res, cls, b);
-  if (!base.some(c => c.rooms)) return base.map(c => Object.assign({}, c, { key: `c${c.id}`, rtype: null }));
-  const seen = new Set(), out = [];
-  s5RoomTypesOf(tr).filter(x => !x.sold).forEach(({ k }) => s5Combos(tr, res, cls, b, k).forEach(c => {
-    const key = c.rooms ? `${k}-${c.id}` : `c${c.id}`; if (seen.has(key)) return; seen.add(key);
-    out.push(Object.assign({}, c, { key, rtype: c.rooms ? k : null, title: c.segs.map(s => s.cls === 'Rooms' ? S5_ROOM_TYPES[k].name : s5ClsName(s.cls)).join(' + ') }));
-  }));
-  return out.sort((x, y) => x.total - y.total);
+  if (cls !== 'Rooms') return s5Combos(tr, res, cls, b).map(c => Object.assign({}, c, { key: `c${c.id}`, rtype: null }));
+  const types = s5RoomTypesOf(tr).filter(x => !x.sold).map(x => x.k), left = i => s6BunState() !== 'mix' ? types : types.filter(k => (i === 0) === (k === 'bedroom' || k === 'accessible'));
+  const first = left(0), rest = left(1), same = first.filter(k => rest.includes(k));
+  const sets = same.length ? same : first.flatMap(x => rest.map(y => `${x}+${y}`));
+  return sets.flatMap(rt => s5Combos(tr, res, cls, b, rt).map(c => Object.assign({}, c, { key: `${rt.replace('+', '_')}-${c.id}`, rtype: rt, mixed: /\+/.test(rt) }))).sort((x, y) => x.total - y.total);
 }
-function s6BundlePicker(b, tr, res, cls, bundles, bun, pr) {
-  const n = travelerCount(b);
+// What the chosen class includes, on trips with bundles (Figma "classInfo"; content comes from the back end)
+const S6_CLASS_INFO = { Coach: ['No middle seat and plenty of legroom', 'At-seat power', 'Café car, for purchase', 'Earn 2 Guest Rewards points per $1'], Business: ['Extra legroom and a reserved seat', 'Complimentary non-alcoholic drinks', 'At-seat power', 'Café car, for purchase'], First: ['Wide leather seats in a 1-2 layout', 'At-seat meal service', 'Lounge access before you board', 'At-seat power'] };
+const s6ClassInfo = cls => S6_CLASS_INFO[cls] ? `<ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${S6_CLASS_INFO[cls].map(x => `<li class="s7f__li">${ic('check', 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>` : '';
+// Seat bundles (Figma 3677:33029): each train's seat, and a note when a train doesn't have the class. Room bundles
+// (Figma 3677:34211): each train's room, who fits, the restroom, and the fares inside the selected bundle.
+function s6BundlePicker(b, tr, res, cls, bundles, bun, pr, inner = '') {
   if (!bundles.length) return alertBox('info', 'No bundles available', 'Choose another class of service.');
+  const n = travelerCount(b), li = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
   const card = c => {
-    const sel = c.key === bun.key, id = `s6b-${c.key}`;
-    const price = pr ? `${b.prType === 'business' ? '$0' : s5Cents(c.total)} <span class="s5-fopt__unit">total ${s5PartyLine(b, c.rooms)}</span>`
-      : c.rooms ? `From ${s5Price(b, c.total)} <span class="s5-fopt__unit">total ${s5PartyLine(b, c.rooms)}</span>` : `From ${s5Price(b, c.perTraveler)} <span class="s5-fopt__unit">per traveler</span>`;
-    const rt = c.rtype && S5_ROOM_TYPES[c.rtype];
-    // Room content stays available inside a bundle (NMA-1715 AC#7, design note): the room type and what every room includes
-    const rooms = rt ? `<details class="ads-accordion ads-accordion--sm s6-bun__more"><summary>About the ${rt.name}${ic('chevron-down')}</summary><div class="ads-accordion__panel"><p>${rt.cap}. ${rt.feats.join('. ')}.</p><p><b>Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</p></div></details>` : '';
-    return `<div class="s6-bunc${sel ? ' is-selected' : ''}"><label class="ads-choice ads-radio s5-fopt s7f s6-bun${sel ? ' is-selected' : ''}" for="${id}"><input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${esc(c.title)}</span><span class="s5-fopt__price">${price}</span></span>${c.segs.map(s => `<span class="ads-choice__supporting">${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${s5SegQty(b, s.cls, c.rtype)}</span>`).join('')}<span class="s7f__btn${sel ? ' is-on' : ''}" aria-hidden="true">${sel ? `${ic('check-circle', 'ads-icon--sm')}Selected` : 'Select'}</span></span></label>${sel ? `<div class="s6-bun__detail">${rooms}<details class="ads-accordion ads-accordion--sm s6-bun__more"><summary>Amenities by segment${ic('chevron-down')}</summary><div class="ads-accordion__panel">${c.segs.map(s => `<p><b>${s.from.code} → ${s.to.code}, ${s.cls === 'Rooms' && rt ? rt.name : s5ClsName(s.cls)}:</b> ${S5_EXP[s.cls].short}</p>`).join('')}</div></details></div>` : ''}</div>`;
+    const sel = c.key === bun.key, id = `s6b-${c.key}`, unit = c.rooms ? `total ${s5PartyLine(b, c.rooms)}` : 'per traveler';
+    const amt = pr ? (b.prType === 'business' ? '$0' : s5Cents(c.total)) : s5Price(b, c.rooms ? c.total : c.perTraveler);
+    const price = `<span class="ads-sr-only">From </span>${amt} <span class="s5-fopt__unit${n === 1 || c.rooms || !pr ? ' s5-fopt__unit--pt' : ''}">${pr && !c.rooms ? `total ${s5PartyLine(b, 0)}` : unit}</span>`;
+    const head = cap => `<span class="s5-fopt__head"><span>${esc(c.title)}${cap ? `<span class="s6-bun__cap">${cap}</span>` : ''}</span><span class="s5-fopt__price">${price}</span></span>`;
+    const radio = `<input type="radio" name="s6bundle" id="${id}" data-a="s6-bundle" data-v="${c.key}" ${sel ? 'checked' : ''}><span class="ads-choice__control"></span>`;
+    if (c.rooms) {
+      const qty = s => c.rooms > 1 ? s5RoomName(s.rt, c.rooms) : S5_ROOM_TYPES[s.rt].name, tp = [...new Set(c.segs.map(s => s.rt))];
+      const seg = s => li('bedroom', `${qty(s)} from ${esc(s.from.city)} to ${esc(s.to.city)}`);
+      const rows = c.mixed && sel ? c.segs.map((s, i) => seg(s) + ((c.segs[i + 1] || {}).rt === s.rt ? '' : li('shower', S5_ROOM_BUN[s.rt].bath))).join('') : c.segs.map(seg).join('') + li('people', (c.mixed ? 'Fits 2 adults' : S5_ROOM_BUN[tp[0]].fits).replace('Fits', c.rooms > 1 ? 'Each room fits' : 'Fits')) + (sel ? li('shower', S5_ROOM_BUN[tp[0]].bath) : '');
+      const cap = !sel ? '' : c.mixed ? 'Same room not available' : `${s5Plural(c.rooms, 'room')} on each train`;
+      return `<div class="s7room${sel ? ' is-selected' : ''}"><label class="ads-choice ads-radio s5-fopt s7f s6-bun${sel ? ' is-selected' : ''}" for="${id}">${radio}<span class="ads-choice__label">${head(cap)}<span class="s7f__rules">${rows}</span></span></label>${sel && inner ? `<div class="s7room__fares">${inner}</div>` : ''}</div>`;
+    }
+    const miss = c.segs.filter(s => s.cls !== cls), note = miss.map(s => li('info-circle', `${s5ClsName(cls)} ${s.sold.includes(cls) ? 'is sold out' : 'isn’t available'} on train ${s.num}`)).join('');
+    const rows = c.segs.map(s => li('seat', `${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${n === 1 ? `${s5ClsName(s.cls)} seat` : s5SegQty(b, s.cls)}`)).join('');
+    return `<label class="ads-choice ads-radio s5-fopt s7f s6-bun${sel ? ' is-selected' : ''}" for="${id}">${radio}<span class="ads-choice__label">${head('')}<span class="s7f__rules">${rows}${note}</span><span class="s7f__btn${sel ? ' is-on' : ''}" aria-hidden="true">${sel ? `${ic('check-circle', 'ads-icon--sm')}Selected` : 'Select'}</span></span></label>`;
   };
-  return `<fieldset class="ads-fieldset s5-fset s6-buns"><legend class="s7hd__t s7hd__t--lg">Choose a bundle</legend><p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This trip has ${tr.segs} segments. A bundle sets the class${cls === 'Rooms' ? ' and room type' : ''} on each one, and one fare covers them all.</span></p>${bundles.map(card).join('')}</fieldset>`;
+  const rooms = bundles.some(c => c.rooms);
+  return `<div class="s7hd"><h3 class="s7hd__t" id="s6bun-h">Choose a bundle</h3>${rooms ? infoLink('s5-classes', 'Compare room types') : ''}</div><fieldset class="ads-fieldset s5-fset s6-buns" aria-labelledby="s6bun-h">${bundles.map(card).join('')}</fieldset>${rooms ? `<p class="s7all">${ic('cafe', 'ads-icon--sm')}<span><b class="s5-roomall">Included in all rooms:</b> ${S5_ROOMS_ALL.join('; ')}.</span></p>` : ''}`;
 }
 A['s6-bundle'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; pendingFocus = `#s6b-${t.dataset.v}`; render(); };
 
@@ -146,11 +161,11 @@ function s6Level(b, tr, r) {
   const av = s6LvlAvail(), pwd = s6Pwd(b), opts = ['upper', 'lower'].filter(k => av[k]);
   if (!opts.length) return { html: '', v: null };
   const v = opts.includes(r.u.lvl) ? r.u.lvl : pwd && av.lower ? 'lower' : opts[0];
-  const L = { upper: ['Upper level', 'Better views; the dining and lounge cars connect on this level'], lower: ['Lower level', 'Fewer stairs, closer to the restrooms and the doors'] };
+  const L = { upper: ['Upper Level', 'Better views; the dining and lounge cars connect on this level'], lower: ['Lower Level', 'Fewer stairs, closer to the restrooms and the doors'] };
   const note = pwd && av.lower ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>We chose the lower level because a traveler has a disability. You can change it.</span></p>`
     : pwd ? alertBox('warning', 'The lower level isn’t available', 'There’s no lower-level space left on this train. You can continue on the upper level.') : '';
-  const radio = k => `<label class="ads-choice ads-radio s5-fopt s6-lvl${k === v ? ' is-selected' : ''}" for="s6l-${k}"><input type="radio" name="s6lvl" id="s6l-${k}" data-a="s6-lvl" data-v="${k}" ${k === v ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${L[k][0]}</span></span><span class="ads-choice__supporting">${L[k][1]}</span></span></label>`;
-  return { v, html: `<fieldset class="ads-fieldset s5-fset s6-lvls"><legend class="ads-group__title s5-dsec">Level on the ${esc(tr.levels)}</legend><p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>A double-decker train. Your whole party travels on the level you choose.</span></p>${note}${opts.map(radio).join('')}${infoLink('s6-levels', 'Upper or lower level?')}</fieldset>` };
+  const radio = k => `<label class="ads-choice ads-radio s6-lvl" for="s6l-${k}"><input type="radio" name="s6lvl" id="s6l-${k}" data-a="s6-lvl" data-v="${k}" ${k === v ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span>${L[k][0]}</span><span class="ads-choice__supporting">${L[k][1]}</span></span></label>`;
+  return { v, html: `<fieldset class="ads-fieldset s6-lvls"><legend class="s6-lvls__t">Seating level</legend><p class="s6-lvls__sub">On the ${esc(tr.levels)}, a double-decker train. Your whole party travels on the level you choose.</p>${note}${opts.map(radio).join('')}${infoLink('s6-levels', 'Upper or lower level?')}</fieldset>` };
 }
 A['s6-lvl'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.lvl = t.dataset.v; pendingFocus = `#s6l-${t.dataset.v}`; render(); };
 INFO['s6-levels'] = { title: 'Upper or lower level?', body: () => `<p><b>Upper level</b>: most seats and rooms, with the best views. The dining car and the Sightseer Lounge connect on this level.</p><p><b>Lower level</b>: fewer stairs to climb, closer to the restrooms and the train’s doors. Accessible seats and rooms are here.</p><p>Your whole party travels on the same level.</p><p class="info-draft">Sample content. Level details come from the back end.</p>${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };

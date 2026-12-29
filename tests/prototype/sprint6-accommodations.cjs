@@ -55,7 +55,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await pressed()).find(x => x[0] === 'Business')[1] === 'true' && await checked('s5fare') === 'Value', 'NMA-773 AC1 another class can be chosen; its lowest fare is selected');
   const f1 = await foot(); await p.locator(L + 'label[for="s5f-Flex"]').click(); await w(400);
   ok(await checked('s5fare') === 'Flex' && (await foot()) !== f1, 'NMA-773 AC2/AC3 choosing a fare updates the mini cart');
-  ok(/Price \$[\d,]+\.\d\d for 1 traveler/.test(await foot()), 'NMA-1091 the mini cart shows the total for the travelers');
+  ok(/Trip total \$[\d,]+ for 1 traveler/.test(await foot()), 'NMA-1091 the mini cart shows the total for the travelers');
   await open(); await find(); await cls('t4', 'Coach');
   pc = await pressed();
   ok(pc.find(x => x[0] === 'Business')[2] === true && /Sold out/.test(pc.find(x => x[0] === 'Business')[3]), 'AC#1 a sold-out class is shown and can’t be chosen');
@@ -77,18 +77,33 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-1713 AC#4/5, NMA-1715 AC#6: bundles ----
   await open('returning', "b.pax = { adult: 3, senior: 0, ya: 0, youth: 0, child: 0, infant: 0 }"); await find(); await cls('t11', 'Rooms');
   let bk = await radios('s6bundle');
-  ok(bk.length >= 4 && bk.some(k => /^roomette-/.test(k)) && bk.some(k => /^bedroom-/.test(k)), 'bundles are listed on Accommodations, one per room type');
+  ok(bk.length === 3 && bk.some(k => /^roomette-/.test(k)) && bk.some(k => /^bedroom-/.test(k)), 'bundles are listed on Accommodations, one per room type');
   ok(await checked('s6bundle') === bk[0], 'the lowest bundle is selected');
   const prices = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun .s5-fopt__price')].map(e => +e.textContent.replace(/[^\d.]/g, '').replace(/\..*$/, '')));
   ok(prices.every((x, i) => !i || x >= prices[i - 1]), 'bundles go from the lowest price');
-  ok(/Roomette \+ Roomette \+ Coach|Roomette \+ Coach \+ Coach/.test(await txt()) && /2 Roomettes for 3 travelers/.test(await txt()), 'a bundle names its room type and the rooms needed');
-  ok(/total for 3 travelers, 2 rooms/.test(await txt()) && /About the Roomette/.test(await txt()), 'NMA-1717 a bundle price is the total for the party; room content is kept in the bundle');
+  ok(/Roomette \+ Roomette \+ Roomette/.test(await txt()) && /2 Roomettes from New York to/.test(await txt()) && !/Coach seat/.test(await txt()), 'a bundle names its room type and the rooms needed');
+  ok(/total for 3 travelers, 2 rooms/.test(await txt()) && /2 rooms on each train/.test(await txt()) && /Included in all rooms/.test(await txt()), 'NMA-1717 a bundle price is the total for the party; room content is kept in the bundle');
   await p.locator(`${L}label[for="s6b-${bk[1]}"]`).click(); await w(400);
   ok(await checked('s6bundle') === bk[1] && await checked('s5fare') === 'Value', 'choosing another bundle selects its lowest fare');
   await axe('bundles');
+  // Bundle states (Figma, December 28, 2026)
+  const bun = async (st, trip, k, js = '') => { await ev(x => { TB.s6bun = x; }, st); await open('returning', js); await find(); await cls(trip, k); return txt(); };
+  const titles = () => ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun .s5-fopt__head > span:first-child')].map(e => e.firstChild.textContent));
+  let bt = await bun('ok', 't9', 'Business');
+  ok((await titles()).join() === 'Business + Business' && /Complimentary non-alcoholic drinks/.test(bt) && /One-way price per traveler/.test(bt) && !/sold out on train/.test(bt), 'seat bundle: the same class on every train, with what the class includes');
+  await axe('seat bundle');
+  bt = await bun('seat', 't9', 'Business');
+  ok((await titles()).join() === 'Business + Coach' && /Business is sold out on train 195/.test(bt), 'seat bundle: Coach fills in only where Business is sold out, and says so');
+  bt = await bun('mix', 't11', 'Rooms');
+  ok((await titles()).join() === 'Bedroom + Roomette + Roomette,Bedroom + Family + Family' && /Same room not available/.test(bt), 'room bundles mix room types only when no type is left on every train');
+  await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
+  ok(await ev(() => /bedroom\+roomette/.test(JSON.stringify(D().s5sel))), 'a mixed room bundle can be continued with');
+  await ev(() => { TB.s6bun = 'ok'; }); await open(); await find(); await cls('t11', 'Rooms'); await ev(() => { TB.s6bun = 'rooms'; render(); }); await w(300); bt = await txt();
+  ok((await titles()).join() === 'Coach + Coach + Coach' && /Private room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private room is sold out and can’t be chosen');
+  await ev(() => { TB.s6bun = 'ok'; });
 
   // ---- NMA-1716: Superliner level ----
-  ok(/Level on the Capitol Limited 29/.test(await txt()) && (await radios('s6lvl')).join() === 'upper,lower' && await checked('s6lvl') === 'upper', 'AC#3 both levels offered, upper preselected');
+  ok(/Seating level On the Capitol Limited 29/.test(await txt()) && (await radios('s6lvl')).join() === 'upper,lower' && await checked('s6lvl') === 'upper', 'AC#3 both levels offered, upper preselected');
   await p.locator(L + 'label[for="s6l-lower"]').click(); await w(300);
   ok(await checked('s6lvl') === 'lower', 'AC#3 the customer can choose the lower level');
   await ev(() => { TB.s6lvl = 'nolower'; render(); }); await w(300);
@@ -129,7 +144,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   t = await txt();
   ok((await pressed()).every(x => x[2] || /\$0/.test(x[3])), 'AC#3 Pass Rider business: $0 on every class');
   ok(await p.locator(L + 'input[name="s5fare"]').count() === 0 && /Pass Rider fare/.test(t) && /It’s your only fare/.test(t), 'one fare, selected with the class: no fare types');
-  ok(/\$0\.00/.test(await foot()) && await p.locator(L + '[data-topic="s5-fares"]').count() === 0, 'mini cart shows $0; no fare comparison for Pass Rider');
+  ok(/\$0 /.test(await foot()) && await p.locator(L + '[data-topic="s5-fares"]').count() === 0, 'mini cart shows $0; no fare comparison for Pass Rider');
   await axe('Pass Rider');
   await open('passrider', "b.intent = 'pr'; b.prType = 'leisure';"); await find(); await cls('t7', 'Rooms');
   t = await txt(); ok(/Retail fare/.test(t) && /\$[\d,.]+ for 1 room/.test(t) && await p.locator(L + '#s6-points').count() === 0, 'Pass Rider leisure: retail price per room type; never points' + (/Retail fare/.test(t) ? '' : ` [${t.slice(0, 300)}]`));

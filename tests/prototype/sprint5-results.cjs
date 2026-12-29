@@ -202,7 +202,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/Seat prices include Code FALL/.test(await txt()) && /Price includes Code FALL/.test(await txt()) && /Proposed · Discount pricing/.test(await tags()), 'the results and cards name the discount; tagged Proposed');
   ok(await ev(() => /with Code FALL/.test(document.querySelector('#device [data-trip="t1"] .s5-class').textContent)), 'screen readers hear the discount on each class');
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
-  ok(await ev(() => document.querySelector('#device .pane:last-child .s5-fopt .s5-strike') !== null) && /with Code FALL/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent) === sk[0][1] + '.00', 'Choose a fare carries the struck-through fare and the discounted total');
+  ok(await ev(() => document.querySelector('#device .pane:last-child .s5-fopt .s5-strike') !== null) && /with Code FALL/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent) === sk[0][1], 'Choose a fare carries the struck-through fare and the discounted total');
   await open('returning', "D().booking.disc = 'military'; TB.s5d = 'strike'"); await find();
   sk = await strikeOf('t1');
   ok(sk.every(x => x[0] && Math.round(+x[0].slice(1) * 0.9) === +x[1].slice(1)) && /Seat prices include Military/.test(await txt()), 'a traveler discount type (Military) also shows as strikethrough');
@@ -219,10 +219,10 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const buns = () => ev(() => [...document.querySelectorAll('#device .pane:last-child .s6-bun')].map(c => c.innerText.replace(/\s+/g, ' ')));
   let bl = await buns();
   const cardRooms = c.find(x => x.id === 't11') ? c.find(x => x.id === 't11').cls.find(k => k[0] === 'Rooms')[2] : null;
-  ok(await stack() === 'ff>handoff>s5faredep' && /This trip has 3 segments/.test(t) && bl.length > 1 && bl.every(x => (x.match(/ → to /g) || []).length === 3) && bl[0].includes(cardRooms.replace('from ', 'From ')), `a multi-segment class opens Accommodations with bundles that list each segment; the cheapest matches the card (${cardRooms} / ${bl[0]})`);
-  ok(/Amenities by segment/.test(t) && /About the Roomette/.test(t) && /Value/.test(t) && /Flex/.test(t), 'the selected bundle has room and amenity details, with the fare types under it'); await axe('bundles');
+  ok(await stack() === 'ff>handoff>s5faredep' && /1 traveler, all 3 trains, before discounts/.test(t) && bl.length > 1 && bl.every(x => (x.match(/ from [A-Z][\w ]*? to [A-Z]/g) || []).length === 3) && bl.every(x => !/seat/i.test(x)) && bl[0].includes(cardRooms.replace('from ', '')), `a multi-segment class opens Accommodations with bundles that list each segment; the cheapest matches the card (${cardRooms} / ${bl[0]})`);
+  ok(/1 room on each train/.test(t) && /Included in all rooms/.test(t) && /Fare for all 3 trains/.test(t) && await p.locator(D_ + '.pane:last-child .s7room.is-selected .s7car input[name="s5fare"]').count() >= 2 && /Value/.test(t) && /Flex/.test(t), 'the selected bundle has room and amenity details, with the fare types under it'); await axe('bundles');
   await p.locator(D_ + '.pane:last-child .s6-bun').nth(1).click(); await w(400);
-  const b1 = (await buns())[1].replace(/ From.*/, '');
+  const b1 = (await ev(() => document.querySelectorAll('#device .pane:last-child .s6-bun .s5-fopt__head > span:first-child')[1].firstChild.textContent)).trim();
   ok(await ev(() => { const i = document.querySelectorAll('#device .pane:last-child .s6-bun input'); return !i[0].checked && i[1].checked; }), `choosing another bundle selects it (${b1})`);
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   await toSum();
@@ -232,12 +232,12 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   const unit = await ev(() => s5Trips(D().booking, 'dep').list.find(t => t.id === 't7').cls.Rooms);
   ok(c.find(x => x.id === 't7').cls.find(k => k[0] === 'Rooms')[2] === 'from $' + (unit * 2).toLocaleString('en-US'), '3 travelers: a direct trip’s room price is the total for the 2 rooms they need');
   await p.locator(D_ + '[data-trip="t7"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
-  ok(/3 travelers need 2 Roomettes/.test(await txt()) && /for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(u => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent === '$' + (u * 2).toLocaleString('en-US', { minimumFractionDigits: 2 }), unit), 'Accommodations: says how many rooms, and the total covers both rooms');
+  ok(/3 travelers need 2 Roomettes/.test(await txt()) && /for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)) && await ev(u => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent === '$' + (u * 2).toLocaleString('en-US'), unit), 'Accommodations: says how many rooms, and the total covers both rooms');
   await open('returning', "D().booking.pax.adult = 3"); await find(); c = await cards();
   const card11 = c.find(x => x.id === 't11').cls.find(k => k[0] === 'Rooms')[2];
   await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
   const cb3 = await buns();
-  ok(cb3.every(x => /total for 3 travelers, 2 rooms/.test(x) && /for 3 travelers/.test(x) && /3 Coach seats/.test(x) && !/: 1 room\b/.test(x)) && cb3[0].includes(card11.replace('from ', 'From ')), `multi-segment rooms: 2 rooms for 3 travelers, seats for all 3, totals for the party, cheapest = card (${card11})`);
+  ok(cb3.every(x => /total for 3 travelers, 2 rooms/.test(x) && (x.match(/2 (Roomettes|Bedrooms|Family Rooms) from/g) || []).length === 3) && cb3[0].includes(card11.replace('from ', '')), `multi-segment rooms: 2 rooms on every train for 3 travelers, totals for the party, cheapest = card (${card11})`);
   const amt3 = await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);
   ok(/for 3 travelers, 2 rooms/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)), 'the bundle’s fares are totals for 3 travelers in 2 rooms');
   await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
@@ -353,8 +353,8 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open('returning', "const b = D().booking; b.pax.adult = 2; b.pax.child = 2"); await find();
   await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
   t = await txt();
-  ok(/2 Roomettes for 4 travelers/.test(t) && /1 Family Room for 4 travelers/.test(t), 'a family of 4: bundles with 2 Roomettes, or 1 Family Room');
-  await p.locator(D_ + '.pane:last-child .s6-bun', { hasText: 'Family Room + Coach + Coach' }).click(); await w(300);
+  ok(/2 Roomettes from/.test(t) && /Family Room from/.test(t) && !/2 Family Rooms/.test(t), 'a family of 4: bundles with 2 Roomettes, or 1 Family Room');
+  await p.locator(D_ + '.pane:last-child .s6-bun', { hasText: 'Family + Family + Family' }).click(); await w(300);
   ok(/for 4 travelers, 1 room/.test(await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot').innerText)), 'choosing the Family Room bundle: 1 room for the 4 travelers');
   // Fare types by class and route (fare-type definitions)
   await open(); await find();

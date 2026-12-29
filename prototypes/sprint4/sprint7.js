@@ -20,7 +20,7 @@ const S7_CHG = [['ok', 'Seat change succeeds'], ['fail', 'Seat change fails']];
 (function s7Controls() {
   if (typeof document === 'undefined') return;
   const wire = (id, opts, key) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); el.value = TB[key] || opts[0][0]; el.addEventListener('change', e => { TB[key] = e.target.value; render(); }); };
-  wire('tbS7pb', S7_PB, 's7pb'); wire('tbS7sc', S7_SC, 's7sc'); wire('tbS7chg', S7_CHG, 's7chg');
+  wire('tbS6bun', S6_BUN, 's6bun'); wire('tbS7pb', S7_PB, 's7pb'); wire('tbS7sc', S7_SC, 's7sc'); wire('tbS7chg', S7_CHG, 's7chg');
   const btn = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   btn('tbS7idle', () => { if (!s7InJourney()) { toast('Find trains first: the timeout only applies while booking.', 'info'); return; } s7Warn(); });
   btn('tbS7gone', () => { if (!s7InJourney()) { toast('Find trains first: the timeout only applies while booking.', 'info'); return; } s7Expire(); });
