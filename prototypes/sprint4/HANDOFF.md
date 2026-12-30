@@ -196,7 +196,7 @@ Four directions for the same Sprint 4 scope, built on the ADS library and the Ap
 
 The prototype controls open from the round button on the right edge of the page. Dev mode (the Sprint 4 story browser beside the device, with its recorded steps) was removed on 17 December 2026; the controls are unchanged.
 
-**Sprint 5 review** is a switch in the controls. It is off by default and is remembered in the browser (`s4-s5rev`). While it is on, the prototype follows the Sprint 5 page of the approval file (Figma `RQjEESMngqw2Uxodb979dD`, node 814:88680): what its screen gallery shows is on, and what the gallery hides is off. Updated 23 December 2026.
+**Sprint 5 review** is a switch in the controls. It is off by default and is remembered in the browser (`s4-s5rev`). While it is on, the prototype follows the Sprint 5 page of the approval file (Figma `RQjEESMngqw2Uxodb979dD`, node 814:88680): what its screen gallery shows is on, and what the gallery hides is off. Updated 30 December 2026.
 
 On, because the gallery now shows them:
 
@@ -209,13 +209,14 @@ On, because the gallery now shows them:
 Off, because the gallery hides them or has no screen for them:
 
 - **Alert details** (SR.8): Read more on an alert does not open; a message says it is part of Sprint 6.
-- **Round-trip results** (SR.26, SR.27): a round-trip search shows a "Round-trip results moved to Sprint 6" placeholder with Change my search. The round-trip "No trains on your dates" dialog (SE.2) still shows.
+- **Round-trip results** show since 30 December 2026. Fare selection stays in Sprint 6, so choosing a class on the departure goes straight to the return trips.
+- **Sale badge** (NMA-755) shows on the class with a Sale fare, in dollars and points, on delayed trips and when the other class is sold out. The return has its own Sale fares (2151 Acela Business). The search outcome “Only one train: new, with a Sale fare” shows both badges on one card.
 - **Discounts on canceled and sold-out trips** (SR.17): off with the rest of the discount designs.
 - **Class buttons** on the trip cards and in Trip details stay as designed but do not open Accommodations; a message says it is part of Sprint 6. Turning the switch on while Accommodations is open returns to the results.
 - **Scenario** lists only Sprint 5 travelers: the TripLink and Pass Rider scenarios are hidden (SR.21 to SR.25).
 - **Search outcome** hides "Trip crosses the U.S.–Canada border" (SR.9 to SR.11) and the fare hold.
 - **Controls** for Results concept, Discount pricing, Points balance, Superliner levels and Points on Fare Finder are hidden.
-- **Trip cards and Trip details** leave out the Sale badge (on the card and on the class button) and the self-transfer flag.
+- **Trip cards and Trip details** leave out the self-transfer flag.
 - **Discounts and codes on results** (SR.13 to SR.16, SR.19): no discount line or "Your discounts", no discounted prices, no promo code notes.
 - **Guest Pay with points** (SR.20): a guest's results have no Pay with points switch and show dollars. Members keep the switch.
 - Turning the switch on moves any version that is on a hidden scenario or outcome to the default member and "Trains found".
