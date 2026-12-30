@@ -4,8 +4,8 @@
    pace: how fast they read and tap (1 = average, under 1 = fast, over 2 = slow). typing: how they write optional answers.
    time: how much time they have, which decides whether they finish. */
 module.exports = [
-  { name: 'Marisol', city: 'Washington Heights', patience: 6, pace: 1.0,
-    who: 'Marisol, 38, from Washington Heights. Supervises home health aides. Takes the Northeast Regional to Boston three or four times a year to see her sister, and books on her phone on the A train. Spanish is her first language; her English is fluent but she skips long paragraphs and goes by headings, prices and buttons. Watches every dollar and has been burned by a non-refundable bus ticket before. Comfortable with apps she already knows (banking, WhatsApp), slower with new ones.',
+  { name: 'Maribel', city: 'Washington Heights', patience: 6, pace: 1.0,
+    who: 'Maribel, 38, from Washington Heights. Supervises home health aides. Takes the Northeast Regional to Boston three or four times a year to see her sister, and books on her phone on the A train. Spanish is her first language; her English is fluent but she skips long paragraphs and goes by headings, prices and buttons. Watches every dollar and has been burned by a non-refundable bus ticket before. Comfortable with apps she already knows (banking, WhatsApp), slower with new ones.',
     typing: 'short, lower case, little punctuation, sometimes one Spanish-influenced turn of phrase.',
     time: 'Your train to Boston boards in about 20 minutes, so you have time but not patience for anything that drags.' },
   { name: 'Kwame', city: 'Bed-Stuy', patience: 8, pace: 0.6,
