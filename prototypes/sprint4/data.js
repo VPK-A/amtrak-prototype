@@ -909,7 +909,7 @@ const PROFILE_CODES = [
   { code: '60310045672211', kind: 'Coupon code', name: 'Fall Northeast sale', benefit: '20% off Northeast Regional Coach', issued: '2026-10-01', exp: '2026-11-30', pct: 20, cls: ['Coach'], train: 'Northeast Regional' },
   { code: '60412233445566', kind: 'Coupon code', name: 'Select Plus companion', benefit: 'A companion travels free', issued: '2026-07-15', exp: '2027-01-15', companion: true, cls: ['Coach', 'Business'] },
   { code: '60998877665544', kind: 'Coupon code', name: 'Service recovery credit', benefit: '$25 off one trip', issued: '2026-09-03', exp: '2027-03-31', off: 25 },
-  { code: '60770055112233', kind: 'Coupon code', name: 'Private room offer', benefit: '$50 off a private room', issued: '2026-10-12', exp: '2027-02-28', off: 50, cls: ['Rooms'] },
+  { code: '60770055112233', kind: 'Coupon code', name: 'Private Room offer', benefit: '$50 off a private room', issued: '2026-10-12', exp: '2027-02-28', off: 50, cls: ['Rooms'] },
   { code: '60220011003344', kind: 'Coupon code', name: 'Member appreciation', benefit: '10% off Coach or Business', issued: '2026-11-01', exp: '2026-12-31', pct: 10, cls: ['Coach', 'Business'] }
 ];
 // How a code prices (sample rules; the back end owns them): pct = percent off, off = dollars off the trip, companion =

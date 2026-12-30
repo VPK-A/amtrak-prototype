@@ -14,7 +14,7 @@
 
 ## Bundles (Figma nsTlYekW8eVXCRex2ijXuK, section 3677:39798)
 
-- Seat bundles: the class on every train, what the class includes, each train's seat, then the fares in one column. Bundle names are in sentence case (`s5BunTitle`), as in Figma. When the class is sold out on a train, Coach fills in there and the card says so.
+- Seat bundles: the class on every train, what the class includes, each train's seat, then the fares in one column. Bundle names keep the room product names capitalized, as Amtrak does: "Family Room bundle", "Roomette & Bedroom bundle" (`s5BunTitle`). When the class is sold out on a train, Coach fills in there and the card says so.
 - Room bundles: one card per room type, with the fares inside the selected card. Two room types are mixed only when no type is left on every train. Rooms and seats are never mixed (design decision, 2026-12-28). NMA-1713 AC#4 still allows "Roomette in the first segment, Coach in the second", so that story needs a note.
 - Seating level (NMA-1716) sits under the class, on double-decker trains only. The helper text and the "Upper or lower level?" link cover AC#6.
 - Footer on Fare selection: "Trip total", whole dollars, Continue at full width.
@@ -50,3 +50,10 @@
 - After Add phone number: with something typed in Home, Business or Extension, Clear empties those three fields and leaves them open. With them empty, Clear takes them away and Add phone number comes back (focus moves to it). The mobile number is not touched in either case.
 - Before Add phone number, Clear empties the numbers and sets the Number type to US/Canada (it used to unselect the type, which showed the International fields). The country code is kept. Other editors' Clear is unchanged (`ed-clear` in screens.js).
 - `tests/prototype/profile-editors.cjs` covers this.
+
+## Wording (2026-12-30, Figma "Sprint 6 screen updates for review 12/30")
+
+- Amtrak product names keep their capitals everywhere, bundle names included: Private Room, Roomette, Bedroom, Accessible Bedroom, Family Room, Coach, Business, First Class. Amtrak does the same in running text ("Family Rooms span the width of the car", amtrak.com/family-room). In a sentence about rooms in general, "private room" stays lower case, as on amtrak.com.
+- Everything else is sentence case: "1 transfer", "Upper level", "Route details", "Sort and filter".
+- Spelling: Canceled, Wi-Fi, Café, "on board" after a noun.
+- Tapping the search in the results header opens New booking filled with that search; Figma 1142:91602 shows the same.

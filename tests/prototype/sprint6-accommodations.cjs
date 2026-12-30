@@ -44,7 +44,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(/171 Northeast Regional/.test(t) && /6:10am/.test(t) && /8:44am/.test(t), 'AC#1 the card shows the trip chosen (train, departure, arrival)');
   ok(/Travelers: 1 adult|1 adult/.test(t) && await ev(() => /1 adult/.test(document.querySelector('#device .pane:last-child .s6-who').textContent)), 'AC#3 the number of travelers from Fare Finder');
   await p.locator(L + '.s6-trip [data-a="s5-trip-open"]').click(); await w(2200);
-  ok(await stack() === 'ff>handoff>s5faredep>s5tripdep' && /Route Details/.test(await txt()) && /Amenities/.test(await txt()), 'AC#2 the card opens Trip details: route and amenities');
+  ok(await stack() === 'ff>handoff>s5faredep>s5tripdep' && /Route details/.test(await txt()) && /Amenities/.test(await txt()), 'AC#2 the card opens Trip details: route and amenities');
   await p.locator(L + '[data-a="back"]').first().click(); await w(400);
   ok(await stack() === 'ff>handoff>s5faredep', 'Back from Trip details returns to Accommodations');
 
@@ -94,13 +94,13 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await titles()).join() === 'Business bundle' && /Complimentary non-alcoholic drinks/.test(bt) && /One-way price per traveler/.test(bt) && !/sold out on train/.test(bt), 'seat bundle: the same class on every train, with what the class includes');
   await axe('seat bundle');
   bt = await bun('seat', 't9', 'Business');
-  ok((await titles()).join() === 'Business & coach bundle' && /Business is sold out on train 195/.test(bt), 'seat bundle: Coach fills in only where Business is sold out, and says so');
+  ok((await titles()).join() === 'Business & Coach bundle' && /Business is sold out on train 195/.test(bt), 'seat bundle: Coach fills in only where Business is sold out, and says so');
   bt = await bun('mix', 't11', 'Rooms');
-  ok((await titles()).join() === 'Bedroom & roomette bundle,Bedroom & family room bundle' && /Same room not available/.test(bt), 'room bundles mix room types only when no type is left on every train');
+  ok((await titles()).join() === 'Bedroom & Roomette bundle,Bedroom & Family Room bundle' && /Same room not available/.test(bt), 'room bundles mix room types only when no type is left on every train');
   await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(400);
   ok(await ev(() => /bedroom\+roomette/.test(JSON.stringify(D().s5sel))), 'a mixed room bundle can be continued with');
   await ev(() => { TB.s6bun = 'ok'; }); await open(); await find(); await cls('t11', 'Rooms'); await ev(() => { TB.s6bun = 'rooms'; render(); }); await w(300); bt = await txt();
-  ok((await titles()).join() === 'Coach bundle' && /Private room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private room is sold out and can’t be chosen');
+  ok((await titles()).join() === 'Coach bundle' && /Private Room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private Room is sold out and can’t be chosen');
   await ev(() => { TB.s6bun = 'ok'; });
 
   // ---- NMA-1716: Superliner level ----

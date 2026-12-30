@@ -73,7 +73,7 @@ function s6ClassBtns(b, tr, res, cls, pr) {
     const fig = s5v() === 'f1', amt = v => fig ? `<span class="s5-class__amt">${v}</span>` : v;
     const price = off ? 'Sold out' : pr ? amt(b.prType === 'business' ? '$0' : s5Cents(p)) : fig ? `<span class="s5-class__from">from </span>${amt(s5CardShow(b, tr, res, k))}` : `from ${s5CardShow(b, tr, res, k)}`;
     const leftTxt = left ? (fig ? `${left} left at this price` : s5Left(k, left)) : '';
-    return `<button class="ads-btn ads-btn--secondary s5-class s6-class${sel ? ' is-selected' : ''}" type="button" data-a="s6-cls" data-v="${k}" aria-pressed="${sel}" ${off ? 'disabled' : ''}><span class="s5-class__name">${fig && k === 'Rooms' ? 'Private room' : name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale</span>' : ''}${left ? `<span class="s5-class__left">${leftTxt}</span>` : ''}</button>`;
+    return `<button class="ads-btn ads-btn--secondary s5-class s6-class${sel ? ' is-selected' : ''}" type="button" data-a="s6-cls" data-v="${k}" aria-pressed="${sel}" ${off ? 'disabled' : ''}><span class="s5-class__name">${fig && k === 'Rooms' ? 'Private Room' : name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale</span>' : ''}${left ? `<span class="s5-class__left">${leftTxt}</span>` : ''}</button>`;
   };
   return `<div class="s5k s6-cos${b.pay === 'points' && !pr ? ' s6-cos--pts' : ''}"><div class="s5-classes s6-classes" role="group" aria-label="Class of service">${S5_CLASS_ORDER.filter(k => k in tr.cls).map(btn).join('')}</div></div>`;
 }
@@ -118,12 +118,12 @@ const S6_CLASS_INFO = {
   First: [['seat', 'Wide leather seats in a 1-2 layout'], ['cafe', 'At-seat meal service'], ['lounge', 'Lounge access before you board'], ['agr-rewards', '3 points per dollar']],
   Rooms: S5_CMP_ROOM_ALL
 };
-const S6_CLASS_INCL = { Coach: 'At-seat lighting, tray table, outlet', Business: 'At-seat outlet, free Wi-Fi', First: 'At-seat outlet, free Wi-Fi' };
+const S6_CLASS_INCL = { Coach: 'At-seat lighting, tray table and outlet', Business: 'At-seat outlet, free Wi-Fi', First: 'At-seat outlet, free Wi-Fi' };
 const s6Row = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></span>`;
 function s6ClassInfo(b, cls, bundle) {
   const earns = b.pay !== 'points' && intentOf(b) !== 'pr', rows = (S6_CLASS_INFO[cls] || []).filter(x => earns || x[0] !== 'agr-rewards'); // award and pass travel earn no points
   if (!rows.length) return '';
-  return `${bundle ? `<p class="s7inc__h s7inc__h--all">All ${s5ClsName(cls).toLowerCase()} amenities</p>` : ''}<ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${rows.map(([i, x]) => `<li class="s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>${S6_CLASS_INCL[cls] ? `<p class="s7inc__h">What’s included</p><p class="s7inc__t">${S6_CLASS_INCL[cls]}</p>` : ''}`;
+  return `${bundle ? `<p class="s7inc__h s7inc__h--all">All ${s5ClsName(cls)} amenities</p>` : ''}<ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${rows.map(([i, x]) => `<li class="s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>${S6_CLASS_INCL[cls] ? `<p class="s7inc__h">What’s included</p><p class="s7inc__t">${S6_CLASS_INCL[cls]}</p>` : ''}`;
 }
 const s6Leg = (s, x) => `${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${x}`;
 const s6Seat = (b, c) => travelerCount(b) === 1 ? `${s5ClsName(c)} seat` : s5SegQty(b, c);
@@ -170,7 +170,7 @@ function s6Level(b, tr, r) {
   const av = s6LvlAvail(), pwd = s6Pwd(b), opts = ['upper', 'lower'].filter(k => av[k]);
   if (!opts.length) return { html: '', v: null };
   const v = opts.includes(r.u.lvl) ? r.u.lvl : pwd && av.lower ? 'lower' : opts[0];
-  const L = { upper: 'Upper Level', lower: 'Lower Level' }, at = tr.levels.match(/^(.*) (\S+)$/); // Capitol Limited 29 reads 29 Capitol Limited
+  const L = { upper: 'Upper level', lower: 'Lower level' }, at = tr.levels.match(/^(.*) (\S+)$/); // Capitol Limited 29 reads 29 Capitol Limited
   const note = pwd && av.lower ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>We chose the lower level because a traveler has a disability. You can change it.</span></p>`
     : pwd ? alertBox('warning', 'The lower level isn’t available', 'There’s no lower-level space left on this train. You can continue on the upper level.') : '';
   const radio = k => `<label class="ads-choice ads-radio s6-lvl" for="s6l-${k}"><input type="radio" name="s6lvl" id="s6l-${k}" data-a="s6-lvl" data-v="${k}" ${k === v ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label">${L[k]}</span></label>`;
