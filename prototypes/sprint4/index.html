@@ -5738,6 +5738,11 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5k:has(.s5k__head--off):not(.is-acela) .s5k__head--off { background: transparent; }
 .s5k.ads-card:has(.s5k__head--off), .ds-next .s5k.ads-card:has(.s5k__head--off) { background: var(--ads-background-surface-page, #f7f4f2); }
 .ds-next .s5k:not(.is-acela) .s5k__head--off { background: transparent; }
+/* Trip details loading: the band and the footer blocks keep their skeleton fill and full width (later rules for the loaded
+   page had turned the band white and collapsed the footer blocks to nothing) */
+.ds-next .s5tp--loading .s5tp__band.s5sk { background: var(--ads-background-surface-sunken, #ded7d2); }
+.s5sk--cap, .s5tp__skbtns { width: 100%; box-sizing: border-box; }
+.ds-next .psheet .pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px !important; }
 
 /* =====================================================================================================
    Master Screens (Figma "NEW - Master Screens", page 9042:233343): iPhone, portrait.
