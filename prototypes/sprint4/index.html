@@ -5783,6 +5783,17 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .ds-next .s5-ad .linkbtn.s5-ad__maps { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; position: relative; min-height: 0; margin-top: -4px; font-size: 13px; line-height: 20px; }
 .s5-ad__maps::after { content: ''; position: absolute; inset: -12px -8px; }
 
+/* Compare fares (Figma 1171:154050) */
+.s5-cf__card { display: flex; flex-direction: column; padding: 7px 15px; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.s5-cx__list--fare .s5-cx__li { align-items: flex-start; padding: 2px 0; color: var(--ads-content-text-secondary, #534b45); }
+.s5-cx__list--fare .s5-cx__li .ads-icon { margin-top: 2px; }
+.s5-cx__list--fare .s5-cf__no .ads-icon { color: var(--ads-content-icon-error, #a70f17); }
+.s5-cf .s5-cf__bag, .ds-next .s5-cf .s5-cf__bag { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; min-height: 24px; font-size: 13px; line-height: 20px; color: var(--ads-content-text-info, #1166d7); }
+.s5-cf__bag .ads-icon { width: 16px; height: 16px; flex: none; color: var(--ads-content-icon-brand, #064cb0); }
+.s5-cf__links { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.s5-cf .s5-cf__link, .ds-next .s5-cf .s5-cf__link { min-height: 0; height: auto; padding: 0; font-size: 17px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; display: block; position: relative; }
+.s5-cf .s5-cf__link::after { content: ''; position: absolute; inset: -10px -4px; }
+
 /* =====================================================================================================
    Master Screens (Figma "NEW - Master Screens", page 9042:233343): iPhone, portrait.
    Loaded last. Values come from the masters' Booking Template, Modal Header, .modalSubheader, Tabs and
@@ -6537,13 +6548,17 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .s7bun__t { margin: -4px 0 8px; font-size: 17px; font-weight: 600; line-height: 20px; color: var(--ads-content-text-primary, #051231); }
 .s7bun { display: flex; flex-direction: column; }
 .s7inc__h--all { margin: 11px 0 3px; }
+.s7inc__h--one { margin-top: -5px; }
 .s7inc__h--all ~ .s7inc__h { margin-top: 3px; }
-.s6-lvls { min-width: 0; margin: 12px 0 0; padding: 7px 16px 15px; gap: 0; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; }
-.pane--s6acc .s6-lvls .s6-lvls__t { float: left; width: 100%; margin: 0 0 3px; padding: 0; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ads-content-text-secondary, #534b45); }
-.s6-lvls > :not(legend) { clear: both; }
+.s6-lvls, .ds-next .s6-lvls { display: flow-root; min-width: 0; margin: 12px 0 0; padding: 11px 16px 0; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; }
+.pane--s6acc .s6-lvls .s6-lvls__t { float: left; width: auto; margin: 0 0 7px; padding: 0; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ads-content-text-secondary, #534b45); }
+.s6-lvls > :not(legend):not(.s6-lvls__i) { clear: both; }
+.pane--s6acc .s6-lvls > .s6-lvls__i, .ds-next .pane--s6acc .s6-lvls > .s6-lvls__i { float: left; position: relative; width: 24px; height: 20px; min-width: 0; min-height: 0; margin: 0 0 7px 2px; padding: 0; color: var(--ads-content-icon-secondary, #534b45); }
+.s6-lvls > .s6-lvls__i::after { content: ''; position: absolute; inset: -12px -10px; }
+.s6-lvls > .s6-lvls__i .ads-icon { width: 16px; height: 16px; color: inherit; }
 .pane--s6acc .s6-lvls > .ads-choice, .ds-next .pane--s6acc .s6-lvls > .ads-choice { box-sizing: border-box; min-height: 44px; margin: 0; padding-block: 0; align-items: center; }
 .pane--s6acc .s6-lvls > .ads-choice > .ads-choice__label { padding: 0; }
-.s6-lvls__sub { margin: 7px 0 10px; font-size: 12px; line-height: 18px; color: var(--ads-content-text-secondary, #534b45); }
+.s6-lvls__sub { margin: 7px 0 4px; font-size: 12px; line-height: 18px; color: var(--ads-content-text-secondary, #534b45); }
 
 /* Footer: the total on one line, Continue across the full width */
 .s7foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ads-space-12, 12px); row-gap: 0; align-items: baseline; }
@@ -6642,7 +6657,6 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .s7car.is-all .s7car__ctl { display: none; }
 /* Steps after Fare selection keep the same header height, so Back and the title don't move */
 .device--iphone.device--portrait .psheet--full .pane--s5:not(.pane--s5res):not(.pane--s5trip) > .ads-navbar, .device--iphone.device--portrait .psheet--full .pane--s5:not(.pane--s5res):not(.pane--s5trip) .ads-navbar { box-sizing: border-box; height: 62px; padding-top: 4px; }
-.s6-lvls > .ads-link, .ds-next .s6-lvls > .ads-link { margin-block: -12px; } /* a 44px target without the extra space */
 .s7room__fares > .s6-prfare { margin-block: 6px 8px; }
 /* iPad and landscape: one header height through the booking, clear of the status bar */
 .ds-next.device--ipad .psheet.psheet--full, .ds-next.device--ipad.device--landscape .psheet.psheet--full { padding-top: 50px !important; }
@@ -13480,12 +13494,20 @@ const s5Cents = v => `$${v.toLocaleString('en-US', { minimumFractionDigits: Numb
 // ---------- Supporting content (configurable: comes from AEM, never hard-coded in the app) ----------
 const S5_PRICE_GUIDE = `<div class="s5-pg"><p><b>Seats · per traveler</b><br>Coach, Business and First show the lowest one-way fare for one traveler. Eligible discounts apply in your cart.</p><p><b>Rooms · per room</b><br>The price covers everyone in the room for one way. Eligible discounts are already included.</p></div>`; // Figma Sprint 5 gallery SR.6 (872:42779)
 INFO['s5-pricing'] = { title: 'How prices are shown', body: () => s5rev() ? S5_PRICE_GUIDE : s5CartMode(D().booking) ? `<p><b>Seats</b> (Coach, Business, First): the price is per traveler, one way, at full price.</p><p><b>Rooms:</b> the price is the total for the rooms your travelers need, at full price.</p><p>Where you see “Discount will be applied to cart”, your traveler discounts or code lower the price. The prices on this list and on each fare don’t include them. When you choose a fare, “Savings applied” above the price shows each discount and your total.</p><p>Each price is the lowest fare still available in that class.</p>${snote('NMA-1098: pricing explanation, reworded for the “Full price on cards, savings in the price drawer” control.')}` : s5dm() === 'summary' && s5Rules(D().booking) ? `<p><b>Seats</b> (Coach, Business, First): the price is per traveler, one way, at full price.</p><p><b>Rooms:</b> the price is the total for the rooms your travelers need, at full price.</p><p>When you choose a fare, a price breakdown lists each traveler type with its discount, and the total you pay. One discount applies per traveler: the highest they qualify for. Discounts also apply to Sale fares.</p><p>Each price is the lowest fare still available in that class.</p>${snote('NMA-1098: pricing explanation, reworded for the “Full price, price breakdown at fare selection” control.')}` : s5Rules(D().booking) ? `<p><b>Seats</b> (Coach, Business, First): on this list the price is per traveler, one way, before discounts. ${s5dm() === 'rules' ? 'When you choose a fare, you see the total for your travelers with each traveler’s discount applied, and the full price struck through.' : 'Discounts you chose are applied in your cart.'}</p><p><b>Rooms:</b> the price is the total for the rooms your travelers need, with their discounts applied. The full price is struck through. Each eligible traveler’s discount is taken from the price of one room.</p><p>One discount applies per traveler: the highest they qualify for. Discounts also apply to Sale fares.</p><p>Each price is the lowest fare still available in that class.</p>${snote('NMA-1098: pricing explanation, reworded for the traveler-type discount pricing control. Content is configurable (AEM) and available offline.')}` : S5_PRICE_GUIDE };
-INFO['s5-fares'] = { title: 'Compare fare types', body: () => {
-  const s6 = '';
-  const rows = [['About this fare', n => S5_FT[n].desc], ['Changes', n => S5_FT[n].changes], ['Cancellation', n => S5_FT[n].cancel], ['Refundability', n => S5_FT[n].refund], ['Restrictions', n => S5_FT[n].restrict], ['Guest Rewards points', () => '100% of points earned'], ['Personal item', () => '1 free'], ['Carry-on bags', n => `${S5_FT[n].carry} free, $20 per extra`], ['Checked bags', n => `${S5_FT[n].checked || 'None'} free, $20 per extra`], ['Seat choice', n => ({ Sale: 'Not available (Cascades Coach: auto-assigned)', Value: 'For a fee in Business and on Cascades Coach', Flex: 'For a lower fee in Business and on Cascades Coach', 'Flex+': 'Included in Business and on Cascades Coach' })[n]]];
-  return `${s6}<div class="s5-fares">${Object.keys(S5_FT).map(n => `<details class="ads-accordion ads-accordion--sm s5-fares__ft"${n === 'Sale' ? ' open' : ''}><summary>${n}${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="cpn-dl">${rows.map(([l, f]) => `<dt>${l}</dt><dd>${f(n)}</dd>`).join('')}</dl></div></details>`).join('')}</div>
-    <p class="ads-body-small"><b>Which fares you’ll see:</b> reserved Coach and Business offer Value, Flex and Flex+. Unreserved Coach offers Flex. Sale is added when a trip and class have a sale fare.</p>
-    <p class="info-draft">Sample content from the fare-type definitions. Bag fees and seat-choice prices come from the content source.</p>${snote('NMA-1097 Fare types awareness (Sprint 6, updated 2026-12-03): the entry point is now Choose a fare (the Accommodations screen), not search results, so results no longer link here. Regular and corporate travelers only: Pass Rider fares are unique, so Pass Riders don’t see it. Content comes from the back end, is static (the same for every route, as on the website) and works offline. Fare types follow the definitions for Coach Reserved (all routes and Cascades), Business and Coach Unreserved; First and private rooms aren’t in them yet. Open (2026-12-02 comment): whether fare comparison changes with the new Bundles approach.')}`; } };
+// Compare fares (Figma 1171:154050): a tab for each fare, what it includes and doesn't, and links to the two policies.
+const S5_CF_SEAT = { Sale: null, Value: 'Seat choice for a fee in Business and Cascades Coach', Flex: 'Seat choice for a lower fee in Business and Cascades Coach', 'Flex+': 'Seat choice included in Business and Cascades Coach' };
+A['s5-cf-tab'] = t => { s5().cfTab = t.dataset.v; pendingFocus = `#s5cf-${s5Fid(t.dataset.v)}`; render(); };
+INFO['s5-fares'] = { title: 'Compare fares', body: () => {
+  const F = Object.keys(S5_FT), n = F.includes(s5().cfTab) ? s5().cfTab : F[0], f = S5_FT[n], fee = { Sale: '50%', Value: '30%' }[n];
+  const yes = x => `<li class="s5-cx__li">${ic('check')}<span>${x}</span></li>`, no = x => `<li class="s5-cx__li s5-cf__no">${ic('close')}<span>${x}</span></li>`, pl = (k, x) => `${k} free ${x}${k === 1 ? '' : 's'}`;
+  const top = [fee ? no('No changes permitted') : yes('Changes permitted'), S5_CF_SEAT[n] ? yes(S5_CF_SEAT[n]) : no('No seat choice'), yes(fee ? `${fee} cancellation fee applies` : 'No cancellation fee'), yes('100% AGR points earned')];
+  const bags = [yes('1 free personal item'), yes(`${pl(f.carry, 'carry-on bag')}, $20/<wbr>additional bag`), f.checked ? yes(`${pl(f.checked, 'checked bag')}, $20/<wbr>additional bag`) : no('No free checked bags')];
+  const tabs = `<div class="ads-tabs ads-tabs--fill s5-cx__tabs" role="tablist" aria-label="Fare">${F.map(k => `<button class="ads-tab" type="button" role="tab" id="s5cf-${s5Fid(k)}" aria-selected="${n === k}" aria-controls="s5cf-panel" tabindex="${n === k ? 0 : -1}" data-a="s5-cf-tab" data-v="${k}">${k}</button>`).join('')}</div>`;
+  const link = (t, l) => `<button class="ads-link linkbtn s5-cf__link" type="button" data-a="info-push" data-topic="${t}">${l}</button>`;
+  return `<div class="s5-cx s5-cf">${tabs}<div class="s5-cx__panel" id="s5cf-panel" role="tabpanel" aria-labelledby="s5cf-${s5Fid(n)}"><div class="s5-cf__card"><ul class="s5-cx__list s5-cx__list--fare">${top.join('')}</ul><p class="s5-cf__bag">${ic('luggage')}Baggage allowance</p><ul class="s5-cx__list s5-cx__list--fare">${bags.join('')}</ul></div><div class="s5-cf__links">${link('s5-refund-fares', 'Refund policy')}${link('s5-cancel-fares', 'Cancellation policy')}</div></div></div>${snote('NMA-1097 Fare types awareness (Sprint 6, updated 2026-12-03): the entry point is now Choose a fare (the Accommodations screen), not search results, so results no longer link here. Regular and corporate travelers only: Pass Rider fares are unique, so Pass Riders don’t see it. Content comes from the back end, is static (the same for every route, as on the website) and works offline. Fare types follow the definitions for Coach Reserved (all routes and Cascades), Business and Coach Unreserved; First and private rooms aren’t in them yet. Open (2026-12-02 comment): whether fare comparison changes with the new Bundles approach.')}`; } };
+const s5CfPolicy = rows => `<div class="s5-cx s5-cx--text">${Object.keys(S5_FT).map(n => `<p class="s5-cx__copy"><b>${n}</b><br>${rows(S5_FT[n]).map(x => x.replace(/\.?$/, '.')).join(' ')}</p>`).join('')}<p class="info-draft">Sample content. The policy text comes from the content source.</p></div>`;
+INFO['s5-refund-fares'] = { title: 'Refund policy', body: () => s5CfPolicy(f => [f.desc, f.refund, f.restrict]) };
+INFO['s5-cancel-fares'] = { title: 'Cancellation policy', body: () => s5CfPolicy(f => [f.cancel, f.changes]) };
 // NMA-1140 AC#2: Employee Leisure Pass fare rules (content comes from AEM; these are the rules in the story)
 const S5_PR_RULES = [['Coach', '20% discount; fully refundable', 'Fully refundable'], ['Business (non-Acela)', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Private Rooms', '20% discount; refundable with a $25 cancellation fee', '$25 fee; non-refundable'], ['Acela Business', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Acela First', '20% discount; refundable with a $40 cancellation fee', '$40 fee; non-refundable']];
 const S5_PR_LATE = { Business: 10, Rooms: 25, First: 40 };
@@ -14511,17 +14533,13 @@ function s6Pwd(b) {
 }
 
 // ---------- NMA-1712: trip card and travelers ----------
-// The results card for this trip (Concept 1 card, NMA-1094 rules) without its classes. Figma 1142:86696: no Details link, no
-// discount tag (the mini cart shows the savings) and no traveler line; the train row still opens Trip details (AC#2), and the
+// The results card for this trip (Concept 1 card, NMA-1094 rules) without its classes. Figma 1142:86696: the Details link, no
+// discount tag (the mini cart shows the savings) and no traveler line; the train row opens Trip details (AC#2), and the
 // number of travelers is read out here and shown in the mini cart (AC#3).
 function s6TripCard(b, tr, res) {
-  const two = t => { const q = s5Segs(t, res)[1]; return `${q.num} ${q.name}`; };
   const all = s5Sorted(res.list), card = s5C2Card(tr, res, b, s5Ctx(b, all), s5Parts(tr, res, b, s5Ctx(b, all)))
     .replace(/<div class="s5k__cos">[\s\S]*<\/div><\/div><\/li>$/, '</div></li>')
     .replace(/<div class="s5k__tags"><button class="s5k__callout"[\s\S]*?<\/button>([\s\S]*?)<\/div>/, (m, st) => st ? `<p class="s5k__tags">${st}</p>` : '')
-    .replace(/<span class="s5k__details"><span class="s5k__dt">[\s\S]*?Details<\/span>[\s\S]*?<\/span><\/span>/, '<span class="ads-sr-only">Trip details</span>')
-    // Two trains: both are named. Three or more keep the count, which fits on one line
-    .replace(/<span class="s5k__plus">[^<]*<\/span>/, m => tr.segs === 2 ? `<span class="s5k__plus">+ ${esc(two(tr))}</span>` : m)
     // The header's name starts with what it shows (axe label-content-name-mismatch); the rest is read after it
     .replace(/(<button class="s5k__head[^"]*"[^>]*?) aria-label="([^"]*)"([^>]*>)([\s\S]*?)<\/button>/, (m, a, lab, c, inner) => `${a}${c}${inner}<span class="ads-sr-only">. ${lab}</span></button>`);
   const n = travelerCount(b), it = intentOf(b);
@@ -14597,10 +14615,10 @@ const s6Row = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'a
 function s6ClassInfo(b, cls, bundle) {
   const earns = b.pay !== 'points' && intentOf(b) !== 'pr', rows = (S6_CLASS_INFO[cls] || []).filter(x => earns || x[0] !== 'agr-rewards'); // award and pass travel earn no points
   if (!rows.length) return '';
-  return `${bundle ? `<p class="s7inc__h s7inc__h--all">All ${s5ClsName(cls)} amenities</p>` : ''}<ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${rows.map(([i, x]) => `<li class="s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>${S6_CLASS_INCL[cls] ? `<p class="s7inc__h">What’s included</p><p class="s7inc__t">${S6_CLASS_INCL[cls]}</p>` : ''}`;
+  return `<p class="s7inc__h s7inc__h--all${bundle ? '' : ' s7inc__h--one'}">Class amenities</p><ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${rows.map(([i, x]) => `<li class="s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>${S6_CLASS_INCL[cls] ? `<p class="s7inc__h">What’s included</p><p class="s7inc__t">${S6_CLASS_INCL[cls]}</p>` : ''}`;
 }
 const s6Leg = (s, x) => `${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${x}`;
-const s6Seat = (b, c) => travelerCount(b) === 1 ? `${s5ClsName(c)} seat` : s5SegQty(b, c);
+const s6Seat = (b, c) => travelerCount(b) === 1 ? s5ClsName(c) : s5SegQty(b, c);
 // Seats on a trip with more than one train: the one bundle the class gives, as information (there's nothing to choose), and
 // a note when a train doesn't have the class.
 function s6SeatBundle(b, cls, bun) {
@@ -14648,10 +14666,10 @@ function s6Level(b, tr, r) {
   const note = pwd && av.lower ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>We chose the lower level because a traveler has a disability. You can change it.</span></p>`
     : pwd ? alertBox('warning', 'The lower level isn’t available', 'There’s no lower-level space left on this train. You can continue on the upper level.') : '';
   const radio = k => `<label class="ads-choice ads-radio s6-lvl" for="s6l-${k}"><input type="radio" name="s6lvl" id="s6l-${k}" data-a="s6-lvl" data-v="${k}" ${k === v ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label">${L[k]}</span></label>`;
-  return { v, html: `<fieldset class="ads-fieldset s6-lvls"><legend class="s6-lvls__t">Seat level</legend>${note}${opts.map(radio).join('')}<p class="s6-lvls__sub">For ${esc(`${at[2]} ${at[1]}`)}</p>${infoLink('s6-levels', 'Upper or lower level?')}</fieldset>` };
+  return { v, html: `<fieldset class="ads-fieldset s6-lvls"><legend class="s6-lvls__t">Seat level</legend><button class="ads-icon-btn ads-icon-btn--sm s6-lvls__i" type="button" data-a="info" data-topic="s6-levels" aria-label="How levels work">${ic('info-circle', 'ads-icon--sm')}</button>${note}${opts.map(radio).join('')}<p class="s6-lvls__sub">For ${esc(`${at[2]} ${at[1]}`)}</p></fieldset>` };
 }
 A['s6-lvl'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.lvl = t.dataset.v; pendingFocus = `#s6l-${t.dataset.v}`; render(); };
-INFO['s6-levels'] = { title: 'Upper or lower level?', body: () => `<p>Upper level seats provide panoramic views and direct access to the next car. On the boarding level, lower level seats provide closer access to the restrooms and do not require the use of stairs.</p>${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };
+INFO['s6-levels'] = { title: 'How levels work', body: () => `<div class="s5-pg"><p><b>Upper level · panoramic views</b><br>Upper levels provide panoramic views and direct access to the next car.</p><p><b>Lower level · no stairs</b><br>On the boarding level, lower levels provide closer access to the restrooms and do not require the use of stairs.</p></div>${snote('Figma 1286:124274: laid out like How prices are shown, a labeled group for each level.')}${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };
 
 // ---------- NMA-705: Pay with points on Accommodations (signed in only) ----------
 function s6PointsRow(b) {
@@ -14726,7 +14744,7 @@ function s6SignInForPoints(where, focus, fare) {
 
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
 // Sort and filter and Compare classes stay bottom sheets (with the Options menu).
-for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-refund'].includes(k)) INFO[k].dlg = true;
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-fares', 's5-refund', 's5-refund-fares', 's5-cancel-fares'].includes(k)) INFO[k].dlg = true;
 
 // =====================================================================
 // Sprint 7 (stories assigned to VK, read 28 Dec 2026). Built only from components and patterns already in the

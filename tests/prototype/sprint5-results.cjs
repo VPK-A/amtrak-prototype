@@ -290,7 +290,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => [...NOTES.scope].some(n => /Sprint 6/.test(n) && /1097/.test(n) && /1109/.test(n) && /1092/.test(n) && /757/.test(n) && /Cancelled: NMA-1105, 1138, 1141 and 1169/.test(n))) && await ev(() => [...NOTES.scope].some(n => /NMA-620/.test(n))), 'Sprint 6 moves, cancellations and the NMA-620 move are in the reviewer notes');
   await p.locator(D_ + '[data-trip="t1"] [data-a="s5-fare"][data-cls="Coach"]').click(); await w(500);
   await p.locator(D_ + '.pane:last-child [data-topic="s5-fares"]').click(); await w(300);
-  ok(/Compare fare types/.test(await txt()) && /Flex/.test(await txt()) && /About this fare/.test(await txt()) && /Refundability/.test(await txt()) && /Restrictions/.test(await txt()), 'fare comparison (NMA-1097) opens from Choose a fare with description, refundability and restrictions');
+  t = await txt(); ok(/Compare fares/.test(t) && /Flex\+/.test(t) && /No seat choice/.test(t) && /50% cancellation fee applies/.test(t) && /No free checked bags/.test(t), 'fare comparison (NMA-1097) opens from Choose a fare on the Sale tab');
+  await p.locator(D_ + '#s5cf-Flex').click(); await w(200); t = await txt(); ok(/Changes permitted/.test(t) && /No cancellation fee/.test(t) && /1 free checked bag,/.test(t) && await ev(() => document.activeElement.id) === 's5cf-Flex', 'each fare has its own tab');
+  await p.locator(D_ + '[data-topic="s5-refund-fares"]').click(); await w(300); t = await txt(); ok(/Refund policy/.test(t) && /Refund of 50% of the fare/.test(t) && /Limited seats/.test(t), 'Refund policy: description, refundability and restrictions for each fare');
   await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);
 
   // ---- NMA-758 (Ready for Design): sort and filter ----

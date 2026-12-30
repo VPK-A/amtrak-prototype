@@ -1388,3 +1388,14 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 [data-theme="dark"] .s5-ad__map text { fill: #ded7d2; } [data-theme="dark"] .s5-ad__pin .ads-icon { color: #8fc1ff; }
 .ds-next .s5-ad .linkbtn.s5-ad__maps { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; position: relative; min-height: 0; margin-top: -4px; font-size: 13px; line-height: 20px; }
 .s5-ad__maps::after { content: ''; position: absolute; inset: -12px -8px; }
+
+/* Compare fares (Figma 1171:154050) */
+.s5-cf__card { display: flex; flex-direction: column; padding: 7px 15px; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
+.s5-cx__list--fare .s5-cx__li { align-items: flex-start; padding: 2px 0; color: var(--ads-content-text-secondary, #534b45); }
+.s5-cx__list--fare .s5-cx__li .ads-icon { margin-top: 2px; }
+.s5-cx__list--fare .s5-cf__no .ads-icon { color: var(--ads-content-icon-error, #a70f17); }
+.s5-cf .s5-cf__bag, .ds-next .s5-cf .s5-cf__bag { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; min-height: 24px; font-size: 13px; line-height: 20px; color: var(--ads-content-text-info, #1166d7); }
+.s5-cf__bag .ads-icon { width: 16px; height: 16px; flex: none; color: var(--ads-content-icon-brand, #064cb0); }
+.s5-cf__links { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.s5-cf .s5-cf__link, .ds-next .s5-cf .s5-cf__link { min-height: 0; height: auto; padding: 0; font-size: 17px; font-weight: 400; line-height: 1.5; text-box: trim-both cap alphabetic; display: block; position: relative; }
+.s5-cf .s5-cf__link::after { content: ''; position: absolute; inset: -10px -4px; }
