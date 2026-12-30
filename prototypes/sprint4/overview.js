@@ -37,18 +37,20 @@ A.close = A.scrim = (t, ri) => {
 //   typed promotion code, and Fare Finder reopens with them.
 // - With an item in the cart: "Abandon booking?" Continue booking keeps the cart and stays on the same screen;
 //   Abandon booking clears the cart (and a typed promotion code) and returns to Book.
+// - Once a fare is in the cart (Sprint 5 and 6): "Leave and empty your cart?" instead (s6LeaveCart, accommodations.js).
 // Screens under Fare Finder have no X; Back goes up one level and never asks to abandon.
 const cartOf = () => D().cart || (D().cart = []);
 const closeBeforeExit = A.close;
 A.close = A.scrim = (t, ri) => {
   const sh = sheet();
   if (!sh || sh.id !== 'booking' || !v1() || nav().dialog) return closeBeforeExit(t, ri);
-  const cart = cartOf();
+  const cart = cartOf(), leave = () => { D().cart = []; clearManualCode(D().booking); sh.stack.forEach(r => { r.u.dirty = false; }); nav().tab = 'book'; closeBeforeExit(t, ri); };
+  if (s6FareIn()) return s6LeaveCart(() => { D().s5sel = {}; s7HoldDrop(); leave(); });
   if (!cart.length) return closeBeforeExit(t, ri);
   const top = sh.stack[sh.stack.length - 1];
   dialog({ title: 'Abandon booking?', returnFocus: top.s === 'ff' ? '.ads-sheet-header__close' : 'title',
     body: `Your cart has ${cart.length === 1 ? '1 item' : `${cart.length} items`}: ${cart.map(x => esc(x.label)).join(', ')}. If you abandon this booking, your cart is cleared.`,
-    actions: [['Continue booking', 'primary', null], ['Abandon booking', 'secondary', () => { D().cart = []; clearManualCode(D().booking); sh.stack.forEach(r => { r.u.dirty = false; }); nav().tab = 'book'; closeBeforeExit(t, ri); }]] });
+    actions: [['Continue booking', 'primary', null], ['Abandon booking', 'secondary', leave]] });
 };
 // ---------- A typed promotion code ----------
 // It belongs to this booking: kept while the booking is open or closed without a cart, cleared only by Abandon

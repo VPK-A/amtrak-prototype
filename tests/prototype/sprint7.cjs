@@ -152,6 +152,7 @@ const FILE = 'file://' + path.resolve(__dirname, '../../prototypes/sprint4/index
   await ev(() => { TB.s7pb = 'ok'; });
   await open('returning'); await find(); await choose('t3', 'Coach'); await click('[data-a="back"]'); await w(400);
   await p.locator('#device .pane:last-child .ads-navbar [data-a="back"]').first().click(); await w(500); await p.locator('#device .pane:last-child .ads-navbar__pill[data-a="s5-edit"]').click(); await w(500);
+  ok(/Leave and empty your cart/.test(await dlg()), 'a fare is in the cart: Revise search asks first'); await p.locator('.pdialog .ads-btn--destructive').click(); await w(500);
   ok(await stack() === 'ff', 'NMA-757 AC#7: Revise search leaves the booking (the hold is released by the back end)');
 
   // ---------- NMA-1051: guests, and the reset ----------
