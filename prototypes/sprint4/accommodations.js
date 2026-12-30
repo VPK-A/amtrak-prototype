@@ -249,11 +249,11 @@ function s6SignInForPoints(where, focus, fare) {
 // Back to Fare Finder all ask first (Figma 1207:266332). Before that, on the departure list and Fare selection, none ask.
 const s6FareIn = () => { const s = D().s5sel || {}, sh = sheet(); return !!((s.dep || s.ret) && sh && sh.id === 'booking' && sh.stack.some(r => r.s === 'handoff')); };
 const s6LeaveCart = (go, returnFocus = 'title') => dialog({ title: 'Leave and empty your cart?', body: 'Going back to your search will empty your cart. You’ll need to choose your trips and fares again.', returnFocus,
-  actions: [['Keep my cart', 'secondary', null], ['Leave and empty cart', 'destructive', () => { NAV_BACK = false; go(); }]] });
+  actions: [['Keep my booking', 'secondary', null], ['Leave my cart', 'destructive', () => { NAV_BACK = false; go(); }]] });
 { const edit = A['s5-edit'], back = A.back;
   A['s5-edit'] = (t, ri) => s6FareIn() ? s6LeaveCart(s7Restart, '.pane:last-child [data-a="s5-edit"]') : edit(t, ri);
   A.back = (t, ri) => { const sh = sheet(), i = +ri; return s6FareIn() && sh.stack[i] && sh.stack[i].s === 'handoff' && sh.stack[i - 1] && sh.stack[i - 1].s === 'ff' ? s6LeaveCart(s7Restart, '.pane:last-child [data-a="back"]') : back(t, ri); }; }
 
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
 // Sort and filter and Compare classes stay bottom sheets (with the Options menu).
-for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-fares', 's5-refund', 's5-refund-fares', 's5-cancel-fares'].includes(k)) INFO[k].dlg = true;
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-rooms', 's5-fares', 's5-refund', 's5-refund-fares', 's5-cancel-fares'].includes(k)) INFO[k].dlg = true;

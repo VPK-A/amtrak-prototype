@@ -157,7 +157,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   for (let i = 0; i < 6 && await top() !== 'ff' && !(await dlg()); i++) { await p.locator(D_ + '.pane:last-child .ads-navbar [data-a="back"]').click(); await w(600); }
   ok(await dlg() === 'Leave and empty your cart?', 'Back from results with a fare in the cart asks first (Figma 1207:266332)');
   await p.locator('.pdialog .ads-btn--destructive').click(); await w(600);
-  ok(await top() === 'ff' && !(await dlg()) && await ev(() => (D().cart || []).length) === 0, 'Leave and empty cart: Fare Finder, cart empty');
+  ok(await top() === 'ff' && !(await dlg()) && await ev(() => (D().cart || []).length) === 0, 'Leave my cart: Fare Finder, cart empty');
   await ev(() => { D().cart = [{ label: 'Sample train' }]; render(); }); // the Sprint 4 sample cart still asks "Abandon booking?"
   await click('.ads-sheet-header__close');
   ok(await dlg() === 'Abandon booking?' && await ev(() => [...document.querySelectorAll('.pdialog [data-dlg]')].map(b => b.textContent).join()) === 'Continue booking,Abandon booking', '5 exiting with a cart asks: Continue booking / Abandon booking');

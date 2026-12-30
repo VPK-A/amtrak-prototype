@@ -1,0 +1,25 @@
+// States from the approved Figma section 1286:165863: Compare room types, self-transfer details, the 67's fares.
+const { chromium } = require('playwright'); const path = require('path'), url = require('url');
+const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
+(async () => { const br = await chromium.launch();
+  const open = async rev => { const p = await br.newPage({ viewport: { width: 1400, height: 1100 }, reducedMotion: 'reduce' }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, e.message));
+    await p.goto(url.pathToFileURL(path.resolve(__dirname, '../../prototypes/sprint4/index.html')).href); await p.waitForFunction(() => typeof TB !== 'undefined' && document.querySelector('#device .app'));
+    await p.evaluate(rev => { TB.s5rev = rev; s5RevApply(); TB.v = 1; TB.dev = 'iphone'; TB.orient = 'portrait'; TB.theme = 'light'; TB.s5v = 'f1'; VS[1] = makeVS('returning'); V().toast = null; goLoc('ff'); const b = D().booking; b.from = 'NYP'; b.to = 'WAS'; b.dep = TODAY_S; render(); }, rev); await p.waitForTimeout(250);
+    await p.locator('#device [data-a="find-trains"]').click(); await p.waitForTimeout(2800); return p; };
+  const axe = async (p, m) => { await p.evaluate(AXE); const v = await p.evaluate(() => axe.run('#device .app', { runOnly: ['wcag2a', 'wcag2aa'] }).then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].target))); ok(!v.length, `axe ${m} ${v}`); };
+  const rooms = async () => { const p = await open(false), P = '#device .pane:last-child ';
+    await p.evaluate(() => [...document.querySelectorAll('#device [data-trip="t8"] [data-cls="Rooms"]')].pop().click()); await p.waitForTimeout(700);
+    const c = await p.locator(P + '.s6-classes').innerText(); ok(/Coach\s+from\s+\$23/.test(c) && /\$63/.test(c) && /Private Room\s+from\s+\$214/.test(c) && /Sale/.test(c), 'the 67 has Coach $23 on sale, Business $63 and Private Room $214');
+    ok(!await p.locator(P + '.s7room.is-selected, ' + P + '.s7f.is-selected').count(), 'no room type or fare is chosen for the customer (NMA-1772)');
+    ok(!await p.locator(P + '.s7room .s7sale').count(), 'room cards carry no Sale tag');
+    await p.locator(P + '[data-topic="s5-rooms"]').click(); await p.waitForTimeout(600); const D = '#device .info-sheet:not(.info-sheet--dlg) ';
+    ok((await p.locator(D + '[role="tab"]').allInnerTexts()).join() === 'Roomette,Bedroom,Accessible Bedroom,Family Room' && !await p.locator(D + 'select').count(), 'Compare room types: a drawer with a tab per room type');
+    ok(/All Private Room amenities/.test(await p.locator(D).innerText()), 'it lists what every Private Room has'); await axe(p, 'Compare room types');
+    await p.locator('#s5rmt-roomette').press('ArrowRight'); await p.waitForTimeout(500); ok(/Twice the space of a Roomette/.test(await p.locator(D).innerText()) && await p.locator('#s5rmt-bedroom').getAttribute('aria-selected') === 'true', 'the arrow key moves to Bedroom');
+    ok(await p.evaluate(() => { const a = document.querySelector('#device .app'); return a.scrollWidth <= a.clientWidth; }), 'the tab row does not widen the page'); await p.close(); };
+  const self = async rev => { const m = rev ? 'Sprint 5 review' : 'Sprint 6', p = await open(rev); await p.locator('#device [data-trip="t10"] .s5k__head').click(); await p.waitForTimeout(2300);
+    const t = (await p.locator('#device .pane:last-child').innerText()).replace(/\s+/g, ' '); ok(/1 transfer Change stations/.test(t) && /Philadelphia, PA Change stations Transfer 1/.test(t), `${m}: Change stations under the count and in the Service summary`);
+    ok(/Transfer Change stations Philadelphia, PA 20 min walk Self-transfer You will need to arrange your own transportation between stations/.test(t), `${m}: the self-transfer block`);
+    ok(await p.locator('#device .pane:last-child .s5k__type').evaluate(e => getComputedStyle(e).color) === 'rgb(5, 18, 49)', `${m}: 1 transfer is in the primary color`); if (!rev) await axe(p, 'self-transfer'); await p.close(); };
+  await Promise.all([rooms(), self(true), self(false)]); console.log(`${n - bad}/${n} passed`); await br.close(); process.exit(bad ? 1 : 0); })();
