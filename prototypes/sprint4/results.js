@@ -739,22 +739,49 @@ const S5_RAILS = [['Direct trains', t => t.segs === 1 && t.svc !== 'bus'], ['Mul
 // NMA-760: alerts the back end (AEM) returns for this search. Order: service alerts, then station alerts, then
 // passenger service notices, each most recent first. All alerts are listed (no swiping between them), stay while
 // they're valid, never block choosing a trip, and open their full text in the app.
+// Copy and layout follow Figma "Service & Station Alerts" (1142:91603): the card has the reason and its effective date;
+// Read more opens the full notice. Sample content, adapted to the searched route.
+const s5AlDate = d => `Effective ${fmtDate(d)}`;
+const s5AlSt = c => c === 'PHL' ? '30th Street Station' : ST[c].name;
+const s5AlC = c => `${esc(ST[c].city)} (${c})`;
+const S5_AL_ABOUT = { PHL: 'William H. Gray III 30th Street Station opened in 1933 on the west bank of the Schuylkill River. Its main concourse has a 95-foot ceiling and tall windows at each end.' };
+// A simple drawing of the streets around the station (no map service). Street names only where they're known.
+const s5AlMap = c => `<div class="s5-ad__map" role="img" aria-label="Map showing ${esc(ST[c].name)}"><svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="m-w" d="M212 -4C206 40 222 84 216 164H262C268 100 250 48 258 -4Z"/><path class="m-b" d="M8 44H98V102H8ZM8 124H98V160H8ZM8 0H98V22H8ZM272 -4H300V22H270ZM271 44H300V102H272Z"/><path class="m-r" d="M-4 33H304M-4 113H304M108 -4V164M54 33V164"/><path class="m-h" d="M190 -4C184 44 202 86 196 164"/><path class="m-t" d="M178 -4C174 44 186 86 182 164"/><rect class="m-s" x="121" y="46" width="48" height="54" rx="2"/>${c === 'PHL' ? '<text x="12" y="38">Arch St</text><text x="12" y="118">Market St</text>' : ''}</svg><span class="s5-ad__pin">${ic('map-pin')}</span></div>`;
+const s5AlHead = (h, d) => `<div class="s5-ad__top"><h3 class="s5-ad__h">${h}</h3><p>${s5AlDate(d)}</p></div>`;
+function s5AlStation(c, d) {
+  const g = geoOf(c), n = esc(s5AlSt(c));
+  return `${s5AlHead('Parking garage elevator access unavailable', d)}<p>Due to station renovations, the parking garage elevator at ${n} (${c}) will be out of service for approximately two months beginning October 27.</p><p>During this time, there will be no elevator access between the parking garage and ${n} (${c}). Customers requiring elevator access should use other parking garages in the downtown area until construction is complete.</p><p class="s5-ad__psn">PSN 1026-97</p>`
+    + `<div class="s5-ad__top s5-ad__st"><h3 class="s5-ad__h">Arrive in ${esc(ST[c].city)}</h3><p>${S5_AL_ABOUT[c] || esc(`${ST[c].name}${g && g.address ? ` is at ${g.address}.` : ` serves ${ST[c].city}, ${ST[c].st}.`}`)}</p></div>${s5AlMap(c)}<button class="ads-link linkbtn s5-ad__maps" type="button" role="link" data-a="s5-al-maps" data-code="${c}">Open in Maps<span class="ads-sr-only">, opens another app</span>${ic('external', 'ads-icon--sm')}</button>`;
+}
+function s5AlNotice(o, z, mid, train, d) {
+  // Only Northeast Corridor routes have this section: odd train numbers run south, even numbers north
+  const A = geoOf(o), B = geoOf(z), sw = !A || !B || B.lat < A.lat, odd = +train.num % 2 ? +train.num : +train.num - 1, no = down => down ? odd : odd + 1, dir = down => down ? 'Southbound' : 'Northbound';
+  const dates = '<ul role="list"><li>December 14–16, 20–23 and 27–30</li><li>January 3–6 and 10–13</li></ul>';
+  // The part of the route without trains is always between the transfer station and the destination of this search
+  const bus = (t, f, to) => `<li><p>Alternate bus transportation will be provided between ${s5AlC(f)} and ${s5AlC(to)}.</p><ul role="list"><li>Local <b>Bus ${3100 + t}</b> will provide service from ${s5AlC(f)} to ${s5AlC(to)}, making all scheduled station stops.</li><li>Express <b>Bus ${3000 + t}</b> will provide direct service from ${s5AlC(f)} to ${s5AlC(to)}.</li></ul></li>`;
+  const out = no(sw), back = no(!sw);
+  const body = mid ? `<section class="s5-ad__dir"><h4>${dir(sw)}</h4><ul class="s5-ad__l" role="list"><li><p><b>Train ${out}</b> departing ${s5AlC(o)} on the following dates will end its trip in ${s5AlC(mid)} rather than ${s5AlC(z)}:</p>${dates}</li>${bus(out, mid, z)}</ul></section>`
+    + `<section class="s5-ad__dir"><h4>${dir(!sw)}</h4><ul class="s5-ad__l" role="list"><li><p><b>Train ${back}</b>, normally operating from ${s5AlC(z)} to ${s5AlC(o)}, will originate at ${s5AlC(mid)} on the following dates:</p>${dates}</li>${bus(back, z, mid)}</ul></section>` : '';
+  return `${s5AlHead('Train schedule changes', d)}<p>Due to planned infrastructure improvements, ${esc(train.name)} service between ${s5AlC(o)} and ${s5AlC(z)} will be modified on select dates.</p>${body}<p>Customers are encouraged to consider alternate travel dates to avoid disruptions. Those traveling on affected dates should review their itineraries and visit Amtrak.com for specific ${mid ? 'bus ' : ''}departure and arrival information.</p><p class="s5-ad__psn">PSN 1226-114</p>`;
+}
 function s5Alerts(res) {
-  const o = ST[res.from], d = ST[res.to], via = (res.list.find(t => t.segs > 1 && t.via) || {}).via;
-  const rank = { service: 0, station: 1, notice: 2 };
+  const o = ST[res.from], d = ST[res.to], via = (res.list.find(t => t.segs > 1 && t.via) || {}).via, at = c => S5_NEC.findIndex(x => x[0] === c), nec = [o, d].every(s => at(s.city) >= 0 || ['BOS', 'PVD', 'NHV', 'STM'].includes(s.code));
+  const st = via ? via.code : d.code, mid = via && at(o.city) >= 0 && at(d.city) >= 0 && at(via.city) > Math.min(at(o.city), at(d.city)) && at(via.city) < Math.max(at(o.city), at(d.city)) ? via.code : '';
+  const train = res.list.find(t => t.num === '93') || res.list.find(t => t.segs === 1 && /^\d+$/.test(t.num)) || { num: '93', name: 'Train' };
+  const where = nec ? 'on the Northeast Corridor' : `between ${o.city} and ${d.city}`, rank = { service: 0, station: 1, notice: 2 };
+  // [kind, tone, label, reason, effective date, full text]
   return [
-    ...(via ? [['station', 'info', `Station alert · ${via.code || via.city}`, 'Track work near the platforms', `At ${via.name}, connecting trains may board from a different track.`, 'Check the departure board when you arrive. Station staff can help you make your connection.', '2026-10-27']] : []),
-    ['service', 'warning', 'Service alert', 'Weather may delay trains', `Trains between ${o.city} and ${d.city} may run up to 60 minutes late through Thursday evening.`, 'A winter storm is expected along the route. Check your train’s status before you go. If your train is canceled, you can change your trip at no cost.', '2026-10-28'],
-    ['station', 'info', `Station alert · ${o.code}`, 'Some escalators are out of service', `At ${o.name}, use the elevators to reach Tracks 5 to 8.`, 'Elevators are at the west end of the concourse. Station staff can help you reach your train. Ask at the information desk.', '2026-10-20'],
-    ['station', 'info', `Station alert · ${d.code}`, 'Shorter ticket office hours', `The ticket office at ${d.name} is open 6:00 AM to 9:00 PM until Dec 31.`, 'Ticket machines and the app are available at all times.', '2026-10-12'],
-    ['notice', 'info', 'Passenger service notice', 'Schedule changes from Dec. 14', 'Some trains on this route will leave up to 10 minutes earlier.', 'Check the departure time on your ticket after Dec 14. We’ll let you know if your train changes.', '2026-10-01']
-  ].sort((a, b) => rank[a[0]] - rank[b[0]] || (a[6] < b[6] ? 1 : -1));
+    ['service', 'warning', 'Service alert', `Weather delays ${where}`, '2026-10-28', dt => `${s5AlHead(esc(`Weather delays ${where}`), dt)}<p>Please be advised that ${nec ? 'Northeast Corridor service' : esc(`service ${where}`)} may experience unplanned disruptions caused by high winds or other weather-related conditions.</p><p>If you have already booked travel and your trip is affected, please watch for calls, texts, or emails from Amtrak with important updates regarding your reservation.</p><p class="s5-ad__psn">PSN 1026-91</p>`],
+    ['station', 'info', `Station alert · ${st}`, 'Parking garage elevator access unavailable', '2026-10-27', dt => s5AlStation(st, dt)],
+    ['notice', 'info', 'Passenger service notice', 'Train schedule changes', '2026-12-14', dt => s5AlNotice(o.code, d.code, mid, train, dt)]
+  ].sort((a, b) => rank[a[0]] - rank[b[0]] || (a[4] < b[4] ? 1 : -1));
 }
 A['s5-al-more'] = () => { s5().alOpen = s5().alOpen === false; pendingFocus = '[data-a="s5-al-more"]'; render(); };
 A['s5-al-x'] = t => { (s5().alx || (s5().alx = {}))[t.dataset.k] = 1; pendingFocus = '[data-a="s5-al-x"], [data-a="s5-sf-open"]'; render(); };
 A['s5-nof-x'] = () => { s5().nofX = JSON.stringify(s5().filt); pendingFocus = '[data-a="s5-sf-open"]'; render(); };
 A['s5-alert'] = t => s5rev() ? toast('Alert details are part of Sprint 6', 'info') : openInfo(`s5-alert:${t.dataset.i}`, `[data-a="s5-alert"][data-i="${t.dataset.i}"]`);
-{ const base = infoTopic; infoTopic = function (topic) { if (!topic.startsWith('s5-alert:')) return base(topic); const a = s5Alerts(s5Trips(D().booking, s5Leg()))[+topic.split(':')[1]]; return { title: a[3], dlg: true, body: () => `<p class="s5-ih"><b>${a[2]} · ${fmtShort(a[6])}</b></p><p>${a[4]}</p><p>${a[5]}</p><p class="info-draft">Sample alert. Alerts and their expiry come from the back end (AEM).</p>` }; }; }
+{ const base = infoTopic; infoTopic = function (topic) { if (!topic.startsWith('s5-alert:')) return base(topic); const a = s5Alerts(s5Trips(D().booking, s5Leg()))[+topic.split(':')[1]]; return { title: a[2], dlg: true, cls: 'info-sheet--alert', body: () => { snote('NMA-760: sample alerts. Alerts, their full text and when they expire come from the back end (AEM).'); return `<div class="s5-ad">${a[5](a[4])}</div>`; } }; }; }
+A['s5-al-maps'] = t => { nav().native = { kind: 'web', title: `Opens ${ST[t.dataset.code].name} in your maps app`, note: 'In the app, this link opens the device’s maps app at the station.', back: '[data-a="s5-al-maps"]' }; pendingFocus = '.native [data-native]'; render(); };
 
 // ---------- Results screen ----------
 SCR.handoff = (r, ri) => {
@@ -794,13 +821,13 @@ SCR.handoff = (r, ri) => {
   const ptsCode = pts && b.code && b.codeState !== 'ineligible' ? alertBox('info', '', 'Promo codes and coupons don’t apply to points. Passenger discounts still apply.') : '';
   const noAssist = b.s5NoAssist ? alertBox('warning', 'Searching without your assistance request', `The assistance you asked for isn’t available at ${esc(ST[b.from].name)}. You chose to continue without it.`) : '';
   const allSold = all.length && !all.some(t => t.low !== Infinity && t.status !== 'canceled') ? alertBox('info', 'Every train is sold out', 'You can still see the full schedule. Go back to try another date.') : '';
-  // Figma Master Screens (Service and Station Alerts): each alert is an ADS Alert banner with its type, one line and Read more.
+  // Figma Master Screens (Service and Station Alerts): each alert is an ADS Alert banner with its type, the reason, the effective date and Read more.
   // Closing one hides it for this search (session only); the alert itself still comes from the back end.
   const s5Al = (tone, title, text, link, x) => `<li class="s5-al s5-al--${tone}"><span class="s5-al__ic">${ic(tone === 'warning' ? 'alert-triangle' : 'info-circle')}</span><span class="s5-al__c"><b class="s5-al__t">${title}</b><span class="s5-al__b">${text}</span>${link}</span>${x}</li>`;
   const alX = s5().alx || (s5().alx = {});
   // Sprint 5 gallery SR.7 (872:43010): a white panel under the header. The first alert shows; the rest sit under a
   // "More trip alerts (n)" row that opens and closes (open by default, as drawn). Alerts are not dismissible here.
-  const alRow = ([[, tone, type, title], i]) => s5Al(tone, `<span class="s5-alert__type">${esc(type)}</span>`, `${esc(title)}.`, `<button class="ads-link linkbtn s5-al__l" type="button" data-a="s5-alert" data-i="${i}" aria-label="Read more about ${esc(title)}">Read more</button>`, '');
+  const alRow = ([[, tone, type, title, date], i]) => s5Al(tone, `<span class="s5-alert__type">${esc(type)}</span>`, `${esc(title)}<br>${s5AlDate(date)}`, `<button class="ads-link linkbtn s5-al__l" type="button" data-a="s5-alert" data-i="${i}" aria-label="Read more about ${esc(title)}">Read more</button>`, '');
   let alerts = s5().outcome === 'alerts' ? (() => { const al = s5Alerts(res).map((a, i) => [a, i]); if (!al.length) return ''; const open = s5().alOpen !== false, rest = al.slice(1);
     return `<section class="s5-alerts s5-alerts--panel" aria-labelledby="s5-alerts-h"><h3 class="ads-sr-only" id="s5-alerts-h">${al.length} alert${al.length === 1 ? '' : 's'} for this trip</h3><ul class="s5-alerts__list">${alRow(al[0])}</ul>${rest.length ? `<button class="s5-almore" type="button" data-a="s5-al-more" aria-expanded="${open}" aria-controls="s5-al-rest"><span>More trip alerts (${rest.length})</span>${ic(open ? 'chevron-up' : 'chevron-down', 'ads-icon--sm')}</button>${open ? `<ul class="s5-alerts__list s5-alerts__rest" id="s5-al-rest">${rest.map(alRow).join('')}</ul>` : ''}` : ''}</section>`; })() : '';
   const added = inCart ? `<p class="ads-helper ads-helper--success cartdemo" role="status">${ic('check-circle', 'ads-icon--sm')}<span>In your cart</span></p>` : '';

@@ -177,7 +177,7 @@ function s6Level(b, tr, r) {
   return { v, html: `<fieldset class="ads-fieldset s6-lvls"><legend class="s6-lvls__t">Seat level</legend>${note}${opts.map(radio).join('')}<p class="s6-lvls__sub">For ${esc(`${at[2]} ${at[1]}`)}</p>${infoLink('s6-levels', 'Upper or lower level?')}</fieldset>` };
 }
 A['s6-lvl'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.lvl = t.dataset.v; pendingFocus = `#s6l-${t.dataset.v}`; render(); };
-INFO['s6-levels'] = { title: 'Upper or lower level?', body: () => `<p><b>Upper level</b>: most seats and rooms, with the best views. The dining car and the Sightseer Lounge connect on this level.</p><p><b>Lower level</b>: fewer stairs to climb, closer to the restrooms and the train’s doors. Accessible seats and rooms are here.</p><p>Your whole party travels on the same level.</p><p class="info-draft">Sample content. Level details come from the back end.</p>${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };
+INFO['s6-levels'] = { title: 'Upper or lower level?', body: () => `<p>Upper level seats provide panoramic views and direct access to the next car. On the boarding level, lower level seats provide closer access to the restrooms and do not require the use of stairs.</p>${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };
 
 // ---------- NMA-705: Pay with points on Accommodations (signed in only) ----------
 function s6PointsRow(b) {
