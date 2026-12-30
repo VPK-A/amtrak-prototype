@@ -19,7 +19,7 @@
 - **Pricing sheet:** the cart-mode text now says "Discount will be applied to cart", matching the cards. The fare option tag on Choose a fare still reads "Discount applicable".
 
 **Trip cards and header (Dec 8, 2026; Figma Sprint 5 863:13407 and ADS Modal Header 3241:39587).**
-- **Trip cards:** the discount line reads "Discount will be applied to cart". The new-train badge reads "New train". Sold out, "N left at this price" and "Self-transfer required" use the info blue.
+- **Trip cards:** the discount line reads "Discount will be applied to cart". The new-train badge reads "New train". Sold out, "N left at this price" use the info blue.
 - **Header on search results and Accommodations:** 44px round Back and Close buttons, with a centered pill that shows the route, an edit icon and the trip line (leg, date, travelers).
   - On results the pill opens the filled Fare Finder (Edit search). On Accommodations it opens "Revise your search?" (NMA-1815). Close leaves the booking.
   - `core.js` takes a new screen option, `titleBtn: { a, label }`, which turns the title into the pill button.
@@ -1188,7 +1188,7 @@ Choosing a class on the results opens **Accommodations** (it replaces the Sprint
 - NMA-773 / NMA-1091: the mini cart (total, travelers and rooms) beside Continue; the trip summary shows the bundle, fare and level.
 - NMA-705: Pay with points in the footer for signed-in, points-eligible travelers. Fewer than 100 points on Continue opens "Switch to cash" or "Buy points"; Buy points asks "Leave this booking?" first.
 - NMA-691, with the design recommendation of 24 December 2026: a guest who turns on points, on Fare Finder or on the results, sees prices in points without signing in (NMA-761 AC#5). The sign-in prompt ("Sign in to book with points": Sign in, Not now) appears when they choose a class of service. Signing in opens Accommodations for that class in points; Not now, or leaving sign-in, keeps them on the results with points off and prices in dollars. Offline, choosing a class shows the no-connection message. NMA-691 as written (ask as soon as points are turned on) is the second option of the "Points for a guest" control. The story needs the rewrite in the Sprint 6 coverage document.
-- Leaving with a fare in the cart (Figma 1207:266332): after Continue on Fare selection, the X, the search pill, Change my search and Back to Fare Finder open "Leave and empty your cart?". Leave and empty cart clears the fares and the cart; the pill and Back land on Fare Finder with the search kept, the X closes the booking. Keep my cart stays. With no fare chosen (the departure list, or Fare selection before Continue) nothing is asked. "Abandon booking?" is left only for the Sprint 4 sample cart.
+- Leaving with a fare in the cart (Figma 1207:266332): after Continue on Fare selection, the X, the search pill, Change my search and Back to Fare Finder open "Leave and empty your cart?". Leave my cart clears the fares and the cart; the pill and Back land on Fare Finder with the search kept, the X closes the booking. Keep my booking stays. With no fare chosen (the departure list, or Fare selection before Continue) nothing is asked. "Abandon booking?" is left only for the Sprint 4 sample cart.
 - NMA-1815: Back returns to the results with the selection kept; the pencil asks "Revise your search?" before going back to the Fare Finder.
 - NMA-1836 (status FUNNEL): the return leg uses the same Accommodations screen and rules.
 
@@ -1458,7 +1458,15 @@ The prototype's Figma view (iPhone, portrait, light) was matched to the Sprint 5
 - **Alert and info dialogs:** the body starts 8px under the header, 26px lines, 16px between blocks, a bold "Service alert · date" line and bold section headings that sit on their paragraph.
 - **No trains match your filters:** a centered message with a "Clear filters" link (was a warning alert).
 - **Sort & Filter:** "Sort and Filter" / "Sort & Filter" capitalization, "(n)" count in the link, time ranges with a hyphen ("12am - 6am").
-- **Trip details:** a Service summary card when a trip has more than one service; a transfer is a row on the timeline ("Transfer", city, "45min layover", "Self-transfer required"); route times show the new time only for a delayed train.
+- **Trip details:** a Service summary card when a trip has more than one service; a transfer is a row on the timeline ("Transfer", city, "45min layover"; a self-transfer adds "Change stations", see 2026-12-30); route times show the new time only for a delayed train.
 - **Round trip:** the "Step 1 of 2" line is for screen readers only (the header names the leg).
 
 Kept on purpose where the gallery differs (rules or content, not layout): Departure time as the default sort, canceled and sold-out trips in the list, each service's own stops and times in Trip details for multi-service trips, "Operated by a partner bus company", the amenities list, and "6pm - 12am" (the gallery reads "6pm - 12pm").
+
+## Approved section match (Figma 1286:165863, 2026-12-30)
+
+- **Compare room types** (1171:154206) is its own drawer: a tab per room type, photos, description, what the room has and "All Private Room amenities". Compare classes keeps its Room type select.
+- **Self-transfer in Trip details** (1207:167281): "Change stations" under the transfer count and in the Service summary, then a dashed blue transfer block with the walk time, "Self-transfer" and "You will need to arrange your own transportation between stations". It also shows in Sprint 5 review. The walk time is sample data.
+- "1 transfer" is in the primary text color everywhere.
+- **67 Northeast Regional** (NYP to WAS) offers Coach from $23 on sale, Business $63 and Private Room from $214, as on 1142:86741 to 1142:86988. Room cards carry no Sale tag.
+- Not taken from the section: "2 left" on the Roomette card (low inventory stays at class level, 2026-12-29), the seat level choice on the single-level 67 (it shows on Superliner trains only, NMA-1716), and the gray cart area (a placeholder; the prototype keeps Trip total).
