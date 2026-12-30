@@ -154,8 +154,11 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await top() === 'ff>handoff>s5fare>handoff', 'round trip: continuing from the departure fare opens the Return step');
   await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(600); await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   ok(await ev(() => (D().cart || []).length) === 1, 'a sample train is in the cart');
-  for (let i = 0; i < 6 && await top() !== 'ff'; i++) { await p.locator(D_ + '.pane:last-child .ads-navbar [data-a="back"]').click(); await w(600); }
-  ok(await top() === 'ff' && !(await dlg()), 'Back from results with a cart: Fare Finder, no dialog');
+  for (let i = 0; i < 6 && await top() !== 'ff' && !(await dlg()); i++) { await p.locator(D_ + '.pane:last-child .ads-navbar [data-a="back"]').click(); await w(600); }
+  ok(await dlg() === 'Leave and empty your cart?', 'Back from results with a fare in the cart asks first (Figma 1207:266332)');
+  await p.locator('.pdialog .ads-btn--destructive').click(); await w(600);
+  ok(await top() === 'ff' && !(await dlg()) && await ev(() => (D().cart || []).length) === 0, 'Leave and empty cart: Fare Finder, cart empty');
+  await ev(() => { D().cart = [{ label: 'Sample train' }]; render(); }); // the Sprint 4 sample cart still asks "Abandon booking?"
   await click('.ads-sheet-header__close');
   ok(await dlg() === 'Abandon booking?' && await ev(() => [...document.querySelectorAll('.pdialog [data-dlg]')].map(b => b.textContent).join()) === 'Continue booking,Abandon booking', '5 exiting with a cart asks: Continue booking / Abandon booking');
   await p.locator('.pdialog [data-dlg="0"]').click(); await w(400);
