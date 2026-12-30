@@ -270,7 +270,7 @@ const s7SegTitle = seg => `${seg.leg === 'ret' ? 'Return' : 'Departure'} · ${se
 const s7SeatStep = b => s7On() && s7Segs(b).some(seg => s7Seated(b).some(t => s7Eligible(b, seg, t.key)));
 function s7SeatCards(b, change) {
   return s7Segs(b).map(seg => {
-    const cfg = s7Cfg(seg), route = `${esc(seg.from.city)} → ${esc(seg.to.city)} · ${seg.cls === 'Rooms' ? 'Private room' : seg.cls}`;
+    const cfg = s7Cfg(seg), route = `${esc(seg.from.city)} → ${esc(seg.to.city)} · ${seg.cls === 'Rooms' ? 'Private Room' : seg.cls}`;
     if (!cfg) return `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(s7SegTitle(seg))}</p><p class="s5-fsum__route">${route}</p></div></div><p class="ads-body-small">${seg.cls === 'Rooms' ? 'Your room is assigned for you. Rooms can’t be chosen.' : seg.svc === 'bus' ? 'This bus doesn’t have assigned seats.' : 'This train doesn’t have assigned seats in Coach. Sit in any open seat.'}</p></div>`;
     const as = s7Assign(b, seg), pax = s7Seated(b), can = pax.some(t => s7Eligible(b, seg, t.key));
     const rows = pax.map(t => `<li>${ic(as[t.key].seat === 'WC1' ? 'wheelchair-space' : 'seat')}<span><b>${esc(t.label)}</b>: ${s7SeatText(cfg, as[t.key])}${as[t.key].by === 'you' ? ' <span class="ads-lock">You chose</span>' : ''}</span></li>`).join('');

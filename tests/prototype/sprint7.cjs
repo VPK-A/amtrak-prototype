@@ -25,7 +25,7 @@ const FILE = 'file://' + path.resolve(__dirname, '../../prototypes/sprint4/index
   await open('returning'); await find();
   await click('[data-trip="t4"] [data-a="s5-trip-open"]'); await w(2000); await click('#s5d-services'); await w(300);
   let t = await txt();
-  ok(/Amenities Wifi/.test(t) && /Add-ons Small pets in carriers/.test(t) && /Carry-on bicycle/.test(t), 'NMA-1092 AC1: Trip details lists amenities and the add-ons offered, each with a line');
+  ok(/Amenities Wi-Fi/.test(t) && /Add-ons Small pets in carriers/.test(t) && /Carry-on bicycle/.test(t), 'NMA-1092 AC1: Trip details lists amenities and the add-ons offered, each with a line');
   await click('[data-a="back"]'); await w(400);
   await click('[data-trip="t10"] [data-a="s5-trip-open"]'); await w(2000); await click('#s5d-services'); await w(300);
   t = await txt();

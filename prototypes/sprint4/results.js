@@ -80,8 +80,8 @@ const s5Net = (b, p, cls) => { const d = s5Disc(b); return d && p != null && cls
 const s5Strike = (b, p, cls) => { const n = s5Net(b, p, cls); return n !== p ? `<s class="s5-was s5-strike"><span class="ads-sr-only">Was </span>${s5Price(b, p)}</s> <span class="s5-netp"><span class="ads-sr-only">Now </span>${s5Price(b, n)}</span>` : s5Price(b, p); };
 // Discount pricing by traveler type (prototype control “Strikethrough by traveler type”). Rates by class, from the
 // passenger type matrix: lap infants ride free in a seat class; Child 2–12 (and an infant in their own seat, at the child
-// fare) 50% Coach and Acela Business, 10% non-Acela Business and Acela First, 5% Private rooms, 100% Coach on Amtrak
-// Cascades; Youth 13–15 100% Coach on Cascades only; Senior 10% seats (50% Coach on the Downeaster), 5% Private rooms;
+// fare) 50% Coach and Acela Business, 10% non-Acela Business and Acela First, 5% Private Rooms, 100% Coach on Amtrak
+// Cascades; Youth 13–15 100% Coach on Cascades only; Senior 10% seats (50% Coach on the Downeaster), 5% Private Rooms;
 // Adult and Young adult none. Military, RPA, PWD and Companion aren't in the matrix: the prototype's sample 10% on
 // seats and nothing on rooms (to confirm). Rooms: each eligible traveler takes their rate off ONE room's price, not the
 // party total (1 adult + 1 child in a $1,794 Bedroom: 5% rounds up to $90 off; 2 adults + 2 children in a $1,794 Family Room:
@@ -177,14 +177,14 @@ const S5_EXP = {
   Coach: { seat: 'Reclining seat, no middle seat', short: 'Reclining seat', legroom: 'Generous legroom', food: 'Café car, for purchase', lounge: 'Not included', bags: '2 carry-on and 2 checked bags', board: 'Standard boarding', points: '2 points per $1', icons: ['seat', 'wifi', 'cafe'] },
   Business: { seat: 'Wider leather seat, reserved', short: 'Leather seat', legroom: 'Extra legroom', food: 'Free non-alcoholic drinks', lounge: 'Not included', bags: '2 carry-on and 2 checked bags', board: 'Standard boarding', points: '3 points per $1', icons: ['seat', 'wifi', 'cafe'] },
   First: { seat: 'Wide leather seat, 1-2 layout', short: 'Wide seat, 1-2 layout', legroom: 'Most legroom', food: 'At-seat meal service', lounge: 'Club lounge before you board', bags: '2 carry-on and 2 checked bags', board: 'Priority boarding', points: '3 points per $1', icons: ['seat', 'cafe', 'lounge'] },
-  Rooms: { seat: 'Private room; seats become beds', short: 'Private room, beds', legroom: 'Private space', food: 'Meals in the dining car included', lounge: 'Lounge access and an attendant', bags: '2 carry-on and 2 checked bags', board: 'Priority boarding at select stations', points: '3 points per $1', icons: ['bedroom', 'lounge', 'cafe'] }
+  Rooms: { seat: 'Private Room; seats become beds', short: 'Private Room, beds', legroom: 'Private space', food: 'Meals in the dining car included', lounge: 'Lounge access and an attendant', bags: '2 carry-on and 2 checked bags', board: 'Priority boarding at select stations', points: '3 points per $1', icons: ['bedroom', 'lounge', 'cafe'] }
 };
 // Only features that differ by class are compared; Wi-Fi and bags are the same in every class, so they're a footnote.
 const S5_EXP_ROWS = [['seat', 'seat', 'Seat'], ['legroom', 'person', 'Legroom'], ['food', 'cafe', 'Food and drink'], ['lounge', 'lounge', 'Lounge'], ['board', 'gate', 'Boarding'], ['points', 'star', 'Guest Rewards']];
 // NMA-756 (approved 2026-12-03, Sprint 6): class of service comparison, reachable from results for every traveler type,
 // in dollars or points, and offline. Content is static and comes from the content source; classes on these trains are marked.
 // Layout: Figma "Compare classes" drawer (1322:304876): one tab per class, a photo, a short description, a bordered list of
-// what the class offers, and the refund policy link. Private room adds a room type select above the photo.
+// what the class offers, and the refund policy link. Private Room adds a room type select above the photo.
 const S5_CMP_IMG = { Coach: '__IMG_CLS_COACH__', roomette: '__IMG_CLS_ROOMETTE__' };
 const S5_CMP_COPY = {
   Coach: 'Coach class offers wide, reclining seats with no middle seat and plenty of legroom, along with at-seat lighting, tray tables, and power outlets. Available on all Amtrak trains, it also includes onboard restrooms, with some routes featuring fixed forward and backward seating.',
@@ -195,9 +195,9 @@ const S5_CMP_COPY = {
   family: 'Family Rooms span the width of the car, with windows on both sides and beds for two adults and two children.',
   accessible: 'Accessible Bedrooms are on the lower level, with room to turn a wheelchair and a private restroom and shower designed for wheelchair access.'
 };
-const S5_CMP_ROOM_ALL = [['lounge', 'Lounge access available at select stations'], ['bedroom', 'Upgraded bedding, pillows, towels & linens'], ['cafe', 'Complimentary meals'], ['attendant', 'First Class attendant onboard']]; // the four in the Sprint 5 gallery (CC.4)
+const S5_CMP_ROOM_ALL = [['lounge', 'Lounge access available at select stations'], ['bedroom', 'Upgraded bedding, pillows, towels & linens'], ['cafe', 'Complimentary meals'], ['attendant', 'First Class attendant on board']]; // the four in the Sprint 5 gallery (CC.4)
 const S5_CMP_CAPT = { Coach: 'Coach seats on Northeast Regional trains.', Business: 'Business seats on Northeast Regional trains.', First: 'First class seats on Acela trains.', roomette: 'Roomette on California Zephyr trains.' };
-const S5_CMP_TABS = [['Coach', 'Coach'], ['Business', 'Business'], ['First', 'First'], ['Rooms', 'Private room']];
+const S5_CMP_TABS = [['Coach', 'Coach'], ['Business', 'Business'], ['First', 'First'], ['Rooms', 'Private Room']];
 A['s5-cmp-tab'] = t => { s5().cmpTab = t.dataset.v; pendingFocus = `#s5cmp-${t.dataset.v}`; render(); };
 A['s5-cmp-step'] = t => { s5().cmpAt = [t.dataset.k, +t.dataset.i]; pendingFocus = `[data-a="s5-cmp-step"]:not([disabled])`; render(); };
 A['s5-cmp-room'] = t => { s5().cmpRoom = t.value; pendingFocus = '#s5cmp-room'; render(); };
@@ -208,7 +208,7 @@ INFO['s5-classes'] = { title: 'Compare classes', body: () => {
   const rk = S5_ROOM_TYPES[st.cmpRoom] ? st.cmpRoom : 'roomette', room = S5_ROOM_TYPES[rk], e = S5_EXP[tab];
   const li = ([i, l]) => `<li class="s5-cx__li">${ic(i)}<span>${l}</span></li>`;
   // Sprint 5 gallery CC.1 to CC.4 (853:66081, 895:43224, 895:44137, 853:66126): a photo carousel with its caption and a
-  // 1/3 stepper, the description, then the bordered list. Private room: the carousel first, then one card with the room
+  // 1/3 stepper, the description, then the bordered list. Private Room: the carousel first, then one card with the room
   // type select, its description, what the room has, and what every private room includes.
   const mk = tab === 'Rooms' ? rk : tab, N = 3, slide = st.cmpAt && st.cmpAt[0] === mk ? Math.min(N - 1, Math.max(0, st.cmpAt[1])) : 0;
   const alt = `${tab === 'Rooms' ? room.name : s5ClsName(tab) + ' class'} interior`;
@@ -218,8 +218,8 @@ INFO['s5-classes'] = { title: 'Compare classes', body: () => {
   const tabs = `<div class="ads-tabs ads-tabs--fill s5-cx__tabs" role="tablist" aria-label="Class of service">${S5_CMP_TABS.map(([k, l]) => `<button class="ads-tab" type="button" role="tab" id="s5cmp-${k}" aria-selected="${tab === k}" aria-controls="s5cmp-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-cmp-tab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const clsRows = tab === 'Coach' ? [['seat', 'No middle seat and plenty of legroom'], ['shower', 'Shared restroom & shower facilities'], ['agr-rewards', '2 points per dollar']] : tab === 'Rooms' ? [] : [['seat', `${e.seat}; ${e.legroom.toLowerCase()}`], ['cafe', e.food], ...(e.lounge === 'Not included' ? [] : [['lounge', e.lounge]]), ['gate', e.board], ['agr-rewards', e.points.replace('per $1', 'per dollar')]];
   const body = tab === 'Rooms'
-    ? `${media}<div class="s5-cx__card s5-cx__card--room"><div class="s5-cx__sel"><label class="s5-cx__lab" for="s5cmp-room">Room type</label><span class="s5-cx__field"><select id="s5cmp-room" data-ch="s5-cmp-room">${Object.entries(S5_ROOM_TYPES).map(([k, x]) => `<option value="${k}"${k === rk ? ' selected' : ''}>${x.name}</option>`).join('')}</select>${ic('chevron-down')}</span></div><p class="s5-cx__copy">${S5_CMP_COPY[rk]}</p><div class="s5-cx__rinfo"><ul class="s5-cx__list">${li(['people', room.cap])}${room.feats.map(li).join('')}</ul><div class="s5-cx__grp"><p class="s5-cx__cap">All Private room amenities</p><ul class="s5-cx__list">${S5_CMP_ROOM_ALL.map(li).join('')}</ul></div></div></div>`
-    : `${media}<p class="s5-cx__copy">${S5_CMP_COPY[tab]}</p><div class="s5-cx__card s5-cx__card--cls"><ul class="s5-cx__list">${clsRows.map(li).join('')}</ul><dl class="s5-cx__data"><dt>What’s included</dt><dd>${tab === 'Coach' ? 'At-seat lighting, tray table, outlet' : 'Free Wi-Fi, 2 carry-on and 2 checked bags'}</dd></dl></div>`;
+    ? `${media}<div class="s5-cx__card s5-cx__card--room"><div class="s5-cx__sel"><label class="s5-cx__lab" for="s5cmp-room">Room type</label><span class="s5-cx__field"><select id="s5cmp-room" data-ch="s5-cmp-room">${Object.entries(S5_ROOM_TYPES).map(([k, x]) => `<option value="${k}"${k === rk ? ' selected' : ''}>${x.name}</option>`).join('')}</select>${ic('chevron-down')}</span></div><p class="s5-cx__copy">${S5_CMP_COPY[rk]}</p><div class="s5-cx__rinfo"><ul class="s5-cx__list">${li(['people', room.cap])}${room.feats.map(li).join('')}</ul><div class="s5-cx__grp"><p class="s5-cx__cap">All Private Room amenities</p><ul class="s5-cx__list">${S5_CMP_ROOM_ALL.map(li).join('')}</ul></div></div></div>`
+    : `${media}<p class="s5-cx__copy">${S5_CMP_COPY[tab]}</p><div class="s5-cx__card s5-cx__card--cls"><ul class="s5-cx__list">${clsRows.map(li).join('')}</ul><dl class="s5-cx__data"><dt>What’s included</dt><dd>${tab === 'Coach' ? 'At-seat lighting, tray table and outlet' : 'Free Wi-Fi, 2 carry-on and 2 checked bags'}</dd></dl></div>`;
   return `<div class="s5-cx">${tabs}<div class="s5-cx__panel" id="s5cmp-panel" role="tabpanel" aria-labelledby="s5cmp-${tab}">${body}<button class="ads-link linkbtn s5-cx__link" type="button" data-a="info-push" data-topic="s5-refund">Refund policy</button></div></div>${snote('NMA-756 Service class comparison (approved 2026-12-03, Sprint 6) replaces the cancelled NMA-1169. Reached from results in every concept (Compare classes), for every traveler type, in dollars or points; works offline. Layout follows the Figma drawer (1322:304876): a tab per class instead of the earlier table. Content is static: every class Amtrak offers has a tab, and a class that isn’t on these trains says so. Photos exist for Coach and Roomette only; the others show a placeholder until the content source supplies them. Open: where Bundles fit (the story says they combine classes and aren’t a class).')}`; } };
 document.addEventListener('change', e => { if (e.target && e.target.id === 's5cmp-room') A['s5-cmp-room'](e.target); });
 INFO['s5-refund'] = { title: 'Refund policy', body: () => `<div class="s5-cx s5-cx--text"><p class="s5-cx__copy">Refunds depend on the fare type you choose, not on the class of service. Fare types and their change and refund rules are compared when you choose a fare.</p><p class="info-draft">Sample content. The policy text comes from the content source.</p></div>` };
@@ -357,7 +357,7 @@ INFO['s5-fares'] = { title: 'Compare fare types', body: () => {
     <p class="ads-body-small"><b>Which fares you’ll see:</b> reserved Coach and Business offer Value, Flex and Flex+. Unreserved Coach offers Flex. Sale is added when a trip and class have a sale fare.</p>
     <p class="info-draft">Sample content from the fare-type definitions. Bag fees and seat-choice prices come from the content source.</p>${snote('NMA-1097 Fare types awareness (Sprint 6, updated 2026-12-03): the entry point is now Choose a fare (the Accommodations screen), not search results, so results no longer link here. Regular and corporate travelers only: Pass Rider fares are unique, so Pass Riders don’t see it. Content comes from the back end, is static (the same for every route, as on the website) and works offline. Fare types follow the definitions for Coach Reserved (all routes and Cascades), Business and Coach Unreserved; First and private rooms aren’t in them yet. Open (2026-12-02 comment): whether fare comparison changes with the new Bundles approach.')}`; } };
 // NMA-1140 AC#2: Employee Leisure Pass fare rules (content comes from AEM; these are the rules in the story)
-const S5_PR_RULES = [['Coach', '20% discount; fully refundable', 'Fully refundable'], ['Business (non-Acela)', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Private rooms', '20% discount; refundable with a $25 cancellation fee', '$25 fee; non-refundable'], ['Acela Business', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Acela First', '20% discount; refundable with a $40 cancellation fee', '$40 fee; non-refundable']];
+const S5_PR_RULES = [['Coach', '20% discount; fully refundable', 'Fully refundable'], ['Business (non-Acela)', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Private Rooms', '20% discount; refundable with a $25 cancellation fee', '$25 fee; non-refundable'], ['Acela Business', '20% discount; refundable with a $10 cancellation fee', '$10 fee; non-refundable'], ['Acela First', '20% discount; refundable with a $40 cancellation fee', '$40 fee; non-refundable']];
 const S5_PR_LATE = { Business: 10, Rooms: 25, First: 40 };
 INFO['s5-prpolicy'] = { title: 'Pass Rider pricing', body: () => `<h3 class="s5-prh">Leisure travel</h3><p class="s5-prp">Prices shown are retail fares. Your Pass Rider discount is applied when you choose a fare. Within 1 hour of departure, the discounted Pass Rider fare is shown instead.</p><p class="s5-prp">Child and disability discounts are applied on top of your Pass Rider discount.</p><div class="s5-prt" role="table" aria-label="Leisure pass fare rules"><div role="row" class="s5-prt__r s5-prt__r--h"><span role="columnheader">Class</span><span role="columnheader">More than 1 hour before departure</span><span role="columnheader">1 hour or less before departure</span></div>${S5_PR_RULES.map(([c, a, z]) => `<div role="row" class="s5-prt__r"><span role="rowheader">${c}</span><span role="cell">${a}</span><span role="cell">${z}</span></div>`).join('')}</div><h3 class="s5-prh">Business travel</h3><p class="s5-prp">Every class you can book shows $0. On Acela, Business class is available, First class isn’t.</p><p class="info-draft">Sample policy. The policy text comes from the content source (AEM).</p>${snote('NMA-1140 (Ready for Design): classes offered and Pass Rider prices come from the back end; the app shows what’s returned. Auto Train restrictions are NMA-1016. Leisure discount details on results are NMA-764 (grooming). Testing can’t finish before Jan 18; design and build are in Sprint 5.')}` };
 INFO['s5-border'] = { title: 'Crossing the U.S.–Canada border', body: () => `<p class="s5-ih"><b>Before you book</b></p><p>Every traveler needs a valid passport or other approved travel document. Enter each traveler’s name exactly as it appears on that document.</p><p class="s5-ih"><b>At the border</b></p><p>Customs and immigration officers board the train or meet it at the station. Inspections can add time to your trip.</p><p class="s5-ih"><b>Who can cross</b></p><p>Entry rules depend on your citizenship and travel history. Check that every traveler is eligible to enter before you book.</p><p class="s5-ih"><b>When you arrive</b></p><p>Stay in your seat with your documents ready until officers clear the train. Some travelers are asked for a second, more detailed screening, which can take longer.</p><p class="s5-ih"><b>Good to know</b></p><p>Arrive at least 60 minutes before departure. Children traveling without both parents may need a consent letter.</p><p class="info-draft">Sample content. Requirements come from the content source.</p>${snote('NMA-1095: shown only when the trip crosses the U.S.–Canada border. Content is configurable and available offline.')}` };
@@ -425,7 +425,7 @@ function s5Details(id) {
   const b = D().booking, leg = s5Leg(), r = s5Trips(b, leg), t = r.list.find(x => x.id === id); if (!t) return { title: 'Trip details', body: () => '' };
   const tab = s5().dtab || 'route', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
   const am = S5_AMENITIES.filter(([, , , rooms]) => !rooms || 'Rooms' in t.cls);
-  const services = `<p>${s5s6('NMA-1092')}</p><div class="ads-summary s5-dsum"><p class="ads-summary__title s5-dsum__name">${ic(S5_SVC[t.svc][0])}${esc(t.name)} ${t.num}</p><p class="s5-dsum__icons" aria-hidden="true">${am.map(([i]) => ic(i)).join('')}</p><p class="s5-dsum__cls">${S5_CLASS_ORDER.filter(k => k in t.cls).map(k => k === 'Rooms' ? 'Private rooms' : k).join(', ')}</p></div>
+  const services = `<p>${s5s6('NMA-1092')}</p><div class="ads-summary s5-dsum"><p class="ads-summary__title s5-dsum__name">${ic(S5_SVC[t.svc][0])}${esc(t.name)} ${t.num}</p><p class="s5-dsum__icons" aria-hidden="true">${am.map(([i]) => ic(i)).join('')}</p><p class="s5-dsum__cls">${S5_CLASS_ORDER.filter(k => k in t.cls).map(k => k === 'Rooms' ? 'Private Rooms' : k).join(', ')}</p></div>
     <h3 class="ads-group__title s5-dsec">Amenities and add-ons</h3><div class="s5-amen">${am.map(([i, n, d]) => `<details class="ads-accordion ads-accordion--sm"><summary><span class="s5-amen__label">${ic(i)}${n}</span>${ic('chevron-down')}</summary><div class="ads-accordion__panel"><p>${d}</p></div></details>`).join('')}</div>`;
   // NMA-1093: collapsed by default (first and last stop of each segment); expand to every stop. Nonstop trains say so.
   // Multi-segment trips list each segment, with the connection between them; self-transfers explain the change of station.
@@ -487,7 +487,7 @@ function s5Parts(t, r, b, ctx) {
     from = `<span class="s5-from__lab">From</span><b class="s5-from__amt">${s5CardShow(b, t, r, k0)}</b><span class="s5-from__unit">${k0 === 'Rooms' ? `for ${s5Plural(s5RoomsFor(b, 'roomette'), 'room')}` : 'per traveler'}</span>`;
   }
   const cls = S5_CLASS_ORDER.filter(k => k in t.cls).map(k => {
-    const p = t.cls[k], name = k === 'Rooms' ? 'Private rooms' : k, off = p == null || canceled;
+    const p = t.cls[k], name = k === 'Rooms' ? 'Private Rooms' : k, off = p == null || canceled;
     const price = canceled ? 'Not available' : p == null ? 'Sold out' : it === 'pr' ? (b.prType === 'business' ? '$0' : s5Cents(p)) : `${k === 'Rooms' ? 'from ' : ''}${s5CardShow(b, t, r, k)}`; // NMA-1138 → NMA-1096: multi-segment priced like single-segment
     const sale = !off && ctx.sale && t.sale.includes(k), left = !off && t.left[k];
     return s5ClassNames(`<button class="ads-btn ads-btn--secondary s5-class" type="button" data-a="s5-fare" data-trip="${t.id}" data-cls="${k}" ${off ? 'disabled' : ''} aria-label="${name}, ${price.replace(/<[^>]+>/g, '')}${s5Net(b, p, k) !== p ? ` with ${s5Disc(b).label}` : ''}${sale ? ', sale fare available' : ''}${left ? `, ${s5Left(k, left).toLowerCase()}` : ''}${off ? '' : `. See ${name} fares on ${esc(t.name)} ${t.num}`}"><span class="s5-class__name">${name}</span><span class="s5-class__price">${price}</span>${sale && !s5rev() ? '<span class="s5-class__sale">Sale fare available</span>' : ''}${left ? `<span class="s5-class__left">${s5Left(k, left)}</span>` : ''}</button>`);
@@ -540,7 +540,7 @@ function s5FigMore(t, r) {
     const note = V().net === 'offline' ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>These are the last times we received. They might not be up to date.</span></p>` : delayed ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>This train is running ${t.delay} minutes late.</span></p>` : '';
     panel = `<div class="s5fr-wrap">${note}${xb}${rows}<p class="s5fr__tot">Total trip time: ${s5dur(t.dur)}</p></div>`;
   }
-  return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
+  return `<div class="s5f__more" id="s5f-more-${t.id}"><h4 class="s5f__sumh">Service summary</h4><ul class="s5f__sum">${sum}</ul><div class="ads-tabs ads-tabs--fill" role="tablist" aria-label="Trip details">${tb('route', 'Route details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5f__panel">${panel}</div></div>`;
 }
 // Class buttons as the Figma card draws them: "from" before each price, the Sale tag in the corner, seats left as sent
 // Each class button is named by its visible text; the discount and what the button does follow as hidden text
@@ -551,7 +551,7 @@ const s5ClassNames = html => html.replace(/(<button class="[^"]*\bs5-class\b[^"]
 });
 function s5kClasses(x) {
   return s5ClassNames(x.classes.replace(/<span class="s5-class__price">([\s\S]*?)<\/span>(?=<span class="s5-class__sale"|<span class="s5-class__left"|<\/button>)/g, (m, inner) => { if (/^(Sold out|Not available)$/.test(inner)) return m; const v = inner.replace(/^from /, ''), was = (v.match(/^<s [\s\S]*?<\/s> /) || [''])[0]; return `<span class="s5-class__price${was ? ' s5-class__price--disc' : ''}"><span class="s5-class__from">from </span>${was ? was.replace('<s class="s5-was', '<s class="s5-was s5-class__was') : ''}<span class="s5-class__amt">${v.slice(was.length)}</span></span>`; })
-    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+) (?:seat|room)s? left at this price</g, '>$1 left at this price<').replace(/(<span class="s5-class__name">)Private rooms</g, '$1Private room<'));
+    .replace(/>Sale fare available</g, '>Sale<').replace(/>Only (\d+) (?:seat|room)s? left at this price</g, '>$1 left at this price<').replace(/(<span class="s5-class__name">)Private Rooms</g, '$1Private Room<'));
 }
 // What every card on a results list shares (badges, sale, discounts)
 function s5Ctx(b, all) {
@@ -596,7 +596,7 @@ function s5TripRoute(t, r) {
 }
 // Trip details, Amenities tab. Sprint 5 gallery TD.2 (883:42267): a list, each amenity with its icon, name and one line.
 // The four amenities and their wording are the gallery's sample content; the real list comes per train from the content source.
-const S5_TD_AMEN = [['wifi', 'Wifi', 'Check email and browse the web with free WiFi.'], ['cafe-menu', 'Traditional dining', 'Enjoy chef-prepared meals in the Dining Car.'], ['cafe', 'Cafe service', 'Stop by the Cafe to buy a meal, snack or drink.'], ['luggage', 'Checked baggage', 'Check up to two bags for free at select stations.']];
+const S5_TD_AMEN = [['wifi', 'Wi-Fi', 'Check email and browse the web with free Wi-Fi.'], ['cafe-menu', 'Traditional dining', 'Enjoy chef-prepared meals in the Dining Car.'], ['cafe', 'Café service', 'Stop by the Café to buy a meal, snack or drink.'], ['luggage', 'Checked baggage', 'Check up to two bags for free at select stations.']];
 function s5TripAmenities(t, r) {
   const multi = t.segs > 1;
   const segs = multi ? s5Segs(t, r) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train' }];
@@ -625,16 +625,16 @@ SCR.s5trip = (r, ri) => {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
-  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
+  const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Canceled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
-  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}</span>` : ''}${t.self && !s5rev() ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} transfer${t.segs > 2 ? 's' : ''}</span>` : ''}${t.self && !s5rev() ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
   const tab = s5().dtab === 'services' ? 'services' : 'route', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
   const noteTxt = it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : b.pay === 'points' && ['standard', 'personal'].includes(it) ? 'Prices in points, per traveler, one way' : 'Seat prices are per traveler, one way';
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
   return Object.assign(base, { foot,
     body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
-      <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route Details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel" tabindex="0">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
+      <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel" tabindex="0">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
 };
 function s5C2Card(t, r, b, ctx, x) {
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity, exp = s5v() === 'f1', open = false;
@@ -650,17 +650,17 @@ function s5C2Card(t, r, b, ctx, x) {
   // Design decision (Sprint 5 page SR.30, SR.31; 23 December 2026): a canceled trip, or one with every class sold out, shows its
   // status in the header where the Details link sits, and does not open Trip details. NMA-1093 BR2 needs the matching rewrite.
   const off = exp && (x.canceled || soldOut);
-  const head = off ? `<div class="s5k__head s5k__head--page s5k__head--off">${names}<span class="ads-sr-only">, ${svc[1]}. </span><span class="s5k__hstatus s5k__status--${x.canceled ? 'error' : 'info'}">${x.canceled ? 'Cancelled' : 'Sold out'}</span></div>`
+  const head = off ? `<div class="s5k__head s5k__head--page s5k__head--off">${names}<span class="ads-sr-only">, ${svc[1]}. </span><span class="s5k__hstatus s5k__status--${x.canceled ? 'error' : 'info'}">${x.canceled ? 'Canceled' : 'Sold out'}</span></div>`
     : exp ? `<button class="s5k__head s5k__head--page" type="button" data-a="s5-trip-open" data-trip="${t.id}">${names}<span class="ads-sr-only">, ${svc[1]}. </span><span class="s5k__details"><span class="s5k__dt"><span class="ads-sr-only">Trip </span>Details</span>${ic('chevron-right', 'ads-icon--sm')}</span></button>`
     : `<button class="s5k__head s5-details" type="button" data-a="info" data-topic="s5-trip:${t.id}" data-k="s5t-${t.id}" aria-label="${sr}. Trip details">${names}</button>`;
   // Master screen (Figma 538:27680): the badges read as one line (Lowest fare • Fastest • New train) with the status at its end
   // Figma 836:30665 (2 Dec 2026): no Lowest fare, Fastest or New train line on the card; the status stays
   const badges = exp ? [] : [...x.tags.matchAll(/>([^<]+)<\/span>/g)].map(m => m[1]).filter(l => l !== 'Sale').map(l => l === 'Fastest trip' ? 'Fastest' : l);
-  const statusTxt = off ? '' : x.canceled ? '<span class="s5k__status s5k__status--error">Cancelled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
+  const statusTxt = off ? '' : x.canceled ? '<span class="s5k__status s5k__status--error">Canceled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
   const discRow = exp && x.disc && !x.canceled && !soldOut ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount will be applied to cart: ${esc(x.disc.replace(/<button[\s\S]*$/, '').replace(/<[^>]+>/g, ' ').replace(/Discount pricing/, '').replace(/\s+/g, ' ').trim())}. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount will be applied to cart</span></button>` : '';
   const status = discRow ? `<div class="s5k__tags">${discRow}${statusTxt}</div>` : badges.length || statusTxt ? `<p class="s5k__tags">${badges.length ? `<span class="s5k__badges">${badges.map((l, i) => `<span>${i ? '<span aria-hidden="true">• </span>' : ''}${l}${l === 'Fastest' ? '<span class="ads-sr-only"> trip</span>' : ''}</span>`).join('')}</span>` : ''}${statusTxt}</p>` : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${(exp ? s5tpDate : s5kDate)(addDays(r.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
-  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi && !exp ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} Transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}${exp && t.self && !s5rev() ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
+  const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow${multi && !exp ? ' s5k__arrow--dash' : ''}" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi || !exp ? `<span class="s5k__type">${multi ? `${t.segs - 1} transfer${t.segs > 2 ? 's' : ''}` : 'Direct trip'}${t.days ? '<span class="ads-sr-only">, overnight</span>' : ''}</span>` : `<span class="ads-sr-only">Direct trip${t.days ? ', overnight' : ''}</span>`}${exp && t.self && !s5rev() ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
   const extra = x.flags.replace(/<[^>]+>/g, '|').split('|').filter(l => l && l !== 'Overnight');
   // Class buttons: "from" before each price, the Sale tag in the corner, and the seats left as the back end sends them
   const classes = s5kClasses(x);
@@ -837,7 +837,7 @@ SCR.handoff = (r, ri) => {
     if (figV === 'f1') {
       // Edit goes back to the completed Fare Finder; Compare classes and Sort & filter sit in a band under the header
       trail = S5_CLOSE_BTN;
-      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and Filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and Filter${nf ? ` (${nf})` : ''}</button>` : '';
+      const sf = many ? `<button class="ads-link linkbtn s5fh__link" type="button" data-a="s5-sf-open" aria-haspopup="dialog" aria-label="Sort and filter${nf ? ` (${nf}), ${nf} filter${nf === 1 ? '' : 's'} on` : ''}">Sort and filter${nf ? ` (${nf})` : ''}</button>` : '';
       figTools = `<div class="s5fh"><button class="ads-link linkbtn s5fh__link" type="button" data-a="info" data-topic="s5-classes" data-k="s5-classes">Compare classes</button>${sf}</div>${pay ? `<div class="s5c s5c--pay">${pay}</div>` : ''}${note}`;
     } else {
       const chips = [...f.tod.map(v => ['tod', v, S5_TOD.find(y => y[0] === v)[1]]), ...f.route.map(v => ['route', v, v]), ...f.cls.map(v => ['cls', v, s5ClsName(v)]), ...f.add.map(v => ['add', v, v])];
@@ -919,7 +919,7 @@ const s5Kind = tr => tr && tr.unreserved ? 'unreserved' : tr && /Cascades/.test(
 // The Sale badge on a trip or class means a Sale fare is one of the choices there.
 // Which fare types a class offers: reserved Coach (all routes, Cascades included) and Business offer Value, Flex and
 // Flex+, plus Sale when there's a sale. Unreserved Coach offers Flex only, plus Sale when there's a sale. The first
-// fare is the class's lowest price (the price on the card); the others sit above it. Private rooms have the same fares as
+// fare is the class's lowest price (the price on the card); the others sit above it. Private Rooms have the same fares as
 // seats (Figma 1142:86696; NMA-1715 AC#4). First isn't in the fare-type definitions, so it keeps Flex for now.
 function s5Fares(cls, base, sale, kind) {
   const step = cls === 'Rooms' ? 60 : cls === 'Business' ? 18 : 10, up = Math.round(base * 0.15) + 5;
@@ -932,7 +932,7 @@ function s5Fares(cls, base, sale, kind) {
 const s5Fid = n => n.replace(/\+/g, 'Plus').replace(/\s/g, '');
 // A room's Sale fare comes back for its room type (roomSale), so the tag sits on that room and not on the class
 const s5SaleOn = (b, tr, cls, rtype) => intentOf(b) !== 'pr' && tr.cls[cls] != null && (cls === 'Rooms' ? String(rtype || 'roomette').split('+').every(k => (tr.roomSale || []).includes(k)) : tr.sale.includes(cls));
-const s5ClsName = k => k === 'Rooms' ? 'Private rooms' : k;
+const s5ClsName = k => k === 'Rooms' ? 'Private Rooms' : k;
 // NMA-762: the urgency message and count come from the back end, for one class at its displayed fare (seats or rooms)
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
@@ -960,14 +960,14 @@ function s5Segs(t, res) {
 // Party size rules (NMA-611, NMA-1096, NMA-1098): seats are priced per traveler; a private room holds up to 2
 // travelers, so a party needs one room for every 2 travelers who take a seat (lap infants share). A room's price is
 // for the room, so a party's room total is the room price times the rooms it needs.
-// Private room types (current site): choose the room first, then the fare type. Prices are per room; a Bedroom and a
+// Private Room types (current site): choose the room first, then the fare type. Prices are per room; a Bedroom and a
 // Family Room cost more than a Roomette (sample multipliers; the back end prices each type).
 const S5_ROOM_TYPES = {
   roomette: { name: 'Roomette', mult: 1, cap: 'Fits 2 adults', feats: [['shower', 'Shared restroom & shower facilities']] },
-  bedroom: { name: 'Bedroom', mult: 2.6, cap: 'Fits 2 adults', feats: [['bedroom', '2x space of a Roomette'], ['shower', 'Private in-room sink, restroom, & shower']] },
+  bedroom: { name: 'Bedroom', mult: 2.6, cap: 'Fits 2 adults', feats: [['bedroom', 'Twice the space of a Roomette'], ['shower', 'Private in-room sink, restroom & shower']] },
   // NMA-1715 AC#8: returned only when it can be offered (a traveler with a disability, or within 24 hours of departure)
-  accessible: { name: 'Accessible Bedroom', mult: 2.6, cap: 'Fits 2 adults', feats: [['wheelchair-space', 'Ample space for wheelchair'], ['toilet', 'Accessible in-room sink and restroom']] },
-  family: { name: 'Family Room', mult: 1.9, cap: 'Fits 2 adults, 2 children', feats: [['bedroom', 'Spans width of the car'], ['shower', 'Shared restroom & shower facilities']] }
+  accessible: { name: 'Accessible Bedroom', mult: 2.6, cap: 'Fits 2 adults', feats: [['wheelchair-space', 'Ample space for a wheelchair'], ['toilet', 'Accessible in-room sink and restroom']] },
+  family: { name: 'Family Room', mult: 1.9, cap: 'Fits 2 adults, 2 children', feats: [['bedroom', 'Spans the width of the car'], ['shower', 'Shared restroom & shower facilities']] }
 };
 // Rooms a party needs: Roomettes and Bedrooms hold up to 2 travelers who take a seat (lap infants share); a Family Room
 // holds up to 2 adults and 2 children.
@@ -990,7 +990,7 @@ const s5RoomName = (type, x) => { const nm = S5_ROOM_TYPES[type || 'roomette'].n
 // Combinations for the class tapped on the card, priced for the whole party: each segment costs its share of the
 // trip at that segment's class (seats × travelers, rooms × rooms needed). The cheapest one is the card's price.
 // Sentence case (user, December 29, 2026): "Coach bundle", "Accessible bedroom bundle", "Roomette & bedroom bundle"
-const s5BunTitle = c => { const x = `${[...new Set(c.segs.map(s => s.cls === 'Rooms' ? S5_ROOM_TYPES[s.rt].name : s5ClsName(s.cls)))].join(' & ')} bundle`; return x[0] + x.slice(1).toLowerCase(); };
+const s5BunTitle = c => { const x = `${[...new Set(c.segs.map(s => s.cls === 'Rooms' ? S5_ROOM_TYPES[s.rt].name : s5ClsName(s.cls)))].join(' & ')} bundle`; return x; }; // room names are Amtrak product names, so they keep their capitals (amtrak.com/bedrooms; user, 2026-12-30)
 function s5Combos(t, res, k, b, rtype) {
   b = b || D().booking; rtype = rtype || 'roomette';
   const segs = s5Segs(t, res), on = segs.filter(s => s.offers.includes(k));

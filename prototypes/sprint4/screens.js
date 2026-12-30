@@ -1134,7 +1134,7 @@ A['ed-clear'] = (t, ri) => { const r = edRoute(ri), d = r.u.d || {};
 // Which route an editor action targets: a pushed editor, or V3's inline editor inside Profile
 function edRoute(ri) { const r = routeAt(ri); return r && r.s === 'profile' ? r.u.edit : r; }
 A['edit-inline-cancel'] = (t, ri) => { const r = routeAt(ri), f = r.u.inline; r.u.inline = null; r.u.edit = null; pendingFocus = `[data-k="row-${f}"]`; render(); };
-A['cancel-busy-inline'] = (t, ri) => { const er = edRoute(ri); er.u.busy = null; er.u.alert = { kind: 'custom', tone: 'info', title: 'Cancelled', text: 'Nothing was saved. Your entries are kept.' }; render(); };
+A['cancel-busy-inline'] = (t, ri) => { const er = edRoute(ri); er.u.busy = null; er.u.alert = { kind: 'custom', tone: 'info', title: 'Canceled', text: 'Nothing was saved. Your entries are kept.' }; render(); };
 A['edit-save'] = (t, ri) => {
   const er = edRoute(ri), o = EDITORS[er.p.field](er, ri, er !== routeAt(ri));
   if (o.unchanged) { er.u.dirty = false; if (er === routeAt(ri)) { popTo(+ri - 1); pendingFocus = `[data-k="row-${er.p.field}"]`; render(); } else A['edit-inline-cancel'](t, ri); return; } // nothing to save
