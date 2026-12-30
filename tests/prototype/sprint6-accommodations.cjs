@@ -133,7 +133,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open(); await find(); await cls('t7', 'Rooms');
   let rt = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-room')].map(o => [o.querySelector('input').dataset.v, o.querySelector('input').disabled, o.innerText.replace(/\s+/g, ' ')]));
   ok(rt.map(x => x[0]).join() === 'roomette,bedroom,family' && rt[2][1] && /Sold out/.test(rt[2][2]), 'AC#1/AC#2 room types; a sold-out type shows Sold out and can’t be chosen');
-  ok(!/left at this price/.test(rt.map(x => x[2]).join(' ')) && /1 left at this price/.test(await p.locator(L + '.s6-cos').innerText()), 'AC#2 low inventory shows on the class, not on a room type (user, December 29, 2026)');
+  ok(/^Roomette ?1 left/.test(rt[0][2]) && !/left/.test(rt[1][2] + rt[2][2]) && /1 left at this price/.test(await p.locator(L + '.s6-cos').innerText()), 'AC#2 low inventory shows on the class and on the room type it applies to (user, December 30, 2026)');
   ok(/\$[\d,]+ for 1 room/.test(rt[0][2]) && /\$[\d,]+ for 1 room/.test(rt[1][2]), 'AC#3 a starting price for each room type');
   ok(!rt.some(x => x[0] === 'accessible'), 'AC#8 no Accessible Bedroom when the back end doesn’t offer one');
   await open('returning', PWD); await find(); await cls('t7', 'Rooms');

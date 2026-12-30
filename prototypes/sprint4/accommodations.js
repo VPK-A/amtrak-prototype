@@ -145,7 +145,7 @@ const s6SelBtn = on => `<span class="s7f__btn${on ? ' is-on' : ''}" aria-hidden=
 A['s6-bundle'] = s7Hold((t, ri) => { const r = sheet().stack[+ri]; r.u.bk = t.dataset.v; r.u.fare = null; r.u.fareErr = false; pendingFocus = `#s6b-${t.dataset.v}`; render(); });
 
 // ---------- NMA-1715: room types ----------
-// Low inventory shows on the class tab only, not on a room, fare or seat (user, 2026-12-29)
+// Low inventory shows on the class tab and on a room type that has its own count (user, 2026-12-30), not on a fare or seat level
 // AC#8: an Accessible Bedroom is assigned to a party with a disability when the back end offers one
 function s6RoomDefault(b, rtypes) {
   const acc = rtypes.find(x => x.k === 'accessible' && !x.sold);
