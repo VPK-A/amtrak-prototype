@@ -71,7 +71,7 @@ A['coupon-terms'] = () => {
   if (COUPON_TERMS_URL) { window.open(COUPON_TERMS_URL, '_blank', 'noopener'); return; }
   nav().native = { kind: 'web' }; pendingFocus = '.native [data-native]'; render();
 };
-A['native-web'] = () => { nav().native = null; pendingFocus = '[data-a="coupon-terms"]'; render(); };
+A['native-web'] = () => { const o = nav().native; nav().native = null; pendingFocus = (o && o.back) || '[data-a="coupon-terms"]'; render(); };
 INFO['pr-policy'] = { title: 'Pass Rider policy', body: () => `<div class="info-pending"><b>Pass Rider policy</b><span>Content pending</span></div>` };
 
 // ---------- Booking type (NMA-622, 623, 1016) ----------

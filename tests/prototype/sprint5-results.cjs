@@ -327,10 +327,22 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   // ---- NMA-760 (Ready for Design): service and station alerts ----
   await open('returning', "s5().outcome = 'alerts'"); await find();
   const al = await ev(() => [...document.querySelectorAll('#device .s5-alert__type')].map(e => e.textContent));
-  ok(al.join('|') === 'Service alert|Station alert · PHL|Station alert · NYP|Station alert · WAS|Passenger service notice', `alerts in order: service, station (transfer, origin, destination; most recent first), passenger notice (${al.join('|')})`);
+  ok(al.join('|') === 'Service alert|Station alert · PHL|Passenger service notice', `alerts in order: service, station, passenger notice (${al.join('|')})`);
+  ok(/Weather delays on the Northeast Corridor Effective October 28, 2026 Read more/.test(await txt()) && /Parking garage elevator access unavailable Effective October 27, 2026/.test(await txt()) && /Train schedule changes Effective December 14, 2026/.test(await txt()), 'each alert card has its reason and effective date');
   await p.locator(D_ + '[data-a="s5-alert"]').first().click(); await w(400);
-  ok(/winter storm/.test(await txt()) && await stack() === 'ff>handoff', 'an alert opens its full text in the app');
-  await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300);
+  const dlgT = () => ev(() => document.querySelector('#device .info-sheet--alert').innerText.replace(/\s+/g, ' ')), dlgAxe = async n => { const v = await ev(async () => (await axe.run('#device .info-layer', { resultTypes: ['violations'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok(!v.length, `axe ${n} (${v})`); };
+  const shut = async () => { await p.locator(D_ + '[data-a="info-close"]').last().click({ force: true }); await w(300); };
+  ok(/^Service alert .*high winds.*PSN 1026-91/.test(await dlgT()) && await stack() === 'ff>handoff', 'an alert opens its full text in the app'); await dlgAxe('service alert');
+  await shut();
+  await p.locator(D_ + '[data-a="s5-alert"]').nth(1).click(); await w(400);
+  ok(/^Station alert · PHL .*30th Street Station \(PHL\).*Arrive in Philadelphia/.test(await dlgT()) && await p.locator(D_ + '.s5-ad__map').count() === 1, 'the station alert has the station’s information and map'); await dlgAxe('station alert');
+  await p.locator(D_ + '[data-a="s5-al-maps"]').click(); await w(300);
+  ok(/maps app/.test(await txt()), 'Open in Maps leaves the app'); await p.locator(D_ + '[data-a="native-web"]').click(); await w(300);
+  ok(await ev(() => document.activeElement && document.activeElement.dataset.a) === 's5-al-maps', 'coming back returns focus to Open in Maps');
+  await shut();
+  await p.locator(D_ + '[data-a="s5-alert"]').nth(2).click(); await w(400);
+  ok(/Southbound Train 93 departing New York \(NYP\).*Bus 3193.*Bus 3093.*Northbound Train 94.*Bus 3194.*Bus 3094.*PSN 1226-114/.test(await dlgT()) && await ev(() => { const b = document.querySelector('#device .info-sheet--alert .info-body'); return b.scrollHeight > b.clientHeight; }), 'the passenger service notice lists both directions and scrolls'); await dlgAxe('passenger service notice');
+  await shut();
   ok(await p.locator(D_ + '[data-a="s5-fare"]:not([disabled])').count() > 0, 'alerts never block choosing a trip'); await axe('alerts');
   // ---- NMA-755 (approved): Lowest fare, Fastest trip and Sale ----
   const badges = () => ev(() => Object.fromEntries([...document.querySelectorAll('#device .s5-trip')].map(c => [c.dataset.trip, [...c.querySelectorAll('.ads-badge')].map(b => b.textContent).join('/')])));
@@ -623,7 +635,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await ev(() => { TB.s5vNext = null; TB.s5v = 'f1'; s5().filt = { tod: [], route: [], cls: [], add: [] }; render(); }); await w(300);
   ok(await p.locator(D_ + '.pane:last-child [data-a="s5-trip-open"] .s5k__details').count() > 0 && !/Discounts applied later/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: the current card has its Details link and the price note does not mention discounts');
   await ev(() => { s5().outcome = 'alerts'; render(); }); await w(300);
-  ok(await p.locator(D_ + '.pane:last-child .s5-alerts--panel .s5-al').count() === 5 && await p.locator(D_ + '.pane:last-child .s5-al__x').count() === 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"][aria-expanded="true"]').count() === 1, 'Sprint 5 review on: alerts show in the panel, one above "More trip alerts (4)" and four under it, none dismissible (SR.7)');
+  ok(await p.locator(D_ + '.pane:last-child .s5-alerts--panel .s5-al').count() === 3 && await p.locator(D_ + '.pane:last-child .s5-al__x').count() === 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"][aria-expanded="true"]').count() === 1, 'Sprint 5 review on: alerts show in the panel, one above "More trip alerts (2)" and two under it, none dismissible (SR.7)');
   await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"]').click(); await w(300);
   ok(await p.locator(D_ + '.pane:last-child .s5-alerts--panel .s5-al').count() === 1 && await p.locator(D_ + '.pane:last-child [data-a="s5-al-more"][aria-expanded="false"]').count() === 1, 'More trip alerts closes to the first alert');
   await p.locator(D_ + '.pane:last-child [data-a="s5-alert"]').first().click(); await w(300);
