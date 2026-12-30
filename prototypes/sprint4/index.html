@@ -5185,10 +5185,12 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .s5tp__cos, .ds-next .s5tp__cos { width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: block; }
 /* Skeleton: placeholder blocks in the sunken colour with a light band sweeping across */
 .s5sk { display: block; background: var(--ads-background-surface-sunken, #ded7d2); border-radius: var(--ads-radius-4, 4px); position: relative; overflow: hidden; }
-.s5sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%); animation: s5sk-shimmer 1.3s ease-in-out infinite; }
-@keyframes s5sk-shimmer { to { transform: translateX(100%); } }
+/* Diagonal shimmer, top left to bottom right at 45 degrees (matches the Figma loading screens): the layer is three times the
+   block each way, with the band in its middle third, and moves one block across and one block down each side of center */
+.s5sk::after { content: ''; position: absolute; inset: -100%; transform: translate(-33.3333%, -33.3333%); background: linear-gradient(135deg, transparent 33.3333%, rgba(255, 255, 255, .55) 50%, transparent 66.6667%); animation: s5sk-shimmer 1.3s ease-in-out infinite; }
+@keyframes s5sk-shimmer { to { transform: translate(33.3333%, 33.3333%); } }
 @media (prefers-reduced-motion: reduce) { .s5sk::after { animation: none; display: none; } }
-[data-theme="dark"] .s5sk::after { background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .12) 50%, transparent 100%); }
+[data-theme="dark"] .s5sk::after { background: linear-gradient(135deg, transparent 33.3333%, rgba(255, 255, 255, .12) 50%, transparent 66.6667%); }
 .s5tp__band.s5sk { height: 40px; border-radius: 0; }
 .s5sk--bar { height: 13px; }
 .s5tp__times--sk { flex-direction: row; align-items: center; justify-content: space-between; height: 88px; box-sizing: border-box; padding-block: 25px; }
