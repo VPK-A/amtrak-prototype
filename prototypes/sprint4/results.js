@@ -560,15 +560,18 @@ function s5Ctx(b, all) {
 }
 // ---------------------------------------------------------------------
 // Trip Details: a second-level page opened from a card's header (Figma 723:33638), after a 1.7 second loading
-// skeleton (Figma 833:54129). Service header, times, Route Details and Amenities in tabs, and the classes at the foot.
+// skeleton (Figma 1202:137256). Service header, times, Route Details and Amenities in tabs, and the classes at the foot.
 // ---------------------------------------------------------------------
 const S5_TRIP_LOAD = 1700;
 A['s5-trip-open'] = t => {
   const sh = sheet(), top = sh.stack[sh.stack.length - 1], leg = top.p.leg === 'ret' ? 'ret' : 'dep';
   s5().dtab = 'route'; s5().fsvc = 0;
-  push('s5trip', { leg, trip: t.dataset.trip }, sh.stack.length - 1);
+  // Each trip loads once for a search (Figma flow: loading screens show once, until the flow is reset)
+  const key = `${leg}:${t.dataset.trip}`, seen = sh.s5Opened = sh.s5Opened || [], once = seen.includes(key);
+  push('s5trip', { leg, trip: t.dataset.trip, once }, sh.stack.length - 1);
+  if (once) return;
   const r = sheet().stack[sheet().stack.length - 1];
-  setTimeout(() => { r.u.ready = true; if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
+  setTimeout(() => { r.u.ready = true; seen.push(key); if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
 };
 const s5tpDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'short' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
 function s5TripRoute(t, r) {
@@ -612,19 +615,25 @@ function s5TripAmenities(t, r) {
   // "Service n" when the trip has more than one, then its amenities.
   return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${svcBody(q)}</section>`).join('')}</div>`;
 }
+// ---------- Loading skeletons (Figma 1202:137319 results, 1202:137256 trip details) ----------
+// One block: width, height, top, then its side (l, r or c for centered) and inset. Positions are the Figma ones.
+const s5Bk = (w, h, top, side = 'l', x = 16, rad = 4) => `<span class="s5sk s5sk--at" style="width:${typeof w === 'number' ? w + 'px' : w};height:${h}px;top:${top}px;border-radius:${rad}px;${side === 'c' ? 'left:0;right:0;margin-inline:auto' : `${side === 'r' ? 'right' : 'left'}:${x}px`}"></span>`;
+const s5SkCard = late => { const d = late ? 38 : 0; return `<div class="s5skc" style="height:${230 + d}px"><span class="s5skc__head"></span>${s5Bk(16, 16, 12)}${s5Bk(146, 10, 15, 'l', 36)}${s5Bk(62, 10, 15, 'r')}${s5Bk(58, 9, 56)}${s5Bk(66, 14, 75)}${late ? s5Bk(47, 9, 99) + s5Bk(50, 9, 118) : ''}${s5Bk(94, 9, 99 + d)}${s5Bk(58, 9, 56, 'c')}${s5Bk('calc((100% - 32px) / 3)', 2, 81, 'c', 0, 1)}${s5Bk(58, 9, 56, 'r')}${s5Bk(66, 14, 75, 'r')}${late ? s5Bk(47, 9, 99, 'r') + s5Bk(50, 9, 118, 'r') : ''}${s5Bk(76, 9, 99 + d, 'r')}${s5Bk('calc(50% - 20px)', 88, 124 + d)}${s5Bk('calc(50% - 20px)', 88, 124 + d, 'r')}</div>`; };
+const s5ResSkeleton = pay => `<div class="s5skw" role="status" aria-busy="true"><span class="ads-sr-only">Loading trains</span></div>${pay ? `<div class="s5c s5c--pay s5skp" aria-hidden="true">${s5Bk(94, 10, 14.5, 'l', 12)}${s5Bk(130, 10, 31.5, 'l', 12)}${s5Bk(44, 24, 16, 'r', 12, 12)}</div>` : ''}<div class="s5n s5skn" aria-hidden="true">${s5Bk(154, 10, 4, 'l', 0)}${s5Bk(16, 16, 1, 'l', 158, 8)}${s5Bk(56, 8, 29, 'l', 0)}</div><div class="s5v s5v--f1 s5skl" aria-hidden="true">${s5SkCard(true)}${s5SkCard()}${s5SkCard()}</div>`;
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
   const base = { title: 'Trip details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', footCls: 's5tp__foot', offlineText: 'Times might not be up to date. Choosing a fare needs a connection.' };
-  snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 833:54129) shows for 1.7 seconds first. Route details and amenities come from the back end; sample content.');
-  if (!r.u.ready || !t) {
-    const bar = (w, c = '') => `<span class="s5sk s5sk--bar${c}" style="width:${w}px"></span>`;
-    return Object.assign(base, { body: `<div class="s5tp s5tp--loading" role="status" aria-busy="true"><span class="ads-sr-only">Loading trip details</span><div class="s5tp__band s5sk"></div><div class="s5tp__times s5tp__times--sk" aria-hidden="true"><span class="s5tp__skcol">${bar(72)}${bar(103)}</span>${bar(103)}<span class="s5tp__skcol s5tp__skcol--z">${bar(72)}${bar(103)}</span></div><div class="s5tp__wrap" aria-hidden="true"><span class="s5sk s5sk--card"></span></div></div>`,
-      foot: `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
-  }
+  snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 1202:137256) shows for 1.7 seconds first, once per trip. Route details and amenities come from the back end; sample content.');
+  const skel = band => Object.assign(base, { body: `<div class="s5tp s5tp--loading" role="status" aria-busy="true"><span class="ads-sr-only">Loading trip details</span>${band}<div class="s5tp__sktimes" aria-hidden="true">${s5Bk(58, 9, 16, 'l', 20)}${s5Bk(66, 14, 35, 'l', 20)}${s5Bk(110, 9, 59, 'l', 20)}${s5Bk(58, 9, 16, 'c')}${s5Bk(110, 2, 41, 'c', 0, 1)}${s5Bk(58, 9, 16, 'r', 20)}${s5Bk(66, 14, 35, 'r', 20)}${s5Bk(76, 9, 59, 'r', 20)}</div><div class="s5tp__wrap" aria-hidden="true"><span class="s5sk s5sk--card"></span></div></div>`,
+    foot: `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
+  if (!t) return skel('');
   const all = s5Sorted(res.list), ctx = s5Ctx(b, all), x = s5Parts(t, res, b, ctx);
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
+  // The train is known from the card that was tapped, so its name shows while the rest loads
+  const band = `<p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p>`;
+  if (!r.u.ready && !r.p.once) return skel(`<div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}</div>`);
   const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Canceled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} transfer${t.segs > 2 ? 's' : ''}</span>` : ''}${t.self && !s5rev() ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
@@ -633,7 +642,7 @@ SCR.s5trip = (r, ri) => {
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
   return Object.assign(base, { foot,
-    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
+    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}<div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
       <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel" tabindex="0">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
 };
 function s5C2Card(t, r, b, ctx, x) {
@@ -847,6 +856,8 @@ SCR.handoff = (r, ri) => {
   }
   // Concept 1 header (Figma): station codes only beside the Filter button; the count of trains moves to the results line
   const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV === 'f1' ? `${leg === 'ret' ? 'Return' : 'Departure'} · ${s5tpDate(res.date)} · ${s5Plural(travelerList(b).length, 'traveler')}<span class="ads-sr-only" id="s5-count"> · ${all.length} ${all.some(t => t.svc !== 'train' && t.svc !== 'trains') ? 'trip' : 'train'}${all.length === 1 ? '' : 's'}</span>` : figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
+  // Figma 1202:137319: after Find trains the header and links are live and the list is a skeleton until the trains arrive
+  if (r.p.load && !r.u.ready && figV === 'f1') return { title: figTitle, titleSub: figSub, trail, titleBtn: S5_PILL, kind: 'push', backIcon: true, cls: 'pane--s5 pane--s5res pane--s5pill', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot: '', footCls: '', body: `${figTools.slice(0, figTools.indexOf('</div>') + 6).replace('<div class="s5fh"', '<div inert class="s5fh"')}${s5ResSkeleton(figTools.includes('s5c--pay'))}` };
   return { title: figTitle, titleSub: figSub, trail, titleBtn: figV === 'f1' ? S5_PILL : null, kind: 'push', backIcon: true, cls: figV === 'f1' ? 'pane--s5 pane--s5res pane--s5pill' : 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
     body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${figV === 'f1' ? figTools.slice(0, figTools.indexOf('</div>') + 6) : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools.slice(figTools.indexOf('</div>') + 6) : figV ? '' : tools}${trips}${figV === 'f1' ? '' : details}` };
 };
@@ -878,7 +889,14 @@ const s5DotDate = d => fmtShort(d).replace(/^(\w+, )(Jan|Feb|Aug|Sep|Oct|Nov|Dec
 function s5Go(ri) {
   const b = D().booking, o = s5().outcome, back = '[data-a="find-trains"]', rt = b.trip === 'rt';
   b.s5NoAssist = false; s5().sort = 'dep'; s5().filt = s5NoFilt(); s5().draft = null; s5().holdDone = false;
-  const go = () => { D().s5sel = {}; push('handoff', {}, +ri); };
+  // The results skeleton shows once for a search. Going back and tapping Find trains with nothing changed skips it; changing
+  // the search or closing the booking brings it back.
+  const go = () => {
+    D().s5sel = {}; const sh = sheet(), k = JSON.stringify([b, o]), first = sh.s5Loaded !== k;
+    push('handoff', first ? { load: true } : {}, +ri); if (!first) return;
+    sh.s5Opened = []; const r = sh.stack[sh.stack.length - 1];
+    setTimeout(() => { r.u.ready = true; sh.s5Loaded = k; if (nav().sheet === sh && sh.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
+  };
   const caOnly = ST[b.from] && ST[b.to] && ST[b.from].country === 'CA' && ST[b.to].country === 'CA';
   if (o === 'noroute' || caOnly) { ref('759'); dialog({ title: 'No trains between these stations', body: `We don’t have service from ${esc(ST[b.from].city)} to ${esc(ST[b.to].city)}.${caOnly ? ' Amtrak trains to Canada start or end in the U.S.' : ''} Try a different station nearby.`, returnFocus: back, actions: [['Change stations', 'primary', null]] }); return; }
   if (o === 'nodate-both' && rt) {

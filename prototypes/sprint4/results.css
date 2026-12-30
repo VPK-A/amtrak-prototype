@@ -797,17 +797,23 @@
 @keyframes s5sk-shimmer { to { transform: translate(33.3333%, 33.3333%); } }
 @media (prefers-reduced-motion: reduce) { .s5sk::after { animation: none; display: none; } }
 [data-theme="dark"] .s5sk::after { background: linear-gradient(135deg, transparent 33.3333%, rgba(255, 255, 255, .12) 50%, transparent 66.6667%); }
-.s5tp__band.s5sk { height: 40px; border-radius: 0; }
-.s5sk--bar { height: 13px; }
-.s5tp__times--sk { flex-direction: row; align-items: center; justify-content: space-between; height: 88px; box-sizing: border-box; padding-block: 25px; }
-.s5tp__skcol { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.s5tp__skcol--z { align-items: flex-end; }
-.s5tp--loading .s5tp__wrap { padding: 16px 18px; }
-.s5sk--card { height: 274px; border-radius: var(--ads-radius-8, 8px); }
-.pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px; align-items: stretch; }
-.s5sk--cap { height: 13px; }
-.s5tp__skbtns { display: flex; gap: 8px; padding-inline: 2px; }
-.s5sk--btn { flex: 1 1 0; height: 97px; border-radius: var(--ads-radius-8, 8px); }
+.s5sk--at { position: absolute; }
+/* Search results loading (Figma 1202:137319): same boxes as the loaded page, so nothing moves when the trains arrive */
+.s5skw { height: 0; margin: 0; position: absolute; }
+.s5skp.s5c.s5c--pay { position: relative; height: 58px; box-sizing: border-box; display: block; }
+.pane--s5res .s5n.s5skn:not(.s6-note) { display: block; height: 36px; }
+.s5skl { display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); }
+.s5skc { position: relative; box-sizing: border-box; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); box-shadow: 0 2px 4px rgba(0, 0, 0, .1); }
+.s5skc__head { position: absolute; inset: 0 0 auto; height: 40px; border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); box-sizing: content-box; }
+/* Trip details loading (Figma 1202:137256) */
+.s5tp--loading > .s5tp__head, .ds-next .s5tp--loading > .s5tp__head { border-bottom: 0; }
+.s5tp__sktimes { position: relative; height: 104px; box-sizing: border-box; background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.pane--s5trip .s5tp--loading { flex: 1 1 0; }
+.s5tp--loading > .s5tp__wrap { flex: 1 1 0; min-height: 232px; box-sizing: border-box; display: flex; flex-direction: column; }
+.s5sk--card { flex: 1 1 0; border-radius: var(--ads-radius-8, 8px); }
+.s5sk--cap { width: 206px; height: 10px; }
+.s5tp__skbtns { display: flex; gap: var(--ads-space-8, 8px); width: 100%; }
+.s5sk--btn { flex: 1 1 0; height: 88px; }
 
 /* Class of service button (Figma .classOfServiceButton in 836:30665 and 723:33638): 92px tall, "from" stacked above
    the price, the seats-left line 11px from the foot */
@@ -1346,8 +1352,4 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5k:has(.s5k__head--off):not(.is-acela) .s5k__head--off { background: transparent; }
 .s5k.ads-card:has(.s5k__head--off), .ds-next .s5k.ads-card:has(.s5k__head--off) { background: var(--ads-background-surface-page, #f7f4f2); }
 .ds-next .s5k:not(.is-acela) .s5k__head--off { background: transparent; }
-/* Trip details loading: the band and the footer blocks keep their skeleton fill and full width (later rules for the loaded
-   page had turned the band white and collapsed the footer blocks to nothing) */
-.ds-next .s5tp--loading .s5tp__band.s5sk { background: var(--ads-background-surface-sunken, #ded7d2); }
-.s5sk--cap, .s5tp__skbtns { width: 100%; box-sizing: border-box; }
-.ds-next .psheet .pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px !important; }
+.pane--s5trip .pane__foot:has(.s5sk), .ds-next .psheet .pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 20px 32px !important; gap: 9px !important; }
