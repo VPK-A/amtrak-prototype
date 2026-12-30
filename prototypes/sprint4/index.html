@@ -13455,6 +13455,8 @@ function s5Trips(b, leg) {
     T({ id: 't2', num: '528', name: 'Capitol Corridor', dep: 9 * 60 + 53, dur: 171, unreserved: true, cls: { Coach: 31 }, sale: ['Coach'] }),
     T({ id: 't3', num: '530', name: 'Capitol Corridor', dep: 11 * 60 + 8, dur: 157, unreserved: true, cls: { Coach: 36 } })
   ];
+  // California Zephyr: one direct Superliner train each way between Chicago and Denver (seat level, Figma 1238:56979). tz: Denver is an hour behind Chicago
+  if ([from, to].sort().join() === 'CHI,DEN') { const west = from === 'CHI', n = west ? '5' : '6'; list = [T({ id: 't1', num: n, name: 'California Zephyr', dep: west ? 14 * 60 : 19 * 60 + 10, dur: 18 * 60 + 15, tz: west ? -60 : 60, cls: { Coach: 79, Rooms: 463 }, sale: ['Coach'], add: ['Bike', 'Pet'], levels: `California Zephyr ${n}` })]; }
   if (date === TODAY_S) list = list.filter(t => t.status === 'canceled' ? t.dep > S5_NOW : t.dep + t.delay > S5_NOW); // NMA-748 AC#4: delayed trains stay until they actually leave; canceled stay by schedule
   if (out === 'soldout') list.forEach(t => Object.keys(t.cls).forEach(k => t.cls[k] = null));
   if (out === 'single') list = list.filter(t => t.id === 't4').map(t => Object.assign(t, { cls: { Coach: fare + 8, Business: fare + 52 }, isNew: true }));
@@ -13470,7 +13472,7 @@ function s5Trips(b, leg) {
   // NMA-1715 AC#8: the back end returns an Accessible Bedroom for a party with a disability, or to anyone within 24 hours of departure
   const pwd = s6Pwd(b), soon = t => date === TODAY_S || (date === addDays(TODAY_S, 1) && t.dep <= S5_NOW);
   list.forEach(t => { if (t.cls.Rooms != null && t.status !== 'canceled' && (pwd || soon(t))) t.access = true; });
-  list.forEach(t => { t.arr = t.dep + t.dur; t.days = Math.floor((t.arr + t.delay) / 1440); t.first = (k => k ? t.cls[k] : Infinity)(S5_CLASS_ORDER.find(k => t.cls[k] != null)); t.low = Math.min(...Object.values(t.cls).filter(x => x != null).concat(Infinity)); t.border = out === 'border' || xb; });
+  list.forEach(t => { t.arr = t.dep + t.dur + (t.tz || 0); t.days = Math.floor((t.arr + t.delay) / 1440); t.first = (k => k ? t.cls[k] : Infinity)(S5_CLASS_ORDER.find(k => t.cls[k] != null)); t.low = Math.min(...Object.values(t.cls).filter(x => x != null).concat(Infinity)); t.border = out === 'border' || xb; });
   // NMA-1109 AC#3: same-day round trip. The back end returns every return trip; the app keeps only those that leave
   // at least the buffer (45 min, configurable in AEM) after the chosen departure arrives. No new call to the back end.
   let sameDay = null;
@@ -13704,7 +13706,7 @@ function s5FigMore(t, r) {
     const stn = q => `${esc(q.city)}, ${q.st} - ${esc(q.name)} (${q.code})`;
     const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
     const rows = segs.map((q, i) => {
-      const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep;
+      const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep - (t.tz || 0);
       const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5fr__stop s5fr__stop--mid"><span class="s5fr__n">${esc(x0)}</span><span class="s5fr__t">${tm(m)}</span></li>`; }).join('') : '';
       const between = `<li class="s5fr__gap"><span>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'} (${s5dur(span)})` : `${nonstop ? 'Nonstop' : 'Direct'} (${s5dur(span)})`}</span>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</li>`;
       const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
@@ -13757,7 +13759,7 @@ function s5TripRoute(t, r) {
   const stn = q => `<span class="s5tr__stn"><span>${esc(q.city)}, ${q.st}</span><span>${esc(q.name)}</span><span>${q.code}</span></span>`;
   const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
   const rows = segs.map((q, i) => {
-    const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep;
+    const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep - (t.tz || 0);
     const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
     const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5tr__row s5tr__row--stop"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(x0)}</span></span><span class="s5tr__t">${tm(m)}</span></span></li>`; }).join('') : '';
     // A self-transfer (Figma 1207:167281): a dashed line with the change-stations icon, how far the walk is, and what to arrange

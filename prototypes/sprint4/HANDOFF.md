@@ -1469,4 +1469,5 @@ Kept on purpose where the gallery differs (rules or content, not layout): Depart
 - **Self-transfer in Trip details** (1207:167281): "Change stations" under the transfer count and in the Service summary, then a dashed blue transfer block with the walk time, "Self-transfer" and "You will need to arrange your own transportation between stations". It also shows in Sprint 5 review. The walk time is sample data.
 - "1 transfer" is in the primary text color everywhere.
 - **67 Northeast Regional** (NYP to WAS) offers Coach from $23 on sale, Business $63 and Private Room from $214, as on 1142:86741 to 1142:86988. Room cards carry no Sale tag.
+- **Seat level** (1238:56979, 1286:124274): search Chicago (CHI) to Denver (DEN). It returns one direct train, 5 California Zephyr, with Coach from $79 on sale and Private Room from $463. Arrival times allow for the time zone (`tz`).
 - Not taken from the section: "2 left" on the Roomette card (low inventory stays at class level, 2026-12-29), the seat level choice on the single-level 67 (it shows on Superliner trains only, NMA-1716), and the gray cart area (a placeholder; the prototype keeps Trip total).
