@@ -133,13 +133,17 @@
 .s7bun__t { margin: -4px 0 8px; font-size: 17px; font-weight: 600; line-height: 20px; color: var(--ads-content-text-primary, #051231); }
 .s7bun { display: flex; flex-direction: column; }
 .s7inc__h--all { margin: 11px 0 3px; }
+.s7inc__h--one { margin-top: -5px; }
 .s7inc__h--all ~ .s7inc__h { margin-top: 3px; }
-.s6-lvls { min-width: 0; margin: 12px 0 0; padding: 7px 16px 15px; gap: 0; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; }
-.pane--s6acc .s6-lvls .s6-lvls__t { float: left; width: 100%; margin: 0 0 3px; padding: 0; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ads-content-text-secondary, #534b45); }
-.s6-lvls > :not(legend) { clear: both; }
+.s6-lvls, .ds-next .s6-lvls { display: flow-root; min-width: 0; margin: 12px 0 0; padding: 11px 16px 0; border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; }
+.pane--s6acc .s6-lvls .s6-lvls__t { float: left; width: auto; margin: 0 0 7px; padding: 0; font-size: 15px; font-weight: 600; line-height: 20px; color: var(--ads-content-text-secondary, #534b45); }
+.s6-lvls > :not(legend):not(.s6-lvls__i) { clear: both; }
+.pane--s6acc .s6-lvls > .s6-lvls__i, .ds-next .pane--s6acc .s6-lvls > .s6-lvls__i { float: left; position: relative; width: 24px; height: 20px; min-width: 0; min-height: 0; margin: 0 0 7px 2px; padding: 0; color: var(--ads-content-icon-secondary, #534b45); }
+.s6-lvls > .s6-lvls__i::after { content: ''; position: absolute; inset: -12px -10px; }
+.s6-lvls > .s6-lvls__i .ads-icon { width: 16px; height: 16px; color: inherit; }
 .pane--s6acc .s6-lvls > .ads-choice, .ds-next .pane--s6acc .s6-lvls > .ads-choice { box-sizing: border-box; min-height: 44px; margin: 0; padding-block: 0; align-items: center; }
 .pane--s6acc .s6-lvls > .ads-choice > .ads-choice__label { padding: 0; }
-.s6-lvls__sub { margin: 7px 0 10px; font-size: 12px; line-height: 18px; color: var(--ads-content-text-secondary, #534b45); }
+.s6-lvls__sub { margin: 7px 0 4px; font-size: 12px; line-height: 18px; color: var(--ads-content-text-secondary, #534b45); }
 
 /* Footer: the total on one line, Continue across the full width */
 .s7foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--ads-space-12, 12px); row-gap: 0; align-items: baseline; }
@@ -238,7 +242,6 @@
 .s7car.is-all .s7car__ctl { display: none; }
 /* Steps after Fare selection keep the same header height, so Back and the title don't move */
 .device--iphone.device--portrait .psheet--full .pane--s5:not(.pane--s5res):not(.pane--s5trip) > .ads-navbar, .device--iphone.device--portrait .psheet--full .pane--s5:not(.pane--s5res):not(.pane--s5trip) .ads-navbar { box-sizing: border-box; height: 62px; padding-top: 4px; }
-.s6-lvls > .ads-link, .ds-next .s6-lvls > .ads-link { margin-block: -12px; } /* a 44px target without the extra space */
 .s7room__fares > .s6-prfare { margin-block: 6px 8px; }
 /* iPad and landscape: one header height through the booking, clear of the status bar */
 .ds-next.device--ipad .psheet.psheet--full, .ds-next.device--ipad.device--landscape .psheet.psheet--full { padding-top: 50px !important; }

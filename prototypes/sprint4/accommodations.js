@@ -37,17 +37,13 @@ function s6Pwd(b) {
 }
 
 // ---------- NMA-1712: trip card and travelers ----------
-// The results card for this trip (Concept 1 card, NMA-1094 rules) without its classes. Figma 1142:86696: no Details link, no
-// discount tag (the mini cart shows the savings) and no traveler line; the train row still opens Trip details (AC#2), and the
+// The results card for this trip (Concept 1 card, NMA-1094 rules) without its classes. Figma 1142:86696: the Details link, no
+// discount tag (the mini cart shows the savings) and no traveler line; the train row opens Trip details (AC#2), and the
 // number of travelers is read out here and shown in the mini cart (AC#3).
 function s6TripCard(b, tr, res) {
-  const two = t => { const q = s5Segs(t, res)[1]; return `${q.num} ${q.name}`; };
   const all = s5Sorted(res.list), card = s5C2Card(tr, res, b, s5Ctx(b, all), s5Parts(tr, res, b, s5Ctx(b, all)))
     .replace(/<div class="s5k__cos">[\s\S]*<\/div><\/div><\/li>$/, '</div></li>')
     .replace(/<div class="s5k__tags"><button class="s5k__callout"[\s\S]*?<\/button>([\s\S]*?)<\/div>/, (m, st) => st ? `<p class="s5k__tags">${st}</p>` : '')
-    .replace(/<span class="s5k__details"><span class="s5k__dt">[\s\S]*?Details<\/span>[\s\S]*?<\/span><\/span>/, '<span class="ads-sr-only">Trip details</span>')
-    // Two trains: both are named. Three or more keep the count, which fits on one line
-    .replace(/<span class="s5k__plus">[^<]*<\/span>/, m => tr.segs === 2 ? `<span class="s5k__plus">+ ${esc(two(tr))}</span>` : m)
     // The header's name starts with what it shows (axe label-content-name-mismatch); the rest is read after it
     .replace(/(<button class="s5k__head[^"]*"[^>]*?) aria-label="([^"]*)"([^>]*>)([\s\S]*?)<\/button>/, (m, a, lab, c, inner) => `${a}${c}${inner}<span class="ads-sr-only">. ${lab}</span></button>`);
   const n = travelerCount(b), it = intentOf(b);
@@ -123,10 +119,10 @@ const s6Row = (i, x) => `<span class="ads-choice__supporting s7f__li">${ic(i, 'a
 function s6ClassInfo(b, cls, bundle) {
   const earns = b.pay !== 'points' && intentOf(b) !== 'pr', rows = (S6_CLASS_INFO[cls] || []).filter(x => earns || x[0] !== 'agr-rewards'); // award and pass travel earn no points
   if (!rows.length) return '';
-  return `${bundle ? `<p class="s7inc__h s7inc__h--all">All ${s5ClsName(cls)} amenities</p>` : ''}<ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${rows.map(([i, x]) => `<li class="s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>${S6_CLASS_INCL[cls] ? `<p class="s7inc__h">What’s included</p><p class="s7inc__t">${S6_CLASS_INCL[cls]}</p>` : ''}`;
+  return `<p class="s7inc__h s7inc__h--all${bundle ? '' : ' s7inc__h--one'}">Class amenities</p><ul class="s7info" aria-label="Included in ${s5ClsName(cls)}">${rows.map(([i, x]) => `<li class="s7f__li">${ic(i, 'ads-icon--sm')}<span>${x}</span></li>`).join('')}</ul>${S6_CLASS_INCL[cls] ? `<p class="s7inc__h">What’s included</p><p class="s7inc__t">${S6_CLASS_INCL[cls]}</p>` : ''}`;
 }
 const s6Leg = (s, x) => `${s.from.code} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${s.to.code}: ${x}`;
-const s6Seat = (b, c) => travelerCount(b) === 1 ? `${s5ClsName(c)} seat` : s5SegQty(b, c);
+const s6Seat = (b, c) => travelerCount(b) === 1 ? s5ClsName(c) : s5SegQty(b, c);
 // Seats on a trip with more than one train: the one bundle the class gives, as information (there's nothing to choose), and
 // a note when a train doesn't have the class.
 function s6SeatBundle(b, cls, bun) {
@@ -174,10 +170,10 @@ function s6Level(b, tr, r) {
   const note = pwd && av.lower ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>We chose the lower level because a traveler has a disability. You can change it.</span></p>`
     : pwd ? alertBox('warning', 'The lower level isn’t available', 'There’s no lower-level space left on this train. You can continue on the upper level.') : '';
   const radio = k => `<label class="ads-choice ads-radio s6-lvl" for="s6l-${k}"><input type="radio" name="s6lvl" id="s6l-${k}" data-a="s6-lvl" data-v="${k}" ${k === v ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label">${L[k]}</span></label>`;
-  return { v, html: `<fieldset class="ads-fieldset s6-lvls"><legend class="s6-lvls__t">Seat level</legend>${note}${opts.map(radio).join('')}<p class="s6-lvls__sub">For ${esc(`${at[2]} ${at[1]}`)}</p>${infoLink('s6-levels', 'Upper or lower level?')}</fieldset>` };
+  return { v, html: `<fieldset class="ads-fieldset s6-lvls"><legend class="s6-lvls__t">Seat level</legend><button class="ads-icon-btn ads-icon-btn--sm s6-lvls__i" type="button" data-a="info" data-topic="s6-levels" aria-label="How levels work">${ic('info-circle', 'ads-icon--sm')}</button>${note}${opts.map(radio).join('')}<p class="s6-lvls__sub">For ${esc(`${at[2]} ${at[1]}`)}</p></fieldset>` };
 }
 A['s6-lvl'] = (t, ri) => { const r = sheet().stack[+ri]; r.u.lvl = t.dataset.v; pendingFocus = `#s6l-${t.dataset.v}`; render(); };
-INFO['s6-levels'] = { title: 'Upper or lower level?', body: () => `<p>Upper level seats provide panoramic views and direct access to the next car. On the boarding level, lower level seats provide closer access to the restrooms and do not require the use of stairs.</p>${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };
+INFO['s6-levels'] = { title: 'How levels work', body: () => `<div class="s5-pg"><p><b>Upper level · panoramic views</b><br>Upper levels provide panoramic views and direct access to the next car.</p><p><b>Lower level · no stairs</b><br>On the boarding level, lower levels provide closer access to the restrooms and do not require the use of stairs.</p></div>${snote('Figma 1286:124274: laid out like How prices are shown, a labeled group for each level.')}${snote('NMA-1716: level content comes from the back end. Upper is preselected (configurable, approved 2026-12-04); a party with a disability gets the lower level automatically, and can change it.')}` };
 
 // ---------- NMA-705: Pay with points on Accommodations (signed in only) ----------
 function s6PointsRow(b) {
@@ -252,4 +248,4 @@ function s6SignInForPoints(where, focus, fare) {
 
 // Sprint 4 modal pattern: Sprint 5 and 6 supporting information opens as a centered dialog (master ST.5), not a bottom sheet
 // Sort and filter and Compare classes stay bottom sheets (with the Options menu).
-for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-refund'].includes(k)) INFO[k].dlg = true;
+for (const k of Object.keys(INFO)) if (/^s[56]-/.test(k) && !['s5-menu', 's5-sort', 's5-filters', 's5-sortby', 's5-classes', 's5-fares', 's5-refund', 's5-refund-fares', 's5-cancel-fares'].includes(k)) INFO[k].dlg = true;

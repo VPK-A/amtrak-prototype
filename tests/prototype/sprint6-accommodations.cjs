@@ -105,6 +105,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
 
   // ---- NMA-1716: Superliner level ----
   ok(/Seat level/.test(await txt()) && /For 29 Capitol Limited/.test(await txt()) && (await radios('s6lvl')).join() === 'upper,lower' && await checked('s6lvl') === 'upper', 'AC#3 both levels offered, upper preselected');
+  await p.locator(L + '.s6-lvls__i').click(); await w(400);
+  ok(/How levels work.*panoramic views.*no stairs/s.test(await ev(() => document.querySelector('#device').innerText)), 'the info icon beside Seat level opens How levels work');
+  await p.keyboard.press('Escape'); await w(300);
   await p.locator(L + 'label[for="s6l-lower"]').click(); await w(300);
   ok(await checked('s6lvl') === 'lower', 'AC#3 the customer can choose the lower level');
   await ev(() => { TB.s6lvl = 'nolower'; render(); }); await w(300);

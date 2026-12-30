@@ -1154,7 +1154,7 @@ For private rooms, Choose a fare starts with **Room type**, as on the current si
 - **Changes:** not permitted on Sale and Value; permitted on Flex and Flex+.
 - **Cancellation:** 50% fee on Sale, 30% fee on Value, no fee on Flex and Flex+.
 - **Bags:** 1 free carry-on (2 with Flex+). Free checked bags: none on Sale and Value, 1 on Flex, 2 on Flex+. $20 per extra bag.
-- Each fare option on Choose a fare lists its changes, cancellation, seat choice (where offered) and bag allowance. Compare fare types shows the four fare types side by side.
+- Each fare option on Choose a fare lists its changes, cancellation, seat choice (where offered) and bag allowance. Compare fares opens a bottom sheet with a tab for each fare (Figma 1171:154050) and links to the refund and cancellation policies.
 - The first fare listed is the class's lowest price, which is the price on the card.
 - **Flags:**
   - First and private rooms aren't in the fare-type definitions.
@@ -1305,7 +1305,7 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 
 **Sprint 5 and 6 modals follow the Sprint 4 patterns (2026-12-10)**
 - Trip details stays a full-screen pushed screen (from the results and from Accommodations), as before.
-- Sort and filter and Compare classes stay bottom sheets. The other Sprint 5 and 6 information (How prices are shown, Compare fare types, Pass Rider pricing, the border, discounts, service alerts, Upper or lower level) opens as a centered dialog (master ST.5) instead of a bottom sheet.
+- Sort and filter, Compare classes and Compare fares stay bottom sheets. The other Sprint 5 and 6 information (How prices are shown, Pass Rider pricing, the border, discounts, service alerts, How levels work) opens as a centered dialog (master ST.5) instead of a bottom sheet.
 - Sort and filter's footer follows the Sprint 4 footer: the primary button ("Show N trains") with Clear all as a centered link under it. While offline, the toast sits 24px above that footer.
 - Offline is only a toast. Trip details no longer shows an inline offline note; it now shows the offline toast like every other screen: "You’re offline. Times might not be up to date. Choosing a fare needs a connection." While a centered dialog is open, the dialog moves up so the toast sits below it, never on top of it.
 - Alert banners in these screens carry only links (What to expect, More, Try again) and the close X; none have buttons.
