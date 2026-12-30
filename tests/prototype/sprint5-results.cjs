@@ -116,7 +116,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => document.querySelector('#device .pane:last-child [data-a="s6-cls"][data-v="Business"]').disabled) && /Sold out/.test(await txt()), 'a sold-out class is shown and disabled');
   await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   await toSum();
-  ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s7trav>s7addons>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat · Value/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
+  ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s7trav>s7addons>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat · Sale/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
   await open('returning', "D().booking.trip = 'rt'; D().booking.ret = '2026-11-08'"); await find();
   await p.locator(D_ + '[data-a="s5-fare"]:not([disabled])').first().click(); await w(500); await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   ok(await stack() === 'ff>handoff>s5faredep>handoffret' && /WAS Washington .* NYP New York/.test(await txt()) && /Sprint 6 · NMA-1109/.test(await txt()) && !(await ev(() => (D().cart || []).length)), 'round-trip: the return step follows the departure fare, tagged Proposed');
@@ -616,14 +616,24 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await tripIds() === offIds && await ev(() => localStorage.getItem('s4-s5rev') === '0'), 'Sprint 5 review off again: every trip is back');
   await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(500);
   ok(/>s5fare/.test(await stack()), 'Sprint 5 review off: a class button opens Accommodations');
+  await ev(() => { const c = document.querySelector('#tbS5'); c.value = 'single'; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(300);
+  ok(await stack() === 'ff>handoff', 'Changing the search outcome while Fare selection is open for a trip it leaves out returns to the results');
+  await ev(() => { const c = document.querySelector('#tbS5'); c.value = 'results'; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(300);
+  await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(500);
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
   ok(await stack() === 'ff>handoff', 'Turning Sprint 5 review on while Accommodations is open returns to the results');
   // Sprint 5 revised scope: Sprint 6 scenarios, outcomes and controls are hidden while the switch is on
   const revShown = id => ev(i => [...document.querySelector("#" + i).options].filter(o => !o.hidden && !o.disabled).map(o => o.value).join(','), id);
   ok(!/triplink|passrider/.test(await revShown('tbScenario')) && /returning/.test(await revShown('tbScenario')) && /guest/.test(await revShown('tbScenario')), 'Sprint 5 review on: TripLink and Pass Rider scenarios are hidden');
-  ok(await revShown('tbS5') === 'results,soldout,single,nodate,nodate-ret,nodate-both,noroute,alerts', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
+  ok(await revShown('tbS5') === 'results,soldout,single,newsale,nodate,nodate-ret,nodate-both,noroute,alerts', `Sprint 5 review on: only Sprint 5 search outcomes are listed (${await revShown('tbS5')})`);
   ok(await ev(() => ['tbS5c', 'tbS5d', 'tbS6bal', 'tbS6lvl', 'tbS6ff'].every(i => document.querySelector('#' + i).closest('.ctl__group').hidden)), 'Sprint 5 review on: Sprint 6 and moved-design controls are hidden');
-  ok(await ev(() => { const x = document.querySelector('#device .pane:last-child').innerText; return !/Self-transfer/.test(x) && ![...document.querySelectorAll('#device .pane:last-child .ads-badge')].some(b => b.textContent.trim() === 'Sale'); }), 'Sprint 5 review on: no Sale badge or self-transfer flag on the cards');
+  ok(await ev(() => { const x = document.querySelector('#device .pane:last-child').innerText; return !/Self-transfer/.test(x); }), 'Sprint 5 review on: no self-transfer flag on the cards');
+  const saleOn = () => ev(() => [...document.querySelectorAll('#device .pane:last-child [data-trip]')].flatMap(c => [...c.querySelectorAll('[data-cls]')].filter(b => b.querySelector('.s5-class__sale')).map(b => c.dataset.trip + ':' + b.dataset.cls)).filter((x, i, a) => a.indexOf(x) === i).sort().join());
+  ok(await saleOn() === 't3:Business,t4:Coach,t8:Coach,t9:Coach', `Sprint 5 review on: the Sale badge shows on a delayed trip and on a trip with one class sold out (NMA-755 BR9, BR10) (${await saleOn()})`);
+  const pick = v => ev(v => { const c = document.querySelector('#tbS5'); c.value = v; c.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+  await pick('newsale'); await w(300);
+  ok(await saleOn() === 't4:Coach' && /New train/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: a new train with a Sale fare shows both badges (NMA-755 AC4)');
+  await pick('results'); await w(300);
   await ev(() => { const c = document.querySelector('#tbS5rev'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(300);
   ok(/passrider/.test(await revShown('tbScenario')) && /alerts/.test(await revShown('tbS5')) && await ev(() => !document.querySelector('#tbS5c').closest('.ctl__group').hidden), 'Sprint 5 review off: every scenario, outcome and control is back');
   await ev(() => { s5().outcome = 'border'; VS[2] = makeVS('passrider'); render(); const c = document.querySelector('#tbS5rev'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await w(400);
@@ -645,8 +655,9 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await p.locator(D_ + '.pane:last-child [data-a="s5-alert"]').first().click(); await w(300);
   ok(await ev(() => !nav().info && /Sprint 6/.test((V().toast || {}).msg || '')), 'Sprint 5 review on: Read more does not open alert details (SR.8 is not on the page)');
   await ev(() => { V().toast = null; s5().outcome = 'results'; D().booking.trip = 'rt'; D().booking.ret = D().booking.dep; render(); }); await w(300);
-  ok(await p.locator(D_ + '.pane:last-child .s5-moved--list').count() === 1 && /Round-trip results moved to Sprint 6/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: round-trip results show a moved-to-Sprint-6 placeholder (SR.26 and SR.27 are not on the page)');
-  await ev(() => { D().booking.trip = 'ow'; D().booking.ret = null; render(); }); await w(200);
+  ok(await p.locator(D_ + '.pane:last-child .s5-moved--list').count() === 0 && await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]').count() > 4, 'Sprint 5 review on: a round trip lists its departures');
+  await ev(() => { D().booking.ret = addDays(D().booking.dep, 5); render(); }); await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(700);
+  ok(await stack() === 'ff>handoff>handoffret' && /Return/.test(await ev(() => document.querySelector('#device .pane:last-child').innerText)) && await saleOn() === 't2:Business,t4:Coach,t8:Coach,t9:Coach', `Sprint 5 review on: a departure opens the return trips, which have their own Sale badges (NMA-755 AC2) (${await stack()}; ${await saleOn()})`);
   await open('guest', "D().booking.pay = 'points'"); await revOn(); await find();
   ok(await p.locator(D_ + '.pane:last-child #s5-points').count() === 0 && await ev(() => D().booking.pay === 'cash' && !/ pts/.test(document.querySelector('#device .pane:last-child').innerText)), 'Sprint 5 review on: a guest has no Pay with points and sees dollars');
   await ev(() => { TB.s5vNext = null; });

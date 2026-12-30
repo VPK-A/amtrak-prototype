@@ -650,7 +650,14 @@ function wireToolbar() {
   $('#tbNet').innerHTML = NETWORKS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('#tbNet').addEventListener('change', e => { V().net = e.target.value; render(); });
   $('#tbS5').innerHTML = S5_OUTCOMES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
-  $('#tbS5').addEventListener('change', e => { s5().outcome = e.target.value; render(); });
+  $('#tbS5').addEventListener('change', e => {
+    s5().outcome = e.target.value;
+    // The new outcome can leave out the trip that Fare selection or a later step was opened for: go back to the results
+    const sh = nav().sheet, i = sh ? sh.stack.findIndex(r => r.p && r.p.trip && !s5Trips(D().booking, r.p.leg === 'ret' ? 'ret' : 'dep').list.some(t => t.id === r.p.trip)) : -1;
+    if (i > 0) { sh.stack.length = i; sh._n = i; sh._top = sh.stack[i - 1]; } // no slide back: the closed step can't be drawn any more
+    if (sh) sh._anim = null;
+    render();
+  });
   if ($('#tbS5v') && S5_VIEWS.length < 2) $('#tbS5v').closest('.ctl__group').hidden = true; // one search results design: no switcher
   if ($('#tbS5v')) { $('#tbS5v').innerHTML = S5_VIEWS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbS5v').addEventListener('change', e => { TB.s5v = e.target.value; render(); }); }
   $('#tbS5c').innerHTML = S5_CONCEPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');

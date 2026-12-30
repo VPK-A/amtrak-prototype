@@ -14,7 +14,7 @@
 // Built from existing components only: Card, Badge, Alert, Button, Link, Accordion, Radio, Info sheet, Dialog.
 // All trips, fares and content are mock data standing in for the back end (S3P) and AEM.
 // =====================================================================
-const S5_OUTCOMES = [['results', 'Trains found'], ['border', 'Trip crosses the U.S.–Canada border'], ['soldout', 'Every train sold out'], ['single', 'Only one train'],
+const S5_OUTCOMES = [['results', 'Trains found'], ['border', 'Trip crosses the U.S.–Canada border'], ['soldout', 'Every train sold out'], ['single', 'Only one train'], ['newsale', 'Only one train: new, with a Sale fare'],
   ['nodate', 'No trains on the departure date'], ['nodate-ret', 'No trains on the return date (round-trip)'], ['nodate-both', 'No trains on either date (round-trip)'], ['noroute', 'Route not served'], ['alerts', 'Trains found, with service and station alerts'], ['hold', 'Fare hold expired after 30 minutes (Sprint 6)']];
 const s5 = () => (V().s5 = V().s5 || { outcome: 'results', sort: 'dep', filt: s5NoFilt() });
 const s5NoFilt = () => ({ tod: [], route: [], cls: [], add: [] });
@@ -276,7 +276,7 @@ function s5Trips(b, leg) {
     T({ id: 't1', num: '171', name: 'Northeast Regional', dep: 6 * 60 + 10, dur: base, cls: { Coach: fare, Business: fare + 38 }, left: { Coach: 2, Business: 4 }, add: ['Bike', 'Pet'] }),
     T({ id: 't2', num: '2151', name: 'Acela', dep: 7 * 60, dur: Math.round(base * 0.82), cls: { Business: fare + 86, First: fare + 210 } }),
     T({ id: 't3', num: '93', name: 'Northeast Regional', dep: 9 * 60 + 25, dur: base + 12, status: 'delayed', delay: 25, cls: { Coach: fare + 8, Business: fare + 46 }, sale: ['Business'], add: ['Pet'] }),
-    T({ id: 't4', num: '125', name: 'Northeast Regional', dep: 10 * 60 + 35, dur: base + 6, cls: { Coach: fare + 8, Business: null }, add: ['Bike', 'Pet'] }),
+    T({ id: 't4', num: '125', name: 'Northeast Regional', dep: 10 * 60 + 35, dur: base + 6, cls: { Coach: fare + 8, Business: null }, sale: ['Coach'], add: ['Bike', 'Pet'] }),
     T({ id: 't5', num: '79', name: 'Carolinian', dep: 11 * 60 + 15, dur: base + 20, status: 'canceled', cls: { Coach: fare + 4, Business: fare + 40 } }),
     T({ id: 't6', num: '2165', name: 'Acela', dep: 13 * 60, dur: Math.round(base * 0.82), cls: { Business: null, First: null }, isNew: true }),
     T({ id: 't7', num: '19', name: 'Crescent', dep: 14 * 60 + 15, dur: base + 28, cls: { Coach: fare - 6, Business: fare + 34, Rooms: fare + 312 }, roomSold: ['family'], roomSale: ['roomette'], left: { Rooms: 1 }, roomLeft: { roomette: 1 }, add: ['Bike', 'Pet', 'Golf'] }),
@@ -296,7 +296,10 @@ function s5Trips(b, leg) {
   if ([from, to].sort().join() === 'CHI,DEN') { const west = from === 'CHI', n = west ? '5' : '6'; list = [T({ id: 't1', num: n, name: 'California Zephyr', dep: west ? 14 * 60 : 19 * 60 + 10, dur: 18 * 60 + 15, tz: west ? -60 : 60, cls: { Coach: 79, Rooms: 463 }, sale: ['Coach'], add: ['Bike', 'Pet'], levels: `California Zephyr ${n}` })]; }
   if (date === TODAY_S) list = list.filter(t => t.status === 'canceled' ? t.dep > S5_NOW : t.dep + t.delay > S5_NOW); // NMA-748 AC#4: delayed trains stay until they actually leave; canceled stay by schedule
   if (out === 'soldout') list.forEach(t => Object.keys(t.cls).forEach(k => t.cls[k] = null));
-  if (out === 'single') list = list.filter(t => t.id === 't4').map(t => Object.assign(t, { cls: { Coach: fare + 8, Business: fare + 52 }, isNew: true }));
+  // NMA-755 AC2: badges are worked out for each leg on its own, so the return's Sale fares are not the departure's
+  if (leg === 'ret') list.forEach(t => { if (t.num === '2151') t.sale = ['Business']; if (t.num === '93' && t.id === 't3') t.sale = []; });
+  // One train, a new one. 'newsale' also has a Sale fare, so the card carries both badges (NMA-755 AC4)
+  if (out === 'single' || out === 'newsale') list = list.filter(t => t.id === 't4').map(t => Object.assign(t, { cls: { Coach: fare + 8, Business: fare + 52 }, sale: out === 'newsale' ? ['Coach'] : [], isNew: true }));
   if (!S5_NEW_TRAIN_ON) list.forEach(t => { t.isNew = false; });
   // NMA-1140 AC#1: classes a Pass Rider can't book aren't returned (no Acela First on business travel)
   if (intentOf(b) === 'pr' && b.prType === 'business') list.forEach(t => { if (/Acela/.test(t.name)) delete t.cls.First; });
@@ -476,7 +479,7 @@ function s5Parts(t, r, b, ctx) {
   const badge = canceled ? `<span class="ads-badge ads-badge--error">Canceled</span>` : delayed ? `<span class="ads-badge ads-badge--warning">Delayed ${t.delay} min</span>` : '';
   // NMA-755: every tied option gets the badge; none on canceled or fully sold-out trips; Sale when any open class has a sale fare
   const onSale = !canceled && ctx.sale && t.sale.some(k => t.cls[k] != null);
-  const tags = !canceled && t.low !== Infinity ? [ctx.tags && ctx.low != null && t.low === ctx.low ? ['Lowest fare', 'success'] : null, ctx.tags && t.dur === ctx.fast ? ['Fastest trip', 'success'] : null, onSale && !s5rev() ? ['Sale', 'info'] : null, t.isNew ? ['New train', 'neutral'] : null].filter(Boolean).map(([x, k]) => `<span class="ads-badge${k === 'neutral' ? '' : ` ads-badge--${k}`}">${x}</span>`).join('') : '';
+  const tags = !canceled && t.low !== Infinity ? [ctx.tags && ctx.low != null && t.low === ctx.low ? ['Lowest fare', 'success'] : null, ctx.tags && t.dur === ctx.fast ? ['Fastest trip', 'success'] : null, onSale ? ['Sale', 'info'] : null, t.isNew ? ['New train', 'neutral'] : null].filter(Boolean).map(([x, k]) => `<span class="ads-badge${k === 'neutral' ? '' : ` ads-badge--${k}`}">${x}</span>`).join('') : '';
   // Delayed: the scheduled time is struck through, with the updated time beside it (NMA-1094)
   const tm = (m) => delayed ? `<span class="s5-t"><s class="s5-was"><span class="ads-sr-only">Scheduled </span>${s5time(m)}</s> <b class="s5-now"><span class="ads-sr-only">Now </span>${s5time(m + t.delay)}</b></span>` : `<span class="s5-t"><b>${s5time(m)}</b></span>`;
   const day = t.days ? ` <span class="s5-day">${fmtShort(addDays(r.date, t.days))} <span class="s5-day__n">+${t.days} day${t.days > 1 ? 's' : ''}</span></span>` : '';
@@ -504,7 +507,7 @@ function s5Parts(t, r, b, ctx) {
     const p = t.cls[k], name = k === 'Rooms' ? 'Private Rooms' : k, off = p == null || canceled;
     const price = canceled ? 'Not available' : p == null ? 'Sold out' : it === 'pr' ? (b.prType === 'business' ? '$0' : s5Cents(p)) : `${k === 'Rooms' ? 'from ' : ''}${s5CardShow(b, t, r, k)}`; // NMA-1138 → NMA-1096: multi-segment priced like single-segment
     const sale = !off && ctx.sale && t.sale.includes(k), left = !off && t.left[k];
-    return s5ClassNames(`<button class="ads-btn ads-btn--secondary s5-class" type="button" data-a="s5-fare" data-trip="${t.id}" data-cls="${k}" ${off ? 'disabled' : ''} aria-label="${name}, ${price.replace(/<[^>]+>/g, '')}${s5Net(b, p, k) !== p ? ` with ${s5Disc(b).label}` : ''}${sale ? ', sale fare available' : ''}${left ? `, ${s5Left(k, left).toLowerCase()}` : ''}${off ? '' : `. See ${name} fares on ${esc(t.name)} ${t.num}`}"><span class="s5-class__name">${name}</span><span class="s5-class__price">${price}</span>${sale && !s5rev() ? '<span class="s5-class__sale">Sale fare available</span>' : ''}${left ? `<span class="s5-class__left">${s5Left(k, left)}</span>` : ''}</button>`);
+    return s5ClassNames(`<button class="ads-btn ads-btn--secondary s5-class" type="button" data-a="s5-fare" data-trip="${t.id}" data-cls="${k}" ${off ? 'disabled' : ''} aria-label="${name}, ${price.replace(/<[^>]+>/g, '')}${s5Net(b, p, k) !== p ? ` with ${s5Disc(b).label}` : ''}${sale ? ', sale fare available' : ''}${left ? `, ${s5Left(k, left).toLowerCase()}` : ''}${off ? '' : `. See ${name} fares on ${esc(t.name)} ${t.num}`}"><span class="s5-class__name">${name}</span><span class="s5-class__price">${price}</span>${sale ? '<span class="s5-class__sale">Sale fare available</span>' : ''}${left ? `<span class="s5-class__left">${s5Left(k, left)}</span>` : ''}</button>`);
   }).join('');
   const classes = `<div class="s5-classes" role="group" aria-label="Classes of service on ${esc(t.name)} ${t.num}">${cls}</div>`;
   return { canceled, tags, badge, times, meta, flags, disc, name, details, from, classes };
@@ -848,7 +851,7 @@ SCR.handoff = (r, ri) => {
   const added = inCart ? `<p class="ads-helper ads-helper--success cartdemo" role="status">${ic('check-circle', 'ads-icon--sm')}<span>In your cart</span></p>` : '';
   const details = `<details class="ads-accordion ads-accordion--sm s5-search" open><summary>Search details${ic('chevron-down')}</summary><div class="ads-accordion__panel"><dl class="handoff__list"><dt>Route</dt><dd>${stLabel(b.from)} → ${stLabel(b.to)}</dd><dt>Trip</dt><dd>${rt ? 'Round-trip' : 'One-way'}</dd><dt>Depart</dt><dd>${fmtWeekday(b.dep)}, ${fmtDate(b.dep)}</dd>${rt ? `<dt>Return</dt><dd>${fmtWeekday(b.ret)}, ${fmtDate(b.ret)}</dd>` : ''}${handoffExtra(b)}<dt>Assistance</dt><dd>${b.s5NoAssist ? 'Not included in this search' : b.assistOn && travelerList(b).some(t => assistCat(b, t.key)) ? travelerList(b).filter(t => assistCat(b, t.key)).map(t => `${esc(t.label)}: ${esc(assistSummaryItems(assistRec(b, t.key).m).join(' · '))}`).join('<br>') : 'None requested'}</dd></dl></div></details>`;
   const figV = s5c() === 'c1' && (s5v() === 'f1' || s5v() === 'f2') ? s5v() : '';
-  const foot = s5Drawer(b, leg, null, !!figV);
+  const foot = s5rev() ? '' : s5Drawer(b, leg, null, !!figV);
   let trips;
   if (s5c() === 'c3') {
     snote('Concept Update 3 (selected direction, 2026-11-20): the trips are grouped into rails by type of trip: direct trains, then multiple trains, then trips with a bus. Each rail scrolls sideways and keeps the default order (NMA-748 AC#6), so the most direct trips still come first. Every trip is still shown, with the same card, badges and classes.');
@@ -864,7 +867,6 @@ SCR.handoff = (r, ri) => {
     trips = `<div class="s5v s5v--${s5v()}"><ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5FigCard(t, res, b, ctx)).join('')}</ul></div>`;
   } else trips = `<ul class="s5-list" aria-labelledby="s5-count">${list.map(t => s5Card(t, res, b, ctx)).join('')}</ul>`;
   // NMA-758: filters that match nothing say so, with a way back
-  if (s5rev() && b.trip === 'rt') trips = `<div class="s5-moved s5-moved--list" role="status">${ic('calendar')}<p class="s5-moved__t">Round-trip results moved to Sprint 6</p><button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-edit">Change my search</button></div>`; // Sprint 5 review: SR.26 and SR.27 are not on the Sprint 5 page
   // NMA-1109 AC#3: the chosen departure leaves no same-day return. Say why and offer the two ways out.
   if (sd && !all.length) trips = `<div class="s5-nofilt s5-noret" role="status"><p class="ads-body"><b>No return trains after your departure arrives</b></p><p class="ads-body-small">${sdOut} arrives in ${esc(ST[res.to].city)} at ${sdArr}${sd.out.days ? ' the next day' : ''}. A same-day return has to leave at least ${S5_RT_BUFFER} minutes later, and no train on ${fmtShort(res.date)} does.</p><div class="s5-noret__acts"><button class="ads-btn ads-btn--primary ads-btn--sm" type="button" data-a="s5-outagain">Choose another departure</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" data-a="s5-edit">Change return date</button></div></div>`;
   if (!list.length && all.length) {
@@ -996,7 +998,14 @@ const s5ClsName = k => k === 'Rooms' ? 'Private Rooms' : k;
 // NMA-762: the urgency message and count come from the back end, for one class at its displayed fare (seats or rooms)
 const s5Left = (k, n) => `Only ${n} ${k === 'Rooms' ? 'room' : 'seat'}${n === 1 ? '' : 's'} left at this price`;
 A['s5-fare'] = (t, ri) => {
-  if (s5rev()) { toast('Accommodations is part of Sprint 6', 'info'); return; } // Sprint 5 review: the class buttons stay, the page does not open
+  // Sprint 5 review: the class buttons stay, the fare selection page does not open. On a round trip the departure goes
+  // straight on to the return results, which are approved (NMA-1814, NMA-755 AC2).
+  if (s5rev()) {
+    const sh = sheet(), top = sh.stack[sh.stack.length - 1], b = D().booking;
+    if (b.trip === 'rt' && top.s === 'handoff' && top.p.leg !== 'ret') { D().s5sel = { dep: { trip: t.dataset.trip, cls: t.dataset.cls, fare: s5Fares(t.dataset.cls, 0, false)[0][0], combo: null, rtype: null } }; push('handoff', { leg: 'ret', out: t.dataset.trip }, sh.stack.length - 1); toast('Fare selection is part of Sprint 6. These are the return trips.', 'info'); }
+    else toast('Fare selection is part of Sprint 6', 'info');
+    return;
+  }
   if (V().net === 'offline') { toast('You’re offline. Connect to choose a fare.', 'error'); return; }
   const sh = sheet(), top = sh.stack[sh.stack.length - 1];
   const leg = top.p.leg === 'ret' ? 'ret' : 'dep', tr = (top.s === 'handoff' || top.s === 's5trip') && s5Trips(D().booking, leg).list.find(x => x.id === t.dataset.trip);
