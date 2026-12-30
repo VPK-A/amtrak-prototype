@@ -160,6 +160,7 @@
 .pane--s6acc .s7room > .s7f .s5-fopt__head { flex-direction: row; justify-content: space-between; align-items: center; min-height: 52px; margin-top: -12px; line-height: 26px; }
 .pane--s6acc .s7room > .s7f .s5-fopt__price { text-align: right; white-space: nowrap; }
 .pane--s6acc .s7room > .s7f .s5-fopt__left, .pane--s6acc .s7room > .s7f .s6-room__auto { margin-top: 0; }
+.pane--s6acc .s7room > .s7f .s5-fopt__left { display: block; }
 .s7room > .s7f .s7f__rules { margin-top: 4px; }
 .s7room > .s7f .s7f__btn { margin-top: var(--ads-space-12, 12px); }
 .s7sale { position: absolute; top: -1px; right: -1px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 17px; padding: 0 var(--ads-space-4, 4px); background: var(--ads-background-status-success-subtle, #f1faeb); border: 1px solid var(--ads-border-status-success, #24a148); border-radius: 0 4px 0 4px; font-size: 12px; font-weight: 400; line-height: 1; color: var(--ads-content-text-success, #1d7e38); }

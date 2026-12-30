@@ -1470,4 +1470,5 @@ Kept on purpose where the gallery differs (rules or content, not layout): Depart
 - "1 transfer" is in the primary text color everywhere.
 - **67 Northeast Regional** (NYP to WAS) offers Coach from $23 on sale, Business $63 and Private Room from $214, as on 1142:86741 to 1142:86988. Room cards carry no Sale tag.
 - **Seat level** (1238:56979, 1286:124274): search Chicago (CHI) to Denver (DEN). It returns one direct train, 5 California Zephyr, with Coach from $79 on sale and Private Room from $463. Arrival times allow for the time zone (`tz`).
-- Not taken from the section: "2 left" on the Roomette card (low inventory stays at class level, 2026-12-29), the seat level choice on the single-level 67 (it shows on Superliner trains only, NMA-1716), and the gray cart area (a placeholder; the prototype keeps Trip total).
+- **Low inventory on room types** (1142:86885, 1142:86988; NMA-1715 AC#2): a room type with its own count (`roomLeft`) shows "2 left" under its name, whether or not it is selected. 67 Northeast Regional has 2 Roomettes left; 19 Crescent has 1. The class tab keeps "N left at this price". Fares and seat levels show no count.
+- Not taken from the section: the seat level choice on the single-level 67 (it shows on Superliner trains only, NMA-1716), and the gray cart area (a placeholder; the prototype keeps Trip total).

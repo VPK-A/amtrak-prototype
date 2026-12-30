@@ -356,7 +356,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await open(); await find();
   await p.locator(D_ + '[data-trip="t7"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
   t = await txt();
-  const rt = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-room')].map(o => [o.querySelector('.s5-fopt__head span').textContent, o.querySelector('input').disabled, o.querySelector('input').checked]));
+  const rt = await ev(() => [...document.querySelectorAll('#device .pane:last-child .s5-room')].map(o => [o.querySelector('.s5-fopt__head span').firstChild.data.trim(), o.querySelector('input').disabled, o.querySelector('input').checked]));
   ok(rt.map(x => x[0]).join() === 'Roomette,Bedroom,Family Room' && !rt.some(x => x[2]) && rt[2][1] && /Sold out/.test(t) && /Lounge access available at select stations/.test(t) && /Fits 2 adults, 2 children/.test(t), `room types come first; none chosen for the customer; a sold-out type can’t be chosen (${JSON.stringify(rt)})`);
   await low(); ok(await ev(() => { const h = [...document.querySelectorAll('#device .pane:last-child .s7hd__t')].map(e => e.textContent); return h.indexOf('Choose a room type') >= 0 && h.indexOf('Choose a room type') < h.indexOf('Choose a fare'); }), 'the room type comes before the fare type');
   await low(); const rmAmt = await ev(() => document.querySelector('#device .pane:last-child .s5-ffoot__amt').textContent);
