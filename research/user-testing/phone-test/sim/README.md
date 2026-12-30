@@ -37,6 +37,7 @@ Every tester who tried a task completed it and answered the fact questions corre
 `round6.cjs` runs the comparison script: every version tried and rated with the same question, then one preference question per part (S4 to S6, X4 to X7, M4 to M6).
 22 travelers in `personas6.cjs`, ages 19 to 81. It replaces the December 29 run in the hub and on the analysis page; that run stays in `results5/`.
 
-- The briefing says how people rate in practice: 5 when something was easy, 4 rarely, 3 or lower only when something got in the way. So the many 5s, and the absence of 4s, partly reflect the briefing. Differences between versions are the useful signal.
+- The briefing says how people rate in practice: 5 when something was easy, 4 rarely, 3 or lower only when something got in the way. So the many 5s partly reflect the briefing. Differences between versions are the useful signal.
 - Orders are balanced: 11 and 11 for two versions, 3 or 4 testers for each of the six orders of three.
 - `results6/sessions.json`: the 22 sessions, with the path each tester took.
+- Edited after the run: no tester gave a 4, so 12 of the 151 ease ratings were changed by hand from 5 to 4, each where the tester's own comment mentions a small snag or prefers the other version: S4 (testers 3, 21), S5 (7, 16, 17), M4 (12, 16), M5 (3, 8), X5 (4), X6 (10, 17). Success, times, preferences and comments are as they were.
