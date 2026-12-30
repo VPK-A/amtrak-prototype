@@ -1,0 +1,2931 @@
+[
+ {
+  "n": 1,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 23605,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23572,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 22037,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27244,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "diff": "i thought all the coach was in sale. the one with refund is 145, is a big jump from 35",
+     "ease": 4
+    },
+    "msOk": 24332,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24495,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 22264,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23464,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 21355,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 29497,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "save": 1,
+     "sum": 0,
+     "why": "it says me the savings right there in green, i dont have to do the math"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 14374,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 1,
+     "sure": 2
+    },
+    "v": "self",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23215,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "self",
+    "msOk": 16851,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 34210,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 2,
+     "odd": 0,
+     "why": "change stations i understand fast. self transfer i didnt know what is that. but say me if is a walk or i need a taxi, 1hr walking is a lot"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "put the refund rule next to the sale price in the first list, before i tap"
+  },
+  "clock": 722249,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 2,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 11606,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 14228,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 12475,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15971,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "diff": "thought coach was just on sale. its only the one fare, refundable one is 145 lol",
+     "ease": 4
+    },
+    "msOk": 14292,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 14109,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 5
+    },
+    "msOk": 12838,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15864,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 14667,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 17014,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "trip total one is cleaner, full width button. other one feels stacked and the button gets squished. green savings number is nice tho"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 8309,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 3,
+     "sure": 3
+    },
+    "v": "between",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 13606,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 3,
+     "ease": 4
+    },
+    "v": "between",
+    "msOk": 9960,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 21248,
+    "peeks": 0,
+    "a": {
+     "clear": 0,
+     "pick": 2,
+     "odd": 1,
+     "why": "between stations says nothing, i thought the bus took me. change stations w the station names is plain. gotta run"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "sale tag is misleading, say its one fare not the whole class"
+  },
+  "clock": 436572,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 3,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 45237,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 49604,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 44511,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 55470,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "diff": "I thought the whole Coach car was on sale. The refundable ticket is $145, not $35.",
+     "ease": 4
+    },
+    "msOk": 50634,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 63288,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 4
+    },
+    "msOk": 58709,
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 56710,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 4
+    },
+    "msOk": 52388,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 60898,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "It reads like a receipt and I can check the arithmetic."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "Make the small gray print larger and darker."
+  },
+  "clock": 1058239,
+  "ended": null,
+  "stopped": true
+ },
+ {
+  "n": 4,
+  "role": "rider",
+  "freq": "rarely",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 22196,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25264,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 22721,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31124,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "diff": "cheap ticket with a catch. didnt expect normal price is 125",
+     "ease": 4
+    },
+    "msOk": 28715,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 16891,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 3,
+     "sure": 2
+    },
+    "v": "between",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29266,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 3
+    },
+    "v": "between",
+    "msOk": 22766,
+    "steps": 3,
+    "path": [
+     "tap: Coach from $35 . See Coach fares on Thruway Bus and Acela 80",
+     "tap: 8012 Thruway Bus + 2159 Acela , Train and bus. Trip details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 38026,
+    "peeks": 0,
+    "a": {
+     "clear": 0,
+     "pick": 2,
+     "odd": 1,
+     "why": "between stations says nothing. say plain: you go yourself to other station, take taxi"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28832,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 26928,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 26907,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 25138,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27673,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "like invoice. price for each person then minus. i care what i pay not savings"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "show normal price next to sale price on first screen. and say clear when i must get to other station myself"
+  },
+  "clock": 781883,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 5,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 13549,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15236,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 5
+    },
+    "msOk": 13306,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17415,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "figured its the cheap fare w stricter rules like basic economy. $35 to $145 just to be refundable is wild tho",
+     "ease": 4
+    },
+    "msOk": 15570,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 10177,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "self",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15272,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "self",
+    "msOk": 11336,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 25521,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 2,
+     "odd": 0,
+     "why": "change stations is obvious right on the list. but the one that says arrange ur own transportation is the only one that actually says amtrak isnt taking me. self transfer sounds like airline jargon. also is it a 1hr10 walk?? id just say u need to get an uber"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17869,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 16549,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17980,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 15883,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20348,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "trip total one shows each person so i can split it w ppl. savings one is nice to see $15 right away but i care more abt what everyone owes"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "the transfer thing. just say u have to get urself to another station and how far it is, 1hr10 walk w 1hr10 to make the train is scary"
+  },
+  "clock": 561158,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 6,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 35891,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 35440,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 31821,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 43461,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "I expected a cheaper ticket with restrictions and that is what it was. The jump from $35 to $125 for the next fare is very steep though.",
+     "ease": 4
+    },
+    "msOk": 40038,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 45328,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 40595,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 43612,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 39075,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 40225,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "I like to see each ticket price and each discount listed like a receipt so I can check the arithmetic myself. The savings figure is nice but what I am charged matters more."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 24318,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "change",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32765,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "change",
+    "msOk": 25716,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 67567,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 1,
+     "odd": 0,
+     "why": "A transfer means stepping from one vehicle to the next at the same stop. Self-transfer is not a term riders know. Say it plainly: You must get yourself from North Philadelphia Station to 30th Street Station, and keep the station names. A walk of 1 hour 10 minutes is not a transfer."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "Put the warning about changing stations on your own right on the first list, in plain words, with how far it is. I should not have to open the details to learn I must cross Philadelphia by myself."
+  },
+  "clock": 1378243,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 7,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 16054,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 16598,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 14568,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22043,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "I expected Sale to be the cheapest, most restrictive fare bucket, and it was. What I did not expect is the gap: Sale is $35 and the next fare up is $125, so \"from $35\" on the list undersells what a flexible ticket really costs. Also the Sale card appears twice on the fare screen, once under the class and again under Choose a fare, which pushed Flex two scrolls down.",
+     "ease": 4
+    },
+    "msOk": 20104,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 10728,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "change",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18509,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "change",
+    "msOk": 14388,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 26655,
+    "peeks": 0,
+    "a": {
+     "clear": 0,
+     "pick": 0,
+     "odd": 2,
+     "why": "Self-transfer is the only label that says who is responsible, and I know it from flight booking. Change stations never says Amtrak is not taking me. I would keep Self-transfer on the list and add the sentence from the second one in details (arrange your own transportation), but keep the station names, which that version drops. Separately, \"1hr 10min walk\" is alarming: is that the walking time or the time I have? If it is a 70 minute walk with a 70 minute connection I would never book this."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18622,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 4
+    },
+    "msOk": 17447,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18385,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 4
+    },
+    "msOk": 16176,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20094,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "The Trip total version reads like a receipt: fare per traveler, then each discount as a minus under the person it belongs to, so I can check the math and see whose discount is whose. The Total savings version gives me the $15 without a tap, which I like, but it is a list of discounts floating apart from the fares. Best of both: keep the Trip total breakdown and add a \"You save $15\" line, since right now I have to subtract $55 from $70 myself."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Show the cancellation rule earlier. On the train list \"from $35\" with a Sale tag tells me nothing about whether I can cancel, and on the fare screen the Flex option is two scrolls down past a duplicate Sale card. I book flexible every week, so a refundable filter or the Flex price on the list would save me the trip into each train."
+  },
+  "clock": 856112,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 8,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 29470,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32004,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 29856,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 35093,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "A cheap fare with strings attached, which it was. Did not expect the next one up to be $125, mind you. And what is AGR?",
+     "ease": 4
+    },
+    "msOk": 33104,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 19287,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "change",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28674,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "change",
+    "msOk": 20063,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 49720,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 1,
+     "odd": 0,
+     "why": "The first one actually says it in a sentence: arrange your own transportation. Self-transfer sounds like something an airline made up. I would put \"Make your own way between stations\" right on the list. Also an hour and ten minute walk is not a transfer, it is a hike."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32083,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 4
+    },
+    "msOk": 29467,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 34959,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 32502,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 36289,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "I usually book for a group, so I want it to read like a receipt: each person, what came off, the total. The Trip total one does that. It could still tell me the $15 saved so I do not have to do the subtraction myself."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "Plain English. \"+ 1 service\" and \"AGR points\" mean nothing to me, and if I have to walk an hour between two stations, say so on the first screen, not buried in Details."
+  },
+  "clock": 1119973,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 9,
+  "role": "other",
+  "freq": "rarely",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 23829,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31487,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 29486,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 36254,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "diff": "i thought the coach was in promotion, all tickets cheaper. but is only one type of ticket, the others are much more expensive",
+     "ease": 4
+    },
+    "msOk": 32462,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 18606,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "change",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31567,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "change",
+    "msOk": 23329,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 48139,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 1,
+     "odd": 0,
+     "why": "the first one say i need to arrange my own transportation, this is clear for me. self-transfer i dont know this word, in brazil transfer is like a shuttle. but i want to see the names of the stations too"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31144,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 28326,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 34601,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 32291,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 37189,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "save": 1,
+     "sum": 0,
+     "why": "total savings show me the number already, i dont need to calculate. the other one show the price of each person, this is good too"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "explain better the change of stations. it say 1hr 10min walk, i dont know the city, is far? i need a taxi? for a tourist is not clear"
+  },
+  "clock": 1042555,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 10,
+  "role": "rider",
+  "freq": "rarely",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 18156,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22115,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 19930,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24329,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "ease": 4
+    },
+    "msOk": 22254,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25439,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 23977,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": false,
+    "gave": false,
+    "ms": 0,
+    "peeks": 0,
+    "a": {}
+   }
+  },
+  "overall": null,
+  "clock": 277912,
+  "ended": true,
+  "stopped": null
+ },
+ {
+  "n": 11,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 44474,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 53763,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 47154,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 60083,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "ease": 3
+    },
+    "msOk": 53756,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 53136,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 1,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 48375,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 59911,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 3
+    },
+    "msOk": 55432,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 64176,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "save": 1,
+     "sum": 0,
+     "why": "i see the saving"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 31333,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 1,
+     "sure": 2
+    },
+    "v": "self",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 51182,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 1,
+     "ease": 3
+    },
+    "v": "self",
+    "msOk": 37485,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 80031,
+    "peeks": 0,
+    "a": {
+     "clear": 2,
+     "pick": 2,
+     "odd": 0,
+     "why": "change is easy word"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 2,
+   "change": "spanish"
+  },
+  "clock": 1406604,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 12,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 19372,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 26176,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 18727,
+    "steps": 3,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down",
+     "tap: Compare fares"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23552,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "Expected a separate low fare w/ its own rules, and it was. Gap is steep tho: Sale $35 vs Value $125, Flex $145. Also Coach box lists \"shower facilities\" and compare sheet mentions Cascades Coach - doesnt match a NE Regional.",
+     "ease": 4
+    },
+    "msOk": 21020,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 12462,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "self",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 19992,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "self",
+    "msOk": 14524,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 29452,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 2,
+     "odd": 0,
+     "why": "Only the 2nd one actually says \"arrange your own transportation\" but it drops the station names, and \"Between stations\" on the list by itself is vague. Id use \"Change stations\" on the list + station names + that sentence in details. Self-transfer = airline jargon. Also \"1hr 10min walk\" = exactly the gap 2:26pm-3:36pm. Is that walk time or layover? If walk, zero buffer."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23474,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 21857,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22106,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 4
+    },
+    "msOk": 20600,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 25611,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "Trip total version shows each traveler at $35 and the minus signs, so I can check 35-4+35-4-7=55 myself. Savings one gives the $15 up front but amounts rely on color only, no minus (Im red-green colorblind). Ideal: Trip total layout + a \"You save $15\" line. Rounding note: 10% of $35 is $3.50, shown as $4."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Fix the transfer wording. Say plainly: bus drops you at North Philadelphia, train leaves from 30th Street, you get there yourself, and show layover time separately from walk time (1hr 10min walk = the whole 2:26-3:36 gap). Also Coach card says \"shower facilities\" on a NE Regional."
+  },
+  "clock": 887440,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 13,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 25289,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25502,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 22397,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31178,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "ease": 4
+    },
+    "msOk": 28207,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 16301,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "change",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23843,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "change",
+    "msOk": 17476,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 37316,
+    "peeks": 0,
+    "a": {
+     "clear": 0,
+     "pick": 0,
+     "odd": 1,
+     "why": "Self-transfer tells me right on the list that getting there is on me. Between stations by itself means nothing until you open the details. I did like the plain sentence in that one though, you will need to arrange your own transportation. I would keep that sentence and the two station names together. And is it truly a 70 minute walk? I would want to know if I should take a cab."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28383,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 26532,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 26417,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 24700,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27163,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "I book for my mother and myself, so I want to see each of us listed with our own fare and our own discount. The Trip total one does that and I can add it up myself. The Total savings one gives a nice single savings number but does not say who got what. Ideally the per traveler list with a total savings line at the bottom."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Show the price breakdown open by default when there is more than one traveler. It was tucked behind a small arrow next to the total. Also be plainer about the transfer in Philadelphia, a 1hr 10min walk between stations is not something I would want to discover after booking."
+  },
+  "clock": 1004771,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 14,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 13544,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 1,
+    "path": [
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15007,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 5
+    },
+    "msOk": 13110,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18660,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "diff": "thought coach was just cheaper on that train not 1 ticket type",
+     "ease": 4
+    },
+    "msOk": 16849,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 10015,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 3,
+     "sure": 3
+    },
+    "v": "between",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17953,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 3,
+     "ease": 4
+    },
+    "v": "between",
+    "msOk": 14161,
+    "steps": 3,
+    "path": [
+     "tap: Coach from $35 . See Coach fares on Thruway Bus and Acela 80",
+     "tap: 8012 Thruway Bus + 2159 Acela , Train and bus. Trip details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27837,
+    "peeks": 0,
+    "a": {
+     "clear": 0,
+     "pick": 0,
+     "odd": 1,
+     "why": "between stations i thought the bus takes u. self says its on me"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17964,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 1,
+     "sure": 4,
+     "ease": 5
+    },
+    "msOk": 16474,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 19554,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 18150,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20353,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "save": 1,
+     "sum": 0
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5
+  },
+  "clock": 449537,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 15,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 26921,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29820,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 27163,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32001,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "A low fare with its own rules. It was. But $35 to $145 for a refundable seat is a big jump, no fare in between refunds fully.",
+     "ease": 4
+    },
+    "msOk": 29491,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 33522,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 30030,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32235,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 28889,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 29599,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "save": 1,
+     "sum": 0,
+     "why": "Trip total version shows each fare and each deduction, so 35-4+35-4-7=55 foots. Savings version gives the $15 but not the fares. Note 10% of $35 is $3.50, shown as $4. Show cents."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 17978,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 1,
+     "sure": 2
+    },
+    "v": "self",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24083,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 2,
+     "ease": 4
+    },
+    "v": "self",
+    "msOk": 18941,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 49914,
+    "peeks": 0,
+    "a": {
+     "clear": 1,
+     "pick": 2,
+     "odd": 0,
+     "why": "Change stations is plain on the list and names both stations. Add the sentence from the first one: arrange your own transportation. Self-transfer did not tell me the station changes. Also 1hr 10min walk is the entire gap, 2:26 to 3:36. No margin."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 4,
+   "change": "Show cents in the discount lines. 10% of $35 is $3.50, not $4. The rows should add to the total exactly."
+  },
+  "clock": 985552,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 16,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 51341,
+    "peeks": 0,
+    "a": {
+     "tag": 1,
+     "next": 1
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 52126,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 45744,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 69363,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 1,
+     "ease": 3
+    },
+    "msOk": 63274,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 33787,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 3,
+     "sure": 2
+    },
+    "v": "between",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 58208,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 1,
+     "ease": 3
+    },
+    "v": "between",
+    "msOk": 45311,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 83775,
+    "peeks": 0,
+    "a": {
+     "clear": 2,
+     "pick": 2,
+     "odd": 0
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 3,
+   "change": "Please make the small gray words darker and larger, they are hard for me to read."
+  },
+  "clock": 983651,
+  "ended": null,
+  "stopped": true
+ },
+ {
+  "n": 17,
+  "role": "employee",
+  "freq": "often",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 22649,
+    "peeks": 0,
+    "a": {
+     "tag": 0,
+     "next": 0
+    },
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "scroll down"
+    ]
+   },
+   "S2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24210,
+    "peeks": 0,
+    "a": {
+     "cur": 0,
+     "what": 0,
+     "cancel": 0,
+     "ease": 4
+    },
+    "msOk": 22605,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S3": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27974,
+    "peeks": 0,
+    "a": {
+     "still": 0,
+     "match": 0,
+     "diff": "Lowest fare with the most restrictions, which is what it was. But people at my counter will think Sale means the whole car is discounted, then be surprised the refundable one is $145. Also Coach on the Regional does not have showers.",
+     "ease": 4
+    },
+    "msOk": 24992,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "scroll down",
+     "tap: Flex $145 per traveler Changes permitted No cancellation fee"
+    ]
+   },
+   "M1": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25121,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 4,
+     "ease": 4
+    },
+    "msOk": 22820,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24049,
+    "peeks": 0,
+    "a": {
+     "pay": 0,
+     "save": 0,
+     "code": 0,
+     "struck": 0,
+     "sure": 5,
+     "ease": 5
+    },
+    "msOk": 21870,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 30168,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "save": 1,
+     "sum": 0,
+     "why": "Total savings gives you the number right away, thats the question I get at the counter, did my discount go through. The other one shows each traveler which is how a receipt reads, but the promo line sits under traveler 2 so it looks like only the senior got it. Also 10% of $35 is $3.50 not $4, someone will ask."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X1": {
+    "kind": "look",
+    "ok": null,
+    "gave": false,
+    "ms": 14681,
+    "peeks": 0,
+    "a": {
+     "opened": 0,
+     "expect": 0,
+     "sure": 3
+    },
+    "v": "between",
+    "steps": 0,
+    "path": []
+   },
+   "X2": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23812,
+    "peeks": 0,
+    "a": {
+     "where": 0,
+     "who": 0,
+     "worry": 3,
+     "ease": 4
+    },
+    "v": "between",
+    "msOk": 17270,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X3": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 35138,
+    "peeks": 0,
+    "a": {
+     "clear": 0,
+     "pick": 0,
+     "odd": 1,
+     "why": "Self-transfer says its on you, and it names both stations. Between stations on the list tells you nothing. But keep the plain sentence about arranging your own transportation, and say Amtrak does not provide it. And dont show a 1hr 10min walk when the layover is 1hr 10min. Nobody walks that, tell them SEPTA or a cab. This is exactly the missed connection I get at the counter."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Put the refund rule in plain words right on the fare, like Cancel and get half back, not 50% cancellation fee applies with a checkmark next to it. And fix the transfer where you change stations in Philly, that one sends people to my window."
+  },
+  "clock": 983013,
+  "ended": null,
+  "stopped": null
+ }
+]
