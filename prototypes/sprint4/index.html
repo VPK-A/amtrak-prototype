@@ -5191,17 +5191,23 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 @keyframes s5sk-shimmer { to { transform: translate(33.3333%, 33.3333%); } }
 @media (prefers-reduced-motion: reduce) { .s5sk::after { animation: none; display: none; } }
 [data-theme="dark"] .s5sk::after { background: linear-gradient(135deg, transparent 33.3333%, rgba(255, 255, 255, .12) 50%, transparent 66.6667%); }
-.s5tp__band.s5sk { height: 40px; border-radius: 0; }
-.s5sk--bar { height: 13px; }
-.s5tp__times--sk { flex-direction: row; align-items: center; justify-content: space-between; height: 88px; box-sizing: border-box; padding-block: 25px; }
-.s5tp__skcol { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.s5tp__skcol--z { align-items: flex-end; }
-.s5tp--loading .s5tp__wrap { padding: 16px 18px; }
-.s5sk--card { height: 274px; border-radius: var(--ads-radius-8, 8px); }
-.pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px; align-items: stretch; }
-.s5sk--cap { height: 13px; }
-.s5tp__skbtns { display: flex; gap: 8px; padding-inline: 2px; }
-.s5sk--btn { flex: 1 1 0; height: 97px; border-radius: var(--ads-radius-8, 8px); }
+.s5sk--at { position: absolute; }
+/* Search results loading (Figma 1202:137319): same boxes as the loaded page, so nothing moves when the trains arrive */
+.s5skw { height: 0; margin: 0; position: absolute; }
+.s5skp.s5c.s5c--pay { position: relative; height: 58px; box-sizing: border-box; display: block; }
+.pane--s5res .s5n.s5skn:not(.s6-note) { display: block; height: 36px; }
+.s5skl { display: flex; flex-direction: column; gap: var(--ads-space-16, 16px); }
+.s5skc { position: relative; box-sizing: border-box; background: var(--ads-background-surface-default, #fff); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: var(--ads-radius-8, 8px); box-shadow: 0 2px 4px rgba(0, 0, 0, .1); }
+.s5skc__head { position: absolute; inset: 0 0 auto; height: 40px; border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); box-sizing: content-box; }
+/* Trip details loading (Figma 1202:137256) */
+.s5tp--loading > .s5tp__head, .ds-next .s5tp--loading > .s5tp__head { border-bottom: 0; }
+.s5tp__sktimes { position: relative; height: 104px; box-sizing: border-box; background: var(--ads-background-surface-default, #fff); border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.pane--s5trip .s5tp--loading { flex: 1 1 0; }
+.s5tp--loading > .s5tp__wrap { flex: 1 1 0; min-height: 232px; box-sizing: border-box; display: flex; flex-direction: column; }
+.s5sk--card { flex: 1 1 0; border-radius: var(--ads-radius-8, 8px); }
+.s5sk--cap { width: 206px; height: 10px; }
+.s5tp__skbtns { display: flex; gap: var(--ads-space-8, 8px); width: 100%; }
+.s5sk--btn { flex: 1 1 0; height: 88px; }
 
 /* Class of service button (Figma .classOfServiceButton in 836:30665 and 723:33638): 92px tall, "from" stacked above
    the price, the seats-left line 11px from the foot */
@@ -5740,11 +5746,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5k:has(.s5k__head--off):not(.is-acela) .s5k__head--off { background: transparent; }
 .s5k.ads-card:has(.s5k__head--off), .ds-next .s5k.ads-card:has(.s5k__head--off) { background: var(--ads-background-surface-page, #f7f4f2); }
 .ds-next .s5k:not(.is-acela) .s5k__head--off { background: transparent; }
-/* Trip details loading: the band and the footer blocks keep their skeleton fill and full width (later rules for the loaded
-   page had turned the band white and collapsed the footer blocks to nothing) */
-.ds-next .s5tp--loading .s5tp__band.s5sk { background: var(--ads-background-surface-sunken, #ded7d2); }
-.s5sk--cap, .s5tp__skbtns { width: 100%; box-sizing: border-box; }
-.ds-next .psheet .pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 18px 31px !important; gap: 8px !important; }
+.pane--s5trip .pane__foot:has(.s5sk), .ds-next .psheet .pane--s5trip .pane__foot:has(.s5sk) { padding: 13px 20px 32px !important; gap: 9px !important; }
 
 /* =====================================================================================================
    Master Screens (Figma "NEW - Master Screens", page 9042:233343): iPhone, portrait.
@@ -8095,11 +8097,12 @@ const alertBox = (tone, title, text, action = '', close = false) => `<div class=
 const alertLink = (a, label, attrs = '') => `<button class="ads-link ads-link--sm linkbtn ads-alert__link" type="button" data-a="${a}" ${attrs}>${label}</button>`;
 // Loading Button Group (Figma 9539:115771, "Loading Button Group"): the loading button fills the row and the cancel is a
 // 44px square secondary icon button with a close X, 12px apart. Every loading + cancel pair uses this.
-// Both are secondary, as drawn, whatever the role of the button that started the wait. status: a role="status" span
+// The loading button is Primary, the component's default, and the cancel is always secondary. role: 'secondary' keeps a
+// secondary button secondary while it waits. status: a role="status" span
 // instead of a busy button.
 const loadGroup = (busyLabel, cancelAct, o = {}) => `<div class="ads-loadgroup ${o.cls || ''}">${o.status
-  ? `<span class="ads-btn ads-btn--secondary ads-loadgroup__load" role="status">${ic('spinner-static')}${busyLabel}</span>`
-  : `<button class="ads-btn ads-btn--secondary ads-loadgroup__load" type="button" aria-busy="true">${ic('spinner-static')}${busyLabel}</button>`}<button class="ads-btn ads-btn--secondary ads-loadgroup__cancel busy-cancel" type="button" data-a="${cancelAct}" aria-label="Cancel">${ic('close')}</button></div>`;
+  ? `<span class="ads-btn${o.role ? ` ads-btn--${o.role}` : ''} ads-loadgroup__load" role="status">${ic('spinner-static')}${busyLabel}</span>`
+  : `<button class="ads-btn${o.role ? ` ads-btn--${o.role}` : ''} ads-loadgroup__load" type="button" aria-busy="true">${ic('spinner-static')}${busyLabel}</button>`}<button class="ads-btn ads-btn--secondary ads-loadgroup__cancel busy-cancel" type="button" data-a="${cancelAct}" aria-label="Cancel">${ic('close')}</button></div>`;
 function busyBtn(r, label, busyLabel, attrs = '') {
   return r.u.busy ? loadGroup(busyLabel, 'cancel-busy', { cls: 'busyrow' })
     : `<button class="ads-btn ads-btn--block" type="button" ${attrs}>${label}</button>`;
@@ -13652,15 +13655,18 @@ function s5Ctx(b, all) {
 }
 // ---------------------------------------------------------------------
 // Trip Details: a second-level page opened from a card's header (Figma 723:33638), after a 1.7 second loading
-// skeleton (Figma 833:54129). Service header, times, Route Details and Amenities in tabs, and the classes at the foot.
+// skeleton (Figma 1202:137256). Service header, times, Route Details and Amenities in tabs, and the classes at the foot.
 // ---------------------------------------------------------------------
 const S5_TRIP_LOAD = 1700;
 A['s5-trip-open'] = t => {
   const sh = sheet(), top = sh.stack[sh.stack.length - 1], leg = top.p.leg === 'ret' ? 'ret' : 'dep';
   s5().dtab = 'route'; s5().fsvc = 0;
-  push('s5trip', { leg, trip: t.dataset.trip }, sh.stack.length - 1);
+  // Each trip loads once for a search (Figma flow: loading screens show once, until the flow is reset)
+  const key = `${leg}:${t.dataset.trip}`, seen = sh.s5Opened = sh.s5Opened || [], once = seen.includes(key);
+  push('s5trip', { leg, trip: t.dataset.trip, once }, sh.stack.length - 1);
+  if (once) return;
   const r = sheet().stack[sheet().stack.length - 1];
-  setTimeout(() => { r.u.ready = true; if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
+  setTimeout(() => { r.u.ready = true; seen.push(key); if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
 };
 const s5tpDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'short' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
 function s5TripRoute(t, r) {
@@ -13704,19 +13710,25 @@ function s5TripAmenities(t, r) {
   // "Service n" when the trip has more than one, then its amenities.
   return `<div class="s5fa s5fa--list s5fa--svcs">${segs.map((q, i) => `<section class="s5am-svc" aria-labelledby="s5am-${t.id}-${i}"><h4 class="s5am-svc__h" id="s5am-${t.id}-${i}">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b>${multi ? `<span class="s5am-svc__n">Service ${i + 1}</span>` : ''}</h4>${svcBody(q)}</section>`).join('')}</div>`;
 }
+// ---------- Loading skeletons (Figma 1202:137319 results, 1202:137256 trip details) ----------
+// One block: width, height, top, then its side (l, r or c for centered) and inset. Positions are the Figma ones.
+const s5Bk = (w, h, top, side = 'l', x = 16, rad = 4) => `<span class="s5sk s5sk--at" style="width:${typeof w === 'number' ? w + 'px' : w};height:${h}px;top:${top}px;border-radius:${rad}px;${side === 'c' ? 'left:0;right:0;margin-inline:auto' : `${side === 'r' ? 'right' : 'left'}:${x}px`}"></span>`;
+const s5SkCard = late => { const d = late ? 38 : 0; return `<div class="s5skc" style="height:${230 + d}px"><span class="s5skc__head"></span>${s5Bk(16, 16, 12)}${s5Bk(146, 10, 15, 'l', 36)}${s5Bk(62, 10, 15, 'r')}${s5Bk(58, 9, 56)}${s5Bk(66, 14, 75)}${late ? s5Bk(47, 9, 99) + s5Bk(50, 9, 118) : ''}${s5Bk(94, 9, 99 + d)}${s5Bk(58, 9, 56, 'c')}${s5Bk('calc((100% - 32px) / 3)', 2, 81, 'c', 0, 1)}${s5Bk(58, 9, 56, 'r')}${s5Bk(66, 14, 75, 'r')}${late ? s5Bk(47, 9, 99, 'r') + s5Bk(50, 9, 118, 'r') : ''}${s5Bk(76, 9, 99 + d, 'r')}${s5Bk('calc(50% - 20px)', 88, 124 + d)}${s5Bk('calc(50% - 20px)', 88, 124 + d, 'r')}</div>`; };
+const s5ResSkeleton = pay => `<div class="s5skw" role="status" aria-busy="true"><span class="ads-sr-only">Loading trains</span></div>${pay ? `<div class="s5c s5c--pay s5skp" aria-hidden="true">${s5Bk(94, 10, 14.5, 'l', 12)}${s5Bk(130, 10, 31.5, 'l', 12)}${s5Bk(44, 24, 16, 'r', 12, 12)}</div>` : ''}<div class="s5n s5skn" aria-hidden="true">${s5Bk(154, 10, 4, 'l', 0)}${s5Bk(16, 16, 1, 'l', 158, 8)}${s5Bk(56, 8, 29, 'l', 0)}</div><div class="s5v s5v--f1 s5skl" aria-hidden="true">${s5SkCard(true)}${s5SkCard()}${s5SkCard()}</div>`;
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
   const base = { title: 'Trip details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', footCls: 's5tp__foot', offlineText: 'Times might not be up to date. Choosing a fare needs a connection.' };
-  snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 833:54129) shows for 1.7 seconds first. Route details and amenities come from the back end; sample content.');
-  if (!r.u.ready || !t) {
-    const bar = (w, c = '') => `<span class="s5sk s5sk--bar${c}" style="width:${w}px"></span>`;
-    return Object.assign(base, { body: `<div class="s5tp s5tp--loading" role="status" aria-busy="true"><span class="ads-sr-only">Loading trip details</span><div class="s5tp__band s5sk"></div><div class="s5tp__times s5tp__times--sk" aria-hidden="true"><span class="s5tp__skcol">${bar(72)}${bar(103)}</span>${bar(103)}<span class="s5tp__skcol s5tp__skcol--z">${bar(72)}${bar(103)}</span></div><div class="s5tp__wrap" aria-hidden="true"><span class="s5sk s5sk--card"></span></div></div>`,
-      foot: `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
-  }
+  snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 1202:137256) shows for 1.7 seconds first, once per trip. Route details and amenities come from the back end; sample content.');
+  const skel = band => Object.assign(base, { body: `<div class="s5tp s5tp--loading" role="status" aria-busy="true"><span class="ads-sr-only">Loading trip details</span>${band}<div class="s5tp__sktimes" aria-hidden="true">${s5Bk(58, 9, 16, 'l', 20)}${s5Bk(66, 14, 35, 'l', 20)}${s5Bk(110, 9, 59, 'l', 20)}${s5Bk(58, 9, 16, 'c')}${s5Bk(110, 2, 41, 'c', 0, 1)}${s5Bk(58, 9, 16, 'r', 20)}${s5Bk(66, 14, 35, 'r', 20)}${s5Bk(76, 9, 59, 'r', 20)}</div><div class="s5tp__wrap" aria-hidden="true"><span class="s5sk s5sk--card"></span></div></div>`,
+    foot: `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
+  if (!t) return skel('');
   const all = s5Sorted(res.list), ctx = s5Ctx(b, all), x = s5Parts(t, res, b, ctx);
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
   const n0 = String(t.num).split(' + ')[0], nm0 = (t.segNames || [t.name.replace(/, \d trains$/, '')])[0];
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
+  // The train is known from the card that was tapped, so its name shows while the rest loads
+  const band = `<p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p>`;
+  if (!r.u.ready && !r.p.once) return skel(`<div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}</div>`);
   const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Canceled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
   const mid = `<span class="s5k__mid"><span class="s5k__dur">${s5kDur(t.dur)}</span><span class="s5k__arrow" aria-hidden="true">${t.days ? `<span class="s5k__moon">${ic('overnight', 'ads-icon--sm')}</span>` : ''}</span>${multi ? `<span class="s5k__type">${t.segs - 1} transfer${t.segs > 2 ? 's' : ''}</span>` : ''}${t.self && !s5rev() ? '<span class="s5k__self">Self-transfer required</span>' : ''}</span>`;
@@ -13725,7 +13737,7 @@ SCR.s5trip = (r, ri) => {
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
   const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
   return Object.assign(base, { foot,
-    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head"><p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p><div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
+    body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}<div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
       <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel" tabindex="0">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
 };
 function s5C2Card(t, r, b, ctx, x) {
@@ -13939,6 +13951,8 @@ SCR.handoff = (r, ri) => {
   }
   // Concept 1 header (Figma): station codes only beside the Filter button; the count of trains moves to the results line
   const figTitle = figV === 'f1' ? `${ST[res.from].code} → ${ST[res.to].code}` : navTitle, figSub = figV === 'f1' ? `${leg === 'ret' ? 'Return' : 'Departure'} · ${s5tpDate(res.date)} · ${s5Plural(travelerList(b).length, 'traveler')}<span class="ads-sr-only" id="s5-count"> · ${all.length} ${all.some(t => t.svc !== 'train' && t.svc !== 'trains') ? 'trip' : 'train'}${all.length === 1 ? '' : 's'}</span>` : figV ? navSub.replace(/ · <span id="s5-count">/, '<span class="ads-sr-only" id="s5-count"> · ') : navSub;
+  // Figma 1202:137319: after Find trains the header and links are live and the list is a skeleton until the trains arrive
+  if (r.p.load && !r.u.ready && figV === 'f1') return { title: figTitle, titleSub: figSub, trail, titleBtn: S5_PILL, kind: 'push', backIcon: true, cls: 'pane--s5 pane--s5res pane--s5pill', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot: '', footCls: '', body: `${figTools.slice(0, figTools.indexOf('</div>') + 6).replace('<div class="s5fh"', '<div inert class="s5fh"')}${s5ResSkeleton(figTools.includes('s5c--pay'))}` };
   return { title: figTitle, titleSub: figSub, trail, titleBtn: figV === 'f1' ? S5_PILL : null, kind: 'push', backIcon: true, cls: figV === 'f1' ? 'pane--s5 pane--s5res pane--s5pill' : 'pane--s5', offlineText: 'You can view these trains. Choosing a fare needs a connection.', foot, footCls: foot ? 'ads-actionfooter' : '',
     body: `<h3 class="ads-sr-only">Search results</h3>${figV === 'f2' ? figTools : ''}${figV === 'f1' ? figTools.slice(0, figTools.indexOf('</div>') + 6) : ''}${head}${added}${alerts}${ptsCode}${noAssist}${border}${allSold}${figV === 'f1' ? figTools.slice(figTools.indexOf('</div>') + 6) : figV ? '' : tools}${trips}${figV === 'f1' ? '' : details}` };
 };
@@ -13970,7 +13984,14 @@ const s5DotDate = d => fmtShort(d).replace(/^(\w+, )(Jan|Feb|Aug|Sep|Oct|Nov|Dec
 function s5Go(ri) {
   const b = D().booking, o = s5().outcome, back = '[data-a="find-trains"]', rt = b.trip === 'rt';
   b.s5NoAssist = false; s5().sort = 'dep'; s5().filt = s5NoFilt(); s5().draft = null; s5().holdDone = false;
-  const go = () => { D().s5sel = {}; push('handoff', {}, +ri); };
+  // The results skeleton shows once for a search. Going back and tapping Find trains with nothing changed skips it; changing
+  // the search or closing the booking brings it back.
+  const go = () => {
+    D().s5sel = {}; const sh = sheet(), k = JSON.stringify([b, o]), first = sh.s5Loaded !== k;
+    push('handoff', first ? { load: true } : {}, +ri); if (!first) return;
+    sh.s5Opened = []; const r = sh.stack[sh.stack.length - 1];
+    setTimeout(() => { r.u.ready = true; sh.s5Loaded = k; if (nav().sheet === sh && sh.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
+  };
   const caOnly = ST[b.from] && ST[b.to] && ST[b.from].country === 'CA' && ST[b.to].country === 'CA';
   if (o === 'noroute' || caOnly) { ref('759'); dialog({ title: 'No trains between these stations', body: `We don’t have service from ${esc(ST[b.from].city)} to ${esc(ST[b.to].city)}.${caOnly ? ' Amtrak trains to Canada start or end in the U.S.' : ''} Try a different station nearby.`, returnFocus: back, actions: [['Change stations', 'primary', null]] }); return; }
   if (o === 'nodate-both' && rt) {
@@ -14779,7 +14800,7 @@ SCR.s7trav = (r, ri) => {
       + (sq ? s7QRow(t, 'sa', { label: sq.q === 'large' ? AC.largeAnimal : AC.saSmTitle, icon: 'service-dog', q: sq.q, req: sq.req, done: saDone, value: saDone ? esc(sq.q === 'large' ? m.saTask : `${sizeLabel(m.saSize) || m.saSize}: ${m.saTask}`) : '', err: bad(t.key, 'sa') ? (sq.q === 'large' ? AC.err.saLarge : AC.err.saSm) : '', tag: saDone && prof && a.fromProfile && (prof.saTask || '').trim() === m.saTask, remove: saDone && !sq.req }) : '');
     const links = [mq ? infoLink('wheelchair-space', 'About wheelchair space') : '', (m.needs || []).includes('seat') ? infoLink('accessible-seats', 'About accessible seats') : '', sq ? infoLink('service-animals', 'About service animals') : '', infoLink('accessible-travel', 'About accessible travel')].filter(Boolean).map(x => `<li>${x}</li>`).join('');
     const save = s7CanSave(b, t.key) ? (() => { const same = s7Same(s7ProfileCopy(m), D().assist), off = V().net === 'offline';
-      return `<div class="s7tv__save">${r.u.saving ? loadGroup('Saving to your profile', 'cancel-busy', { cls: 'busyrow' }) : `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="s7-save-profile" ${same || off ? 'disabled' : ''} aria-describedby="s7tv-savehint">Save to profile</button>`}<p class="ads-body-small ads-text-secondary" id="s7tv-savehint">${off ? 'You’re offline. Connect to save to your profile.' : same ? 'These answers match your profile.' : 'Saves all of your assistance answers to your profile for next time. Your booking doesn’t change.'}</p></div>`; })() : '';
+      return `<div class="s7tv__save">${r.u.saving ? loadGroup('Saving to your profile', 'cancel-busy', { cls: 'busyrow', role: 'secondary' }) : `<button class="ads-btn ads-btn--secondary ads-btn--block" type="button" data-a="s7-save-profile" ${same || off ? 'disabled' : ''} aria-describedby="s7tv-savehint">Save to profile</button>`}<p class="ads-body-small ads-text-secondary" id="s7tv-savehint">${off ? 'You’re offline. Connect to save to your profile.' : same ? 'These answers match your profile.' : 'Saves all of your assistance answers to your profile for next time. Your booking doesn’t change.'}</p></div>`; })() : '';
     return `<section class="s7tv" aria-labelledby="s7tv-${t.key}">${head}${assistSummaryCard(m, { title: 'Assistance', fromProfile: a.fromProfile, booking: true })}<p class="s7tv__ff">${ic('info-circle', 'ads-icon--sm')}<span>Set in Fare Finder. <button class="ads-link ads-link--sm linkbtn" type="button" data-a="s7-ff" data-t="${t.key}" aria-label="Change assistance for ${esc(t.label)} in Fare Finder">Change in Fare Finder</button></span></p>${rows ? `<div class="s7tv__qs" role="group" aria-label="More about ${esc(t.label)}’s assistance">${rows}</div>` : ''}<ul class="s7tv__links">${links}</ul>${save}</section>`;
   };
   const errTop = miss.length ? `<div id="s7tv-err" tabindex="-1">${alertBox('error', miss.length === 1 ? '1 answer is missing' : `${miss.length} answers are missing`, `Answer the ${miss.length === 1 ? 'question' : 'questions'} marked below to continue.`)}</div>` : '';
