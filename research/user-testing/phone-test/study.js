@@ -3,12 +3,13 @@
    It adds only: the sample trains in the Figma frames, the three self-transfer wordings (Figma 1088:137027) and the choice of
    mini cart (Figma 1088:123184, prototype setting TB.s5d). Screens and content follow the Figma section “User Testing” (1110:40203). The earlier rounds' layers (figlayer*.js) are no longer built in.
      STUDY.sx   self | between | change    the self-transfer wording: V1, V2, V3
-     STUDY.mc   v1 | v2                    trip total drawer, total savings drawer */
+     STUDY.mc   v1 | v2                    trip total drawer, total savings drawer
+     STUDY.sale sale | fare                the tag on a class that has a Sale fare: “Sale” (the design) or “Sale fare” (test only, from “Sale fare available” in NMA-755) */
 (function () {
   if (window.parent === window && !/study/.test(location.hash)) return;
-  var STUDY = window.STUDY = { sx: 'self', mc: 'v1' };
+  var STUDY = window.STUDY = { sx: 'self', mc: 'v1', sale: 'sale' };
   document.documentElement.classList.add('study');
-  window.figSet = function (o) { STUDY.sx = o.sx || 'self'; STUDY.mc = o.mc || 'v1'; TB.s5d = STUDY.mc; studyReset(); };
+  window.figSet = function (o) { STUDY.sx = o.sx || 'self'; STUDY.mc = o.mc || 'v1'; STUDY.sale = o.sale || 'sale'; TB.s5d = STUDY.mc; studyReset(); };
 
   /* ---------- Sample trains ---------- */
   var H = function (h, m) { return h * 60 + m; };
@@ -78,7 +79,7 @@
   };
   ['handoff', 's5trip', 's5fare'].forEach(function (k) {
     var base = SCR[k];
-    SCR[k] = function () { var o = base.apply(this, arguments); if (o && typeof o.body === 'string') o.body = o.body.replace(/(<span class="s5k__self">)[^<]*/g, '$1' + SX[STUDY.sx].card); return o; };
+    SCR[k] = function () { var o = base.apply(this, arguments); if (o && typeof o.body === 'string') { o.body = o.body.replace(/(<span class="s5k__self">)[^<]*/g, '$1' + SX[STUDY.sx].card); if (STUDY.sale === 'fare') o.body = o.body.replace(/(<span class="s5-class__sale"[^>]*>|<span class="s7sale"[^>]*>)Sale(?=<)/g, '$1Sale fare'); } return o; };
   });
 
   /* ---------- Fare selection, as in the mini cart frames ---------- */

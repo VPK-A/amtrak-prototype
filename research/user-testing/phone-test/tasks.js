@@ -21,9 +21,9 @@
    Tasks where the tester has to read the screen they reach keep the Done button, so they are not cut off while reading. */
 var EASE = { id: 'ease', type: 'ease', q: 'How easy was that?' };
 var PARTS = [
-  { id: 'S', name: 'Sale tag and Sale fare', sprint: 'December 29 round', first: true },
-  { id: 'X', name: 'Self-transfer wording', sprint: 'December 29 round' },
-  { id: 'M', name: 'Mini cart versions', sprint: 'December 29 round' },
+  { id: 'S', name: 'Sale tag', sprint: 'December 30 round', first: true },
+  { id: 'X', name: 'Self-transfer wording', sprint: 'December 30 round' },
+  { id: 'M', name: 'Mini cart versions', sprint: 'December 30 round' },
   { id: 'R', name: 'Results page', sprint: 'Sprint 5 designs', retired: true },
   { id: 'F', name: 'Fare selection', sprint: 'Sprint 6 designs', retired: true },
   { id: 'T', name: 'Messages', sprint: 'Toast placement', retired: true },
@@ -86,6 +86,15 @@ var CARTQ = [
   { id: 'sure', type: 'ease', q: 'How sure are you that every discount was counted?', lo: 'Not sure', hi: 'Very sure' }, EASE
 ];
 var on = function (s) { return s.on || {}; };
+/* Round 6: one usability question for each thing we test, asked word for word the same after every version, and one preference question. */
+var ASK = {
+  sale: { id: 'ease', type: 'ease', q: 'How easy was it to understand what was on sale?' },
+  xfer: { id: 'ease', type: 'ease', q: 'How easy was it to understand how you get from the bus to the train?' },
+  cart: { id: 'ease', type: 'ease', q: 'How easy was it to see your total and what each discount took off?' }
+}, WHY = { id: 'why', type: 'text', q: 'Why? (optional)' };
+var saleOk = function (s, trip) { return tp(s).s === 's5fare' && tp(s).trip === trip && tp(s).cls === 'Coach' && on(s).fare === 'Sale' && on(s).cancel; };
+var xferOk = function (s) { return tp(s).s === 's5trip' && tp(s).trip === 't10' && on(s).xfer; }, cartOk = function (s) { return tp(s).s === 's5fare' && on(s).sav; };
+var XASK = 'You are going to Washington, DC. The 12:20 pm trip changes from a bus to a train in Philadelphia. Open it and find out how you get to the train. Tap Done when you know.';
 var TASKS = [
   /* ---------- Results page ---------- */
   { id: 'R1', retired: true, part: 'R', stories: 'NMA-760', item: 'Station alerts: first impression', kind: 'look', vkey: 'al', variants: AL, preset: {},
@@ -250,21 +259,22 @@ var TASKS = [
       { id: 'flow', type: 'choice', q: 'Where should your discounts show?', opts: ['Everywhere a price appears: train list, fares and cart', 'From fare selection onward', 'Only in the cart', 'No preference'] },
       { id: 'why', type: 'text', q: 'Why? Was anything about the sale or your discounts unclear? (optional)' }] },
 
-  /* ========== Round 5, from December 29: Sale fares, self-transfer wording, mini cart. Runs on the current prototype (study.js). ==========
+  /* ========== First script of the December 29 round, replaced on December 30 before any outside tester took it. Kept so the task list stays in order. ==========
+     Round 5, from December 29: Sale fares, self-transfer wording, mini cart. Runs on the current prototype (study.js). ==========
      Sale runs first: the other parts show Sale fares too, and would give the answers away. Self-transfer and Mini cart follow in either order. */
 
   /* ---------- Sale: what the tag means, from the train list to the fares ---------- */
-  { id: 'S1', added: 5, part: 'S', stories: 'NMA-755', item: 'Sale tag on the train list: what people expect', kind: 'look', preset: BOS,
+  { id: 'S1', retired: true, added: 5, part: 'S', stories: 'NMA-755', item: 'Sale tag on the train list: what people expect', kind: 'look', preset: BOS,
     ask: 'You are planning a trip from New York to Boston, by yourself. Look through the trains as if you were booking. Stay on this list for now.',
     qs: [{ id: 'tag', mix: true, type: 'choice', q: 'Some Coach prices have a “Sale” tag. What does it tell you?', correct: 0, opts: ['Coach has a special low fare I can choose', 'Every Coach ticket on that train costs less', 'My own discounts were taken off', 'Not many seats are left', 'Not sure'] },
       { id: 'next', mix: true, type: 'choice', q: 'You tap a Coach price with a “Sale” tag. What do you expect to see?', correct: 0, opts: ['A few Coach fares, and Sale is one of them', 'One Coach ticket at the sale price', 'A place to enter a code', 'Not sure'] }] },
-  { id: 'S2', added: 5, part: 'S', stories: 'NMA-755, 1714', item: 'Sale fare: from the tag to the fare', kind: 'do', preset: BOS,
+  { id: 'S2', retired: true, added: 5, part: 'S', stories: 'NMA-755, 1714', item: 'Sale fare: from the tag to the fare', kind: 'do', preset: BOS,
     ask: 'You decide on the 10:35 am train. Get Coach at the sale price. Then find out what happens if you cancel. Tap Done when you know.',
     ok: function (s) { return tp(s).s === 's5fare' && tp(s).trip === 't4' && tp(s).cls === 'Coach' && on(s).fare === 'Sale' && on(s).cancel; },
     qs: [{ id: 'cur', mix: true, type: 'choice', q: 'Which Coach fare is selected?', correct: 0, opts: ['Sale', 'Value', 'Flex', 'Not sure'] },
       { id: 'what', mix: true, type: 'choice', q: 'On this screen, what is “Sale”?', correct: 0, opts: ['One of the fares, with its own price and rules', 'Money off any Coach fare', 'A discount because of who is traveling', 'Not sure'] },
       { id: 'cancel', mix: true, type: 'choice', q: 'You buy the Sale fare, then cancel before the train leaves. How much do you get back?', correct: 0, opts: ['Half', 'All of it', 'Nothing', 'Not sure'] }, EASE] },
-  { id: 'S3', added: 5, part: 'S', stories: 'NMA-755, 1714', item: 'Sale fare: changing to another fare', kind: 'do', preset: BOS_FARES,
+  { id: 'S3', retired: true, added: 5, part: 'S', stories: 'NMA-755, 1714', item: 'Sale fare: changing to another fare', kind: 'do', preset: BOS_FARES,
     ask: 'Now your plans might change. On this train, choose a Coach fare that gives you all your money back if you cancel. Tap Done when you have it.',
     ok: function (s) { return tp(s).s === 's5fare' && tp(s).trip === 't4' && tp(s).cls === 'Coach' && /^Flex/.test(on(s).fare); },
     qs: [{ id: 'still', mix: true, type: 'choice', q: 'Do you still get the sale price with the fare you just chose?', correct: 0, opts: ['No', 'Yes', 'Not sure'] },
@@ -272,18 +282,18 @@ var TASKS = [
       { id: 'diff', type: 'text', q: 'What did you expect it to mean? (optional)' }, EASE] },
 
   /* ---------- Self-transfer: each tester gets one wording cold, on the list and in the details, then sees all three ---------- */
-  { id: 'X1', added: 5, part: 'X', stories: 'Self-transfer', item: 'Self-transfer on the train list: what people expect', kind: 'look', vkey: 'sx', variants: SX, preset: WAS,
+  { id: 'X1', retired: true, added: 5, part: 'X', stories: 'Self-transfer', item: 'Self-transfer on the train list: what people expect', kind: 'look', vkey: 'sx', variants: SX, preset: WAS,
     track: { id: 'opened', label: 'Opened Trip details before answering', on: function (s) { return tp(s).s === 's5trip'; } },
     ask: 'You are going from New York to Washington, DC. Look at the trip that leaves at 12:20 pm. Stay on this list for now.',
     qs: [{ id: 'expect', mix: true, type: 'choice', q: 'What do you think happens partway through that trip?', correct: 0, opts: ['I get myself to a different station for my next train', 'I change in the same station', 'I stay on until Washington', 'Staff or a shuttle take me to a different station', 'Not sure'] },
       { id: 'sure', type: 'ease', q: 'How sure are you about that?', lo: 'Not sure', hi: 'Very sure' }] },
-  { id: 'X2', added: 5, part: 'X', stories: 'Self-transfer', item: 'Self-transfer in Trip details: finding out what to do', kind: 'do', vkey: 'sx', variants: SX, preset: WAS,
+  { id: 'X2', retired: true, added: 5, part: 'X', stories: 'Self-transfer', item: 'Self-transfer in Trip details: finding out what to do', kind: 'do', vkey: 'sx', variants: SX, preset: WAS,
     ask: 'Open the 12:20 pm trip and find out exactly what you do between the bus and the train. Tap Done when you know.',
     ok: function (s) { return tp(s).s === 's5trip' && tp(s).trip === 't10' && on(s).xfer; },
     qs: [{ id: 'where', mix: true, type: 'choice', q: 'Where does the bus drop you off, and where does your train leave from?', correct: 0, opts: ['North Philadelphia Station, then 30th Street Station', '30th Street Station for both', 'North Philadelphia Station for both', 'Not sure'] },
       { id: 'who', mix: true, type: 'choice', q: 'How do you get to your train?', correct: 0, opts: ['I arrange my own way there', 'Amtrak takes me there', 'I walk to another platform in the same station', 'Not sure'] },
       { id: 'worry', type: 'ease', q: 'How sure are you that you could make this transfer?', lo: 'Not sure', hi: 'Very sure' }, EASE] },
-  { id: 'X3', added: 5, part: 'X', stories: 'Self-transfer', item: 'Self-transfer: preferred wording', kind: 'pick', rot: true,
+  { id: 'X3', retired: true, added: 5, part: 'X', stories: 'Self-transfer', item: 'Self-transfer: preferred wording', kind: 'pick', rot: true,
     ask: 'Here are three ways to say the same thing. You have to get yourself from one Philadelphia station to another. Swipe sideways to see all three.',
     options: [['“Self-transfer”', 'sx-self.png'], ['“Between stations”', 'sx-between.png'], ['“Change stations”', 'sx-change.png']],
     qs: [{ id: 'clear', rot: 3, type: 'choice', q: 'Which tells you best that you have to get to the other station on your own?', opts: ['“Self-transfer”', '“Between stations”', '“Change stations”', 'They are all the same'] },
@@ -292,23 +302,57 @@ var TASKS = [
       { id: 'why', type: 'text', q: 'Why? What words would you use? (optional)' }] },
 
   /* ---------- Mini cart: every tester uses both, in either order. Each has its own train, so the first does not answer the second. ---------- */
-  { id: 'M1', added: 5, part: 'M', swap: 'mc5', stories: 'NMA-773, 1091', item: 'Mini cart V1: opens from the trip total', kind: 'do', preset: cart('t4', 'v1'),
+  { id: 'M1', retired: true, added: 5, part: 'M', swap: 'mc5', stories: 'NMA-773, 1091', item: 'Mini cart V1: opens from the trip total', kind: 'do', preset: cart('t4', 'v1'),
     ask: 'You are booking Coach on the 10:35 am train for yourself and your mother. You have a military discount, she has a senior discount, and you added a promo code. Find your total and what each discount takes off. Then tap Done.',
     ok: function (s) { return tp(s).s === 's5fare' && on(s).sav; },
     qs: [{ id: 'pay', mix: true, type: 'choice', q: 'What is the total for both of you?', correct: 0, opts: ['$55', '$70', '$35', 'Not sure'] },
       { id: 'save', mix: true, type: 'choice', q: 'How much do you save in all?', correct: 0, opts: ['$15', '$7', '$8', 'Not sure'] },
       { id: 'code', mix: true, type: 'choice', q: 'How much does the promo code take off?', correct: 0, opts: ['$7', '$4', '$15', 'Not sure'] }].concat(CARTQ) },
-  { id: 'M2', added: 5, part: 'M', swap: 'mc5', stories: 'NMA-773, 1091', item: 'Mini cart V2: opens from the total savings', kind: 'do', preset: cart('t7', 'v2'),
+  { id: 'M2', retired: true, added: 5, part: 'M', swap: 'mc5', stories: 'NMA-773, 1091', item: 'Mini cart V2: opens from the total savings', kind: 'do', preset: cart('t7', 'v2'),
     ask: 'You are booking Coach on the 2:15 pm train for yourself and your mother. You have a military discount, she has a senior discount, and you added a promo code. Find your total and what each discount takes off. Then tap Done.',
     ok: function (s) { return tp(s).s === 's5fare' && on(s).sav; },
     qs: [{ id: 'pay', mix: true, type: 'choice', q: 'What is the total for both of you?', correct: 0, opts: ['$77', '$96', '$48', 'Not sure'] },
       { id: 'save', mix: true, type: 'choice', q: 'How much do you save in all?', correct: 0, opts: ['$19', '$9', '$10', 'Not sure'] },
       { id: 'code', mix: true, type: 'choice', q: 'How much does the promo code take off?', correct: 0, opts: ['$9', '$5', '$19', 'Not sure'] }].concat(CARTQ) },
-  { id: 'M3', added: 5, part: 'M', stories: 'NMA-773, 1091', item: 'Mini cart: preferred version', kind: 'pick', rot: true,
+  { id: 'M3', retired: true, added: 5, part: 'M', stories: 'NMA-773, 1091', item: 'Mini cart: preferred version', kind: 'pick', rot: true,
     ask: 'Here are the two versions you just used, with the same trip in both. Swipe sideways to see both. Tap a picture to open and close it.',
     options: [['Opens from “Trip total”', 'mc5-v1.png', 'mc5-v1-open.png'], ['Opens from “Total savings”', 'mc5-v2.png', 'mc5-v2-open.png']],
     qs: [{ id: 'pick', rot: 2, type: 'choice', q: 'Which would you want when you book?', opts: ['Opens from “Trip total”', 'Opens from “Total savings”', 'No preference'] },
       { id: 'save', rot: 2, type: 'choice', q: 'Which makes it clearer how much you save?', opts: ['Opens from “Trip total”', 'Opens from “Total savings”', 'Both the same'] },
       { id: 'sum', rot: 2, type: 'choice', q: 'Which makes it clearer how your total was worked out?', opts: ['Opens from “Trip total”', 'Opens from “Total savings”', 'Both the same'] },
-      { id: 'why', type: 'text', q: 'Why? (optional)' }] }
+      { id: 'why', type: 'text', q: 'Why? (optional)' }] },
+
+  /* ========== Round 6, from December 30: comparisons. ==========
+     Each thing we test has the same shape: the tester does the same task on every version, answers one usability question after each
+     (word for word the same, so the versions compare directly), then picks between them side by side in one preference question.
+     Versions come in a different order for each tester. Sale runs first, because the other parts show Sale fares too. */
+  { id: 'S4', added: 6, part: 'S', swap: 'sale6', stories: 'NMA-755, 1714', item: 'Sale V1: “Sale” tag', kind: 'do', preset: Object.assign({ fig: { sale: 'sale' } }, BOS),
+    ask: 'You are going to Boston on the 10:35 am train. Get Coach at the sale price, and find out what you get back if you cancel. Tap Done when you know.',
+    ok: function (s) { return saleOk(s, 't4'); }, qs: [ASK.sale] },
+  { id: 'S5', added: 6, part: 'S', swap: 'sale6', stories: 'NMA-755, 1714', item: 'Sale V2: “Sale fare” tag', kind: 'do', preset: Object.assign({ fig: { sale: 'fare' } }, BOS),
+    ask: 'You are going to Boston on the 2:15 pm train. Get Coach at the sale price, and find out what you get back if you cancel. Tap Done when you know.',
+    ok: function (s) { return saleOk(s, 't7'); }, qs: [ASK.sale] },
+  { id: 'S6', added: 6, part: 'S', stories: 'NMA-755, 1714', item: 'Sale: preferred tag', kind: 'pick', rot: true,
+    ask: 'Here are the two tags you just used, on the same train. Swipe sideways to see both.',
+    options: [['“Sale”', 'sale-v1.png'], ['“Sale fare”', 'sale-v2.png']],
+    qs: [{ id: 'pick', rot: 2, type: 'choice', q: 'Which would you rather see when you book?', opts: ['“Sale”', '“Sale fare”', 'No preference'] }, WHY] },
+
+  { id: 'X4', added: 6, part: 'X', swap: 'sx6', stories: 'Self-transfer', item: 'Self-transfer V1: “Self-transfer”', kind: 'do', preset: Object.assign({ fig: { sx: 'self' } }, WAS), ask: XASK, ok: xferOk, qs: [ASK.xfer] },
+  { id: 'X5', added: 6, part: 'X', swap: 'sx6', stories: 'Self-transfer', item: 'Self-transfer V2: “Between stations”', kind: 'do', preset: Object.assign({ fig: { sx: 'between' } }, WAS), ask: XASK, ok: xferOk, qs: [ASK.xfer] },
+  { id: 'X6', added: 6, part: 'X', swap: 'sx6', stories: 'Self-transfer', item: 'Self-transfer V3: “Change stations”', kind: 'do', preset: Object.assign({ fig: { sx: 'change' } }, WAS), ask: XASK, ok: xferOk, qs: [ASK.xfer] },
+  { id: 'X7', added: 6, part: 'X', stories: 'Self-transfer', item: 'Self-transfer: preferred wording', kind: 'pick', rot: true,
+    ask: 'Here are the three wordings you just used. Swipe sideways to see all three.',
+    options: [['“Self-transfer”', 'sx-self.png'], ['“Between stations”', 'sx-between.png'], ['“Change stations”', 'sx-change.png']],
+    qs: [{ id: 'pick', rot: 3, type: 'choice', q: 'Which would you rather see when you book?', opts: ['“Self-transfer”', '“Between stations”', '“Change stations”', 'No preference'] }, WHY] },
+
+  { id: 'M4', added: 6, part: 'M', swap: 'mc6', stories: 'NMA-773, 1091', item: 'Mini cart V1: opens from the trip total', kind: 'do', preset: cart('t4', 'v1'),
+    ask: 'You are booking Coach on the 10:35 am train for yourself and your mother. You have a military discount, she has a senior discount, and you added a promo code. Find your total and what each discount takes off. Then tap Done.',
+    ok: cartOk, qs: [ASK.cart] },
+  { id: 'M5', added: 6, part: 'M', swap: 'mc6', stories: 'NMA-773, 1091', item: 'Mini cart V2: opens from the total savings', kind: 'do', preset: cart('t7', 'v2'),
+    ask: 'You are booking Coach on the 2:15 pm train for yourself and your mother. You have a military discount, she has a senior discount, and you added a promo code. Find your total and what each discount takes off. Then tap Done.',
+    ok: cartOk, qs: [ASK.cart] },
+  { id: 'M6', added: 6, part: 'M', stories: 'NMA-773, 1091', item: 'Mini cart: preferred version', kind: 'pick', rot: true,
+    ask: 'Here are the two versions you just used, with the same trip in both. Swipe sideways to see both. Tap a picture to open and close it.',
+    options: [['Opens from “Trip total”', 'mc5-v1.png', 'mc5-v1-open.png'], ['Opens from “Total savings”', 'mc5-v2.png', 'mc5-v2-open.png']],
+    qs: [{ id: 'pick', rot: 2, type: 'choice', q: 'Which would you rather see when you book?', opts: ['Opens from “Trip total”', 'Opens from “Total savings”', 'No preference'] }, WHY] }
 ];

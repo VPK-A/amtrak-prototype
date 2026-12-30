@@ -1,0 +1,3779 @@
+[
+ {
+  "n": 1,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32367,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 30003,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 34878,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 33037,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 30412,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "sale is sale, short"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32533,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 29497,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 34309,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 31172,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 33154,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "i like to see how much im saving"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29783,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22819,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 33342,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 26223,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 30402,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 24089,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 33141,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "it tells you that you have to get your own ride"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5
+  },
+  "clock": 538883,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 2,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15443,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 14339,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18106,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 16918,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 16728,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shorter"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17074,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15289,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17104,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 16168,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 17249,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "see what i saved without tapping"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 16562,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 13303,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15257,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 12401,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15403,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 13998,
+    "steps": 1,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 15746,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "tells me both stations up top"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5
+  },
+  "clock": 266039,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 3,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 49041,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 45624,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 57532,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 52681,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 43773,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It says what is on sale. “Sale” by itself could mean anything."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 51624,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 47782,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 54417,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 50407,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 63279,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It lists each person and what comes off, like a proper receipt. I can copy it down."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 54243,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 45722,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 51628,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 39849,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 60185,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 48148,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 70449,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "Plain English, and it gives the names of both stations in dark print. I do not know what a self-transfer is. An hour and ten minutes is a very long walk at my age, so that should not be in small gray letters."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Please make the small gray print larger and darker, especially when it is something I need to know before I travel."
+  },
+  "clock": 1155277,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 4,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29292,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 27156,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 26066,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 23195,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 23873,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shorter, same thing"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27280,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20827,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28029,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 23747,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27153,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 21242,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 30720,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "tells me which station to which station. no way im walking that with kids"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24279,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22073,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27137,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 24846,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 24438,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shows the price for each person, i got 4 of us to add up"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "show total for the whole family on the first list"
+  },
+  "clock": 475315,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 5,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24160,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22555,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21031,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19578,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 21120,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It tells me this is a type of fare with its own terms, not just a lower price. The cancellation fee is the part I care about."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22086,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17221,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22370,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18041,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22005,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17573,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27548,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It is the only one that says outright I have to arrange my own ride."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20517,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18396,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22850,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20661,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 23048,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It itemizes each person, so I can check the math before I pay."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Show the cancellation fee next to the price, before I open the fare. Say whether the rest is a refund or a credit."
+  },
+  "clock": 432346,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 6,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 48890,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 45703,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 41274,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 37429,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 51706,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "Sale fare tells me it is a kind of ticket. Those usually have their own rules."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 41465,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 38478,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 43801,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 40670,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 51042,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It shows each person, the full price, then what comes off. I can add it up myself."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 47329,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 36881,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 47931,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 38624,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 48401,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 38875,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 59069,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It comes right out and says you have to get your own ride. At my age I am not walking an hour and ten minutes with a bag."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Tell me right on the list when I have to get myself from one station to the other."
+  },
+  "clock": 928701,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 7,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 16533,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 14653,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20785,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18890,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 17094,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shorter looks cleaner, the other one is almost touching the word Coach"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17977,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 13750,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20077,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15760,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20686,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 16839,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20122,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "i know right away i go to another station. self-transfer i was not sure what it means"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18832,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17402,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17958,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 16469,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 22988,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "I like to see how much I saved in green"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "a small map for walking between two stations"
+  },
+  "clock": 355989,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 8,
+  "role": "rider",
+  "freq": "rarely",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 36670,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 34573,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 35399,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 33251,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 34332,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "Sale is sale. dont need two words"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 33812,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 26445,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 34251,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 27756,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 35636,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 27024,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 42197,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "only one that comes out and says your on your own. hour walk is nuts"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 34752,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 31517,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 35243,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 31899,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 35382,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "reads like an invoice. dont need to be told how much im saving"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "dont sell me a trip with an hour walk in the middle"
+  },
+  "clock": 647824,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 9,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17641,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15944,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21292,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19823,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20247,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shorter. sale is sale lol"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 19591,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18476,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17007,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15833,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20950,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "i like seeing how much i saved"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18383,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 14372,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18620,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15079,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 18813,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15180,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 22933,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "tells u its 2 diff stations and which ones. north philly to 30th is far"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "put the cancel fee by the price at the top so u dont have to scroll for it"
+  },
+  "clock": 351471,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 10,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27959,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 25684,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24443,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 21755,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 22428,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "Same word as the fare name below. Shorter."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24215,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 19493,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 26228,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 22110,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25449,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19865,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27397,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "Names both stations up top. But 1h10 walk = the entire gap (2:26 to 3:36). Zero margin?"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22794,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20704,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23085,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20919,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 23026,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "Full math: fare per person, minus discounts, = total. Minus signs help."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Transfer: show walk time and time available separately."
+  },
+  "clock": 452058,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 11,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 46311,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 43003,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 53561,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 50083,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 49391,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It says fare so I know its the ticket"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 51677,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 40202,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 45174,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 34906,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 51571,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 41072,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 61821,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "Tells me I have to get my own ride. My mother cant walk an hour"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 48010,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 43028,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 53263,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 48129,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 48097,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "I can see mine and my mothers separate"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 3,
+   "change": "Tell me before I pay if we have to go to a different station"
+  },
+  "clock": 886558,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 12,
+  "role": "rider",
+  "freq": "often",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22563,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20750,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20293,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18391,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 17158,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It is sitting on top of a price, so I know it is a fare. Also the card underneath just says Sale, so they match."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20336,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18838,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21422,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19856,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 24948,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "The label says what is behind the arrow. With the other one I had to guess that Trip total was hiding the discounts."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23176,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 18025,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20278,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 15663,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23686,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18968,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27715,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It is the only one with a full sentence telling me I am on my own. \"Self-transfer\" sounds like something you do at a bank."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Do not put a 70 minute walk across Philadelphia in small gray type. If I have to find a cab, say so before I pick the trip."
+  },
+  "clock": 462225,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 13,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32217,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 29869,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28176,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 25071,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 28027,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "Shorter, and it is the same word as in the box below."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27818,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 25268,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29395,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 26752,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 28103,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "I can see each person and their price, I travel with my kids so I want to check everyone."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29457,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 23662,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31035,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 25099,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29965,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 24767,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 44054,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It tells me I have to arrange my own ride. With kids and luggage I need to know this before I pay."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Show on the first list that you must go to another station by yourself, and the 1 hour walk. It is small and gray."
+  },
+  "clock": 593321,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 14,
+  "role": "rider",
+  "freq": "rarely",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27145,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 25341,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23245,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 21653,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 23362,
+    "peeks": 0,
+    "a": {
+     "pick": 2
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24407,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19043,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24749,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19989,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24331,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19454,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 30479,
+    "peeks": 0,
+    "a": {
+     "pick": 2
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5
+  },
+  "clock": 269058,
+  "ended": null,
+  "stopped": true
+ },
+ {
+  "n": 15,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24824,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22009,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 32393,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 30179,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 29975,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It is the same word as on the fare below."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24949,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20160,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27857,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 21439,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 26981,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20434,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 37751,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It tells me I have to arrange my own ride. My father cannot walk over an hour."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27631,
+    "peeks": 1,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 26082,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25813,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 23621,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 33494,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "I can see each person and their discount under them, so I can check that the senior discount was counted."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Say on the list that the transfer is over an hour walk, before I open the details."
+  },
+  "clock": 541548,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 16,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 14181,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 12571,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 17571,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 15975,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 14398,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "cleaner. the other one is crammed in there"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 14310,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 13017,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15162,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 13819,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20366,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "i like seeing how much i saved without tapping"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15115,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 12203,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 16877,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 12988,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 15371,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 12784,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 22835,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "says it in 2 words. also a 70 min walk lol no"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "looks kinda like a bank app. give it some personality"
+  },
+  "clock": 300585,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 17,
+  "role": "other",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31017,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 29244,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29479,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 27714,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 28583,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It is shorter, matches the word used on the next page, and sits less tightly against the text."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 30480,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 27620,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 29398,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 26445,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 31154,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It shows the full calculation per person, like a proper receipt."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28024,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 21444,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 31337,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 24616,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 28619,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22636,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 31313,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "It says plainly what I must do and names both stations. A walk of 1 hour 10 minutes with luggage is rather a lot, though."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Please show how to travel between the two stations in Philadelphia, for example by local train or taxi, and not only the walking time."
+  },
+  "clock": 611521,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 18,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 62203,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 55645,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 62762,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 58252,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 62705,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "Sale fare tells me it is the fare, with its own rules, and not just that something is on sale."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 60619,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 50996,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 57747,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 44540,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 65602,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 52111,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 78704,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It is the only one that says in a plain sentence that I must arrange my own way across. I cannot walk for an hour and ten minutes."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 60951,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 54602,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 55782,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 49248,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 61347,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It shows each fare and what is subtracted, so I can check the arithmetic myself."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Say what self-transfer means, and do not cut off the station names."
+  },
+  "clock": 1230869,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 19,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21548,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19486,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27809,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 25563,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20263,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "sale is sale. shorter"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23797,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22005,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21451,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19583,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 29094,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "it breaks it down by person so I see who got what off"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 25004,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 21009,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 23860,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18400,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 27685,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22109,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 32476,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "tells you which station to which station, thats what riders ask me all day. but nobody is walking 1hr 10 with a kid, say you can take the subway or a cab"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "tell people how to get between the 2 stations in philly, not just walk"
+  },
+  "clock": 479156,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 20,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20058,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18127,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 24109,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 22673,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 20957,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "same thing to me"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21900,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17078,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22179,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17893,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21852,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17463,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 27346,
+    "peeks": 0,
+    "a": {
+     "pick": 2,
+     "why": "tells you where you gotta go"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20385,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18280,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22716,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20544,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 22892,
+    "peeks": 0,
+    "a": {
+     "pick": 1
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5
+  },
+  "clock": 353811,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 21,
+  "role": "rider",
+  "freq": "sometimes",
+  "order": [
+   "S",
+   "X",
+   "M"
+  ],
+  "parts": [
+   "S",
+   "X",
+   "M"
+  ],
+  "tasks": {
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 42812,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 38265,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 38523,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 34938,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 48346,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It says it is the fare that is on sale. A little easier to see too."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 40325,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 32554,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 44999,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 34622,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 39922,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 33019,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 60931,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "It tells you that you have to get yourself there. I would want to know that before I paid."
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 47459,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 44043,
+    "steps": 2,
+    "path": [
+     "scroll down",
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 41670,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 38119,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 54000,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "It reads like a receipt. Each fare, then what comes off, and it adds up."
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "Tell people up front when they have to get to another station on their own. The gray print is hard to read too."
+  },
+  "clock": 884437,
+  "ended": null,
+  "stopped": null
+ },
+ {
+  "n": 22,
+  "role": "employee",
+  "freq": "often",
+  "order": [
+   "S",
+   "M",
+   "X"
+  ],
+  "parts": [
+   "S",
+   "M",
+   "X"
+  ],
+  "tasks": {
+   "S4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 21101,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 19379,
+    "steps": 2,
+    "path": [
+     "tap: Coach from $35 Sale . See Coach fares on Northeast Regional ",
+     "scroll down"
+    ]
+   },
+   "S5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22496,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 20347,
+    "steps": 3,
+    "path": [
+     "scroll down",
+     "tap: Coach from $48 Sale fare . See Coach fares on Crescent 19",
+     "scroll down"
+    ]
+   },
+   "S6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 19389,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shorter, says the same thing"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "M4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 19250,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17505,
+    "steps": 1,
+    "path": [
+     "tap: Trip total Was $70 Now $55 for 2 travelers"
+    ]
+   },
+   "M5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20418,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 18605,
+    "steps": 1,
+    "path": [
+     "tap: Total savings $19"
+    ]
+   },
+   "M6": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 19354,
+    "peeks": 0,
+    "a": {
+     "pick": 0,
+     "why": "shows each person and whats taken off them"
+    },
+    "steps": 0,
+    "path": []
+   },
+   "X4": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20337,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 16400,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X6": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 22711,
+    "peeks": 0,
+    "a": {
+     "ease": 3
+    },
+    "msOk": 17472,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X5": {
+    "kind": "do",
+    "ok": true,
+    "gave": false,
+    "ms": 20728,
+    "peeks": 0,
+    "a": {
+     "ease": 5
+    },
+    "msOk": 17225,
+    "steps": 2,
+    "path": [
+     "tap: 8012 Thruway Bus + 1 service , Train and bus. Trip Details",
+     "scroll down"
+    ]
+   },
+   "X7": {
+    "kind": "pick",
+    "ok": null,
+    "gave": false,
+    "ms": 30708,
+    "peeks": 0,
+    "a": {
+     "pick": 1,
+     "why": "tells people they gotta get their own ride. north philly to 30th is not a walk, esp with bags"
+    },
+    "steps": 0,
+    "path": []
+   }
+  },
+  "overall": {
+   "conf": 5,
+   "change": "take off the 1hr 10 walk in philly, riders will try it"
+  },
+  "clock": 398425,
+  "ended": null,
+  "stopped": null
+ }
+]

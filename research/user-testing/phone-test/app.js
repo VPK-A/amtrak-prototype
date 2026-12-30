@@ -3,7 +3,7 @@
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   /* Each round has its own key, so someone who took an earlier round gets a new id and their earlier answers stay as they are. */
-  var RID = 'ut_rid_r5', rid = LS.get(RID); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set(RID, rid); }
+  var RID = 'ut_rid_r6', rid = LS.get(RID); if (!rid) { rid = Math.random().toString(36).slice(2, 8); LS.set(RID, rid); }
   var R = { v: 3, rid: rid, role: '', freq: '', pass: false, order: [], dev: '', t0: 0, t1: 0, parts: [], tasks: {}, overall: {} };
   var db = null, user = null, uid = null, canEdit = false, isOwner = false, dbP = Promise.resolve(null);
   var screens = ['gate', 'welcome', 'task', 'qs', 'partdone', 'final', 'thanks', 'results'];
@@ -88,7 +88,11 @@
   /* ----- flow ----- */
   function partTasks(pid) {
     var l = LIVE.filter(function (t) { return t.part === pid && (!t.only || (t.only === 'pass' && R.pass)); });
-    for (var i = 0; i + 1 < l.length; i++) if (l[i].swap && l[i].swap === l[i + 1].swap) { if (split(l[i].swap, 2)) l.splice(i, 2, l[i + 1], l[i]); i++; }
+    /* Versions of the same thing (same swap name, next to each other) come in one of all their possible orders, picked by the tester's id */
+    for (var i = 0; i < l.length; i++) { if (!l[i].swap) continue; var n = 1; while (i + n < l.length && l[i + n].swap === l[i].swap) n++; if (n < 2) continue;
+      for (var g = l.slice(i, i + n), f = 1, m = 2; m <= n; m++) f *= m; var k = split(g[0].swap, f), out = [];
+      for (m = n; m > 0; m--) { f /= m; out.push(g.splice(Math.floor(k / f), 1)[0]); k %= f; }
+      Array.prototype.splice.apply(l, [i, n].concat(out)); i += n - 1; }
     return l;
   }
   function startPart() { list = partTasks(R.order[partI]); idx = 0; runTask(); }
@@ -97,7 +101,7 @@
     R.tasks[cur.id] = { ok: false, gave: false, ms: 0, peeks: 0, a: {} }; if (vdef) R.tasks[cur.id].v = vdef.id; if (cur.track) R.tasks[cur.id].a[cur.track.id] = 0;
     $('meta1').textContent = 'Part ' + (partI + 1) + ' · ' + (idx + 1) + ' of ' + list.length; $('meta2').textContent = 'Test ' + rid;
     $('bar').style.width = Math.round(idx / list.length * 100) + '%';
-    $('ask').textContent = (vdef && cur.vask && cur.vask[vdef.id]) || cur.ask; $('live').textContent = '';
+    $('ask').textContent = (cur.swap && list.slice(0, idx).some(function (t) { return t.swap === cur.swap; }) ? 'Another design. ' : '') + ((vdef && cur.vask && cur.vask[vdef.id]) || cur.ask); $('live').textContent = '';
     var passive = cur.kind !== 'do';
     $('redo').hidden = cur.kind === 'pick'; $('skip').hidden = passive; $('done').className = 'go'; $('done').textContent = passive ? 'Answer questions' : 'Done';
     $('back').hidden = true; $('done').hidden = false;

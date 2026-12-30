@@ -31,3 +31,12 @@ of how often they ride and comfort with apps, with every version of every task t
 - `results5/sessions.json`: the 17 sessions of December 29, with the path each tester took.
 
 Every tester who tried a task completed it and answered the fact questions correctly, as in the earlier runs. Read the expectations (S1, X1), the preferences and the typed answers; the success rates say little.
+
+## Round 6 run (December 30 script)
+
+`round6.cjs` runs the comparison script: every version tried and rated with the same question, then one preference question per part (S4 to S6, X4 to X7, M4 to M6).
+22 travelers in `personas6.cjs`, ages 19 to 81. It replaces the December 29 run in the hub and on the analysis page; that run stays in `results5/`.
+
+- The briefing says how people rate in practice: 5 when something was easy, 4 rarely, 3 or lower only when something got in the way. So the many 5s, and the absence of 4s, partly reflect the briefing. Differences between versions are the useful signal.
+- Orders are balanced: 11 and 11 for two versions, 3 or 4 testers for each of the six orders of three.
+- `results6/sessions.json`: the 22 sessions, with the path each tester took.

@@ -2,23 +2,25 @@
 
 A self-guided test page that runs the working prototype in a frame, one task at a time, and records success, time and answers. A small test-only layer (`study.js`) adds the sample trains and the versions being compared; everything else is the current prototype.
 
-## What the test covers (from December 29)
+## What the test covers (from December 30)
 
-About 10 minutes, nine tasks in three parts. Sale runs first, because the other parts show Sale fares too. Self-transfer and Mini cart follow in either order.
+About 10 minutes, ten tasks in three parts. Each part compares versions of one thing and has the same shape: do the same task on every version, answer one usability question after each (the same words every time, 1 to 5), then see the versions side by side and answer one preference question. Sale runs first, because the other parts show Sale fares too. Self-transfer and Mini cart follow in either order.
 
-| Part | What we want to learn | How |
-| --- | --- | --- |
-| Sale tag and Sale fare (S1 to S3) | Do people understand the Sale tag on a class, and that Sale is one of the fares with its own price and rules? | One design, end to end: the tag on the train list, the Sale fare and its cancellation rule, then switching to a fare with a full refund |
-| Self-transfer wording (X1 to X3) | Is the self-transfer easy to notice and understand, and which wording is preferred? | Three wordings from Figma 1088:137027: V1 “Self-transfer”, V2 “Between stations”, V3 “Change stations”. Each tester uses one, on the list and in Trip details, then sees all three side by side |
-| Mini cart versions (M1 to M3) | Is each mini cart easy to use and understand, and which is preferred? | Two versions from Figma 1088:123184: V1 opens from the trip total, V2 opens from the total savings. Every tester uses both, in either order, on different trains, then compares them |
+| Part | Versions | Usability question | Preference |
+| --- | --- | --- | --- |
+| Sale tag (S4 to S6) | V1 “Sale” (the design), V2 “Sale fare” (test only, after “Sale fare available” in NMA-755) | How easy was it to understand what was on sale? | Which would you rather see when you book? |
+| Self-transfer wording (X4 to X7) | Figma 1088:137027: V1 “Self-transfer”, V2 “Between stations”, V3 “Change stations” | How easy was it to understand how you get from the bus to the train? | The same |
+| Mini cart versions (M4 to M6) | Figma 1088:123184: V1 opens from the trip total, V2 opens from the total savings | How easy was it to see your total and what each discount took off? | The same |
 
+- Versions come in every possible order, picked by the tester's id (`swap` in `tasks.js`).
+- Read ease with the usual pattern in mind: people give an easy task a 5 and rarely use 4, so a mean near 5 is normal and any group of 3s matters.
 - Screens and content follow the Figma section “User Testing” (1110:40203). Both trips with a transfer carry the label, as in the frames; the questions are about the 12:20 pm trip.
 - All three wordings say “1hr 10min walk” in Trip details, so the time does not sway the comparison.
 - The list stays in time order, so the overnight 9:40 pm trip is last; the frames show it first.
 - Fare selection opens with the lowest fare selected, as in the frames. The prototype itself opens with no fare selected.
 - The mini cart amounts come from the prototype’s own rules: two travelers, military and senior discounts and a 10% promo code. 10:35 am: $70 to $55. 2:15 pm: $96 to $77.
-- “Done” turns green only when the tester has had the answer on screen: the Sale fare’s cancellation rule (S2), a fare with a full refund (S3), the transfer line of the 12:20 pm trip (X2), an open mini cart (M1, M2).
-- Answers, and the pictures in the two preference tasks, are shown in a different order for each tester. “Not sure” is always last. Answers are stored by their place in `tasks.js`, so the hub adds them up correctly.
+- “Done” turns green only when the tester has had the answer on screen: the Sale fare’s cancellation rule (S4, S5), the transfer line of the 12:20 pm trip (X4 to X6), an open mini cart (M4, M5).
+- Answers, and the pictures in the preference tasks, are shown in a different order for each tester. “Not sure” is always last. Answers are stored by their place in `tasks.js`, so the hub adds them up correctly.
 - **Start over** puts the app back to the start of the task. The hub shows how many testers used it. **End test** saves the answers so far and opens the thank-you screen.
 - Points and the price note are hidden on the Washington list, as in the Figma frames. Fare selection shows no discount tag (the prototype has none either), and the class list is left out because the class card already says it.
 
@@ -26,7 +28,7 @@ About 10 minutes, nine tasks in three parts. Sale runs first, because the other 
 
 The thank-you screen has **Submit results**, which sends the answers to the user feedback hub: the same artifact, link ending in `#hub`, open to its editors. It lists the testers, then each design with success, understanding, ease, time and answers, then the comments. Names, cities, verdicts, team notes and the team summary can be edited.
 
-Earlier rounds stay in the hub, marked “earlier round”. Their tasks stay in `tasks.js`, marked `retired`; do not delete or reorder them, or older answer codes can no longer be read. `retired: 2` marks the tasks that were still running when the December 18 to 23 round ended. Each round has its own tester key (`RID` in `app.js`), so someone who took an earlier round gets a new id.
+Earlier rounds stay in the hub, marked “earlier round”. Their tasks stay in `tasks.js`, marked `retired`; do not delete or reorder them, or older answer codes can no longer be read. `retired: 2` marks the tasks that were still running when the December 18 to 23 round ended. The first script of this round (S1 to S3, X1 to X3, M1 to M3, December 29) was replaced the next day; its tasks are retired too. Each round has its own tester key (`RID` in `app.js`), so someone who took an earlier round gets a new id.
 
 ## Files
 
