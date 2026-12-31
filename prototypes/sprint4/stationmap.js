@@ -138,8 +138,10 @@ function miles(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-const fmtMi = (m, approx) => `${approx ? 'About ' : ''}${m < 10 ? m.toFixed(1) : Math.round(m)} mi`;
-const spokenMi = (m, approx) => `${approx ? 'about ' : ''}${m < 10 ? m.toFixed(1) : Math.round(m)} miles away`;
+// From 2 miles up, distances are whole numbers; under 2 miles they keep one decimal (0.7 mi, 2 mi, 10 mi).
+const numMi = m => m.toFixed(1) >= 2 ? String(Math.round(m)) : m.toFixed(1);
+const fmtMi = (m, approx) => `${approx ? 'About ' : ''}${numMi(m)} mi`;
+const spokenMi = (m, approx) => `${approx ? 'about ' : ''}${numMi(m)} miles away`;
 // Start at 20 miles; while nothing is found, widen by 20 miles; stop at 150 miles. No result-count limit.
 const NEAR_RADII = [20, 40, 60, 80, 100, 120, 140, 150];
 function nearbySearch(pos) {
