@@ -74,6 +74,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
       const rows = await ev(() => [...document.querySelectorAll('#device .ss-nearlist .ads-stationrow__select')].map(b => +b.dataset.mi));
       ok(await ev(() => !nav().native) && rows.length >= 3 && rows.every((x, i) => i === 0 || rows[i - 1] <= x) && rows[0] < 20, `${T} ${P}: allowed: nearby stations show by default, closest first, within 20 miles (${rows.join(', ')})`);
       ok(/within 20 mi/.test(await txt()) && /0\.7 mi/.test(await txt()), `${T} ${P}: distance shown with the radius`);
+      ok(await ev(() => { const d = [...document.querySelectorAll('#device .ss-dist [aria-hidden]')].map(x => x.textContent); return d.length >= 3 && d.every(x => { const n = x.match(/([\d.]+) mi$/); return n && (+n[1] >= 2 ? !n[1].includes('.') : true); }) && numMi(0.7) === '0.7' && numMi(1.96) === '2' && numMi(1.9) === '1.9' && numMi(2) === '2' && numMi(2.4) === '2' && numMi(3.6) === '4' && numMi(9.5) === '10'; }), `${T} ${P}: from 2 miles up, distances are whole numbers`);
       ok(await ev(() => document.querySelector('#device .ss-nearlist').compareDocumentPosition(document.querySelector('#device .stsection:not(.ss-nearlist)')) & 4), `${T} ${P}: Near you comes before Saved`);
     }
     ok(await p.locator(D_ + '.ss-nearlist .ads-stationrow__select').first().evaluate(e => /miles away/.test(e.textContent)), `${T} distance has a spoken label`);
