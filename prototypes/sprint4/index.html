@@ -9007,6 +9007,12 @@ function stationsNear(p) {
   return { list: (close.length ? close : list.slice(0, 5)).slice(0, 12), far: !close.length };
 }
 // Stations open under their location (prototype control): the closest five, then Show more
+// Opening one location closes the one above it, so its row can move up behind the pinned search field: bring it back below the Locations header
+const ssPlaceInView = i => requestAnimationFrame(() => {
+  const row = document.querySelector(`#device .ss-placerow[data-i="${i}"]`), sc = row && row.closest('.pane__scroll'); if (!sc) return;
+  const k = sc.getBoundingClientRect().width / sc.offsetWidth || 1, pins = [...sc.querySelectorAll('.ss-stick, .ss-search--sq, .ss-places > .ads-stationrow__header')].map(e => e.getBoundingClientRect().bottom), y = row.getBoundingClientRect().top, floor = Math.max(...pins);
+  if (y < floor) sc.scrollTop -= (floor - y) / k;
+});
 function ssPlaceOpen(p, r, field) {
   const { list, far } = stationsNear(p), n = r.u.placeAll ? list.length : Math.min(list.length, SS_EXPAND_N);
   return `<div class="ss-placeopen">${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}<ul class="stlist" aria-label="Stations ${p.kind === 'state' ? 'in' : 'near'} ${esc(p.label)}, closest first">${list.slice(0, n).map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>${n < list.length ? `<div class="ss-placemore"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="ss-place-more">Show more stations</button></div>` : ''}</div>`;
@@ -9181,7 +9187,7 @@ A['ss-swap'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg = selTarge
 A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; pendingFocus = '#ss-q'; render(); }; // clears only: search (and the keyboard) stay active
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
 A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return;
-  if (ssWay() === 'expand') { const was = ssPlaceOn(r) && r.u.place.kind === p.kind && r.u.place.label === p.label; r.u.place = was ? null : p; r.u.placeQ = (r.u.d.q || '').trim(); r.u.placeAll = false; if (!was) track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = `[data-a="ss-place"][data-i="${+t.dataset.i}"]`; render(); return; }
+  if (ssWay() === 'expand') { const was = ssPlaceOn(r) && r.u.place.kind === p.kind && r.u.place.label === p.label; r.u.place = was ? null : p; r.u.placeQ = (r.u.d.q || '').trim(); r.u.placeAll = false; if (!was) track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = `[data-a="ss-place"][data-i="${+t.dataset.i}"]`; render(); if (!was) ssPlaceInView(+t.dataset.i); return; }
   r.u.placeI = +t.dataset.i; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
 // Back, or Change: the list of locations again, with the search text kept and focus on the location that was chosen
 A['ss-place-back'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; track('station_search_place_back', {}); pendingFocus = `[data-a="ss-place"][data-i="${r.u.placeI || 0}"]`; render(); };
