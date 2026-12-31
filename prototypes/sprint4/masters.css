@@ -463,7 +463,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m:not(.device--ipad) .info-layer .info-sheet--dlg .stinfo-dl dd { text-align: left; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t { display: block; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t b { font-weight: var(--ads-font-weight-semibold); }
-/* Location rows in search results (master gallery ST.2): emphasized name, no pin, no caret: the row fills the search, it does not open a page */
+/* Location rows in search results (master gallery ST.2): emphasized name, no pin. No caret, except where the prototype control “After a location is tapped” adds one */
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow > .ads-icon:first-child { display: none; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow__name { font-weight: var(--ads-font-weight-semibold); }
 /* Dialogs over Select station are centered too (master gallery ST.8) */

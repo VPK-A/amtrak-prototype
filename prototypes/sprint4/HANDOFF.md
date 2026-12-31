@@ -1306,6 +1306,14 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Closing hides that message on the current screen and moves focus to the screen title. It shows again if the screen is opened again or the message changes.
 - Alerts sit at the top of the content, under the header. Offline is only ever a toast, except on the web view pages.
 
+**Select station: getting back to the locations (2026-12-31, not decided)**
+- Question from development: a search such as Newark lists several locations. Once one is tapped, its stations replace the list and there is no way back to the others.
+- Prototype control **After a location is tapped (Select station)** compares three answers. **Current** stays the default until one is chosen.
+  - **Back returns to locations, with a caret:** Back goes to the locations with the search text kept and focus on the location that was tapped. A second Back leaves Select station. Escape does the same. The iPad split view has no Back on this pane, so it shows Change.
+  - **Change link by the location:** in the "Near Newark, DE" heading. Back still leaves Select station.
+  - **Stations open under the location:** one open at a time, the closest five, then Show more stations. Tapping the location again closes it.
+- In all three, the X still clears the search.
+
 **Profile: Service animal check box (2026-12-31)**
 - *Do you have other needs?* lists **Service animal** ("A small or medium trained service animal.") above Large service animal. Choosing one clears the other. Only a large service animal is exclusive with Accessible seat when a wheelchair is brought.
 - The check box opens *Do you travel with a service animal?* with "I travel with a service animal." chosen, then the skill or task and Small or Medium, all required. "I don’t have a service animal." clears the check box. The finished answers show as a Service animal row (skill or task, size).
