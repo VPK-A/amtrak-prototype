@@ -4278,7 +4278,6 @@ html[data-ptr] .ds-next .ss-upd:not(.is-kb) .ss-search .ads-control:focus-within
 .ss-placerow { display: flex; align-items: center; gap: var(--ads-space-12); width: 100%; min-height: var(--ads-size-interactive-lg); padding: var(--ads-space-8) var(--ads-space-20); border: 0; border-bottom: 1px solid var(--ads-border-subtle); background: none; text-align: left; color: var(--ads-content-text-primary); font: inherit; cursor: pointer; }
 .ss-placerow:hover { background: var(--ads-background-surface-hover); }
 .ss-placerow > .ads-icon:first-child { color: var(--ads-content-icon-brand); }
-.ss-placerow > .ads-icon:last-child { color: var(--ads-content-icon-secondary); }
 .ss-placerow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ss-placerow__name { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
 .ss-placerow__sub { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
@@ -6303,10 +6302,9 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m:not(.device--ipad) .info-layer .info-sheet--dlg .stinfo-dl dd { text-align: left; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t { display: block; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t b { font-weight: var(--ads-font-weight-semibold); }
-/* Location rows in search results (master gallery ST.2): emphasized name, no pin, 24px chevron */
+/* Location rows in search results (master gallery ST.2): emphasized name, no pin, no caret: the row fills the search, it does not open a page */
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow > .ads-icon:first-child { display: none; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow__name { font-weight: var(--ads-font-weight-semibold); }
-.ds-next.device.device--m .psheet .ss-upd .ss-placerow > .ads-icon:last-child { width: 24px; height: 24px; color: var(--ads-content-icon-primary); }
 /* Dialogs over Select station are centered too (master gallery ST.8) */
 .ds-next.device.device--m:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: var(--ads-space-20); padding-bottom: var(--ads-space-20); }
 .ds-next.device.device--m .psheet .ss-upd .ss-group--error { box-shadow: none; }
@@ -9060,7 +9058,7 @@ function stationSearch(r, ri, field, inline) {
       const ql = qt.toLowerCase(), nm = t => t.toLowerCase().startsWith(ql) || words(t).some(w => w.startsWith(ql));
       const named = STATIONS.filter(st => nm(st.name) || st.aliases.some(nm)).sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)); // stations whose own name matches (Moynihan, 30th Street, Penn)
       const n = places.length + named.length;
-      const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => `<li><button class="ss-placerow" type="button" data-a="ss-place" data-i="${k}">${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span>${ic('chevron-right', 'ads-icon--sm')}</button></li>`).join('')}</ul></div>` : '';
+      const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => `<li><button class="ss-placerow" type="button" data-a="ss-place" data-i="${k}">${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span></button></li>`).join('')}</ul></div>` : '';
       const namedH = named.length ? `<div class="stsection"><div class="ads-stationrow__header"><span>Stations</span></div><ul class="stlist" aria-label="Stations">${named.slice(0, 10).map(s => stationRow(s, field, 'res')).join('')}</ul></div>` : '';
       if (n) h += `<p class="ads-sr-only" role="status">${named.length ? `${named.length} station${named.length > 1 ? 's' : ''}` : ''}${places.length && named.length ? ' and ' : ''}${places.length ? `${places.length} location${places.length > 1 ? 's' : ''}` : ''}</p>${card(namedH + placeH)}${offNote}`;
       else h += `<div class="ss-empty" role="status"><b>No results for “${esc(qt)}”</b><span>Check the spelling, or search by city, station code or ZIP code.</span></div>${offNote}`;

@@ -339,7 +339,6 @@
 .ss-placerow { display: flex; align-items: center; gap: var(--ads-space-12); width: 100%; min-height: var(--ads-size-interactive-lg); padding: var(--ads-space-8) var(--ads-space-20); border: 0; border-bottom: 1px solid var(--ads-border-subtle); background: none; text-align: left; color: var(--ads-content-text-primary); font: inherit; cursor: pointer; }
 .ss-placerow:hover { background: var(--ads-background-surface-hover); }
 .ss-placerow > .ads-icon:first-child { color: var(--ads-content-icon-brand); }
-.ss-placerow > .ads-icon:last-child { color: var(--ads-content-icon-secondary); }
 .ss-placerow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ss-placerow__name { font-size: var(--ads-type-body-size); line-height: var(--ads-type-body-line-height); }
 .ss-placerow__sub { font-size: var(--ads-type-body-small-size); color: var(--ads-content-text-secondary); }
