@@ -75,8 +75,8 @@
 .pane--s6acc .s7band .s5k, .ds-next .pane--s6acc .s7band .s5k { border: 0; border-radius: 0; box-shadow: none; background: none; }
 .pane--s6acc.pane--s6acc .s7band .s5k__head { padding-inline: var(--ads-space-20, 20px); }
 /* Station names wrap here; the results cards shorten them */
-.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn { height: auto; margin: 0; padding: 0; overflow: visible; white-space: normal; text-overflow: clip; line-height: 1.5; text-box: trim-both cap alphabetic; }
-.pane--s6acc .s7band .s5k__trip { height: auto; align-items: flex-start; }
+:is(.pane--s6acc.pane--s5res .s7band, .s7sum) .s5k__trip .s5k__stn { height: auto; margin: 0; padding: 0; overflow: visible; white-space: normal; text-overflow: clip; line-height: 1.5; text-box: trim-both cap alphabetic; }
+:is(.pane--s6acc .s7band, .s7sum) .s5k__trip { height: auto; align-items: flex-start; }
 .s7band .s5k__main { padding-inline: var(--ads-space-20, 20px); }
 .pane--s6acc .s6-pts { margin-top: var(--ads-space-16, 16px); padding: 11px var(--ads-space-12, 12px); border: 1px solid var(--ads-border-subtle, #ded7d2); border-radius: 8px; background: var(--ads-background-surface-default, #fff); }
 .pane--s6acc.pane--s6acc .s6-note { min-height: 16px; margin: var(--ads-space-16, 16px) 0 15px; font-size: 12px; line-height: 16px; color: var(--ads-content-text-secondary, #534b45); }
@@ -189,7 +189,7 @@
 .pane--s6acc .s7rooms, .pane--s6acc .s7fares, .s7room, .s7room__fares { min-width: 0; max-width: 100%; }
 .s7room { box-sizing: border-box; }
 .ds-next .psheet .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title, .pane--s5.pane--s6acc .ads-navbar .ads-navbar__title { font-size: 17px !important; line-height: 1.2 !important; }
-.device--ipad .s7band, .device--iphone.device--landscape .s7band { margin-inline: 0; }
+.device--ipad :is(.s7band, .s7sumacc), .device--iphone.device--landscape :is(.s7band, .s7sumacc) { margin-inline: 0; }
 .device--ipad .pane--s6acc.pane--s6acc .s7band :is(.s5k__head, .s5k__main), .device--iphone.device--landscape .pane--s6acc.pane--s6acc .s7band :is(.s5k__head, .s5k__main) { padding-inline: var(--ads-space-16, 16px); }
 /* iPad: the footer lines up with the card above it */
 .device--ipad .pane--s6acc .pane__foot > * { width: 100%; max-width: 612px; margin-inline: auto; box-sizing: border-box; }
@@ -227,12 +227,12 @@
 .ds-next.device.device--m .psheet .ss-upd .ss-allhead { margin-inline: 0; padding-inline: 16px; }
 .device--iphone.device--portrait .psheet--full .pane--s6acc.pane--s5res .pane__foot { padding-top: 16px; }
 /* Trip band: the middle column wraps, so a long note never meets the station name */
-.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn { width: 100%; max-width: 117px; }
-.pane--s6acc .s7band .s5k__main { padding-bottom: 15px; }
-.pane--s6acc .s7band .s5k__type { color: var(--ads-content-text-primary, #051231); }
-.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__col--z .s5k__stn { margin-inline-start: auto; }
-.device--ipad .pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__stn { max-width: 180px; }
-.pane--s6acc.pane--s5res .s7band .s5k__trip .s5k__self { height: auto; max-width: 88px; text-align: center; white-space: normal; line-height: 1.5; }
+:is(.pane--s6acc.pane--s5res .s7band, .s7sum) .s5k__trip .s5k__stn { width: 100%; max-width: 117px; }
+:is(.pane--s6acc .s7band, .s7sum) .s5k__main { padding-bottom: 15px; }
+:is(.pane--s6acc .s7band, .s7sum) .s5k__type { color: var(--ads-content-text-primary, #051231); }
+:is(.pane--s6acc.pane--s5res .s7band, .s7sum) .s5k__trip .s5k__col--z .s5k__stn { margin-inline-start: auto; }
+:is(.device--ipad .pane--s6acc.pane--s5res .s7band, .device--ipad .s7sum) .s5k__trip .s5k__stn { max-width: 180px; }
+:is(.pane--s6acc.pane--s5res .s7band, .s7sum) .s5k__trip .s5k__self { height: auto; max-width: 88px; text-align: center; white-space: normal; line-height: 1.5; }
 /* No shadow under the class buttons */
 .pane--s6acc.pane--s6acc .s6-cos, .ds-next .pane--s6acc.pane--s6acc .s6-cos { box-shadow: none; }
 /* A price with no "from" (Pass Rider) sits right under the class name */
@@ -322,3 +322,24 @@ summary.sv__sum:focus-visible { outline: 2px solid var(--ads-border-focus, #064c
 .pane--s6acc .s6-cos .s5-class .s5-class__left, .ds-next .pane--s6acc .s6-cos .s5-class .s5-class__left, .pane--s6acc .s6-cos .s5-class.is-selected .s5-class__left, .ds-next .pane--s6acc .s6-cos .s5-class.is-selected .s5-class__left { color: var(--ads-content-text-link, #064cb0); }
 .pane--s6acc .s7pg .s7car__btn[aria-disabled="true"], .ds-next .pane--s6acc .s7pg .s7car__btn[aria-disabled="true"] { color: var(--ads-content-icon-disabled, #897f78); }
 .pane--s6acc .s6-cos .s5-class[disabled] .s5-class__name { font-size: 12px; }
+
+/* ---------- NMA-774 Trip summary: the "Trip total so far" accordion as a band under the header, then cards on the page color ---------- */
+.s7sumacc { margin: calc(-1 * var(--ads-space-8, 8px)) calc(-1 * var(--ads-space-20, 20px)) 0; }
+.s7sumacc > summary { padding: 0 var(--ads-space-20, 20px); background: var(--ads-background-surface-default, #fff); }
+.s7sumacc[open] > summary { border-bottom: 1px solid var(--ads-border-subtle, #ded7d2); }
+.s7sumacc > .ads-accordion__panel { padding: var(--ads-space-16, 16px) var(--ads-space-20, 20px); color: var(--ads-content-text-primary, #051231); }
+:is(.device--ipad, .device--iphone.device--landscape) .s7sumacc > .ads-accordion__panel { padding-inline: 0; } /* the cards line up with the step's own cards */
+.s7sum, .s7sum__leg { display: flex; flex-direction: column; gap: var(--ads-space-12, 12px); }
+.s7sum { gap: var(--ads-space-20, 20px); }
+.s7sum .s6-trip { margin: 0; }
+.s7sumacc .s5-totacc__sum b { font-weight: 600; }
+/* The trip card's text lines up with the Summary cards under it */
+.s7sum .s6-trip :is(.s5k__head--page, .s5k__main), .ds-next .s7sum .s6-trip :is(.s5k__head--page, .s5k__main) { padding-inline: var(--ads-space-12, 12px); }
+.s7sum .s5tr__lay { margin: 0; padding: 0 var(--ads-space-12, 12px); }
+.s7sum__amt { flex: none; font-size: var(--ads-type-body-size, 16px); line-height: 22px; }
+.s7sum .s5tr__lay--self .s5tr__track { background-image: linear-gradient(var(--ads-background-surface-page, #f7f4f2), var(--ads-background-surface-page, #f7f4f2)); }
+.s7st .s7f__bag { gap: var(--ads-space-8, 8px); margin: 0; min-height: 20px; padding: 0; }
+.s7st .s5-brk__note { margin: 0; }
+[data-theme="dark"] .s7sum .is-acela .s5k__details, [data-theme="dark"] .s7sum .is-acela .s5k__dt { color: var(--ads-content-text-primary, #fff); }
+.s7sum .s5-rttot { padding-inline: var(--ads-space-12, 12px); }
+.s7sum__leg > .s7sum__h--sm { margin: 0; font-size: var(--ads-type-body-emphasis-size, 17px); line-height: 22px; }

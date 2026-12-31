@@ -1,7 +1,8 @@
 // =====================================================================
 // Sprint 7 (stories assigned to VK, read 28 Dec 2026). Built only from components and patterns already in the
 // prototype; nothing here is an approved design yet. After Continue on Accommodations the flow is
-// Traveler information → Add-ons → Seats → Trip summary.
+// Traveler information → Add-ons → Seats → Payment (not built). The trip summary is on every one of them.
+// - NMA-774: trip summary on each step after Accommodations
 // - NMA-618 / NMA-619 / NMA-616 / NMA-1051: assistance on Traveler information (summary, follow-up questions,
 //   information links, Save to profile)
 // - NMA-1937: policies for add-ons (Auto Train and standalone add-ons)
@@ -41,7 +42,7 @@ function s7HoldCreate(leg, changedOut) {
   return true;
 }
 const s7HoldTouch = () => { const h = D().s7hold; if (h) h.updates++; }; // AC#8: a change to the booking resets the 30 minutes
-const s7HoldDrop = () => { D().s7hold = null; D().s7seats = null; };
+const s7HoldDrop = () => { D().s7hold = null; D().s7seats = null; s5().sumOpen = false; };
 // AC#11: the hold ran out while the session was still active. The back end returns an error and the search starts again.
 function s7HoldGone() {
   if (!s7On() || !(TB.s7pb === 'expired' || s5().outcome === 'hold')) return false;
@@ -138,7 +139,7 @@ SCR.s7trav = (r, ri) => {
   const errTop = miss.length ? `<div id="s7tv-err" tabindex="-1">${alertBox('error', miss.length === 1 ? '1 answer is missing' : `${miss.length} answers are missing`, `Answer the ${miss.length === 1 ? 'question' : 'questions'} marked below to continue.`)}</div>` : '';
   const intro = asked.length ? `<p class="ads-body-small s7tv__intro">${list.length > 1 ? 'Check each traveler’s assistance and answer any questions that are left.' : 'Check your assistance and answer any questions that are left.'}</p>` : '';
   return { title: 'Traveler information', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'You can review and answer offline. Continuing needs a connection.',
-    body: `${errTop}${intro}<div class="s7tvs">${list.map(card).join('')}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Names, contact details and the rest of Traveler information come from other stories.</p></div>`,
+    body: `${s7SumBand(b)}${errTop}${intro}<div class="s7tvs">${list.map(card).join('')}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Names, contact details and the rest of Traveler information come from other stories.</p></div>`,
     foot: `<button class="ads-btn ads-btn--block" type="button" data-a="s7-next" data-to="s7addons">Continue</button>`, footCls: 'ads-actionfooter' };
 };
 A['s7-q'] = (t, ri) => {
@@ -201,7 +202,7 @@ SCR.s7addons = (r, ri) => {
   snote('Sprint 7, not yet designed: Add-ons reuses the Trip details amenities card. Each add-on has a Policy link (NMA-1937). Choosing and paying for add-ons is NMA-782 and NMA-1936. Auto Train policies show only for a trip between Lorton and Sanford.');
   const group = (id, title, icon, items) => `<section class="s5am-svc s7ad" aria-labelledby="s7ad-${id}"><h3 class="s5am-svc__h" id="s7ad-${id}">${ic(icon, 'ads-icon--sm')}<b>${title}</b></h3><ul class="s5am">${items.map(([k, i, n]) => `<li class="s5am__row s7ad__row"><span class="s5am__t">${ic(i, 'ads-icon--sm')}<b>${n}</b></span><button class="ads-link ads-link--sm linkbtn" type="button" data-a="info" data-topic="s7-pol-${k}" aria-label="${n} policy">Policy</button></li>`).join('')}</ul></section>`;
   return { title: 'Add-ons', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'Policies can be read offline. Continuing needs a connection.',
-    body: `<p class="ads-body-small s7tv__intro">Read the policy for an add-on before you choose it.</p><div class="s5fa s5fa--list s5fa--svcs s7ads">${s7IsAuto(b) ? group('auto', 'Auto Train', 'car', S7_AUTO) : ''}${group('more', 'Add-ons', 'plus-circle', S7_ADDONS)}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Choosing add-ons and their prices come from other stories.</p></div>`,
+    body: `${s7SumBand(b)}<p class="ads-body-small s7tv__intro">Read the policy for an add-on before you choose it.</p><div class="s5fa s5fa--list s5fa--svcs s7ads">${s7IsAuto(b) ? group('auto', 'Auto Train', 'car', S7_AUTO) : ''}${group('more', 'Add-ons', 'plus-circle', S7_ADDONS)}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Choosing add-ons and their prices come from other stories.</p></div>`,
     foot: `<button class="ads-btn ads-btn--block" type="button" data-a="s7-next" data-to="s7seats">Continue</button>`, footCls: 'ads-actionfooter' };
 };
 
@@ -213,8 +214,8 @@ const s7Hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.im
 function s7Segs(b) {
   const sel = D().s5sel || {}, out = [];
   ['dep', 'ret'].forEach(leg => { const s = sel[leg]; if (!s) return; const res = s5Trips(b, leg), tr = res.list.find(x => x.id === s.trip); if (!tr) return;
-    const combo = s.combo != null ? s5Combos(tr, res, s.cls, b, s.rtype)[s.combo] : null, segs = tr.segs > 1 ? (combo ? combo.segs : s5Segs(tr, res).map(q => ({ ...q, cls: q.offers.includes(s.cls) ? s.cls : 'Coach' }))) : [{ i: 0, name: tr.name, num: tr.num, svc: tr.svc === 'bus' ? 'bus' : 'train', from: ST[res.from], to: ST[res.to], cls: s.cls }];
-    segs.forEach(q => out.push({ id: `${leg}-${q.i}`, leg, name: q.name, num: q.num, svc: q.svc, from: q.from, to: q.to, cls: q.cls, fare: s.fare, n: segs.length })); });
+    const combo = s.combo != null ? s5Combos(tr, res, s.cls, b, s.rtype)[s.combo] : null, segs = tr.segs > 1 ? (combo ? combo.segs : s5Segs(tr, res).map(q => ({ ...q, cls: q.offers.includes(s.cls) ? s.cls : 'Coach' }))) : [{ i: 0, name: tr.name, num: tr.num, svc: tr.svc === 'bus' ? 'bus' : 'train', from: ST[res.from], to: ST[res.to], cls: s.cls, rt: s.rtype, dep: tr.dep + tr.delay, arr: tr.arr + tr.delay, layover: 0 }];
+    segs.forEach(q => out.push({ id: `${leg}-${q.i}`, leg, i: q.i, name: q.name, num: q.num, svc: q.svc, from: q.from, to: q.to, cls: q.cls, rt: q.rt, dep: q.dep, arr: q.arr, layover: q.layover, fare: s.fare, n: segs.length })); });
   return out;
 }
 // --- mock CORE/S3P ---
@@ -266,14 +267,16 @@ function s7Assign(b, seg) {
 }
 const s7SeatText = (cfg, a) => !a ? 'No seat' : `${cfg.single ? '' : `Car ${a.car}, `}${a.seat === 'WC1' ? 'Wheelchair space' : `Seat ${a.seat}`}`;
 const s7SegTitle = seg => `${seg.leg === 'ret' ? 'Return' : 'Departure'} · ${seg.num} ${seg.name}`;
-// The seat step shows only when someone may choose a seat on some segment (NMA-779 AC#8). Assigned seats are also on the Trip summary.
+// The seat step shows only when someone may choose a seat on some segment (NMA-779 AC#8). Assigned seats are also in the trip summary.
 const s7SeatStep = b => s7On() && s7Segs(b).some(seg => s7Seated(b).some(t => s7Eligible(b, seg, t.key)));
+const s7NoSeats = seg => seg.cls === 'Rooms' ? 'Room numbers are assigned for you.' : seg.svc === 'bus' ? 'This bus doesn’t have assigned seats.' : 'This train doesn’t have assigned seats in Coach. Sit in any open seat.';
+const s7SeatRows = (b, cfg, as) => s7Seated(b).map(t => `<li>${ic(as[t.key].seat === 'WC1' ? 'wheelchair-space' : 'seat')}<span><b>${esc(t.label)}</b>: ${s7SeatText(cfg, as[t.key])}${as[t.key].by === 'you' ? ' <span class="ads-lock">You chose</span>' : ''}</span></li>`).join('');
 function s7SeatCards(b, change) {
   return s7Segs(b).map(seg => {
     const cfg = s7Cfg(seg), route = `${esc(seg.from.city)} → ${esc(seg.to.city)} · ${seg.cls === 'Rooms' ? 'Private Room' : seg.cls}`;
-    if (!cfg) return `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(s7SegTitle(seg))}</p><p class="s5-fsum__route">${route}</p></div></div><p class="ads-body-small">${seg.cls === 'Rooms' ? 'Your room is assigned for you. Rooms can’t be chosen.' : seg.svc === 'bus' ? 'This bus doesn’t have assigned seats.' : 'This train doesn’t have assigned seats in Coach. Sit in any open seat.'}</p></div>`;
+    if (!cfg) return `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(s7SegTitle(seg))}</p><p class="s5-fsum__route">${route}</p></div></div><p class="ads-body-small">${s7NoSeats(seg)}</p></div>`;
     const as = s7Assign(b, seg), pax = s7Seated(b), can = pax.some(t => s7Eligible(b, seg, t.key));
-    const rows = pax.map(t => `<li>${ic(as[t.key].seat === 'WC1' ? 'wheelchair-space' : 'seat')}<span><b>${esc(t.label)}</b>: ${s7SeatText(cfg, as[t.key])}${as[t.key].by === 'you' ? ' <span class="ads-lock">You chose</span>' : ''}</span></li>`).join('');
+    const rows = s7SeatRows(b, cfg, as);
     return `<div class="ads-summary s5-fsum s7st"><div class="ads-summary__head"><div><p class="ads-summary__title">${esc(s7SegTitle(seg))}</p><p class="s5-fsum__route">${route}${cfg.quiet && pax.some(t => as[t.key].car === cfg.quiet) ? ' · Quiet Car' : ''}</p></div>${change && can ? `<button class="ads-link ads-link--sm linkbtn s7st__chg" type="button" data-a="s7-map" data-seg="${seg.id}" aria-label="Change seats, ${esc(s7SegTitle(seg))}">Change seats</button>` : ''}</div><ul class="ads-summary__list">${rows}</ul>${change && !can ? `<p class="ads-body-small ads-text-secondary">Seats are assigned for you. ${s7Why(b, seg)}</p>` : ''}</div>`;
   }).join('');
 }
@@ -281,7 +284,7 @@ SCR.s7seats = (r, ri) => {
   const b = D().booking; ref('778', '779');
   snote('Sprint 7, not yet designed: Seats shows each train’s assigned seats in the Summary card, by traveler and by train (NMA-779 AC#1, NMA-778 BR#3.6). Change seats shows only where someone may choose (Flex+, Seat Choice with Value or Flex, Pass Rider, or an accessibility need). Seat Choice is bought with add-ons (NMA-782); the Sprint 7 control stands in for it.');
   return { title: 'Seats', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'You can look at your seats offline. Changing a seat needs a connection.',
-    body: `<p class="ads-body-small s7tv__intro">Seats are assigned for you. You can change them where your fare allows.</p><div class="s7sts">${s7SeatCards(b, true)}</div>`,
+    body: `${s7SumBand(b, { noSeats: true })}<p class="ads-body-small s7tv__intro">Seats are assigned for you. You can change them where your fare allows.</p><div class="s7sts">${s7SeatCards(b, true)}</div>`,
     foot: `<button class="ads-btn ads-btn--block" type="button" data-a="s7-next" data-to="s5sum">Continue</button>`, footCls: 'ads-actionfooter' };
 };
 A['s7-map'] = (t, ri) => push('s7map', { seg: t.dataset.seg }, +ri);
@@ -334,4 +337,72 @@ A['s7-seat-save'] = (t, ri) => {
     if (TB.s7chg === 'fail') { r.u.pick = {}; r.u.car = null; pendingFocus = '.s7seat.is-yours'; toast('We couldn’t change your seats. You still have the seats you had before.', 'error'); return; }
     Object.assign(as, r.u.pick); s7HoldTouch(); toast(Object.keys(r.u.pick).length > 1 ? 'Your seats are confirmed.' : 'Your seat is confirmed.'); popTo(+ri - 1);
   }, 900);
+};
+
+// ---------- NMA-774: trip summary ----------
+// It is not a page of its own (NMA-774 comment, 29 Dec 2026: design decides where it shows). It sits at the top of every step
+// after Accommodations as the "Trip total so far" accordion, closed until the customer opens it, and is open on the
+// payment step. Everything in it is already on the device, so it works offline; only Trip details can need a call.
+const s7Leg = l => l === 'ret' ? 'Return' : 'Departure';
+function s7SumLeg(b, leg, o) {
+  const s = (D().s5sel || {})[leg]; if (!s) return '';
+  const res = s5Trips(b, leg), tr = res.list.find(x => x.id === s.trip); if (!tr) return '';
+  const segs = s7Segs(b).filter(q => q.leg === leg), multi = segs.length > 1, n = travelerCount(b), pr = intentOf(b) === 'pr', combo = s.combo != null ? s5Combos(tr, res, s.cls, b, s.rtype || undefined)[s.combo] : null, fs = s5FareSet(b, tr, res, s.cls, combo, s.rtype), base = (fs.fares.find(x => x[0] === s.fare) || fs.fares[0])[1];
+  const total = pr ? fs.total(s6PrUnit(b, tr, s.cls, combo, s.rtype)) : s5SelTotal(b, tr, res, s), note = pr ? '' : s5CodeNote(b, tr, s.cls, combo ? null : base, fs.rooms);
+  // AC2: the results card for this trip; its header opens Trip details (Route details and Amenities)
+  const card = s6TripCard(b, tr, res).replace(/data-a="(?:s5-trip-open|info" data-topic="s5-trip:[^"]*)"/, `data-a="s7-sum-trip" data-leg="${leg}"`).replace('aria-label="Your trip"', `aria-label="${s7Leg(leg)} trip"`);
+  const at = m => `${s5tpDate(addDays(res.date, Math.floor(m / 1440)))}, ${s5kTime(m)}`, stn = q => `${esc(q.name)}, ${esc(q.city)}, ${q.st} (${q.code})`;
+  // AC1, AC4: one Summary card for each train or bus: stations and times (on a single train the trip card has them), class, seats
+  // A single train has one card: its class and seats join the fare. Seats aren't repeated on the Seats step.
+  const row = (icon, x) => `<li>${ic(icon)}<span>${x}</span></li>`;
+  const inside = q => { const cfg = s7Cfg(q), lvl = s.lvl && q.cls !== 'Rooms' && (!multi || tr.levels === `${q.name} ${q.num}`) ? ` · ${s.lvl === 'lower' ? 'Lower' : 'Upper'} level` : '';
+    return row(q.cls === 'Rooms' ? 'bedroom' : 'seat', `${s5SegQty(b, q.cls, q.rt)}${lvl}`) + (o.noSeats ? '' : cfg ? s7SeatRows(b, cfg, s7Assign(b, q)) : row('info-circle', s7NoSeats(q))); };
+  const svc = !multi ? '' : segs.map((q, i) => {
+    const op = s5Op(tr, q);
+    return `<div class="ads-summary s5-fsum s7st" role="group" aria-label="Service ${i + 1}: ${q.num} ${esc(q.name)}"><div class="ads-summary__head"><div><p class="ads-summary__title">${q.num} ${esc(q.name)}</p><p class="s5-fsum__route">${esc(q.from.city)} → ${esc(q.to.city)} · ${s5kDur(q.arr - q.dep)}${op ? `<br>${esc(op)}` : ''}</p></div><span class="s5am-svc__n">Service ${i + 1}</span></div><ul class="ads-summary__list">${row('clock', `<b>Departs</b> ${at(q.dep)}<br>${stn(q.from)}`)}${row('clock', `<b>Arrives</b> ${at(q.arr)}<br>${stn(q.to)}`)}${inside(q)}</ul></div>${s5Lay(tr, q, i, true)}`; // AC5, AC6: the layover or self-transfer, as in Route details
+  }).join('');
+  const sub = [multi && combo ? esc(combo.title) : '', total == null ? '' : `total for ${s5Plural(n, 'traveler')}`].filter(Boolean).join(' · ');
+  const op1 = multi ? '' : s5Op(tr, segs[0]);
+  const fare = `<div class="ads-summary s5-fsum s7st" role="group" aria-label="Fare"><div class="ads-summary__head"><div><p class="ads-summary__title">${/fare$/i.test(s.fare) ? esc(s.fare) : `${esc(s.fare)} fare`}</p>${sub ? `<p class="s5-fsum__route">${sub.charAt(0).toUpperCase()}${sub.slice(1)}</p>` : ''}</div>${total == null ? '' : `<b class="s7sum__amt">${s5Price(b, total)}</b>`}</div>${multi && !pr ? '' : `<ul class="ads-summary__list">${multi ? '' : (op1 ? row('info-circle', esc(op1)) : '') + inside(segs[0])}${pr ? row('info-circle', 'Pass Rider travel rules apply') : ''}</ul>`}${pr ? '' : `<p class="s7f__bag">${ic('luggage', 'ads-icon--sm')}Baggage allowance</p><ul class="ads-summary__list" aria-label="Baggage allowance">${s6Bags(s.fare).map(x => row('check', x)).join('')}</ul>`}${note}</div>`;
+  const H = o.page ? 'h4' : 'h3';
+  return `<section class="s7sum__leg" aria-label="${s7Leg(leg)}">${b.trip === 'rt' ? `<${H} class="s5-dsec s7sum__h${o.page ? ' s7sum__h--sm' : ''}">${s7Leg(leg)}</${H}>` : ''}${card}${svc}${fare}</section>`;
+}
+// AC3: each direction on its own, then the trip total as the Return step shows it
+function s7Sum(b, o = {}) {
+  const rt = b.trip === 'rt', dep = s5LegCost(b, 'dep'), ret = rt ? s5LegCost(b, 'ret') : null;
+  return `<div class="s7sum">${s7SumLeg(b, 'dep', o)}${rt ? s7SumLeg(b, 'ret', o) : ''}${rt && intentOf(b) !== 'pr' && dep != null && ret != null ? `<p class="s5-rttot"><span>Trip total</span><b>${s5Money(b, dep + ret)}</b></p>` : ''}</div>`;
+}
+function s7SumBand(b, o) {
+  if (!(D().s5sel || {}).dep) return '';
+  ref('774');
+  snote('NMA-774, not yet designed: the trip summary isn’t its own page. It is the same accordion on Traveler information, Add-ons and Seats, closed at first, and it stays open or closed as you move on. Every traveler gets it, Pass Riders and corporate travelers too. It is built from the trip card, the Summary card, the transfer rows from Route details and the baggage lines from the fare cards. Where it shows is for design to confirm; analytics (NMA-774 comment) waits on that.');
+  return `<details class="ads-accordion ads-accordion--sm s5-totacc s7sumacc"${s5().sumOpen ? ' open' : ''}><summary><span class="s5-totacc__sum"><span>Trip summary</span><b>${b.from} <span aria-hidden="true">→</span><span class="ads-sr-only">to</span> ${b.to}${b.trip === 'rt' ? '<span class="ads-sr-only">, round trip</span>' : ''}</b></span>${ic('chevron-down')}</summary><div class="ads-accordion__panel">${s7Sum(b, o)}</div></details>`;
+}
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('s7sumacc')) s5().sumOpen = e.target.open; }, true);
+// AC2 and the network rules: Trip details to read, without classes to choose. A trip that was opened before shows what was last
+// received, also offline. One that wasn't needs a call: offline it isn't opened, a slow one times out after 120 seconds.
+A['s7-sum-trip'] = t => {
+  const sh = sheet(), leg = t.dataset.leg === 'ret' ? 'ret' : 'dep', key = `${leg}:${t.dataset.trip}`, seen = sh.s5Opened = sh.s5Opened || [], once = seen.includes(key);
+  if (!once && V().net === 'offline') { toast('You’re offline. Connect to see trip details.', 'error'); return; }
+  s5().dtab = 'route'; s5().fsvc = 0;
+  push('s5trip', { leg, trip: t.dataset.trip, once, view: true }, sh.stack.length - 1);
+  sheet().stack[sheet().stack.length - 1].opener = `[data-a="s7-sum-trip"][data-leg="${leg}"]`;
+  if (!once) s7TripLoad(sheet().stack[sheet().stack.length - 1], seen, key);
+};
+function s7TripLoad(r, seen, key) {
+  const net = V().net, slow = net === 'slow' || net === 'slow6', here = () => nav().sheet && nav().sheet.stack.includes(r);
+  r.u.alert = null; r.u.retry = () => { if (V().net === 'offline') { toast('You’re offline. Connect to see trip details.', 'error'); return; } s7TripLoad(r, seen, key); pendingFocus = 'title'; render(); };
+  setTimeout(() => { if (!here()) return;
+    if (V().net === 'offline') r.u.alert = { kind: 'custom', tone: 'warning', title: 'You’re offline', text: 'Connect to see trip details.', action: alertLink('retry', 'Try again') };
+    else if (slow) r.u.alert = { kind: 'custom', tone: 'warning', title: 'This is taking longer than usual', text: 'Check your connection and try again.', action: alertLink('retry', 'Try again') }; // no Dismiss: there is nothing behind it to read
+    else if (net === 'error') r.u.alert = { kind: 'custom', tone: 'error', title: 'We couldn’t load trip details', text: 'Something went wrong on our side. Try again in a moment.', action: alertLink('retry', 'Try again') };
+    else { r.u.ready = true; seen.push(key); }
+    pendingFocus = r.u.alert ? '[data-a="retry"]' : 'title'; render(); }, slow ? (net === 'slow' ? NET_TIMEOUT_MS : 6000) : S5_TRIP_LOAD);
+}
+// The last step before the customer confirms and pays (AC1). Payment is other stories; this step holds its place and shows the summary open.
+SCR.s5sum = (r, ri) => {
+  const b = D().booking; ref('774');
+  snote('NMA-774 AC1: the trip summary can be read before the customer confirms and pays, so it is open on the payment step. Payment itself isn’t part of Sprint 7.');
+  return { title: 'Payment', kind: 'push', backIcon: true, cls: 'pane--s5 pane--s7', offlineText: 'You can review your trip offline. Paying needs a connection.',
+    body: `${alertBox('success', 'In your cart', 'Your trip is held in your cart while you finish booking.')}<h3 class="s5-dsec s7sum__h">Trip summary</h3>${s7Sum(b, { page: true })}<div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Payment and checkout come next. They aren’t part of Sprint 7.</p></div>` };
 };

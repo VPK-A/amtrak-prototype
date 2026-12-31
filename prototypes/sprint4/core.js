@@ -123,7 +123,7 @@ function openerSel(el) {
   if (el.dataset.k) return `[data-k="${el.dataset.k}"]`;
   if (el.dataset.f && (el.type === 'radio' || el.type === 'checkbox') && el.name) return `input[name="${CSS.escape(el.name)}"][value="${CSS.escape(el.value)}"]`; // choices keep focus across redraws
   if (!el.dataset.a) return null;
-  return `[data-a="${el.dataset.a}"]` + ['s', 't', 'field', 'topic', 'code'].filter(k => el.dataset[k]).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('');
+  return `[data-a="${el.dataset.a}"]` + ['s', 't', 'field', 'topic', 'code', 'leg'].filter(k => el.dataset[k]).map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('');
 }
 const forgetScroll = (r, i) => { delete SCROLL_MEM[`p${i}-${r.s}`]; };
 function push(s, p = {}, fromIdx) { const sh = sheet(); if (fromIdx != null && fromIdx >= 0) sh.stack.slice(fromIdx + 1).forEach((r, j) => forgetScroll(r, fromIdx + 1 + j)), sh.stack = sh.stack.slice(0, fromIdx + 1); const r = R(s, p); r.opener = openerSel(LAST_TRIGGER); forgetScroll(r, sh.stack.length); sh.stack.push(r); pendingFocus = 'title'; render(); }

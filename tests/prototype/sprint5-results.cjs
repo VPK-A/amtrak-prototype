@@ -116,13 +116,13 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(await ev(() => document.querySelector('#device .pane:last-child [data-a="s6-cls"][data-v="Business"]').disabled) && /Sold out/.test(await txt()), 'a sold-out class is shown and disabled');
   await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   await toSum();
-  ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s7trav>s7addons>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat · Sale/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
+  ok(await ev(() => (D().cart || []).length === 1) && await stack() === 'ff>handoff>s5faredep>s7trav>s7addons>s5sum' && /In your cart/.test(await txt()) && /1 Coach seat/.test(await txt()) && /Sale fare/.test(await txt()), 'Continue adds to the simulated cart and shows the trip summary (Sprint 4 abandon rule still has something to act on)');
   await open('returning', "D().booking.trip = 'rt'; D().booking.ret = '2026-11-08'"); await find();
   await p.locator(D_ + '[data-a="s5-fare"]:not([disabled])').first().click(); await w(500); await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   ok(await stack() === 'ff>handoff>s5faredep>handoffret' && /WAS Washington .* NYP New York/.test(await txt()) && /Sprint 6 · NMA-1109/.test(await txt()) && !(await ev(() => (D().cart || []).length)), 'round-trip: the return step follows the departure fare, tagged Proposed');
   await p.locator(D_ + '.pane:last-child [data-a="s5-fare"]:not([disabled])').first().click(); await w(500); await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(700);
   await toSum();
-  ok(/Departure · Thu, Nov 5/.test(await txt()) && /Return · Sun, Nov 8/.test(await txt()), 'the trip summary shows both legs');
+  ok(/Trip summary Departure .*Thu\w*, 11\/05.* Return .*Sun\w*, 11\/08/.test(await txt()), 'the trip summary shows both legs');
 
   // ---- Canadian stations and real border crossings ----
   ok(await ev(() => ['TWO', 'MTR', 'VAC'].every(c => ST[c] && ST[c].country === 'CA') && ST.NYP.country === 'US'), 'Toronto, Montreal and Vancouver are stations');
@@ -262,7 +262,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok(!/Out of scope for Sprint 5/.test(await txt()) && await ev(() => !document.querySelector('#device .pane:last-child .s5-s6')), 'Choose a fare no longer carries the out-of-scope banner (Sprint 6 is in scope)');
   await low(); await p.locator(D_ + '.pane:last-child [data-a="cart-add"]').click(); await w(500);
   await toSum();
-  ok(/Sprint 6 · Out of scope for Sprint 5/.test(await txt()), 'and so does the trip summary');
+  ok(!/Out of scope for Sprint 5/.test(await txt()) && /Trip summary/.test(await txt()), 'and neither does the trip summary (NMA-774 is in Sprint 7)');
   await open(); await find(); await p.locator(D_ + '[data-trip="t11"] [data-a="s5-fare"][data-cls="Rooms"]').click(); await w(500);
   ok(!/Out of scope for Sprint 5/.test(await txt()), 'nor do bundles');
   // ---- Concept Update 3: rails by type of trip ----
