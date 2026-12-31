@@ -675,14 +675,19 @@ const assistWho = r => { const b = D().booking, key = (r && r.p && r.p.t) || fir
 const toDraft = (m, mode) => {
   const x = { cat: (mode !== 'booking' && m.cat === 'none') ? '' : m.cat || '', dis: [...m.dis], wc: m.wc === true ? 'yes' : m.wc === false ? 'no' : '', needs: [...m.needs], animal: m.animal || '', animalLater: m.animalLater || '', mob: m.mob || '', mobHelp: m.mobHelp || '', mobType: m.mobType || '', dev: m.dev || '', sa: m.sa || '', saTask: m.saTask || '', saSize: m.saSize || '' };
   if (mode !== 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { if (v1()) { x.needs = x.needs.filter(n => n !== 'animal'); } else { x.sa = 'yes'; x.saSize = x.animal; x.needs = x.needs.filter(n => n !== 'animal'); } x.animal = ''; }
-  // Profile no longer offers the small or medium Service animal option (design change 2026-12-09): only Large service animal
-  if (mode !== 'booking' && v1()) x.needs = x.needs.filter(n => n !== 'sa');
+  // Profile: Service animal (small or medium) is a check box, back since 2026-12-31. An animal saved from Traveler information
+  // checks it; without a disability it needs an accessible seat (NMA-628 AC1, AC2).
+  if (mode !== 'booking' && v1()) {
+    if (x.sa === 'yes' && !x.needs.includes('sa') && !x.needs.includes('animal')) x.needs = [...x.needs, 'sa'];
+    if (!hasSa(x)) x.needs = x.needs.filter(n => n !== 'sa');
+    x.sa = x.needs.includes('sa') ? 'yes' : '';
+  }
   // NMA-628: a small or medium service animal saved in Profile is confirmed later in Traveler information when booking
   if (mode === 'booking' && x.needs.includes('sa')) { x.animalLater = x.saSize || 'small'; x.needs = x.needs.filter(n => n !== 'sa'); }
   if (mode === 'booking' && x.needs.includes('animal') && x.animal && x.animal !== 'large') { x.animalLater = x.animal; x.animal = ''; x.needs = x.needs.filter(n => n !== 'animal'); }
   return x;
 };
-const fromDraft = x => withAnimal(x, { cat: x.cat || null, dis: x.cat === 'disability' ? [...x.dis] : [], wc: x.cat === 'disability' && x.dis.includes('mobility') ? x.wc === 'yes' : null, needs: x.cat === 'disability' ? [...x.needs] : x.cat === 'station' ? x.needs.filter(n => n === 'seat') : x.cat === 'companion' ? x.needs.filter(n => n === 'station' || (n === 'seat' && x.needs.includes('station'))) : [] });
+const fromDraft = x => withAnimal(x, { cat: x.cat || null, dis: x.cat === 'disability' ? [...x.dis] : [], wc: x.cat === 'disability' && x.dis.includes('mobility') ? x.wc === 'yes' : null, needs: x.cat === 'disability' ? [...x.needs] : x.cat === 'station' ? x.needs.filter(n => n === 'seat' || (n === 'sa' && hasSa(x))) : x.cat === 'companion' ? x.needs.filter(n => n === 'station' || (n === 'seat' && x.needs.includes('station'))) : [] });
 // The service animal's size is kept only while Service animal is chosen
 const withAnimal = (x, m) => Object.assign(m, { animal: m.needs.includes('animal') ? x.animal || 'large' : null, animalLater: x.animalLater || null }, detailsOf(x));
 // NMA-29: which mobility questions apply. Wheelchair space → device type (sit in it unless an accessible seat is also
@@ -692,13 +697,15 @@ const mobQ = x => { const d = x.cat === 'disability', mob = d && (x.dis || []).i
 // NMA-628: a disability without a large service animal, or station assistance with an accessible seat → service animal
 // question (training and size); a large service animal → training only; station assistance without a seat → none.
 const saQ = x => x.cat === 'disability' ? ((x.needs || []).includes('animal') ? 'large' : 'ask') : x.cat === 'station' && (x.needs || []).includes('seat') ? 'ask' : null;
+// Service animal (small or medium) chosen, where the story allows one: a disability, or station assistance with an accessible seat
+const hasSa = x => (x.needs || []).includes('sa') && (x.cat === 'disability' || (x.cat === 'station' && x.needs.includes('seat')));
 const mobAnswered = (x, q) => q === 'needs' ? !!x.mob && (x.mob !== 'amtrak' || !!x.mobHelp) && (x.mob !== 'own' || !!x.mobType) : q ? !!x.dev : true;
 const mobSummary = (x, q) => q === 'needs' ? [AC.mobShort[x.mob], x.mob === 'amtrak' ? (x.mobHelp === 'yes' ? 'help moving in it' : 'no help needed') : '', x.mob === 'own' ? (x.mobType === 'power' ? 'power' : 'manual') : ''].filter(Boolean).join(', ') : `${AC.devShort[x.dev]}${q === 'sit' ? ', you’ll sit in it during travel' : ''}`;
 function detailsOf(x) {
   const o = { mob: null, mobHelp: null, mobType: null, dev: null, sa: null, saTask: null, saSize: null }, mq = mobQ(x), sq = saQ(x);
   if (mq === 'needs' && x.mob) { o.mob = x.mob; if (x.mob === 'amtrak') o.mobHelp = x.mobHelp || null; if (x.mob === 'own') o.mobType = x.mobType || null; }
   if ((mq === 'sit' || mq === 'bring') && x.dev) o.dev = x.dev;
-  if (x.cat === 'disability' && (x.needs || []).includes('sa')) { o.sa = 'yes'; o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } // NMA-628 AC1: skill or task and size
+  if (hasSa(x)) { o.sa = 'yes'; o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } // NMA-628 AC1: skill or task and size
   else if (sq === 'ask' && x.sa) { o.sa = x.sa; if (x.sa === 'yes') { o.saTask = (x.saTask || '').trim() || null; o.saSize = x.saSize || null; } }
   if (sq === 'large') o.saTask = (x.saTask || '').trim() || null; // NMA-628 AC3: a large service animal is asked the skill or task only
   return o;
@@ -733,7 +740,7 @@ function assistErrors(x, mode, who = 'Traveler 1') {
   // NMA-29 and NMA-628: the follow-up questions are asked only in Profile. The Fare Finder doesn't ask them (NMA-27/28); booking collects them later in Traveler information (NMA-618/619/616).
   if (mode === 'profile' && !v2() && mobQ(x) && !mobAnswered(x, mobQ(x))) e.mob = AC.err.mob;
   if (mode === 'profile' && !v2() && x.cat === 'disability' && x.needs.includes('animal') && !saLargeDone(x)) e.saLarge = AC.err.saLarge;
-  if (mode === 'profile' && !v2() && x.cat === 'disability' && x.needs.includes('sa') && !saSmDone(x)) e.saSm = AC.err.saSm;
+  if (mode === 'profile' && !v2() && hasSa(x) && !saSmDone(x)) e.saSm = AC.err.saSm;
   if (mode === 'profile' && !v2() && !v1()) { // Figma PA.2: the Profile form no longer asks the service animal details
     const sq = saQ(x);
     if (sq === 'ask' && !x.sa) e.sa = AC.err.sa;
@@ -746,7 +753,7 @@ HOOKS.assist = (r, t) => {
   const x = r.u.d, notes = [];
   const drop = (keep, why) => { const gone = x.needs.filter(n => !keep(n)); if (gone.length) { x.needs = x.needs.filter(keep); const w = gone.map(needLabel); notes.push(AC.removed.needs(w.length > 1 ? listWords(w) : w[0], why)); } };
   if (x.cat !== 'disability' && (x.dis.length || x.wc)) { x.dis = []; x.wc = ''; notes.push(AC.removed.disability); }
-  if (x.cat === 'station') { x.needs = x.needs.filter(n => n !== 'station'); drop(n => n === 'seat', AC.why.station); } // station assistance is part of this type
+  if (x.cat === 'station') { x.needs = x.needs.filter(n => n !== 'station'); drop(n => n === 'seat' || (n === 'sa' && r.u.mode === 'profile' && v1() && hasSa(x)), t.dataset.f === 'needs' && x.needs.includes('sa') ? AC.why.noSeat : AC.why.station); } // station assistance is part of this type
   if (x.cat === 'companion') { drop(n => n !== 'animal' && n !== 'sa', AC.why.companion); if (!x.needs.includes('station')) drop(n => n !== 'seat', AC.why.compSeat); } // NMA-997 AC2
   if (x.cat === 'none' || !x.cat) drop(() => false, AC.why.none);
   if (x.cat === 'disability') {
@@ -758,7 +765,7 @@ HOOKS.assist = (r, t) => {
     if (x.needs.includes(other)) { x.needs = x.needs.filter(n => n !== other); notes.push(AC.removed.needs(needLabel(other), `because you chose ${needLabel(t.value)}`)); }
     x.saTask = ''; x.saSize = '';
   }
-  if (r.u.mode === 'profile' && v1() && !x.needs.includes('sa') && !x.needs.includes('animal')) { x.saTask = ''; x.saSize = ''; }
+  if (r.u.mode === 'profile' && v1() && !x.needs.includes('sa') && !x.needs.includes('animal')) { x.sa = ''; x.saTask = ''; x.saSize = ''; }
   if (!x.needs.includes('animal')) x.animal = '';
   else x.animal = 'large'; // the checkbox is Large service animal; small and medium animals are asked about separately (NMA-628, NMA-616)
   r.u.assistNote = notes.join(' ') || null; r.u.assistNoteQuiet = false;
@@ -806,19 +813,20 @@ function needsBlock(r, x, idp, explain, e = {}) {
   const bookingMode = r.u.mode === 'booking', pa = paFigma(r);
   const wcYes = x.wc === 'yes', comp = x.cat === 'companion', st = x.cat === 'station';
   const locked = false, conflict = assistConflict(x); // Figma 4734:249198: other needs stay selectable; a disability is still required to save
-  const items = st ? NEEDS.filter(n => n[0] === 'seat') : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS.filter(n => n[0] !== 'sa'); // The small or medium Service animal option was removed from Profile (2026-12-09); booking never had it
+  // Profile: Service animal (small or medium) sits above Large service animal. Without a disability it shows once Accessible seat is chosen (NMA-628 AC1, AC2).
+  const items = st ? NEEDS.filter(n => n[0] === 'seat' || (n[0] === 'sa' && pa && x.needs.includes('seat'))) : comp ? NEEDS.filter(n => n[0] === 'station' || n[0] === 'seat').sort((a, c) => (a[0] === 'station' ? -1 : 1)) : NEEDS.filter(n => n[0] !== 'sa' || pa); // booking asks about small and medium service animals in Traveler information
   if (bookingMode && x.needs.includes('animal')) snote('Proposal, needs team confirmation: before search only large service animals are asked about, with no follow-up questions. The task and size, and small or medium service animal details, are asked in Traveler information after you choose a fare (NMA-616, not built).');
   const opts = items.map(([k, l, s]) => {
     let dis = locked, why = '';
     if (!conflict && wcYes && k === 'seat' && bigAnimal(x)) { dis = true; why = bookingMode ? AC.seatBlockedLarge : AC.seatBlocked; }
     if (comp && k === 'seat' && !x.needs.includes('station')) { dis = true; why = AC.compSeatAfter; }
     // Booking (before search): only a large service animal is asked about; small and medium come later
-    if (k === 'animal') { l = AC.largeAnimal; s = pa || bookingMode ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
+    if (k === 'animal') { l = AC.largeAnimal; s = pa ? s : bookingMode ? AC.largeAnimalHelp : 'A trained service animal that needs more space. Small and medium service animals are asked about below.'; if (!conflict && wcYes && x.needs.includes('seat')) { dis = true; why = (v1() ? AC.largeBlocked.replace('choose this', 'choose it') : AC.largeBlocked); } }
     return choice('checkbox', `${idp}-needs`, 'needs', k, x.needs.includes(k), l, why || s, `data-hook="assist" ${dis ? `disabled aria-describedby="${idp}-needs-why"` : ''}`) + (ABOUT[k] ? `<p class="assist-about">${infoLink(ABOUT[k][0], ABOUT[k][1])}</p>` : ''); // NMA-621 AC1, AC4: the same About links in booking and Profile
   }).join('');
   const help = locked ? AC.needsLocked : st ? (v1() ? 'Station assistance is included.' : AC.stationIncluded) : x.cat === 'disability' && wcYes ? AC.wcRule : '';
   const fix = conflict ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-err">${ic('alert-diamond')}<span>${e.needs || AC.err.conflict}</span></p>` : ''; // only from saved answers: the modal resolves it when Yes is tapped
-  return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st ? AC.stationSeatLegend : comp ? (v1() ? 'Need help as a personal companion?' : AC.compLegend) : pa ? AC.needsLegendProfile : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked || pa ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked || pa ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
+  return `<fieldset class="ads-fieldset${locked ? ' is-locked' : ''}" ${help ? `aria-describedby="${idp}-needs-why"` : ''}><legend class="ads-field-label">${st && !pa ? AC.stationSeatLegend : comp ? (v1() ? 'Need help as a personal companion?' : AC.compLegend) : pa ? AC.needsLegendProfile : AC.needsLegend} <span class="ads-field__marker ads-field__marker--optional assist-opt-mark">(optional)</span></legend>${help && !st ? `<p class="${locked || pa ? 'ads-sr-only' : 'ads-helper'}" id="${idp}-needs-why">${locked || pa ? '' : ic('info-circle', 'ads-icon--sm')}<span>${help}</span></p>` : ''}${fix}<div class="ads-fieldset__options">${opts}</div>${help && st ? `<p class="ads-helper assist-note" id="${idp}-needs-why"><span>${help}</span></p>` : ''}${e.needs ? `<p class="ads-helper ads-helper--error" id="${idp}-needs-e">${ic('alert-diamond')}<span>${e.needs}</span></p>` : ''}${!st && !comp && bookingMode && x.animalLater ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>${AC.animalLaterKept(x.animalLater)}</span></p>` : ''}</fieldset>`;
 }
 // Figma 4734:249198: an About link under each other need (content: NMA-621). Figma AS.7: the station note is plain text at the bottom of the card.
 const ABOUT = { seat: ['accessible-seats', 'About accessible seats'], station: ['station-assistance', 'About station assistance'], animal: ['service-animals', 'About service animals'] };
@@ -836,6 +844,8 @@ function saRow(x, idp, e, r) {
   const done = saLargeDone(x);
   return selRow({ id: `${idp}-salarge`, label: AC.largeAnimal, icon: 'service-dog', q: 'large', done, value: done ? esc(x.saTask.trim()) : '', err: e.saLarge, tag: done && fromProfileAns(r, pr => saLargeDone(pr) && pr.saTask.trim() === x.saTask.trim()) });
 }
+// Profile: the finished Service animal page, the skill or task then the size
+function saSmRow(x, idp) { return selRow({ id: `${idp}-sasm`, label: AC.saSmTitle, icon: 'service-dog', q: 'sa', done: true, value: esc(`${x.saTask.trim()}, ${sizeLabel(x.saSize).toLowerCase()}`) }); }
 function mobRow(x, q, idp, e, r) {
   const done = mobAnswered(x, q);
   return selRow({ id: `${idp}-mob`, label: AC.mobTitle, icon: 'wheelchair-space', done, value: done ? esc(q === 'sit' ? AC.devShort[x.dev] : mobSummary(x, q)) : '', err: e.mob, tag: done && fromProfileAns(r, pr => mobQ(pr) === q && mobAnswered(pr, q) && mobSummary(pr, q) === mobSummary(x, q)) });
@@ -844,7 +854,7 @@ function detailsBlock(r, x, idp, e) {
   if (v2() || r.u.mode !== 'profile') return ''; // Fare Finder/booking: no follow-up questions (NMA-27/28/29/628)
   // Figma PA.11: in Profile a finished follow-up questionnaire shows as a cell under the needs. Tapping it reopens the
   // questionnaire to change or clear its answers. An unanswered one has no cell: Save opens its page (A['assist-save']).
-  if (paFigma(r)) { const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'); return (mq && mobAnswered(x, mq) ? mobRow(x, mq, idp, e, r) : '') + (big && saLargeDone(x) ? saRow(x, idp, e, r) : ''); }
+  if (paFigma(r)) { const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'); return (mq && mobAnswered(x, mq) ? mobRow(x, mq, idp, e, r) : '') + (big && saLargeDone(x) ? saRow(x, idp, e, r) : hasSa(x) && saSmDone(x) ? saSmRow(x, idp) : ''); }
   const mq = mobQ(x), big = x.cat === 'disability' && x.needs.includes('animal'), sq = r.u.mode === 'profile' && !big ? saQ(x) : null; if (!mq && !sq && !big) return '';
   ref(...[mq ? '29' : null, sq ? '628' : null].filter(Boolean));
   let h = '', top = (mq ? mobRow(x, mq, idp, e, r) : '') + (big ? saRow(x, idp, e, r) : '');
@@ -899,7 +909,7 @@ function assistForm(r, ri, o) {
   if (x.cat === 'companion') branch = needsBlock(r, x, idp, false, e);
   if (o.mode === 'booking') snote('Proposal, needs team confirmation: there’s no “I do not need assistance” option. Confirm with nothing selected to request no assistance. A personal companion isn’t paired with a traveler here; who they accompany is collected in Traveler information. Each traveler with a disability may still bring one.');
   if (o.mode === 'booking' && x.cat === 'companion') ref('997');
-  if (x.cat === 'disability' || x.cat === 'station') snote(o.mode === 'booking' ? 'NMA-27, 28, 29 and 628: the Fare Finder doesn’t ask the mobility or service animal follow-up questions. They’re asked in Profile, and in booking later in Traveler information (NMA-618, 619 and 616, not built). Live station-assistance availability is NMA-620 (Sprint 7).' : 'NMA-29: checking Accessible seat or answering the wheelchair-space question opens the mobility questions on their own page; the answer fills only when they’re finished. NMA-628: the service animal questions appear under the other needs. Question wording is a draft.');
+  if (x.cat === 'disability' || x.cat === 'station') snote(o.mode === 'booking' ? 'NMA-27, 28, 29 and 628: the Fare Finder doesn’t ask the mobility or service animal follow-up questions. They’re asked in Profile, and in booking later in Traveler information (NMA-618, 619 and 616, not built). Live station-assistance availability is NMA-620 (Sprint 7).' : 'NMA-29: checking Accessible seat or answering the wheelchair-space question opens the mobility questions on their own page; the answer fills only when they’re finished. NMA-628: the Service animal check box opens the small and medium service animal questions, and Large service animal asks the skill or task only. The story has no Service animal check box: it asks the question of everyone it applies to, so it needs an update.');
   // Conditional changes are announced from one live region at the top of the form
   const nErr = Object.keys(r.u.err || {}).length;
   const errTop = nErr ? `<div class="ads-alert ads-alert--error assist-errsum" role="alert">${ic('alert-diamond', 'ads-alert__icon')}<div class="ads-alert__content"><p class="ads-alert__title">${nErr === 1 ? '1 answer is missing' : `${nErr} answers are missing`}</p><p class="ads-alert__description ads-body-small">Answer the ${nErr === 1 ? 'question' : 'questions'} marked below to save.</p></div></div>` : '';

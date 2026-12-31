@@ -1306,8 +1306,15 @@ Changes made to close shortfalls in the Sprint 4 coverage review. Business rules
 - Closing hides that message on the current screen and moves focus to the screen title. It shows again if the screen is opened again or the message changes.
 - Alerts sit at the top of the content, under the header. Offline is only ever a toast, except on the web view pages.
 
+**Profile: Service animal check box (2026-12-31)**
+- *Do you have other needs?* lists **Service animal** ("A small or medium trained service animal.") above Large service animal. Choosing one clears the other. Only a large service animal is exclusive with Accessible seat when a wheelchair is brought.
+- The check box opens *Do you travel with a service animal?* with "I travel with a service animal." chosen, then the skill or task and Small or Medium, all required. "I don’t have a service animal." clears the check box. The finished answers show as a Service animal row (skill or task, size).
+- **No disability:** Accessible seat is the only option at first (NMA-28, NMA-996 AC1). Service animal shows once Accessible seat is chosen, because NMA-628 AC1 asks about a service animal only then and AC2 asks nothing without the seat. Clearing Accessible seat removes the service animal and says so.
+- **Story gap:** NMA-628 has no Service animal check box. It says the member must answer "I don’t have a service animal" or "I travel with a service animal" (BR1.1) whenever AC1 applies. With the check box, leaving it clear means no service animal, so nobody is stopped at Save. The story needs an update, or the question has to open on its own.
+- Booking is unchanged: Fare Finder asks only about a large service animal; small and medium are asked in Traveler information.
+
 **Profile: service animal, international phone, +1 (2026-12-09)**
-- Profile assistance no longer offers the small or medium "Service animal" option. Only "Large service animal" is left, as in booking. A small or medium animal saved earlier is dropped when the form opens. This differs from NMA-628 AC1, which asks for the small or medium option in Profile; the story needs an update.
+- Superseded 2026-12-31: the Service animal check box is back in Profile (see *Profile: Service animal check box*). Before that: Profile assistance no longer offers the small or medium "Service animal" option. Only "Large service animal" is left, as in booking. A small or medium animal saved earlier is dropped when the form opens. This differs from NMA-628 AC1, which asks for the small or medium option in Profile; the story needs an update.
 - Phone: with International selected there is no "Add phone number" and no other numbers card. Home, business and extension are US/Canada only.
 - The Profile phone row shows US/Canada numbers with +1, for example "+1 (215) 444-5358".
 
