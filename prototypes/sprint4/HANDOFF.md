@@ -261,7 +261,7 @@ These are prototype review settings, not business rules. Code: `s5rev()`, `s5Rev
 
 The current state of My coupons (Prototype controls, My coupons: Current state) follows the CP frames: Back and the title, *Your coupons* as one bordered list, *Used and expired* as an accordion inside the content column (a bordered card when open), and the *Coupon details* dialog. It is a read-only list, so there is no action footer; the future state (add a coupon) keeps *Apply*. An empty list is a tall white container that reads *None applicable*.
 
-Kept although the frames do not show it: the *Coupon terms and conditions* link at the end of the list and *Terms and conditions* in the details dialog (NMA-697 BR3). Both open an external web page (confirmed 28 December 2026), not a sheet in the app. The address comes from AEM: set `COUPON_TERMS_URL` in `fields.js` when it is known; until then a placeholder says the web page opens there. Offline, a message says a connection is needed. The sample codes and dates are the prototype's own, so that "available" coupons are not past their expiry on the prototype's date.
+*Coupon terms and conditions* sits at the end of the list and *Terms and conditions* in the details dialog (NMA-697 BR3; Figma CP.1 to CP.5). Both open the amtrak.com page *How to Use Amtrak Coupons and Passes*, with *Discount & Free Trip Coupons* open, in the system's in-app browser (Figma CP.6, NEW_Sprint-4 3729:150735); *Done* (*Close* on Android) comes back to the screen the link was on. The page in the prototype is the picture from that frame. The real address comes from AEM: `COUPON_TERMS_URL` in `fields.js`. Offline, a message says a connection is needed.
 
 ## Sources
 
