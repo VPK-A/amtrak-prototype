@@ -6823,7 +6823,7 @@ summary.sv__sum:focus-visible { outline: 2px solid var(--ads-border-focus, #064c
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS5v">Search results design (Figma)</label><div class="ads-control ads-control--select"><select id="tbS5v"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS5c">Results concept (Sprint 5)</label><div class="ads-control ads-control--select"><select id="tbS5c"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6bal">Points balance, signed in (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6bal"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
-      <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6lvl">Superliner levels (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6lvl"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
+      <div class="ads-field ctl__group" hidden><label class="ads-field__label" for="tbS6lvl">Superliner levels (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6lvl"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6bun">Bundles (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6bun"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS6ff">Points for a guest (Sprint 6)</label><div class="ads-control ads-control--select"><select id="tbS6ff"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS7pb">Trip and price hold (Sprint 7)</label><div class="ads-control ads-control--select"><select id="tbS7pb"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
@@ -13481,7 +13481,7 @@ const s5rev = () => !!TB.s5rev;
 // station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
 const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
 const S5REV_OUTCOME_OUT = ['border', 'hold'];
-const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbSvEx', 'tbS6bal', 'tbS6lvl', 'tbS6bun', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
+const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbSvEx', 'tbS6bal', 'tbS6bun', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
 // Review settings only: limits the menus in the prototype controls; no business rule changes
 function s5RevMenus() {
   const on = s5rev(), opt = (id, out) => { const s = $('#' + id); if (s) [...s.options].forEach(o => { o.hidden = o.disabled = on && out(o.value); }); };
@@ -13524,7 +13524,7 @@ function s5Trips(b, leg) {
     T({ id: 't2', num: '528', name: 'Capitol Corridor', dep: 9 * 60 + 53, dur: 171, unreserved: true, cls: { Coach: 31 }, sale: ['Coach'] }),
     T({ id: 't3', num: '530', name: 'Capitol Corridor', dep: 11 * 60 + 8, dur: 157, unreserved: true, cls: { Coach: 36 } })
   ];
-  // California Zephyr: one direct Superliner train each way between Chicago and Denver (seat level, Figma 1238:56979). tz: Denver is an hour behind Chicago
+  // California Zephyr: one direct Superliner train each way between Chicago and Denver (Figma 1238:56979). tz: Denver is an hour behind Chicago
   if ([from, to].sort().join() === 'CHI,DEN') { const west = from === 'CHI', n = west ? '5' : '6'; list = [T({ id: 't1', num: n, name: 'California Zephyr', dep: west ? 14 * 60 : 19 * 60 + 10, dur: 18 * 60 + 15, tz: west ? -60 : 60, cls: { Coach: 79, Rooms: 463 }, sale: ['Coach'], add: ['Bike', 'Pet'], levels: `California Zephyr ${n}` })]; }
   if (date === TODAY_S) list = list.filter(t => t.status === 'canceled' ? t.dep > S5_NOW : t.dep + t.delay > S5_NOW); // NMA-748 AC#4: delayed trains stay until they actually leave; canceled stay by schedule
   if (out === 'soldout') list.forEach(t => Object.keys(t.cls).forEach(k => t.cls[k] = null));
@@ -14607,7 +14607,7 @@ document.addEventListener('toggle', e => { if (e.target.classList && (e.target.c
 // - NMA-1713 / NMA-1819 classes of service and bundles, as on the results; Pass Rider prices
 // - NMA-1714 fares per class or bundle, compare fare types, unreserved Coach, partner services
 // - NMA-1715 room types, low inventory, Accessible Bedroom, rooms needed (set by the back end)
-// - NMA-1716 upper or lower level on a double-decker (Superliner) train
+// - NMA-1716 upper or lower level on a double-decker (Superliner) train (built, not shown: see S6_SEAT_LEVEL)
 // - NMA-1717 what each price means, the same words as the results
 // - NMA-773 / NMA-1091 the mini cart beside Continue
 // - NMA-705 Pay with points on Accommodations and the 100-point minimum
@@ -14759,11 +14759,14 @@ function s6PrUnit(b, tr, cls, combo, rtype) {
 }
 
 // ---------- NMA-1716: level on a double-decker (Superliner) train ----------
+// Not shown. Design feedback, 2026-12-31: the level belongs with seat selection, later in the flow, and only for a customer who
+// is entitled to it or pays for it. Kept here to reuse at that step; its control in src.html is hidden too.
+let S6_SEAT_LEVEL = false;
 // Offered when the back end returns levels for the train. Upper is preselected (configurable); a party with a disability
 // gets the lower level (it can change to upper). A level that isn't available isn't offered. Works offline. The sample
 // back end returns levels for seats only, as in Figma 1142:86696 (NMA-1716 BR#4.2: it can return them for rooms too).
 function s6Level(b, tr, r) {
-  if (!tr.levels || r.p.cls === 'Rooms') return { html: '', v: null };
+  if (!S6_SEAT_LEVEL || !tr.levels || r.p.cls === 'Rooms') return { html: '', v: null };
   const av = s6LvlAvail(), pwd = s6Pwd(b), opts = ['upper', 'lower'].filter(k => av[k]);
   if (!opts.length) return { html: '', v: null };
   const v = opts.includes(r.u.lvl) ? r.u.lvl : pwd && av.lower ? 'lower' : opts[0];

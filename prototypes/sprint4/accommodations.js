@@ -6,7 +6,7 @@
 // - NMA-1713 / NMA-1819 classes of service and bundles, as on the results; Pass Rider prices
 // - NMA-1714 fares per class or bundle, compare fare types, unreserved Coach, partner services
 // - NMA-1715 room types, low inventory, Accessible Bedroom, rooms needed (set by the back end)
-// - NMA-1716 upper or lower level on a double-decker (Superliner) train
+// - NMA-1716 upper or lower level on a double-decker (Superliner) train (built, not shown: see S6_SEAT_LEVEL)
 // - NMA-1717 what each price means, the same words as the results
 // - NMA-773 / NMA-1091 the mini cart beside Continue
 // - NMA-705 Pay with points on Accommodations and the 100-point minimum
@@ -158,11 +158,14 @@ function s6PrUnit(b, tr, cls, combo, rtype) {
 }
 
 // ---------- NMA-1716: level on a double-decker (Superliner) train ----------
+// Not shown. Design feedback, 2026-12-31: the level belongs with seat selection, later in the flow, and only for a customer who
+// is entitled to it or pays for it. Kept here to reuse at that step; its control in src.html is hidden too.
+let S6_SEAT_LEVEL = false;
 // Offered when the back end returns levels for the train. Upper is preselected (configurable); a party with a disability
 // gets the lower level (it can change to upper). A level that isn't available isn't offered. Works offline. The sample
 // back end returns levels for seats only, as in Figma 1142:86696 (NMA-1716 BR#4.2: it can return them for rooms too).
 function s6Level(b, tr, r) {
-  if (!tr.levels || r.p.cls === 'Rooms') return { html: '', v: null };
+  if (!S6_SEAT_LEVEL || !tr.levels || r.p.cls === 'Rooms') return { html: '', v: null };
   const av = s6LvlAvail(), pwd = s6Pwd(b), opts = ['upper', 'lower'].filter(k => av[k]);
   if (!opts.length) return { html: '', v: null };
   const v = opts.includes(r.u.lvl) ? r.u.lvl : pwd && av.lower ? 'lower' : opts[0];
