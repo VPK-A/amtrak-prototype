@@ -463,10 +463,9 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m:not(.device--ipad) .info-layer .info-sheet--dlg .stinfo-dl dd { text-align: left; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t { display: block; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t b { font-weight: var(--ads-font-weight-semibold); }
-/* Location rows in search results (master gallery ST.2): emphasized name, no pin, 24px chevron */
+/* Location rows in search results (master gallery ST.2): emphasized name, no pin, no caret: the row fills the search, it does not open a page */
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow > .ads-icon:first-child { display: none; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow__name { font-weight: var(--ads-font-weight-semibold); }
-.ds-next.device.device--m .psheet .ss-upd .ss-placerow > .ads-icon:last-child { width: 24px; height: 24px; color: var(--ads-content-icon-primary); }
 /* Dialogs over Select station are centered too (master gallery ST.8) */
 .ds-next.device.device--m:not(.device--ipad) .sheet-layer:has(.ss-upd) ~ .dialog-layer { padding-top: var(--ads-space-20); padding-bottom: var(--ads-space-20); }
 .ds-next.device.device--m .psheet .ss-upd .ss-group--error { box-shadow: none; }
