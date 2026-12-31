@@ -515,7 +515,7 @@ function wireDevice() {
   dev.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     const n = nav();
-    if (n.native && n.native.kind === 'web') { e.preventDefault(); A['native-web'](); return; }
+    if (n.native && (n.native.kind === 'web' || n.native.kind === 'browser')) { e.preventDefault(); A['native-web'](); return; }
     if (n.native) { e.preventDefault(); return; } // OS prompts can't be dismissed with Escape
     if (n.dialog) { e.preventDefault(); if (n.dialog.must) return; NAV_BACK = !!n.dialog.back; closeDialog(); return; } // a dialog that needs an answer (Sprint 7 timeout, expired hold) stays
     NAV_BACK = true;

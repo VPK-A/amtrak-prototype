@@ -452,3 +452,29 @@
 .native--placeholder .native__title { padding-top: 4px; padding-bottom: 6px; }
 .native--placeholder .native__note { margin: 0; padding: 0 16px 12px; font-size: 14px; line-height: 1.4; }
 .native--placeholder .native__sub { margin: 0; padding: 0 16px 10px; font-size: 13px; opacity: .7; }
+
+/* A web page in the system's in-app browser (coupon terms: Figma CP.6, NEW_Sprint-4 3729:150735) */
+.native--browser { --wb-bar: #f3f3f3; --wb-line: rgb(0 0 0 / 0.3); --wb-tint: #007aff; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 50px 0 0; background: var(--wb-bar); color: #000; }
+.device:has(.native--browser) .dev-status { z-index: 61; color: #000; }
+.wb__bar { position: relative; display: flex; flex: none; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; border-bottom: 0.5px solid var(--wb-line); }
+.wb__done { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--wb-tint); font: inherit; font-size: 17px; text-align: start; cursor: pointer; }
+.wb__url { position: absolute; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 4px; pointer-events: none; font-size: 17px; font-weight: 500; }
+.wb__tools { display: flex; align-items: center; gap: 19px; color: var(--wb-tint); }
+.wb__aa { font-size: 17px; } .wb__aa small { font-size: 12px; }
+.wb__page { flex: 1; min-height: 0; overflow-y: auto; background: #f1f6f8; }
+.wb__page img { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.wb__foot { display: flex; flex: none; align-items: flex-start; height: 83px; padding: 13px 24px 0; border-top: 0.5px solid var(--wb-line); }
+.wb__off { width: 79px; color: rgb(60 60 67 / 0.3); } .wb__share { margin-inline-start: auto; color: var(--wb-tint); }
+.native--browser button:focus-visible, .wb__page:focus-visible { outline: 2px solid var(--wb-tint); outline-offset: -2px; border-radius: 6px; }
+.device--ipad .native--browser, .device--landscape .native--browser { padding-top: 26px; }
+.device--landscape .wb__foot { height: 50px; }
+.device--iphone.device--landscape .wb__bar, .device--iphone.device--landscape .wb__foot { padding-inline: 56px; } /* clear of the rounded corners, as the status bar is */
+body.view-full .native--browser { padding-top: env(safe-area-inset-top, 0px); }
+.native--browser-and { --wb-bar: #fff; --wb-tint: #1f1f1f; font-family: Roboto, system-ui, sans-serif; }
+.wb__close { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: -10px; padding: 0; border: 0; background: none; color: var(--wb-tint); cursor: pointer; }
+.native--browser-and .wb__bar { justify-content: flex-start; gap: 8px; }
+.native--browser-and .wb__url { position: static; font-size: 16px; }
+[data-theme="dark"] .native--browser { --wb-bar: #1c1c1e; --wb-line: rgb(255 255 255 / 0.2); --wb-tint: #4da3ff; color: #fff; }
+[data-theme="dark"] .native--browser-and { --wb-bar: #202124; --wb-tint: #e8eaed; }
+[data-theme="dark"] .wb__off { color: rgb(235 235 245 / 0.3); }
+.device[data-theme="dark"]:has(.native--browser) .dev-status, [data-theme="dark"] .device:has(.native--browser) .dev-status { color: #fff; }
