@@ -249,7 +249,7 @@ const s5rev = () => !!TB.s5rev;
 // station alerts (NMA-760) and the fare hold. The Sprint 6 and moved-design controls are hidden with them.
 const S5REV_SC_OUT = k => k === 'triplink' || k.startsWith('passrider');
 const S5REV_OUTCOME_OUT = ['border', 'hold'];
-const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbSvEx', 'tbS6bal', 'tbS6lvl', 'tbS6bun', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
+const S5REV_CTL_OUT = ['tbS5c', 'tbS5d', 'tbSvEx', 'tbS6bal', 'tbS6bun', 'tbS6ff', 'tbS7pb', 'tbS7sc', 'tbS7chg', 'tbS7idle'];
 // Review settings only: limits the menus in the prototype controls; no business rule changes
 function s5RevMenus() {
   const on = s5rev(), opt = (id, out) => { const s = $('#' + id); if (s) [...s.options].forEach(o => { o.hidden = o.disabled = on && out(o.value); }); };
@@ -292,7 +292,7 @@ function s5Trips(b, leg) {
     T({ id: 't2', num: '528', name: 'Capitol Corridor', dep: 9 * 60 + 53, dur: 171, unreserved: true, cls: { Coach: 31 }, sale: ['Coach'] }),
     T({ id: 't3', num: '530', name: 'Capitol Corridor', dep: 11 * 60 + 8, dur: 157, unreserved: true, cls: { Coach: 36 } })
   ];
-  // California Zephyr: one direct Superliner train each way between Chicago and Denver (seat level, Figma 1238:56979). tz: Denver is an hour behind Chicago
+  // California Zephyr: one direct Superliner train each way between Chicago and Denver (Figma 1238:56979). tz: Denver is an hour behind Chicago
   if ([from, to].sort().join() === 'CHI,DEN') { const west = from === 'CHI', n = west ? '5' : '6'; list = [T({ id: 't1', num: n, name: 'California Zephyr', dep: west ? 14 * 60 : 19 * 60 + 10, dur: 18 * 60 + 15, tz: west ? -60 : 60, cls: { Coach: 79, Rooms: 463 }, sale: ['Coach'], add: ['Bike', 'Pet'], levels: `California Zephyr ${n}` })]; }
   if (date === TODAY_S) list = list.filter(t => t.status === 'canceled' ? t.dep > S5_NOW : t.dep + t.delay > S5_NOW); // NMA-748 AC#4: delayed trains stay until they actually leave; canceled stay by schedule
   if (out === 'soldout') list.forEach(t => Object.keys(t.cls).forEach(k => t.cls[k] = null));

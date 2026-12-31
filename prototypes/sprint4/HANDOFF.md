@@ -2,10 +2,15 @@
 
 ## Review scope (current)
 
+**Seat level removed from Fare selection (Dec 31, 2026; NMA-1716).**
+- **Feedback from Design:** the upper or lower level shows only to a customer who is entitled to, or pays for, seat selection. That comes later in the flow, so Fare selection no longer offers it.
+- **Prototype:** the Seat level choice, "How levels work" and the Superliner levels control are off. The code stays behind `S6_SEAT_LEVEL` in `accommodations.js` for the seat selection step. No level is saved with the trip, so the trip summary shows none.
+- **Open:** where the level goes, and the rules for a traveler with a disability at that step.
+
 **No fare preselected (Dec 29, 2026; NMA-1772, changed Dec 24).**
 - **Fare selection:** regular and corporate travelers choose a fare; none is selected when the screen opens, or after they change the class, room type or bundle. A Pass Rider's one fare stays selected.
 - **Until a fare is chosen:** the footer reads "Choose a fare to see your total" and has no amount. Continue shows "Choose a fare before you continue." above the fares.
-- **Unchanged:** the class from the results, the lowest room type or bundle, and the level are still selected. The story only changes the fare.
+- **Unchanged:** the class from the results and the lowest room type or bundle are still selected. The story only changes the fare.
 - **Conflict to settle:** NMA-773 and NMA-1091 still describe a mini cart that opens with preselected items.
 - **Checks:** `tests/prototype/fare-choice.cjs`.
 
@@ -1191,7 +1196,7 @@ Choosing a class on the results opens **Accommodations** (it replaces the Sprint
 - NMA-1713 / NMA-1819: Class of service buttons (Sold out disabled, Sale and low-inventory tags), Compare classes. Multi-segment trips show **bundles** inline, one per room type, cheapest first, each listing every segment, with About the room and Amenities by segment. Pass Rider sees one Pass Rider fare (business travel $0) and no fare radios.
 - NMA-1714: fare types per class or bundle; unreserved Coach and partner bus notices.
 - NMA-1715: room types with low inventory and Sold out. An Accessible Bedroom is offered when a traveler has a disability, or the trip is today or tomorrow (inventory release), and is selected for a party with a disability.
-- NMA-1716: upper or lower level on Superliner trains (mocked on the Capitol Limited segment of trip t11). Upper is the default; a party with a disability gets lower with a note; a warning shows when a level is sold out.
+- NMA-1716 (turned off Dec 31, 2026, see Review scope): upper or lower level on Superliner trains (mocked on the Capitol Limited segment of trip t11). Upper is the default; a party with a disability gets lower with a note; a warning shows when a level is sold out.
 - NMA-1717: "Seat prices are per traveler, one way. Room prices are for the rooms your travelers need." with an info sheet; the same words as the results.
 - NMA-773 / NMA-1091: the mini cart (total, travelers and rooms) beside Continue; the trip summary shows the bundle, fare and level.
 - NMA-705: Pay with points in the footer for signed-in, points-eligible travelers. Fewer than 100 points on Continue opens "Switch to cash" or "Buy points"; Buy points asks "Leave this booking?" first.
@@ -1211,7 +1216,7 @@ Choosing a class on the results opens **Accommodations** (it replaces the Sprint
 **New prototype controls**
 
 - Points balance, signed in (Sprint 6): 12,450 points or 60 points (fewer than 100).
-- Superliner levels (Sprint 6): both available, lower sold out, upper sold out.
+- Superliner levels (Sprint 6): both available, lower sold out, upper sold out. Hidden since Dec 31, 2026.
 - Points for a guest (Sprint 6): defaults to seeing points without signing in and signing in when a class is chosen (design recommendation, 24 December 2026); the other option asks to sign in when points are turned on (NMA-691 as written).
 
 **Conflicts and open questions**
@@ -1477,6 +1482,6 @@ Kept on purpose where the gallery differs (rules or content, not layout): Depart
 - **Self-transfer in Trip details** (1207:167281): "Change stations" under the transfer count and in the Service summary, then a dashed blue transfer block with the walk time, "Self-transfer" and "You will need to arrange your own transportation between stations". It also shows in Sprint 5 review. The walk time is sample data.
 - "1 transfer" is in the primary text color everywhere.
 - **67 Northeast Regional** (NYP to WAS) offers Coach from $23 on sale, Business $63 and Private Room from $214, as on 1142:86741 to 1142:86988. Room cards carry no Sale tag.
-- **Seat level** (1238:56979, 1286:124274): search Chicago (CHI) to Denver (DEN). It returns one direct train, 5 California Zephyr, with Coach from $79 on sale and Private Room from $463. Arrival times allow for the time zone (`tz`).
+- **Chicago to Denver** (1238:56979; its Seat level choice was removed Dec 31, 2026): search Chicago (CHI) to Denver (DEN). It returns one direct train, 5 California Zephyr, with Coach from $79 on sale and Private Room from $463. Arrival times allow for the time zone (`tz`).
 - **Low inventory on room types** (1142:86885, 1142:86988; NMA-1715 AC#2): a room type with its own count (`roomLeft`) shows "2 left" under its name, whether or not it is selected. 67 Northeast Regional has 2 Roomettes left; 19 Crescent has 1. The class tab keeps "N left at this price". Fares and seat levels show no count.
-- Not taken from the section: the seat level choice on the single-level 67 (it shows on Superliner trains only, NMA-1716), and the gray cart area (a placeholder; the prototype keeps Trip total).
+- Not taken from the section: the seat level choice (removed from the designs Dec 31, 2026), and the gray cart area (a placeholder; the prototype keeps Trip total).

@@ -103,7 +103,10 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   ok((await titles()).join() === 'Coach bundle' && /Private Room Sold out/.test(bt) && await p.locator(L + '[data-a="s6-cls"][data-v="Rooms"]').isDisabled(), 'rooms sold out on one train: Private Room is sold out and can’t be chosen');
   await ev(() => { TB.s6bun = 'ok'; });
 
-  // ---- NMA-1716: Superliner level ----
+  // ---- NMA-1716: Superliner level (not shown; kept for the seat selection step) ----
+  ok(!/Seat level|Upper level|Lower level/.test(await txt()) && await p.locator(L + '.s6-lvls').count() === 0 && await ev(() => document.getElementById('tbS6lvl').closest('.ctl__group').hidden), 'no seat level on Fare selection, and no control for it');
+  await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(400); ok(await ev(() => !D().s5sel.dep.lvl), 'no level is saved with the trip');
+  await ev(() => { S6_SEAT_LEVEL = true; }); await open(); await find(); await cls('t11', 'Coach');
   ok(/Seat level/.test(await txt()) && /For 29 Capitol Limited/.test(await txt()) && (await radios('s6lvl')).join() === 'upper,lower' && await checked('s6lvl') === 'upper', 'AC#3 both levels offered, upper preselected');
   await p.locator(L + '.s6-lvls__i').click(); await w(400);
   ok(/How levels work.*panoramic views.*no stairs/s.test(await ev(() => document.querySelector('#device').innerText)), 'the info icon beside Seat level opens How levels work');
@@ -128,6 +131,7 @@ const res = []; const ok = (c, m) => { res.push([!!c, m]); console.log((c ? 'ok 
   await low(); await p.locator(L + '[data-a="cart-add"]').click(); await w(500);
   await toSum();
   ok(await ev(() => D().s5sel.dep.lvl === 'lower') && /Lower level/.test(await txt()), 'the level goes with the trip into the cart and the trip summary');
+  await ev(() => { S6_SEAT_LEVEL = false; });
 
   // ---- NMA-1715: room types ----
   await open(); await find(); await cls('t7', 'Rooms');
