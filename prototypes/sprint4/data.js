@@ -755,7 +755,7 @@ const ASSIST_COPY = {
     wc: 'The wheelchair answer was removed because Reduced mobility isn’t selected.',
     needs: (what, why) => `${what} ${/ and /.test(what) ? 'were' : 'was'} removed ${why}.`
   },
-  why: { station: 'because it isn’t offered with station-only assistance', companion: 'because it isn’t offered to a personal companion', compSeat: 'because it needs Station assistance', none: 'because no assistance is requested', noDisability: 'because no disability is selected', wcChoice: 'so this traveler has wheelchair space with one of them' },
+  why: { station: 'because it isn’t offered with station-only assistance', noSeat: 'because it needs Accessible seat', companion: 'because it isn’t offered to a personal companion', compSeat: 'because it needs Station assistance', none: 'because no assistance is requested', noDisability: 'because no disability is selected', wcChoice: 'so this traveler has wheelchair space with one of them' },
   // NMA-29 (Profile): mobility needs and device type. NMA-628 (Profile): service animal. Draft wording, to be replaced
   // with the approved copy from the stories' question screens.
   // NMA-29 mobility questions open on their own page (Amtrak.com "Assistance Requests" pattern): intro, one choice
@@ -777,6 +777,9 @@ const ASSIST_COPY = {
   // Figma AS.16: the skill or task, then the animal's size (both required), saved with Save
   saLargeTitle: 'Large service animal', saLargeQ: 'What skill or task does your animal provide?', saLargePh: 'Enter skill', saLargeSizeQ: 'What is the size of your service animal?', saLargePick: 'Enter the skill or task to save.',
   // NMA-628 AC1, BR1.2 (Profile): a small or medium service animal: the skill or task and the size, both required
+  // Profile page (Figma PA.32, PA.33): the story's two answers (BR1.1), then the skill or task and the size
+  saHaveLegend: 'Do you travel with a service animal?', saHaveOpts: [['no', 'I don’t have a service animal.'], ['yes', 'I travel with a service animal.']],
+  saSizeProfile: 'Select the option that best describes your needs', saSizesProfile: [['small', 'Small (pug, chihuahua, dachshund, etc.)'], ['medium', 'Medium (spaniel, retriever, border collie, etc.)']],
   saSmTitle: 'Service animal', saSmQ: 'What skill or task does your service animal provide?', saSmPick: 'Enter the skill or task and choose a size to save.',
   // Figma PA.2 (Profile): the legend and the service animal option read differently from booking
   needsLegendProfile: 'Do you have other needs?', animalProfile: 'Service animal',

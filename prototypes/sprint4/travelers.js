@@ -290,7 +290,7 @@ A['assist-answer'] = (t, ri) => {
 const mobParent = r => sheet().stack[+r.p.pri];
 SCR['assist-mob'] = (r, ri) => {
   const par = mobParent(r), q = r.p.q, src = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after;
-  if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '' };
+  if (!r.u.d) r.u.d = { mob: src.mob || '', mobHelp: src.mobHelp || '', mobType: src.mobType || '', dev: src.dev || '', saTask: src.saTask || '', saSize: src.saSize || '', saHave: 'yes' };
   r.u.guard = false; // leaving is abandoning: nothing to discard
   const who0 = par.s === 'assist' || par.s === 's7trav' ? assistWho(par) : null, whoRow = `<div class="mobq__who"><span class="ads-body-emphasis">${esc(who0 ? assistHeading(who0) : prMeName(D()))}</span><span class="ads-body-small">${esc(who0 ? PAX_LABEL[who0.type] || '' : 'Adult')}</span></div>`;
   if (q === 'large' || q === 'sa') { // NMA-628: a large service animal asks the skill or task only (AC3); a service animal asks it and the size, Small or Medium (AC1, BR1.2)
@@ -298,6 +298,15 @@ SCR['assist-mob'] = (r, ri) => {
     const field = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: sm ? AC.saSmQ : AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: AC.saLargePh, live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' }); // r.u.taskLeft: the field was left empty (interact.js)
     const sizes = sm ? AC.saSizes.map(([v, l]) => `<div class="mobq__card${r.u.d.saSize === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)}</div>`).join('') : '';
     const sizeSet = sm ? `<fieldset class="ads-fieldset mobq__set" ${showErr && !sizeOk ? 'aria-describedby="mobq-size-err"' : ''}><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saLargeSizeQ} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="mobq__opts">${sizes}</div>${showErr && !sizeOk ? `<p class="ads-helper ads-helper--error" id="mobq-size-err">${ic('alert-diamond')}<span>${AC.err.saSize}</span></p>` : ''}</fieldset>` : '';
+    // Profile, small or medium: the yes or no answer first (Yes is chosen, because the check box opened this page), with the questions under Yes
+    if (sm && paFigma(par)) {
+      const have = r.u.d.saHave, sizeP = `<fieldset class="ads-fieldset" ${showErr && !sizeOk ? 'aria-describedby="mobq-size-err"' : ''}><legend class="ads-field-label" tabindex="-1" id="mobq-legend">${AC.saSizeProfile} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${AC.saSizesProfile.map(([v, l]) => choice('radio', 'mobq-saSize', 'saSize', v, r.u.d.saSize === v, l)).join('')}</div>${showErr && !sizeOk ? `<p class="ads-helper ads-helper--error" id="mobq-size-err">${ic('alert-diamond')}<span>${AC.err.saSize}</span></p>` : ''}</fieldset>`;
+      const taskP = fieldHtml({ id: 'mobq-satask', f: 'saTask', label: AC.saLargeQ, value: r.u.d.saTask || '', req: true, max: 200, placeholder: 'Enter the skill or task your animal provides', live: true, err: (showErr || r.u.taskLeft) && !task ? AC.err.saTaskReq : '' });
+      const opts = AC.saHaveOpts.map(([v, l]) => `<div class="assist-opt${have === v ? ' is-selected' : ''}">${choice('radio', 'mobq-saHave', 'saHave', v, have === v, l)}${v === 'yes' && have === 'yes' ? `<div class="assist-branch">${taskP}${sizeP}</div>` : ''}</div>`).join('');
+      return { title: AC.saSmTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', footCls: 'ads-actionfooter', banner: false,
+        body: `<div class="mobq mobq--large mobq--have">${whoRow}<div class="assistform"><fieldset class="ads-fieldset"><legend class="ads-field-label">${AC.saHaveLegend} <span class="ads-field__marker ads-field__marker--required" aria-hidden="true">*</span><span class="ads-sr-only"> (required)</span></legend><div class="ads-fieldset__options">${opts}</div></fieldset></div><p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`,
+        foot: `<p class="ads-sr-only" id="mobq-hint">${have === 'no' || ok_ ? '' : AC.saSmPick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${have === 'no' || ok_ ? '' : 'aria-describedby="mobq-hint"'}>Save</button><button class="ads-link linkbtn trav-clearlink" type="button" data-a="mob-clear">Clear</button>` };
+    }
     const body = `<div class="mobq mobq--large">${whoRow}${field}${sizeSet}<p class="ads-body-small mobq__call">${AC.mobCall}</p></div>`;
     const foot = `<p class="ads-sr-only" id="mobq-hint">${ok_ ? '' : sm ? AC.saSmPick : AC.saLargePick}</p><button class="ads-btn ads-btn--block" type="button" data-a="mob-next" ${ok_ ? '' : 'aria-describedby="mobq-hint"'}>Save</button>${v1() ? '<button class="ads-link linkbtn trav-clearlink" type="button" data-a="mob-clear">Clear</button>' : ''}`; // master gallery PA.10: Save stays available with Clear under it; a missing answer shows its error
     return { title: sm ? AC.saSmTitle : AC.saLargeTitle, kind: 'push', backIcon: true, noClose: true, cls: 'pane--ed pane--mobq', body, foot, footCls: 'ads-actionfooter', banner: false };
@@ -317,13 +326,20 @@ SCR['assist-mob'] = (r, ri) => {
 };
 A['mob-next'] = (t, ri) => {
   const r = routeAt(ri), a = r.u.d, q = r.p.q;
+  // "I don’t have a service animal": the check box that opened this page is cleared, with its answers
+  if (q === 'sa' && a.saHave === 'no') {
+    const par = mobParent(r), had = r.p.edit && par.u.d.needs.includes('sa');
+    if (had) { Object.assign(par.u.d, { needs: par.u.d.needs.filter(n => n !== 'sa'), sa: '', saTask: '', saSize: '' }); par.u.dirty = true; par.u.assistNote = 'Service animal cleared.'; par.u.assistNoteQuiet = true; }
+    par.u.mobPending = null; if (par.u.err) par.u.err = assistErrors(par.u.d, par.u.mode, assistWho(par).label);
+    popTo(+r.p.pri); return;
+  }
   if (q !== 'large' && q !== 'sa') { const f = q !== 'needs' ? 'dev' : (r.u.step || 1) === 1 ? 'mob' : a.mob === 'amtrak' ? 'mobHelp' : 'mobType'; if (!a[f]) { r.u.mobErr = true; pendingFocus = '#mobq-legend'; render(); return; } r.u.mobErr = false; }
   if ((q === 'large' || q === 'sa') && !((a.saTask || '').trim() && (q === 'large' || ['small', 'medium'].includes(a.saSize)))) { r.u.saErr = true; pendingFocus = (a.saTask || '').trim() ? '#mobq-legend' : '#mobq-satask'; render(); return; } // nothing is saved until every answer is in; each missing one shows its error
   if (q === 'needs' && (r.u.step || 1) === 1 && (a.mob === 'amtrak' || a.mob === 'own')) { r.u.step = 2; pendingFocus = '#mobq-legend'; render(); return; }
   const par = mobParent(r), base = r.p.edit || !par.u.mobPending ? par.u.d : par.u.mobPending.after, label = par.u.mobPending && !r.p.edit ? par.u.mobPending.label : null, removed = par.u.mobPending && !r.p.edit ? par.u.mobPending.removed : null;
   if (q === 'needs') Object.assign(base, { mob: a.mob, mobHelp: a.mob === 'amtrak' ? a.mobHelp : '', mobType: a.mob === 'own' ? a.mobType : '' });
   else if (q === 'large') { base.saTask = (a.saTask || '').trim(); base.saSize = ''; }
-  else if (q === 'sa') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; }
+  else if (q === 'sa') { base.saTask = (a.saTask || '').trim(); base.saSize = a.saSize; if (paFigma(par)) base.sa = 'yes'; }
   else base.dev = a.dev;
   par.u.d = base; par.u.mobPending = null; par.u.dirty = true;
   par.u.assistNote = q === 'large' || q === 'sa' ? (label ? `${label} selected.` : 'Service animal details updated.') : label ? `${label} selected. Mobility needs answered.${removed ? ` ${removed}` : ''}` : 'Mobility needs updated.';
