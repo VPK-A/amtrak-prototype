@@ -171,7 +171,6 @@
 .s5-trip__line .s5-details { margin-left: auto; }
 .s5-class__price { font-size: var(--ads-type-body-emphasis-size); }
 /* Sprint 6 tag */
-.s5-s6 .ads-alert { border-width: 2px; }
 /* Concept Update 3: rails */
 .s5-rail { display: flex; flex-direction: column; gap: var(--ads-space-8); }
 .s5-rail + .s5-rail { margin-top: var(--ads-space-16); }
@@ -843,13 +842,13 @@
 
 /* Concept 1 results (Figma 863:13407, 3 Dec 2026): New badge in the card header, the discount line beside the status,
    flexible columns (middle 80–120px), solid arrow with transfers, and self-transfer under the transfer count */
-.pane--s5res .s5k__head { justify-content: flex-start; }
+:is(.pane--s5res, .s7sum) .s5k__head { justify-content: flex-start; }
 .s5k__new { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; margin-inline-start: auto; padding: 4px 8px; box-sizing: border-box; border-radius: 9999px; background: var(--ads-background-status-info, #073b8f); color: var(--ads-content-text-on-info, #ddedfc); font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 [data-theme="dark"] .s5k__new { background: var(--ads-background-status-info, #8ec2ff); color: var(--ads-content-text-on-info, #051231); }
 div.s5k__tags { height: 22px; }
 div.s5k__tags .s5k__callout { flex: none; height: 14px; }
-.pane--s5res .s5k__trip .s5k__col { flex: 1 0 0; width: auto; min-width: 1px; }
-.pane--s5res .s5k__trip .s5k__mid { flex: 1 0 0; width: auto; min-width: 80px; max-width: 120px; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__col { flex: 1 0 0; width: auto; min-width: 1px; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__mid { flex: 1 0 0; width: auto; min-width: 80px; max-width: 120px; }
 .s5k__self { display: block; text-box: trim-both cap alphabetic; font-size: 11px; font-weight: 400; line-height: 1.5; color: var(--ads-content-text-warning, #bc4d00); text-align: center; white-space: nowrap; }
 /* Class buttons (Figma 863:13407): 20px padding top and bottom, 88px with name and price; "N left at this price" sits
    8px under the price and wraps in a narrow button, and buttons in a row share the tallest height */
@@ -857,9 +856,9 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .pane--s5res .s5k .s5-class:disabled, .ds-next .pane--s5res .s5k .s5-class:disabled { min-height: 88px; }
 .pane--s5res .s5k .s5-class__left, .ds-next .pane--s5res .s5k .s5-class__left { position: static; height: auto; white-space: normal; line-height: 1.5; text-box: trim-both cap alphabetic; }
 /* Figma rows: the status row is always 22px; times keep Figma's 12px cap box (the fallback font's caps are taller) */
-.pane--s5res .s5k__tags { height: 22px; }
-.pane--s5res .s5k__trip .s5k__time { height: 12px; display: flex; align-items: center; }
-.pane--s5res .s5k__trip .s5k__col--z .s5k__time { justify-content: flex-end; }
+:is(.pane--s5res, .s7sum) .s5k__tags { height: 22px; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__time { height: 12px; display: flex; align-items: center; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__col--z .s5k__time { justify-content: flex-end; }
 .pane--s5res .s5k .s5-classes:not(:has(.s5-class__left)):not(:has(.s5-class__price--disc)) .s5-class { height: 88px; }
 .pane--s5res .s5c.s5c--pay { margin-top: 5px; } /* 12px under the Compare classes band (Figma contentContainer y 12) */
 /* Figma 863:13407 header: one 1px border/subtle stroke (no extra inset shadow), 36px buttons centred in a 40px row
@@ -990,8 +989,8 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5k__head--page .s5k__details { height: 10px; line-height: 1.5; }
 .s5k__head.s5k__head--page, .ds-next .s5k__head.s5k__head--page { height: 40px; border-bottom: 0; box-shadow: 0 1px 0 var(--ads-border-subtle, #ded7d2); position: relative; z-index: 1; }
 .s5k.is-acela .s5k__head.s5k__head--page { box-shadow: none; }
-.pane--s5res .s5k__date, .pane--s5res .s5k__stn, .pane--s5res .s5k__dur, .pane--s5res .s5-class__name, .pane--s5res .s5-class__from { font-size: 12px; }
-.pane--s5res .s5k__trip .s5k__stn { box-sizing: content-box; height: 8px; line-height: 8px; padding-block: 4px; margin-block: -4px; text-box: none; }
+:is(.pane--s5res, .s7sum) .s5k__date, :is(.pane--s5res, .s7sum) .s5k__stn, :is(.pane--s5res, .s7sum) .s5k__dur, .pane--s5res .s5-class__name, .pane--s5res .s5-class__from { font-size: 12px; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__stn { box-sizing: content-box; height: 8px; line-height: 8px; padding-block: 4px; margin-block: -4px; text-box: none; }
 .pane--s5res .ads-navbar__pill { box-sizing: border-box; width: 100%; }
 .pane--s5res.pane--s5pill .ads-navbar :is(.ads-navbar__lead, .ads-navbar__trail) { top: 0; transform: translateY(1px); }
 .pane--s5res .s5n:not(.s6-note) { margin-top: -4px; }
@@ -1201,7 +1200,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5-empty .s5-empty__l { position: relative; align-self: center; min-height: 0; line-height: 1.5; }
 .s5-empty .s5-empty__l::after { content: ""; position: absolute; inset: -12px; }
 /* Type sizes from the gallery: times 17px, Details 13px, "+ 1 service", transfers and Sale 12px */
-.pane--s5res .s5k__time, .s5tp__times .s5k__time { font-size: 17px; }
+:is(.pane--s5res, .s7sum) .s5k__time, .s5tp__times .s5k__time { font-size: 17px; }
 .s5k__head--page .s5k__dt { font-size: 13px; }
 .s5k__plus, .s5k__type, .s5k__self, .s5k .s5-class__sale { font-size: 12px; }
 .pane--s5res .s5pw__s, .pane--s5res .s5n { position: relative; top: -1px; }
@@ -1229,11 +1228,11 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 .s5tr__lay .s5tr__body { padding-bottom: var(--ads-space-12, 12px); }
 .s5tr__self { margin-top: -6px; text-box: trim-both cap alphabetic; }
 /* Trip row: three equal columns with no gap; the arrow runs the full middle column; station names stop 8px short of it */
-.pane--s5res .s5k__trip, .s5tp__times .s5k__trip { gap: 0; }
-.pane--s5res .s5k__trip .s5k__mid, .s5tp__times .s5k__mid { flex: 1 0 0; width: auto; min-width: 0; max-width: none; }
-.pane--s5res .s5k__trip .s5k__col, .s5tp__times .s5k__col { flex: 1 0 0; width: auto; min-width: 0; }
-.pane--s5res .s5k__trip .s5k__stn { width: calc(100% - 8px); }
-.pane--s5res .s5k__arrow, .s5tp__times .s5k__arrow { background: url("data:image/svg+xml,%3Csvg width='4.5' height='7.364' viewBox='0 0 4.5 7.364' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.5 0.5 3.68 3.68 0.5 6.86' stroke='%23534B45' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 4.5px 7.364px no-repeat, linear-gradient(var(--ads-content-text-secondary, #534b45), var(--ads-content-text-secondary, #534b45)) left center / calc(100% - 1px) 1px no-repeat; }
+:is(.pane--s5res, .s7sum) .s5k__trip, .s5tp__times .s5k__trip { gap: 0; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__mid, .s5tp__times .s5k__mid { flex: 1 0 0; width: auto; min-width: 0; max-width: none; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__col, .s5tp__times .s5k__col { flex: 1 0 0; width: auto; min-width: 0; }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__stn { width: calc(100% - 8px); }
+:is(.pane--s5res, .s7sum) .s5k__arrow, .s5tp__times .s5k__arrow { background: url("data:image/svg+xml,%3Csvg width='4.5' height='7.364' viewBox='0 0 4.5 7.364' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.5 0.5 3.68 3.68 0.5 6.86' stroke='%23534B45' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 4.5px 7.364px no-repeat, linear-gradient(var(--ads-content-text-secondary, #534b45), var(--ads-content-text-secondary, #534b45)) left center / calc(100% - 1px) 1px no-repeat; }
 .s5ss { margin: -5px 0 -2px; }
 .s5tr__stops .ads-link, .ds-next .s5tr__stops .ads-link, .ds-next.device .s5tr__stops .linkbtn { display: block; height: 9px; min-height: 0; margin: 0; line-height: 9px; text-box: none; }
 /* Trimmed one-line text that also truncates was clipping descenders (the "g" in Regional, the comma in "New York, NY"): give the box room and pull it back */
@@ -1246,7 +1245,7 @@ div.s5k__tags .s5k__callout { flex: none; height: 14px; }
 /* Sort & Filter sheet: starts 66px down; the Sort by card has one border */
 .ds-next.device.device--m:not(.device--ipad) .info-sheet:has(.s5-sf--m) { max-height: calc(100% - 60px); }
 .s5-sf--m .s5-sfl__in { border: 0; }
-.pane--s5res .s5k__trip .s5k__stn { width: calc(100% - 6px); }
+:is(.pane--s5res, .s7sum) .s5k__trip .s5k__stn { width: calc(100% - 6px); }
 .pane--s5res .ads-alert ~ .s5c.s5c--pay { margin-top: 1px; }
 .s5-empty { padding-top: 20px; }
 /* New train flag: the header row keeps its 40px under the 24px flag band */

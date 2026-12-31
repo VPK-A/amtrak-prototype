@@ -334,12 +334,12 @@ function s5BorderTrips(from, to, h, fare) {
   const legName = { MTR: ['Adirondack', out ? '69' : '68'], TWO: ['Maple Leaf', out ? '63' : '64'], VAC: ['Amtrak Cascades', out ? '517' : '516'] }[ca];
   if (ca === 'VAC') return [
     T({ id: 't1', num: out ? '517' : '516', name: 'Amtrak Cascades', dep: 7 * 60 + 40, dur: direct ? d : d, segs: direct ? 1 : 2, svc: direct ? 'train' : 'trains', layover: direct ? 0 : 50, via: direct ? null : viaHub, cls: { Coach: fare + 12, Business: fare + 41 } }),
-    T({ id: 't2', num: out ? '8501' : '8502', name: 'Thruway Bus', svc: direct ? 'bus' : 'mixed', segs: direct ? 1 : 2, layover: direct ? 0 : 65, via: direct ? null : viaHub, dep: 11 * 60 + 5, dur: d + 25, cls: { Coach: fare - 4 } }),
+    T({ id: 't2', num: out ? '8501' : '8502', name: 'Thruway Bus', svc: direct ? 'bus' : 'mixed', segs: direct ? 1 : 2, segSvc: ['bus', 'bus'], layover: direct ? 0 : 65, via: direct ? null : viaHub, dep: 11 * 60 + 5, dur: d + 25, cls: { Coach: fare - 4 } }),
     T({ id: 't3', num: out ? '519' : '518', name: 'Amtrak Cascades', dep: 17 * 60 + 50, dur: d + 10, segs: direct ? 1 : 2, svc: direct ? 'train' : 'trains', layover: direct ? 0 : 55, via: direct ? null : viaHub, cls: { Coach: fare + 6, Business: null } })
   ];
   return [
     T({ id: 't1', op: ca === 'TWO' ? 'Operated by VIA Rail Canada between Niagara Falls and Toronto' : '', num: legName[1], name: legName[0], dep: (direct ? (us === 'ALB' ? 10 * 60 + 40 : 7 * 60 + 15) : 6 * 60 + 5) + (out ? 0 : 200), dur: d, segs: direct ? 1 : 2, svc: direct ? 'train' : 'trains', layover: direct ? 0 : 60, via: direct ? null : viaHub, cls: { Coach: fare + 48, Business: fare + 96 } }),
-    T({ id: 't2', num: `${legName[1]} + 8721`, name: `${legName[0]} and Thruway Bus`, svc: 'mixed', segs: 2, layover: 40, via: viaHub, self: false, dep: 9 * 60 + 50, dur: d + 140, cls: { Coach: fare + 30 } })
+    T({ id: 't2', num: `${legName[1]} + 8721`, name: `${legName[0]} and Thruway Bus`, svc: 'mixed', segs: 2, segSvc: ['train', 'bus'], layover: 40, via: viaHub, self: false, dep: 9 * 60 + 50, dur: d + 140, cls: { Coach: fare + 30 } })
   ];
 }
 // NMA-748 AC#6: most direct, then earliest scheduled departure, then shortest, then lowest fare. Status and inventory never move a trip.
@@ -591,6 +591,11 @@ A['s5-trip-open'] = t => {
   setTimeout(() => { r.u.ready = true; seen.push(key); if (nav().sheet && nav().sheet.stack.includes(r)) { pendingFocus = null; render(); } }, S5_TRIP_LOAD);
 };
 const s5tpDate = d => `${parse(d).toLocaleDateString('en-US', { weekday: 'short' })}, ${parse(d).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' })}`;
+// A self-transfer (Figma 1207:167281): a dashed line with the change-stations icon, how far the walk is, and what to arrange
+// Shared by Route details and the trip summary (NMA-774), as is who operates a service
+// (another railroad runs only the service that crosses the border)
+const s5Op = (t, q) => q.svc === 'bus' ? 'Operated by a partner bus company' : t.op && q.from.country !== q.to.country ? t.op : '';
+const s5Lay = (t, q, i, time) => !q.layover ? '' : t.self ? `<section class="s5tr__lay s5tr__lay--self" aria-label="Transfer ${i + 1}: self-transfer"><span class="s5tr__track" aria-hidden="true">${ic('trip-interruption', 'ads-icon--sm')}</span><span class="s5tr__body"><span class="s5tr__xh">${ic('walk', 'ads-icon--sm')}<span class="s5tr__xt"><b>Transfer</b><span>Change stations</span></span></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${t.walk || 20} min walk</span></span><span class="s5tr__sf">Self-transfer</span><span class="s5tr__sfn">You will need to arrange your own transportation between stations</span><span class="${time ? 's5tr__sfn' : 'ads-sr-only'}">${s5kDur(q.layover)} between services</span></span></section>` : `<p class="s5tr__lay"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Transfer</span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${s5kDur(q.layover)} layover</span></span></span></p>`;
 function s5TripRoute(t, r) {
   const multi = t.segs > 1, delayed = t.status === 'delayed';
   const segs = multi ? s5Segs(t, r).map(q => Object.assign({}, q, { dep: q.dep - t.delay, arr: q.arr - t.delay })) : [{ name: t.name, num: t.num, svc: t.svc === 'bus' ? 'bus' : 'train', from: ST[r.from], to: ST[r.to], dep: t.dep, arr: t.arr, layover: 0 }];
@@ -600,10 +605,9 @@ function s5TripRoute(t, r) {
   const nonstop = !multi && /Acela/.test(t.name) && t.id === 't2';
   const rows = segs.map((q, i) => {
     const k = `${t.id}-${i}`, openStops = (s5().stops || {})[k], mids = nonstop || q.svc === 'bus' ? [] : s5Between(q.from.city, q.to.city).filter((x0, j) => /Acela/.test(q.name) ? j % 2 === 0 : true), span = q.arr - q.dep - (t.tz || 0);
-    const op = q.svc === 'bus' ? 'Operated by a partner bus company' : i === segs.length - 1 && t.op ? t.op : '';
+    const op = s5Op(t, q);
     const mid = openStops ? mids.map((x0, j) => { const m = q.dep + Math.round(span * (j + 1) / (mids.length + 1)); return `<li class="s5tr__row s5tr__row--stop"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(x0)}</span></span><span class="s5tr__t">${tm(m)}</span></span></li>`; }).join('') : '';
-    // A self-transfer (Figma 1207:167281): a dashed line with the change-stations icon, how far the walk is, and what to arrange
-    const lay = !q.layover ? '' : t.self ? `<section class="s5tr__lay s5tr__lay--self" aria-label="Transfer ${i + 1}: self-transfer"><span class="s5tr__track" aria-hidden="true">${ic('trip-interruption', 'ads-icon--sm')}</span><span class="s5tr__body"><span class="s5tr__xh">${ic('walk', 'ads-icon--sm')}<span class="s5tr__xt"><b>Transfer</b><span>Change stations</span></span></span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${t.walk || 20} min walk</span></span><span class="s5tr__sf">Self-transfer</span><span class="s5tr__sfn">You will need to arrange your own transportation between stations</span><span class="ads-sr-only">${s5kDur(q.layover)} between trains</span></span></section>` : `<p class="s5tr__lay"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__lab">Transfer</span><span class="s5tr__val"><span class="s5tr__stn"><span>${esc(q.to.city)}, ${q.to.st}</span></span><span class="s5tr__t">${s5kDur(q.layover)} layover</span></span></span></p>`;
+    const lay = s5Lay(t, q, i);
     return `<section class="s5tr${multi ? ' s5tr--multi' : ''}" aria-label="Service ${i + 1}: ${esc(q.name)}"><ol class="s5tr__tl">
       <li class="s5tr__row s5tr__row--start"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__svc">${ic(q.svc === 'bus' ? 'bus' : 'train', 'ads-icon--sm')}<b>${q.num} ${esc(q.name)}</b></span>${op ? `<span class="s5tr__op">${esc(op)}</span>` : ''}<span class="s5tr__lab">Departs</span><span class="s5tr__val">${stn(q.from)}<span class="s5tr__t">${tm(q.dep)}</span></span></span></li>
       <li class="s5tr__row s5tr__row--gap"><span class="s5tr__track" aria-hidden="true"></span><span class="s5tr__body"><span class="s5tr__val"><span class="s5tr__stops"><b>${mids.length ? `${mids.length} stop${mids.length === 1 ? '' : 's'}` : nonstop ? 'Nonstop' : 'Direct'}</b>${mids.length ? `<button class="ads-link ads-link--sm linkbtn" type="button" data-a="s5-stops" data-k="${k}" aria-expanded="${!!openStops}">${openStops ? 'Collapse' : 'Expand'}</button>` : ''}</span><span class="s5tr__t">${s5kDur(span)}</span></span></span></li>${mid}
@@ -640,10 +644,10 @@ const s5SkCard = late => { const d = late ? 38 : 0; return `<div class="s5skc" s
 const s5ResSkeleton = pay => `<div class="s5skw" role="status" aria-busy="true"><span class="ads-sr-only">Loading trains</span></div>${pay ? `<div class="s5c s5c--pay s5skp" aria-hidden="true">${s5Bk(94, 10, 14.5, 'l', 12)}${s5Bk(130, 10, 31.5, 'l', 12)}${s5Bk(44, 24, 16, 'r', 12, 12)}</div>` : ''}<div class="s5n s5skn" aria-hidden="true">${s5Bk(154, 10, 4, 'l', 0)}${s5Bk(16, 16, 1, 'l', 158, 8)}${s5Bk(56, 8, 29, 'l', 0)}</div><div class="s5v s5v--f1 s5skl" aria-hidden="true">${s5SkCard(true)}${s5SkCard()}${s5SkCard()}</div>`;
 SCR.s5trip = (r, ri) => {
   const b = D().booking, leg = r.p.leg === 'ret' ? 'ret' : 'dep', res = s5Trips(b, leg), t = res.list.find(x => x.id === r.p.trip), it = intentOf(b);
-  const base = { title: 'Trip details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', footCls: 's5tp__foot', offlineText: 'Times might not be up to date. Choosing a fare needs a connection.' };
+  const base = { title: 'Trip details', kind: 'push', backIcon: true, noClose: true, cls: 'pane--s5 pane--s5trip', footCls: 's5tp__foot', offlineText: r.p.view ? 'Times might not be up to date.' : 'Times might not be up to date. Choosing a fare needs a connection.' };
   snote('Trip Details (Figma 723:33638): opened from the header of a search results card. A loading skeleton (Figma 1202:137256) shows for 1.7 seconds first, once per trip. Route details and amenities come from the back end; sample content.');
   const skel = band => Object.assign(base, { body: `<div class="s5tp s5tp--loading" role="status" aria-busy="true"><span class="ads-sr-only">Loading trip details</span>${band}<div class="s5tp__sktimes" aria-hidden="true">${s5Bk(58, 9, 16, 'l', 20)}${s5Bk(66, 14, 35, 'l', 20)}${s5Bk(110, 9, 59, 'l', 20)}${s5Bk(58, 9, 16, 'c')}${s5Bk(110, 2, 41, 'c', 0, 1)}${s5Bk(58, 9, 16, 'r', 20)}${s5Bk(66, 14, 35, 'r', 20)}${s5Bk(76, 9, 59, 'r', 20)}</div><div class="s5tp__wrap" aria-hidden="true"><span class="s5sk s5sk--card"></span></div></div>`,
-    foot: `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
+    foot: r.p.view ? '' : `<span class="s5sk s5sk--cap" aria-hidden="true"></span><span class="s5tp__skbtns" aria-hidden="true"><span class="s5sk s5sk--btn"></span><span class="s5sk s5sk--btn"></span></span>` });
   if (!t) return skel('');
   const all = s5Sorted(res.list), ctx = s5Ctx(b, all), x = s5Parts(t, res, b, ctx);
   const svc = S5_SVC[t.svc], multi = t.segs > 1, delayed = t.status === 'delayed', acela = /Acela/.test(t.name), soldOut = !x.canceled && t.low === Infinity;
@@ -651,6 +655,7 @@ SCR.s5trip = (r, ri) => {
   const icon = acela && t.svc !== 'bus' && t.svc !== 'mixed' ? (multi ? 'trip-multiple-acela' : 'route-acela') : svc[0];
   // The train is known from the card that was tapped, so its name shows while the rest loads
   const band = `<p class="s5k__head s5tp__band">${ic(icon)}<span class="s5k__name">${n0} ${esc(nm0)}</span>${multi ? `<span class="s5k__plus">+ ${t.segs - 1} service${t.segs > 2 ? 's' : ''}</span>` : ''}<span class="ads-sr-only">, ${svc[1]}</span></p>`;
+  if (r.u.alert) return Object.assign(base, { body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}</div><div class="s5tp__wrap">${netAlert(r)}</div></div>` });
   if (!r.u.ready && !r.p.once) return skel(`<div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}</div>`);
   const statusTxt = x.canceled ? '<span class="s5k__status s5k__status--error">Canceled</span>' : soldOut ? '<span class="s5k__status s5k__status--info">Sold out</span>' : '';
   const col = (m, st, side) => `<span class="s5k__col s5k__col--${side}"><span class="s5k__date">${s5tpDate(addDays(res.date, Math.floor((m + t.delay) / 1440)))}</span><b class="s5k__time"><span class="ads-sr-only">${side === 'a' ? 'Departs' : 'Arrives'} </span>${s5kTime(m + t.delay)}</b>${delayed ? `<span class="s5k__late"><s class="s5k__was"><span class="ads-sr-only">Scheduled </span>${s5kTime(m)}</s><span class="s5k__delayed">Delayed<span class="ads-sr-only"> by ${t.delay} minutes</span></span></span>` : ''}<span class="s5k__stn">${esc(st.name)}</span></span>`;
@@ -658,7 +663,7 @@ SCR.s5trip = (r, ri) => {
   const tab = s5().dtab === 'services' ? 'services' : 'route', tb = (k, l) => `<button class="ads-tab" type="button" role="tab" id="s5d-${k}" aria-selected="${tab === k}" aria-controls="s5d-panel" tabindex="${tab === k ? 0 : -1}" data-a="s5-dtab" data-v="${k}">${l}</button>`;
   const noteTxt = it === 'pr' ? (b.prType === 'business' ? 'Pass Rider business travel' : 'Retail fares, before your Pass Rider discount') : b.pay === 'points' && ['standard', 'personal'].includes(it) ? 'Prices in points, per traveler, one way' : 'Seat prices are per traveler, one way';
   const disc = x.disc ? `<button class="s5k__callout" type="button" data-a="info" data-topic="s5-disc" data-k="s5disc-${t.id}" aria-label="Discount applicable. About your discounts">${ic('discount', 'ads-icon--sm')}<span>Discount applicable</span></button>` : '';
-  const foot = x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
+  const foot = r.p.view || x.canceled || soldOut ? '' : `<p class="s5tp__cap">${noteTxt}</p><div class="s5k s5tp__cos" data-trip="${t.id}">${s5kClasses(x)}</div>${disc}`;
   return Object.assign(base, { foot,
     body: `<div class="s5tp"><div class="s5k${acela ? ' is-acela' : ''} s5tp__head">${band}<div class="s5tp__times">${statusTxt ? `<p class="s5k__tags">${statusTxt}</p>` : ''}<div class="s5k__trip">${col(t.dep, ST[res.from], 'a')}${mid}${col(t.arr, ST[res.to], 'z')}</div></div></div>
       <div class="s5tp__wrap"><div class="s5tp__card"><div class="ads-tabs ads-tabs--fill s5tp__tabs" role="tablist" aria-label="Trip details">${tb('route', 'Route details')}${tb('services', 'Amenities')}</div><div id="s5d-panel" role="tabpanel" aria-labelledby="s5d-${tab}" class="s5tp__panel" tabindex="0">${tab === 'route' ? s5TripRoute(t, res) : s5TripAmenities(t, res)}</div></div></div></div>` });
@@ -920,11 +925,13 @@ SCR.handoff = (r, ri) => {
     const b = D().booking, sh = sheet(), top = sh.stack[sh.stack.length - 1];
     const leg = top.p.leg === 'ret' ? 'ret' : 'dep', sel = D().s5sel = D().s5sel || {};
     const next = { trip: t.dataset.trip, cls: t.dataset.cls, fare: t.dataset.fare, combo: t.dataset.combo != null ? +t.dataset.combo : null, rtype: t.dataset.rtype || null };
-    if (typeof s7HoldCreate === 'function' && !s7HoldCreate(leg, leg === 'dep' && !!sel.dep && JSON.stringify(sel.dep) !== JSON.stringify(next))) return;
-    if (leg === 'dep' && sel.dep && JSON.stringify(sel.dep) !== JSON.stringify(next)) D().s7seats = null;
+    const moved = s => !!s && Object.keys(next).some(k => (s[k] ?? null) !== next[k]);
+    if (typeof s7HoldCreate === 'function' && !s7HoldCreate(leg, leg === 'dep' && moved(sel.dep))) return;
+    if (leg === 'dep' && moved(sel.dep)) D().s7seats = null;
+    if (leg === 'ret' && moved(sel.ret) && D().s7seats) Object.keys(D().s7seats).filter(k => k.startsWith('ret')).forEach(k => { delete D().s7seats[k]; }); // another return: its seats start over
     sel[leg] = next;
     if (b.trip === 'rt' && leg !== 'ret') { push('handoff', { leg: 'ret', out: t.dataset.trip }, sh.stack.length - 1); return; }
-    add(t, ri); push(typeof s7On === 'function' && s7On() ? 's7trav' : 's5sum', {}, sh.stack.length - 1);
+    add(t, ri); push('s7trav', {}, sh.stack.length - 1);
   }; }
 
 // ---------- Find trains: unsuccessful outcomes (NMA-759) ----------
@@ -1024,7 +1031,8 @@ function s5Segs(t, res) {
   const via2 = n === 3 ? ST[['CHI', 'PGH', 'WAS', 'PHL', 'NYP'].find(c => ![res.from, res.to, t.via && t.via.code].includes(c))] : null;
   const stops = [ST[res.from], t.via, via2, ST[res.to]].filter(Boolean), lay = [t.layover, 60];
   const ride = t.dur - lay.slice(0, n - 1).reduce((a, x) => a + x, 0); let clock = t.dep + t.delay;
-  return Array.from({ length: n }, (_, i) => { const d = Math.round(ride * share[i]), s = { i, name: names[Math.min(i, names.length - 1)], num: nums[i] || nums[0], svc: (t.segSvc || [])[i] || 'train', from: stops[i], to: stops[i + 1], dep: clock, arr: clock + d, layover: i < n - 1 ? lay[i] : 0, offers: (t.segOffers || [])[i] || Object.keys(t.cls), sold: [] }; if (s6BunState() === 'seat' && i === n - 1 && s.offers.includes('Business') && s.offers.includes('Coach')) { s.sold = ['Business']; s.offers = s.offers.filter(k => k !== 'Business'); } clock += d + s.layover; return s; });
+  return Array.from({ length: n }, (_, i) => { const d = i === n - 1 ? t.dep + t.delay + t.dur - clock : Math.round(ride * share[i]), // the last train ends when the trip does
+       s = { i, name: names[Math.min(i, names.length - 1)], num: nums[i] || nums[0], svc: (t.segSvc || [])[i] || 'train', from: stops[i], to: stops[i + 1], dep: clock, arr: clock + d, layover: i < n - 1 ? lay[i] : 0, offers: (t.segOffers || [])[i] || Object.keys(t.cls), sold: [] }; if (s6BunState() === 'seat' && i === n - 1 && s.offers.includes('Business') && s.offers.includes('Coach')) { s.sold = ['Business']; s.offers = s.offers.filter(k => k !== 'Business'); } clock += d + s.layover; return s; });
 }
 // Party size rules (NMA-611, NMA-1096, NMA-1098): seats are priced per traveler; a private room holds up to 2
 // travelers, so a party needs one room for every 2 travelers who take a seat (lap infants share). A room's price is
@@ -1100,7 +1108,8 @@ A['s5-combo'] = (t, ri) => {
   const r = sheet().stack[+ri]; push('s5fare', { leg: r.p.leg, trip: r.p.trip, cls: r.p.cls, combo: +t.dataset.v }, +ri);
 };
 const s5Plural = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
-const s5SegQty = (b, cls, rtype) => { const { n, rooms } = s5Party(b, rtype); return cls === 'Rooms' ? `${rtype ? s5RoomName(rtype, rooms) : s5Plural(rooms, 'room')} for ${s5Plural(n, 'traveler')}` : s5Plural(n, `${s5ClsName(cls)} seat`); };
+const s5SeatsN = b => ['standard', 'personal'].includes(intentOf(b)) && b.pax ? paxOccupied(b.pax) : travelerCount(b); // a lap infant has no seat (NMA-611)
+const s5SegQty = (b, cls, rtype) => { const { n, rooms } = s5Party(b, rtype); return cls === 'Rooms' ? `${rtype ? s5RoomName(rtype, rooms) : s5Plural(rooms, 'room')} for ${s5Plural(n, 'traveler')}` : s5Plural(s5SeatsN(b), `${s5ClsName(cls)} seat`); };
 const s5PartyLine = (b, rooms) => { const { n } = s5Party(b); return `for ${s5Plural(n, 'traveler')}${rooms ? `, ${s5Plural(rooms, 'room')}` : ''}`; };
 SCR.s5combo = (r, ri) => {
   const b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(x => x.id === r.p.trip), it = intentOf(b), pr = it === 'pr';
@@ -1186,6 +1195,9 @@ function s7Minicart(b, o) {
   const sum = v === 'v1' ? head : `<span class="sv__lab">${ic('discount', 'ads-icon--sm')}Total savings</span><b class="sv__save">${m(save)}</b>`;
   return `<div class="sv sv--${v}"><details class="sv__d"${s5().savOpen ? ' open' : ''}><summary class="sv__sum">${sum}${ic('chevron-down', 'ads-icon--sm sv__chev')}</summary>${list}${note}</details><div class="calfoot s5-ffoot sv__foot">${info}${o.btn}</div></div>`;
 }
+const np0 = (fares, cls) => cls !== 'Rooms' && fares.some(f => f[2] != null && f[2] !== f[1]);
+// What each fare includes for bags: the fare cards and the trip summary (NMA-774)
+const s6Bags = n => { const extra = '$20/<wbr>additional bag'; return ['1 free personal item', ...(n === 'Flex+' ? ['2 free carry-on bags', `2 free checked bags, ${extra}`] : [`1 free carry-on bag, ${extra}`])]; };
 SCR.s5fare = (r, ri) => {
   const b = D().booking, leg = r.p.leg, res = s5Trips(b, leg), tr = res.list.find(x => x.id === r.p.trip), it = intentOf(b), pr = it === 'pr';
   ref('1772', '1712', '1713', '1714', '1715', '1717', '773', '1091', '1097', '1109');
@@ -1214,9 +1226,9 @@ SCR.s5fare = (r, ri) => {
   const okLi = x => s6Row('check', x), pts = b.pay === 'points' && s5PtsOk(b), selBtn = s6SelBtn;
   const rules = n => {
     const f = S5_FT[n]; if (!f) return okLi('Pass Rider travel rules apply');
-    const seat = cls === 'Business' ? S5_SEAT.business[n] : cls === 'Coach' && s5Kind(tr) === 'cascades' ? S5_SEAT.cascades[n] : '', fee = { Sale: '50%', Value: '30%' }[n], extra = '$20/<wbr>additional bag';
+    const seat = cls === 'Business' ? S5_SEAT.business[n] : cls === 'Coach' && s5Kind(tr) === 'cascades' ? S5_SEAT.cascades[n] : '', fee = { Sale: '50%', Value: '30%' }[n];
     const top = [...(fee ? [`${fee} cancellation fee applies`] : ['Changes permitted', 'No cancellation fee']), seat, pts ? '' : '100% AGR points earned'].filter(Boolean);
-    const bags = ['1 free personal item', ...(n === 'Flex+' ? ['2 free carry-on bags', `2 free checked bags, ${extra}`] : [`1 free carry-on bag, ${extra}`])];
+    const bags = s6Bags(n);
     return `${top.map(okLi).join('')}<span class="ads-choice__supporting s7f__bag">${ic('luggage', 'ads-icon--sm')}Baggage allowance</span>${bags.map(okLi).join('')}`;
   };
   const opts = fares.map(([n, p, np]) => `<label class="ads-choice ads-radio s5-fopt s7f${n === pick ? ' is-selected' : ''}" for="s5f-${s5Fid(n)}"><input type="radio" name="s5fare" id="s5f-${s5Fid(n)}" data-a="s5-pick" data-v="${n}" ${n === pick ? 'checked' : ''}><span class="ads-choice__control"></span><span class="ads-choice__label"><span class="s5-fopt__head"><span>${n}</span>${p == null ? '' : `<span class="s5-fopt__price">${sumMode ? s5Price(b, p / sumDiv) : fs.rule ? s5StrikeV(b, p, np) : noDisc ? s5Price(b, p) : s5Strike(b, p, cls)} <span class="s5-fopt__unit${(sumMode ? sumLab : unitLabel) === 'per traveler' || (multi && seats === 1) || (!multi && fs.rooms === 1) ? ' s5-fopt__unit--pt' : ''}">${sumMode ? sumLab : unitLabel}</span></span>`}</span><span class="s7f__rules">${rules(n)}</span>${selBtn(n === pick)}</span></label>`).join('');
@@ -1308,19 +1320,6 @@ A['s5-rtype'] = s7Hold(A['s5-rtype']);
 A['s7-fstep'] = t => { const tr = t.closest('.s7car').querySelector('.s7car__track'), c = tr.querySelector('.s7f'); tr.scrollBy({ left: +t.dataset.d * (c.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 { const pick = A['s5-pick'];
   if (pick) A['s5-pick'] = (t, ri) => { const tk = t.closest('.s7car__track'), x = tk ? tk.scrollLeft : null; const out = pick(t, ri); if (x != null) { const n = document.querySelector('#device .pane:last-child .s7car__track'); if (n) n.scrollLeft = x; } return out; }; }
-// Sprint 6: choosing classes, room types and fare types, and the trip summary, are out of scope for Sprint 5
-const s5S6 = () => `<div class="s5-s6">${alertBox('warning', 'Sprint 6 · Out of scope for Sprint 5', 'Classes, room types and fare types are now chosen on Accommodations (Sprint 6). This trip summary isn’t designed yet; it’s shown here to complete the flow.')}</div>`;
-const np0 = (fares, cls) => cls !== 'Rooms' && fares.some(f => f[2] != null && f[2] !== f[1]);
-// Trip summary after Continue (the cart and add-ons are outside Sprint 5)
-SCR.s5sum = (r, ri) => {
-  const b = D().booking, sel = D().s5sel || {}, it = intentOf(b);
-  const legCard = leg => { const s = sel[leg]; if (!s) return ''; const res = s5Trips(b, leg), tr = res.list.find(x => x.id === s.trip); if (!tr) return ''; const room = s.cls === 'Rooms', total = it === 'pr' ? null : s5SelTotal(b, tr, res, s), n = travelerCount(b), combo = s.combo != null ? s5Combos(tr, res, s.cls, b, s.rtype || undefined)[s.combo] : null;
-    return `<div class="ads-summary s5-fsum"><div class="ads-summary__head"><div><p class="ads-summary__title">${leg === 'ret' ? 'Return' : 'Departure'} · ${fmtShort(res.date)}</p><p class="s5-fsum__route">${esc(ST[res.from].city)} → ${esc(ST[res.to].city)}</p></div>${infoLink(`s5-trip:${tr.id}`, 'Details')}</div><p class="s5-fsum__times">${ic(S5_SVC[tr.svc][0], 'ads-icon--sm')} ${esc(tr.name)} ${tr.num} · <b>${s5time(tr.dep + tr.delay)}</b> → <b>${s5time(tr.arr + tr.delay)}</b></p><p class="s5-fsum__route">${combo ? combo.title : room ? `${s5RoomName(s.rtype, s5RoomsFor(b, s.rtype || 'roomette'))} for ${s5Plural(n, 'traveler')}` : `${n} ${s5ClsName(s.cls)} seat${n === 1 ? '' : 's'}`} · ${esc(s.fare)}${s.lvl ? ` · ${s.lvl === 'lower' ? 'Lower' : 'Upper'} level` : ''}${total == null ? '' : ` · ${s5Price(b, total)}`}</p></div>`; };
-  snote('Trip summary after Continue: the trip is in the (simulated) cart. Add-ons, seats, traveler details and checkout aren’t part of Sprint 5.');
-  return { title: 'Trip summary', kind: 'push', backIcon: true, cls: 'pane--s5',
-    body: `${s5S6()}${alertBox('success', 'In your cart', 'Your trip is held in your cart while you finish booking.')}${legCard('dep')}${legCard('ret')}${typeof s7On === 'function' && s7On() ? `<h3 class="s5-dsec s7sum__h">Seats</h3><div class="s7sts">${s7SeatCards(b, false)}</div><div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Payment and checkout come next. They aren’t part of Sprint 7.</p></div>` : `<div class="handoff"><span class="handoff__tag">Prototype handoff</span><p class="ads-body-small">Add-ons (bags, bikes, pets), seats, traveler details and checkout come next. They aren’t part of Sprint 5.</p></div>`}` };
-};
-
 // =====================================================================
 // Results drawer (proposed, NMA-761 and NMA-1109): Pay with points on Departure and Return, and on a round trip the
 // cost of each leg and the trip total as it builds. Built from the existing Pay with points row and Summary list.
@@ -1329,7 +1328,8 @@ const s5PtsOk = b => ['standard', 'personal'].includes(intentOf(b)) && !(s5rev()
 function s5LegCost(b, leg, s, full) {
   s = s || (D().s5sel || {})[leg]; if (!s) return null;
   const res = s5Trips(b, leg), tr = res.list.find(x => x.id === s.trip); if (!tr || tr.cls[s.cls] == null) return null;
-  return s5SelTotal(b, tr, res, s, full);
+  const v = s5SelTotal(b, tr, res, s, full);
+  return v != null && b.pay === 'points' && s5PtsOk(b) ? Math.round(v / 0.029 / 10) * 10 * 0.029 : v; // in points each leg is a whole price, so the legs add up to the trip total
 }
 // The chosen class's base price: a multi-segment combination's own price, or the class price
 function s5SelTotal(b, tr, res, s, full) {
@@ -1365,4 +1365,4 @@ A['s5-points'] = t => {
   if (on && b.code) { toast('Prices are in points. Your promo code isn’t used with points.', 'info'); done(); return; }
   done();
 };
-document.addEventListener('toggle', e => { if (e.target.classList && (e.target.classList.contains('s5-savacc') || e.target.classList.contains('sv__d'))) s5().savOpen = e.target.open; else if (e.target.classList && e.target.classList.contains('s5-totacc')) s5().totOpen = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.classList && (e.target.classList.contains('s5-savacc') || e.target.classList.contains('sv__d'))) s5().savOpen = e.target.open; else if (e.target.classList && e.target.classList.contains('s5-totacc') && !e.target.classList.contains('s7sumacc')) s5().totOpen = e.target.open; }, true);
