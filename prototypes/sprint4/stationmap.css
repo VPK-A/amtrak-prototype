@@ -477,3 +477,8 @@ body.view-full .native--browser { padding-top: env(safe-area-inset-top, 0px); }
 [data-theme="dark"] .native--browser-and { --wb-bar: #202124; --wb-tint: #e8eaed; }
 [data-theme="dark"] .wb__off { color: rgb(235 235 245 / 0.3); }
 .device[data-theme="dark"]:has(.native--browser) .dev-status, [data-theme="dark"] .device:has(.native--browser) .dev-status { color: #fff; }
+/* After a location is chosen (prototype control): caret, and stations open under their location */
+.ss-placerow > .ss-placerow__caret { flex: none; width: 24px; height: 24px; color: var(--ads-content-icon-primary); }
+.ss-placeopen { padding-left: var(--ads-space-16); background: var(--ads-background-surface-default); border-bottom: 1px solid var(--ads-border-subtle); }
+.ss-placeopen > .ads-helper { padding: var(--ads-space-8) var(--ads-space-16) 0 0; }
+.ss-placemore { padding: var(--ads-space-8) var(--ads-space-16); }

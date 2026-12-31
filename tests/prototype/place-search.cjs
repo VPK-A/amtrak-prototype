@@ -40,6 +40,26 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await type('Penn'); ok((await codes()).includes('NYP') && (await places()).some(x => x.startsWith('Pennsylvania')), 'station names and places together (Penn)');
   await type('Nowhere'); ok(/No results for “Nowhere”/.test(await ev(() => document.querySelector('#device .ss-listpanel').innerText)), 'no match: No results');
   await type('Phil'); await choose(0); await p.locator(D + '.ss-listpanel [data-a="choose-station"]').first().dispatchEvent('click'); await w(600); ok(await ev(() => selTarget('ff').from) === 'PHL', 'choosing a station near a place fills the field');
+  // Prototype control “After a location is tapped”: three ways back to the other locations
+  const way = async v => { await p.evaluate(() => { document.querySelector('#protoCtl').hidden = false; }); await p.selectOption('#tbSsp', v); await w(300); };
+  const st = () => ev(() => ({ s: sheet().stack.at(-1).s, q: (document.querySelector('#device #ss-q') || {}).value, f: document.activeElement.textContent.trim(), caret: document.querySelectorAll('#device .ss-placerow__caret').length, change: [...document.querySelectorAll('#device .ss-placehead button')].map(x => x.textContent).join() }));
+  const near = () => p.locator(D + '.ss-place__t').count(), tapBack = async () => { await p.locator(D + '.ss-head__back').dispatchEvent('click'); await w(700); };
+  ok(await ev(() => document.querySelector('#tbSsp').value === 'current' && document.querySelector('#tbSsp').options.length === 4), 'control: Current is the default, with three alternatives');
+  await go('online'); await type('Newark'); ok((await places()).join('|') === 'Newark, DE|Newark, NJ|Newark Airport', 'Newark lists three locations');
+  await way('back'); await go('online'); await type('Newark'); ok((await st()).caret === 3, 'Back option: each location has a caret'); await axe('locations with a caret');
+  await choose(1); ok(await near() === 1 && await p.locator(D + '[aria-label="Back to locations"]').count() === 1, 'Back says where it goes');
+  await tapBack(); let x = await st(); ok(x.s === 'stations' && x.q === 'Newark' && (await places()).length === 3 && x.f === 'Newark, NJ', 'Back returns to the locations, search text kept, focus on the one tapped');
+  await choose(0); await p.locator(D + '.ss-place__t').press('Escape'); await w(600); ok((await places()).length === 3, 'Escape takes the same step');
+  await tapBack(); ok((await st()).s === 'ff', 'a second Back leaves Select station');
+  await way('change'); await go('online'); await type('Newark'); ok((await st()).caret === 0, 'Change option: no caret'); await choose(0); ok((await st()).change === 'Change', 'Change sits in the heading'); await axe('stations near a place with Change');
+  await p.locator(D + '.ss-placehead button').click(); await w(500); x = await st(); ok((await places()).length === 3 && x.q === 'Newark' && x.f === 'Newark, DE', 'Change returns to the locations with the search text kept');
+  await choose(0); await tapBack(); ok((await st()).s === 'ff', 'Change option: Back still leaves Select station');
+  await way('expand'); await go('online'); await type('Newark'); await choose(0); ok((await places()).length === 3 && (await codes()).filter(c => c === 'NRK').length === 2 && await p.locator(D + '.ss-placerow[aria-expanded="true"]').count() === 1 && await p.locator(D + '.ss-placeopen li').count() === 5, 'Expand option: the closest five open under the location and the others stay'); await axe('stations open under a location');
+  await p.locator(D + '[data-a="ss-place-more"]').dispatchEvent('click'); await w(); ok(await p.locator(D + '.ss-placeopen li').count() > 5, 'Show more stations shows the rest');
+  await choose(1); ok(await p.locator(D + '.ss-placeopen').count() === 1 && (await st()).f === 'Newark, NJ', 'opening another location closes the first'); await choose(1); ok(await p.locator(D + '.ss-placeopen').count() === 0, 'tapping it again closes it');
+  await choose(1); await p.locator(D + '.ss-placeopen [data-a="choose-station"]').first().dispatchEvent('click'); await w(600); ok(await ev(() => selTarget('ff').from) === 'NWK', 'a station under a location fills the field');
+  await way('back'); await ev(() => { TB.dev = 'ipad'; VS[1] = makeVS('returning'); V().net = 'online'; goLoc('stations:from'); }); await w(800); await type('Newark'); await choose(0); ok((await st()).change === 'Change', 'iPad: no Back on this pane, so it shows Change');
+  await way('current'); await go('online'); await type('Newark'); await choose(0); x = await st(); ok(!x.change && !x.caret && await p.locator(D + '[aria-label="Back to locations"]').count() === 0, 'Current is unchanged');
   await go('offline');
   await type('Empire'); ok(!(await places()).includes('Empire State Building') && /needs a connection/.test(await ev(() => document.querySelector('#device .ss-listpanel').innerText)), 'offline: no landmarks or ZIP codes, and it says why');
   await type('Phil'); ok((await places())[0].startsWith('Philadelphia, PA'), 'offline: cities still work');

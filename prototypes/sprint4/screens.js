@@ -304,6 +304,11 @@ function stationsNear(p) {
   const close = p.kind === 'state' ? list : list.filter(x => x.mi <= 100);
   return { list: (close.length ? close : list.slice(0, 5)).slice(0, 12), far: !close.length };
 }
+// Stations open under their location (prototype control): the closest five, then Show more
+function ssPlaceOpen(p, r, field) {
+  const { list, far } = stationsNear(p), n = r.u.placeAll ? list.length : Math.min(list.length, SS_EXPAND_N);
+  return `<div class="ss-placeopen">${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}<ul class="stlist" aria-label="Stations ${p.kind === 'state' ? 'in' : 'near'} ${esc(p.label)}, closest first">${list.slice(0, n).map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>${n < list.length ? `<div class="ss-placemore"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="ss-place-more">Show more stations</button></div>` : ''}</div>`;
+}
 function stationRow(s, field, sec, near) {
   const d = D(), ctx = curCtx(), tg = selTarget(ctx), fav = d.fav.includes(s.code), cur = tg[field] === s.code;
   const rec = d.rec.find(x => x.c === s.code);
@@ -330,7 +335,7 @@ function stationSearch(r, ri, field, inline) {
   const upSearch = search.replace(' ss-search--focus', '').replace('class="ss-search', 'class="ss-search ss-search--upd').replace(lead, ic('search')).replace('placeholder="City, station, code or ZIP"', `placeholder="${r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station'}"`);
   // Figma Sprint 4 node 3295:51259: chevron Back, centered "Select station" (the field being edited is named for
   // screen readers and shown in the From / To group below)
-  const backBtn = root ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="close" aria-label="Close station search">${ic('chevron-left')}</button>` : `<button class="ads-icon-btn ss-head__back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('chevron-left')}</button>`;
+  const backBtn = ssStepsBack(r) ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="ss-place-back" aria-label="Back to locations">${ic('chevron-left')}</button>` : root ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="close" aria-label="Close station search">${ic('chevron-left')}</button>` : `<button class="ads-icon-btn ss-head__back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('chevron-left')}</button>`;
   const head = focus ? `<div class="ss-head ss-head--c">${backBtn}<h2 class="ss-head__title" id="t-${ri}" tabindex="-1" data-title>${selHeading(field, r.p.ctx)}<span class="ads-sr-only">${r.p.ctx === 'ts' || !selPair() ? '' : field === 'from' ? ', departure' : ', arrival'}</span></h2><span aria-hidden="true"></span></div>` : '';
   const tabs = selViewTabs(qv.trim() && r.u.view !== 'map' ? Object.assign({}, r, { u: Object.assign({}, r.u, { view: 'list' }) }) : r);
   // Heading and List / Map tabs stay pinned to the top of the sheet while the list scrolls
@@ -353,9 +358,10 @@ function stationSearch(r, ri, field, inline) {
   if (qv.trim()) {
     const offline = V().net === 'offline', qt = qv.trim(), place = r.u.place && r.u.placeQ === qt ? r.u.place : null;
     const offNote = offline && qt.length >= SS_PLACE_MIN ? `<p class="ads-helper ss-lm-off" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>Searching by landmark or ZIP code needs a connection. You can still search by station, city, state or province.</span></p>` : '';
-    if (place) { // a place was chosen: stations closest to it
+    const way = ssWay(), openP = way === 'expand' ? place : null;
+    if (place && !openP) { // a place was chosen: stations closest to it
       const { list, far } = stationsNear(place);
-      if (v1()) h += `${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<div class="stsection"><div class="ads-stationrow__header ss-placehead" role="status"><span class="ss-place__t" tabindex="-1">${place.kind === 'state' ? 'In' : 'Near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` (${esc(place.sub.replace('ZIP code · ', ''))})` : ''} · closest first</span></div><ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul></div>`)}`; // master gallery ST.3: a section heading; the X in the field clears the place
+      if (v1()) h += `${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<div class="stsection"><div class="ads-stationrow__header ss-placehead" role="status"><span class="ss-place__t" tabindex="-1">${place.kind === 'state' ? 'In' : 'Near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` (${esc(place.sub.replace('ZIP code · ', ''))})` : ''} · closest first</span>${way === 'change' || (way === 'back' && IPAD()) ? '<button class="ads-link ads-link--sm ss-clearrec" type="button" data-a="ss-place-back" aria-label="Change location">Change</button>' : ''}</div><ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul></div>`)}`; // master gallery ST.3: a section heading; the X in the field clears the place
       else h += `<div class="ss-place" role="status"><p class="ss-place__t" tabindex="-1">${ic(PLACE_ICON[place.kind], 'ads-icon--sm')}<span>Stations ${place.kind === 'state' ? 'in' : 'near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` <span class="ads-text-secondary">(${esc(place.sub.replace('ZIP code · ', ''))})</span>` : ''}, closest first</span></p><button class="ads-link ads-link--sm linkbtn ss-place__change" type="button" data-a="ss-place-clear">Change</button></div>${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>`)}`;
     } else if (qt.length < SS_PLACE_MIN) { // up to 3 characters: stations, as before
       const res = searchStations(qv);
@@ -367,7 +373,7 @@ function stationSearch(r, ri, field, inline) {
       const ql = qt.toLowerCase(), nm = t => t.toLowerCase().startsWith(ql) || words(t).some(w => w.startsWith(ql));
       const named = STATIONS.filter(st => nm(st.name) || st.aliases.some(nm)).sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)); // stations whose own name matches (Moynihan, 30th Street, Penn)
       const n = places.length + named.length;
-      const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => `<li><button class="ss-placerow" type="button" data-a="ss-place" data-i="${k}">${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span></button></li>`).join('')}</ul></div>` : '';
+      const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => { const open = openP && openP.kind === p.kind && openP.label === p.label; return `<li><button class="ss-placerow${open ? ' is-open' : ''}" type="button" data-a="ss-place" data-i="${k}"${way === 'expand' ? ` aria-expanded="${!!open}"` : ''}>${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span>${way === 'back' ? ic('chevron-right', 'ss-placerow__caret') : way === 'expand' ? ic(open ? 'chevron-up' : 'chevron-down', 'ss-placerow__caret') : ''}</button>${open ? ssPlaceOpen(p, r, field) : ''}</li>`; }).join('')}</ul></div>` : '';
       const namedH = named.length ? `<div class="stsection"><div class="ads-stationrow__header"><span>Stations</span></div><ul class="stlist" aria-label="Stations">${named.slice(0, 10).map(s => stationRow(s, field, 'res')).join('')}</ul></div>` : '';
       if (n) h += `<p class="ads-sr-only" role="status">${named.length ? `${named.length} station${named.length > 1 ? 's' : ''}` : ''}${places.length && named.length ? ' and ' : ''}${places.length ? `${places.length} location${places.length > 1 ? 's' : ''}` : ''}</p>${card(namedH + placeH)}${offNote}`;
       else h += `<div class="ss-empty" role="status"><b>No results for “${esc(qt)}”</b><span>Check the spelling, or search by city, station code or ZIP code.</span></div>${offNote}`;
@@ -400,6 +406,12 @@ function stationSearch(r, ri, field, inline) {
 // lists sit in one inset card, and the search field docks under the List / Map tabs once From / To scrolls away)
 // "inset-card": the same for long lists; when the list is too short to scroll From / To out of the way, everything
 // above the list stays put and only the inset card scrolls (measured after each render, see below)
+// After a location is chosen (prototype control, 2026-12-31): how the member gets back to the other locations
+const SS_PLACE_WAYS = [['current', 'Current: no way back to locations (default)'], ['back', 'Back returns to locations, with a caret'], ['change', 'Change link by the location'], ['expand', 'Stations open under the location']];
+const ssWay = () => { const w = typeof TB !== 'undefined' && TB.ssp; return v1() && SS_PLACE_WAYS.some(x => x[0] === w) ? w : 'current'; };
+const SS_EXPAND_N = 5; // stations shown under an open location before Show more
+const ssPlaceOn = r => { const u = r && r.s === 'stations' && r.u; return !!(u && u.view !== 'map' && u.place && u.d && (u.d.q || '').trim() && u.placeQ === u.d.q.trim()); }; // stations near a chosen location are showing
+const ssStepsBack = r => ssWay() === 'back' && !IPAD() && ssPlaceOn(r); // iPad: the split view has no Back on this pane, so it shows Change
 const SS_DESIGNS = [['inset', 'Inset list, search stays pinned (default)'], ['inset-card', 'Inset list, short lists scroll inside the card']];
 const ssInset = () => typeof TB !== 'undefined' && !rich(); // the inset list is the default; the rich (v3+) selector keeps its own layout
 const ssCardPin = () => ssInset() && TB.ssv === 'inset-card';
@@ -466,7 +478,14 @@ A['ss-clear-stations'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg 
 A['ss-swap'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); r.u.sameErr = false; [tg.from, tg.to] = [tg.to, tg.from]; pendingFocus = '[data-a="ss-swap"]'; render(); };
 A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; pendingFocus = '#ss-q'; render(); }; // clears only: search (and the keyboard) stay active
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
-A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
+A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return;
+  if (ssWay() === 'expand') { const was = ssPlaceOn(r) && r.u.place.kind === p.kind && r.u.place.label === p.label; r.u.place = was ? null : p; r.u.placeQ = (r.u.d.q || '').trim(); r.u.placeAll = false; if (!was) track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = `[data-a="ss-place"][data-i="${+t.dataset.i}"]`; render(); return; }
+  r.u.placeI = +t.dataset.i; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
+// Back, or Change: the list of locations again, with the search text kept and focus on the location that was chosen
+A['ss-place-back'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; track('station_search_place_back', {}); pendingFocus = `[data-a="ss-place"][data-i="${r.u.placeI || 0}"]`; render(); };
+A['ss-place-more'] = (t, ri) => { const r = routeAt(ri); r.u.placeAll = true; pendingFocus = `.ss-placeopen li:nth-child(${SS_EXPAND_N + 1}) button`; render(); };
+const backBeforePlace = A.back;
+A.back = (t, ri) => ssStepsBack(routeAt(ri)) ? A['ss-place-back'](t, ri) : backBeforePlace(t, ri); // Escape and the system Back take the same step
 A['ss-place-clear'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; pendingFocus = '#ss-q'; render(); };
 A['ss-full'] = (t, ri) => { const r = routeAt(ri); r.u.full = true; const sc = t.closest('.pane') && t.closest('.pane').querySelector('[data-scroll]'); if (sc) sc.scrollTop = 0; forgetScroll(r, +ri); pendingFocus = 'title'; render(); }; // the full list starts at the top: scroll reset, focus on the screen title
 A.fav = t => {

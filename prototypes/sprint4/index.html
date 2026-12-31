@@ -4415,6 +4415,11 @@ body.view-full .native--browser { padding-top: env(safe-area-inset-top, 0px); }
 [data-theme="dark"] .native--browser-and { --wb-bar: #202124; --wb-tint: #e8eaed; }
 [data-theme="dark"] .wb__off { color: rgb(235 235 245 / 0.3); }
 .device[data-theme="dark"]:has(.native--browser) .dev-status, [data-theme="dark"] .device:has(.native--browser) .dev-status { color: #fff; }
+/* After a location is chosen (prototype control): caret, and stations open under their location */
+.ss-placerow > .ss-placerow__caret { flex: none; width: 24px; height: 24px; color: var(--ads-content-icon-primary); }
+.ss-placeopen { padding-left: var(--ads-space-16); background: var(--ads-background-surface-default); border-bottom: 1px solid var(--ads-border-subtle); }
+.ss-placeopen > .ads-helper { padding: var(--ads-space-8) var(--ads-space-16) 0 0; }
+.ss-placemore { padding: var(--ads-space-8) var(--ads-space-16); }
 
 /* Sprint 5 · Fare search results. Layout only: every surface, colour, radius and type size is an ADS token,
    and every control is an existing component (Card, Badge, Alert, Button, Link, Accordion, Radio). */
@@ -6301,7 +6306,7 @@ body:not(.view-full) .ds-next.device.device--m.device--iphone.device--portrait .
 .ds-next.device.device--m:not(.device--ipad) .info-layer .info-sheet--dlg .stinfo-dl dd { text-align: left; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t { display: block; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placehead .ss-place__t b { font-weight: var(--ads-font-weight-semibold); }
-/* Location rows in search results (master gallery ST.2): emphasized name, no pin, no caret: the row fills the search, it does not open a page */
+/* Location rows in search results (master gallery ST.2): emphasized name, no pin. No caret, except where the prototype control “After a location is tapped” adds one */
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow > .ads-icon:first-child { display: none; }
 .ds-next.device.device--m .psheet .ss-upd .ss-placerow__name { font-weight: var(--ads-font-weight-semibold); }
 /* Dialogs over Select station are centered too (master gallery ST.8) */
@@ -6830,6 +6835,7 @@ summary.sv__sum:focus-visible { outline: 2px solid var(--ads-border-focus, #064c
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbS7chg">Changing a seat (Sprint 7)</label><div class="ads-control ads-control--select"><select id="tbS7chg"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ctl__group ctl__s7"><span class="ads-field__label">Booking inactivity (Sprint 7)</span><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" id="tbS7idle">14 minutes pass</button><button class="ads-btn ads-btn--secondary ads-btn--sm" type="button" id="tbS7gone">No answer for 60 seconds</button></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbSsv">Select station design (Sprint 5)</label><div class="ads-control ads-control--select"><select id="tbSsv"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
+      <div class="ads-field ctl__group"><label class="ads-field__label" for="tbSsp">After a location is tapped (Select station)</label><div class="ads-control ads-control--select"><select id="tbSsp"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbNet">Network</label><div class="ads-control ads-control--select"><select id="tbNet"></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbToken">Session token</label><div class="ads-control ads-control--select"><select id="tbToken"><option value="valid">Valid</option><option value="expired">Expired (asks “Verify it’s you” before Change email)</option></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
       <div class="ads-field ctl__group"><label class="ads-field__label" for="tbCpn">My coupons</label><div class="ads-control ads-control--select"><select id="tbCpn"><option value="current">Current state (CP.1)</option><option value="future">Future state (add a coupon)</option></select><span class="ads-icon ads-icon--chevron-down" aria-hidden="true"></span></div></div>
@@ -8512,7 +8518,7 @@ A['clear-recents'] = t => dialog(Object.assign(clearDialog(), t && t.dataset && 
 function renderChrome() {
   setSeg('#tbDevice', TB.dev); setSeg('#tbOrient', TB.orient); if ($('#tbView')) setSeg('#tbView', TB.full ? 'full' : 'frame'); setSeg('#tbTheme', TB.theme);
   if ($('#tbS5rev')) $('#tbS5rev').checked = !!TB.s5rev;
-  $('#tbScenario').value = V().sc; $('#tbNet').value = V().net; if ($('#tbS5')) $('#tbS5').value = s5().outcome; if ($('#tbS5c')) $('#tbS5c').value = s5c(); if ($('#tbS5v')) $('#tbS5v').value = s5v(); if ($('#tbS5d')) $('#tbS5d').value = s5dm(); if ($('#tbSsv')) $('#tbSsv').value = TB.ssv === 'inset-card' ? 'inset-card' : 'inset'; $('#tbToken').value = V().token; if ($('#tbCpn')) $('#tbCpn').value = TB.cpn;
+  $('#tbScenario').value = V().sc; $('#tbNet').value = V().net; if ($('#tbS5')) $('#tbS5').value = s5().outcome; if ($('#tbS5c')) $('#tbS5c').value = s5c(); if ($('#tbS5v')) $('#tbS5v').value = s5v(); if ($('#tbS5d')) $('#tbS5d').value = s5dm(); if ($('#tbSsv')) $('#tbSsv').value = TB.ssv === 'inset-card' ? 'inset-card' : 'inset'; if ($('#tbSsp')) $('#tbSsp').value = ssWay(); $('#tbToken').value = V().token; if ($('#tbCpn')) $('#tbCpn').value = TB.cpn;
   { const k = (V().outbox || []).length + ':' + TB.v; if (typeof renderEmails === 'function' && k !== window.__mailKey) { window.__mailKey = k; renderEmails(); } }
   // Reviewer notes (outside the device): stories on this screen, open questions and things to try
   const qs = [...NOTES.qs].sort((a, b) => a - b), notes = $('#notes');
@@ -8608,6 +8614,7 @@ function wireToolbar() {
   $('#tbS5d').innerHTML = S5_DISC_MODES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('#tbS5d').addEventListener('change', e => { TB.s5d = e.target.value; render(); });
   if ($('#tbSsv')) { $('#tbSsv').innerHTML = SS_DESIGNS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbSsv').addEventListener('change', e => { TB.ssv = e.target.value; render(); }); }
+  if ($('#tbSsp')) { $('#tbSsp').innerHTML = SS_PLACE_WAYS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''); $('#tbSsp').addEventListener('change', e => { TB.ssp = e.target.value; render(); }); }
   $('#tbToken').addEventListener('change', e => { V().token = e.target.value; render(); });
   if ($('#tbCpn')) $('#tbCpn').addEventListener('change', e => { TB.cpn = e.target.value; render(); });
   $('#tbScenario').innerHTML = SCENARIOS.filter(([k]) => !['mi', 'intl', 'unverified'].includes(k)).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
@@ -8997,6 +9004,11 @@ function stationsNear(p) {
   const close = p.kind === 'state' ? list : list.filter(x => x.mi <= 100);
   return { list: (close.length ? close : list.slice(0, 5)).slice(0, 12), far: !close.length };
 }
+// Stations open under their location (prototype control): the closest five, then Show more
+function ssPlaceOpen(p, r, field) {
+  const { list, far } = stationsNear(p), n = r.u.placeAll ? list.length : Math.min(list.length, SS_EXPAND_N);
+  return `<div class="ss-placeopen">${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}<ul class="stlist" aria-label="Stations ${p.kind === 'state' ? 'in' : 'near'} ${esc(p.label)}, closest first">${list.slice(0, n).map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>${n < list.length ? `<div class="ss-placemore"><button class="ads-link ads-link--sm linkbtn" type="button" data-a="ss-place-more">Show more stations</button></div>` : ''}</div>`;
+}
 function stationRow(s, field, sec, near) {
   const d = D(), ctx = curCtx(), tg = selTarget(ctx), fav = d.fav.includes(s.code), cur = tg[field] === s.code;
   const rec = d.rec.find(x => x.c === s.code);
@@ -9023,7 +9035,7 @@ function stationSearch(r, ri, field, inline) {
   const upSearch = search.replace(' ss-search--focus', '').replace('class="ss-search', 'class="ss-search ss-search--upd').replace(lead, ic('search')).replace('placeholder="City, station, code or ZIP"', `placeholder="${r.p.ctx === 'ts' ? 'Search stations' : field === 'from' ? 'Search departure station' : 'Search arrival station'}"`);
   // Figma Sprint 4 node 3295:51259: chevron Back, centered "Select station" (the field being edited is named for
   // screen readers and shown in the From / To group below)
-  const backBtn = root ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="close" aria-label="Close station search">${ic('chevron-left')}</button>` : `<button class="ads-icon-btn ss-head__back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('chevron-left')}</button>`;
+  const backBtn = ssStepsBack(r) ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="ss-place-back" aria-label="Back to locations">${ic('chevron-left')}</button>` : root ? `<button class="ads-icon-btn ss-head__back" type="button" data-a="close" aria-label="Close station search">${ic('chevron-left')}</button>` : `<button class="ads-icon-btn ss-head__back" type="button" data-a="back" aria-label="Back to ${esc(titleOf(sheet().stack[+ri - 1], +ri - 1))}">${ic('chevron-left')}</button>`;
   const head = focus ? `<div class="ss-head ss-head--c">${backBtn}<h2 class="ss-head__title" id="t-${ri}" tabindex="-1" data-title>${selHeading(field, r.p.ctx)}<span class="ads-sr-only">${r.p.ctx === 'ts' || !selPair() ? '' : field === 'from' ? ', departure' : ', arrival'}</span></h2><span aria-hidden="true"></span></div>` : '';
   const tabs = selViewTabs(qv.trim() && r.u.view !== 'map' ? Object.assign({}, r, { u: Object.assign({}, r.u, { view: 'list' }) }) : r);
   // Heading and List / Map tabs stay pinned to the top of the sheet while the list scrolls
@@ -9046,9 +9058,10 @@ function stationSearch(r, ri, field, inline) {
   if (qv.trim()) {
     const offline = V().net === 'offline', qt = qv.trim(), place = r.u.place && r.u.placeQ === qt ? r.u.place : null;
     const offNote = offline && qt.length >= SS_PLACE_MIN ? `<p class="ads-helper ss-lm-off" role="status">${ic('alert-triangle', 'ads-icon--sm')}<span>Searching by landmark or ZIP code needs a connection. You can still search by station, city, state or province.</span></p>` : '';
-    if (place) { // a place was chosen: stations closest to it
+    const way = ssWay(), openP = way === 'expand' ? place : null;
+    if (place && !openP) { // a place was chosen: stations closest to it
       const { list, far } = stationsNear(place);
-      if (v1()) h += `${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<div class="stsection"><div class="ads-stationrow__header ss-placehead" role="status"><span class="ss-place__t" tabindex="-1">${place.kind === 'state' ? 'In' : 'Near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` (${esc(place.sub.replace('ZIP code · ', ''))})` : ''} · closest first</span></div><ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul></div>`)}`; // master gallery ST.3: a section heading; the X in the field clears the place
+      if (v1()) h += `${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<div class="stsection"><div class="ads-stationrow__header ss-placehead" role="status"><span class="ss-place__t" tabindex="-1">${place.kind === 'state' ? 'In' : 'Near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` (${esc(place.sub.replace('ZIP code · ', ''))})` : ''} · closest first</span>${way === 'change' || (way === 'back' && IPAD()) ? '<button class="ads-link ads-link--sm ss-clearrec" type="button" data-a="ss-place-back" aria-label="Change location">Change</button>' : ''}</div><ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul></div>`)}`; // master gallery ST.3: a section heading; the X in the field clears the place
       else h += `<div class="ss-place" role="status"><p class="ss-place__t" tabindex="-1">${ic(PLACE_ICON[place.kind], 'ads-icon--sm')}<span>Stations ${place.kind === 'state' ? 'in' : 'near'} <b>${esc(place.label)}</b>${place.kind === 'zip' ? ` <span class="ads-text-secondary">(${esc(place.sub.replace('ZIP code · ', ''))})</span>` : ''}, closest first</span></p><button class="ads-link ads-link--sm linkbtn ss-place__change" type="button" data-a="ss-place-clear">Change</button></div>${far ? `<p class="ads-helper">${ic('info-circle', 'ads-icon--sm')}<span>No stations within 100 miles. These are the closest.</span></p>` : ''}${card(`<ul class="stlist" aria-label="Stations ${place.kind === 'state' ? 'in' : 'near'} ${esc(place.label)}, closest first">${list.map((x, k) => stationRow(x.s, field, 'pl' + k, { mi: x.mi, rank: k + 1 })).join('')}</ul>`)}`;
     } else if (qt.length < SS_PLACE_MIN) { // up to 3 characters: stations, as before
       const res = searchStations(qv);
@@ -9060,7 +9073,7 @@ function stationSearch(r, ri, field, inline) {
       const ql = qt.toLowerCase(), nm = t => t.toLowerCase().startsWith(ql) || words(t).some(w => w.startsWith(ql));
       const named = STATIONS.filter(st => nm(st.name) || st.aliases.some(nm)).sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)); // stations whose own name matches (Moynihan, 30th Street, Penn)
       const n = places.length + named.length;
-      const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => `<li><button class="ss-placerow" type="button" data-a="ss-place" data-i="${k}">${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span></button></li>`).join('')}</ul></div>` : '';
+      const placeH = places.length ? `<div class="stsection ss-places"><div class="ads-stationrow__header"><span>Locations</span></div><ul class="ss-placelist" aria-label="Locations. Choose one to see the closest stations">${places.map((p, k) => { const open = openP && openP.kind === p.kind && openP.label === p.label; return `<li><button class="ss-placerow${open ? ' is-open' : ''}" type="button" data-a="ss-place" data-i="${k}"${way === 'expand' ? ` aria-expanded="${!!open}"` : ''}>${ic(PLACE_ICON[p.kind])}<span class="ss-placerow__text"><span class="ss-placerow__name">${esc(p.label)}</span></span>${way === 'back' ? ic('chevron-right', 'ss-placerow__caret') : way === 'expand' ? ic(open ? 'chevron-up' : 'chevron-down', 'ss-placerow__caret') : ''}</button>${open ? ssPlaceOpen(p, r, field) : ''}</li>`; }).join('')}</ul></div>` : '';
       const namedH = named.length ? `<div class="stsection"><div class="ads-stationrow__header"><span>Stations</span></div><ul class="stlist" aria-label="Stations">${named.slice(0, 10).map(s => stationRow(s, field, 'res')).join('')}</ul></div>` : '';
       if (n) h += `<p class="ads-sr-only" role="status">${named.length ? `${named.length} station${named.length > 1 ? 's' : ''}` : ''}${places.length && named.length ? ' and ' : ''}${places.length ? `${places.length} location${places.length > 1 ? 's' : ''}` : ''}</p>${card(namedH + placeH)}${offNote}`;
       else h += `<div class="ss-empty" role="status"><b>No results for “${esc(qt)}”</b><span>Check the spelling, or search by city, station code or ZIP code.</span></div>${offNote}`;
@@ -9093,6 +9106,12 @@ function stationSearch(r, ri, field, inline) {
 // lists sit in one inset card, and the search field docks under the List / Map tabs once From / To scrolls away)
 // "inset-card": the same for long lists; when the list is too short to scroll From / To out of the way, everything
 // above the list stays put and only the inset card scrolls (measured after each render, see below)
+// After a location is chosen (prototype control, 2026-12-31): how the member gets back to the other locations
+const SS_PLACE_WAYS = [['current', 'Current: no way back to locations (default)'], ['back', 'Back returns to locations, with a caret'], ['change', 'Change link by the location'], ['expand', 'Stations open under the location']];
+const ssWay = () => { const w = typeof TB !== 'undefined' && TB.ssp; return v1() && SS_PLACE_WAYS.some(x => x[0] === w) ? w : 'current'; };
+const SS_EXPAND_N = 5; // stations shown under an open location before Show more
+const ssPlaceOn = r => { const u = r && r.s === 'stations' && r.u; return !!(u && u.view !== 'map' && u.place && u.d && (u.d.q || '').trim() && u.placeQ === u.d.q.trim()); }; // stations near a chosen location are showing
+const ssStepsBack = r => ssWay() === 'back' && !IPAD() && ssPlaceOn(r); // iPad: the split view has no Back on this pane, so it shows Change
 const SS_DESIGNS = [['inset', 'Inset list, search stays pinned (default)'], ['inset-card', 'Inset list, short lists scroll inside the card']];
 const ssInset = () => typeof TB !== 'undefined' && !rich(); // the inset list is the default; the rich (v3+) selector keeps its own layout
 const ssCardPin = () => ssInset() && TB.ssv === 'inset-card';
@@ -9159,7 +9178,14 @@ A['ss-clear-stations'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg 
 A['ss-swap'] = (t, ri) => { sameToastOff(); const r = routeAt(ri), tg = selTarget(r.p.ctx || 'ff'); r.u.sameErr = false; [tg.from, tg.to] = [tg.to, tg.from]; pendingFocus = '[data-a="ss-swap"]'; render(); };
 A['ss-clear'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; pendingFocus = '#ss-q'; render(); }; // clears only: search (and the keyboard) stay active
 A['ss-cancel'] = (t, ri) => { const r = routeAt(ri); r.u.d.q = ''; r.u.kbShift = true; kbSet(r, false, true, '#ss-q'); }; // iOS Cancel: clears and ends search
-A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
+A['ss-place'] = (t, ri) => { const r = routeAt(ri), p = (r.u.sugg || [])[+t.dataset.i]; if (!p) return;
+  if (ssWay() === 'expand') { const was = ssPlaceOn(r) && r.u.place.kind === p.kind && r.u.place.label === p.label; r.u.place = was ? null : p; r.u.placeQ = (r.u.d.q || '').trim(); r.u.placeAll = false; if (!was) track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = `[data-a="ss-place"][data-i="${+t.dataset.i}"]`; render(); return; }
+  r.u.placeI = +t.dataset.i; r.u.place = p; r.u.placeQ = (r.u.d.q || '').trim(); track('station_search_place_chosen', { kind: p.kind }); if (r.u.kb && typeof kbSet === 'function') kbSet(r, false, false); pendingFocus = '.ss-place__t'; render(); };
+// Back, or Change: the list of locations again, with the search text kept and focus on the location that was chosen
+A['ss-place-back'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; track('station_search_place_back', {}); pendingFocus = `[data-a="ss-place"][data-i="${r.u.placeI || 0}"]`; render(); };
+A['ss-place-more'] = (t, ri) => { const r = routeAt(ri); r.u.placeAll = true; pendingFocus = `.ss-placeopen li:nth-child(${SS_EXPAND_N + 1}) button`; render(); };
+const backBeforePlace = A.back;
+A.back = (t, ri) => ssStepsBack(routeAt(ri)) ? A['ss-place-back'](t, ri) : backBeforePlace(t, ri); // Escape and the system Back take the same step
 A['ss-place-clear'] = (t, ri) => { const r = routeAt(ri); r.u.place = null; pendingFocus = '#ss-q'; render(); };
 A['ss-full'] = (t, ri) => { const r = routeAt(ri); r.u.full = true; const sc = t.closest('.pane') && t.closest('.pane').querySelector('[data-scroll]'); if (sc) sc.scrollTop = 0; forgetScroll(r, +ri); pendingFocus = 'title'; render(); }; // the full list starts at the top: scroll reset, focus on the screen title
 A.fav = t => {
